@@ -6,6 +6,7 @@
 
 static unsigned long lastSampleTimeMs = 0;
 static int smoothedMillivolts = -1; // negative = filter not primed (see BatteryLogic.h)
+static int lowestMillivolts = 0;
 
 static int readBatteryMillivolts() {
     // Burst-average: motor PWM couples noise onto the battery rail, and
@@ -24,6 +25,7 @@ void initBatteryMonitor() {
     // Prime the filter so the very first telemetry frame carries a real voltage
     // instead of 0.0 for the first sample interval.
     smoothedMillivolts = readBatteryMillivolts();
+    lowestMillivolts = smoothedMillivolts;
     lastSampleTimeMs = millis();
 }
 
@@ -31,8 +33,18 @@ void updateBatteryMonitor() {
     unsigned long now = millis();
     if (now - lastSampleTimeMs < BATTERY_SAMPLE_INTERVAL_MS) return;
     lastSampleTimeMs = now;
-    smoothedMillivolts = smoothBatteryMillivolts(smoothedMillivolts, readBatteryMillivolts(),
+    const int sampleMillivolts = readBatteryMillivolts();
+    if (sampleMillivolts < lowestMillivolts) lowestMillivolts = sampleMillivolts;
+    smoothedMillivolts = smoothBatteryMillivolts(smoothedMillivolts, sampleMillivolts,
                                                  BATTERY_SMOOTHING_NUM, BATTERY_SMOOTHING_DEN);
+}
+
+uint16_t getLowestBatteryMillivolts() {
+    return static_cast<uint16_t>(lowestMillivolts);
+}
+
+void startLowestBatteryWindow() {
+    lowestMillivolts = getBatteryMillivolts();
 }
 
 uint16_t getBatteryMillivolts() {

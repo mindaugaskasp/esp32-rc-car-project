@@ -26,7 +26,7 @@ VehicleData ThrottleTestScreen::update(int rawY, NavigationGesture gesture) {
     _levelPercent = stepThrottleTestPercent(_levelPercent, detectHeldAxisStep(_stepState, rawY, now));
     if (gesture == NavigationGesture::Tap) _levelPercent = 0;
     if (_levelPercent != previousLevel) show();
-    return makeCommand(COMMAND_CENTER, levelCommand(), static_cast<uint32_t>(now));
+    return makeCommand(COMMAND_CENTER, levelCommand());
 }
 
 int ThrottleTestScreen::levelCommand() const {

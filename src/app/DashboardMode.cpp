@@ -6,7 +6,6 @@
 #include "drivers/controls/DebugModeSwitch.h"
 #include "config/ControlConfig.h"
 #include "config/LinkHealthConfig.h"
-#include "config/WifiConfig.h"
 #include "ui/Screen.h"
 #include "drivers/display/ScreenDriver.h"
 #include "drivers/battery/BatteryLogic.h"
@@ -51,19 +50,16 @@ void DashboardMode::showLinkLost() {
     driver->queueFrame();
 }
 
-// Link freshness comes from the packet COUNT, the same source the status LED uses,
-// so the light and this screen agree by construction.
-void DashboardMode::refreshLinkFreshness(unsigned long now) {
+void DashboardMode::repaintWhenLinkReturns() {
     const uint32_t telemetryCount = telemetryLink.getReceivedCount();
     if (telemetryCount == _lastTelemetryCount) return;
     _lastTelemetryCount = telemetryCount;
-    _lastTelemetryAt = now;
     if (_linkLostShown) show(); // telemetry is back; show() clears the latch and repaints
 }
 
-void DashboardMode::showLinkLostIfSilent(unsigned long now) {
+void DashboardMode::showLinkLostIfSilent() {
     if (!_dashboardShown || _linkLostShown) return;
-    if (now - _lastTelemetryAt <= LINK_SILENCE_TIMEOUT_MS) return;
+    if (telemetryLink.millisSinceLastReport() <= LINK_SILENCE_TIMEOUT_MS) return;
     showLinkLost();
     _linkLostShown = true;
 }
@@ -164,14 +160,14 @@ bool DashboardMode::update(int joystickX, int joystickY, NavigationGesture gestu
     const bool opensMenu = !awaitingContact && gesture == NavigationGesture::Tap;
 
     // The command goes out before anything is drawn, so a repaint never delays it.
-    if (!opensMenu) joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
+    if (!opensMenu) joystickSender.send(joystickX, joystickY, activeSettings());
     if (awaitingContact) return false;
 
     const bool newTelemetry = telemetryLink.hasFreshReport();
     advanceConnectionScreens(newTelemetry, now);
 
     updateLinkStats(newTelemetry);
-    refreshLinkFreshness(now);
-    showLinkLostIfSilent(now);
+    repaintWhenLinkReturns();
+    showLinkLostIfSilent();
     return opensMenu;
 }

@@ -1,9 +1,7 @@
 #pragma once
 
-// Aggregate control-tuning header. The actual constants now live in per-subsystem
-// files so each is easy to find and edit in isolation; this umbrella pulls them all
-// in so existing `#include "config/ControlConfig.h"` sites keep working unchanged
-// (and can serve as the single bundle a future reference class wraps).
+// Aggregate control-tuning header: the constants live in per-subsystem files, and
+// this pulls them all in for the code that needs the whole set.
 //
 // Edit values in the focused file for the subsystem you are tuning:
 //   JoystickConfig.h   — stick centers, deadzones, inversion, travel endpoints (X & Y)

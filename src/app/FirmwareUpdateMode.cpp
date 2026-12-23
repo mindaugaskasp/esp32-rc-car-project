@@ -2,10 +2,9 @@
 #include "comm/DataTypes.h"
 #include "config/FirmwareUpdateConfig.h"
 #include "config/LinkHealthConfig.h"
-#include "config/WifiConfig.h"
 #include "drivers/controls/NavigationInput.h"
 #include "drivers/debug/StatusLedDriver.h"
-#include "drivers/radio/EspNowDriver.h"
+#include "comm/VehicleCommandSender.h"
 #include "drivers/update/FirmwareUpdateDriver.h"
 #include "drivers/watchdog/LoopWatchdog.h"
 #include "ui/FirmwareUpdateScreen.h"
@@ -69,7 +68,7 @@ void FirmwareUpdateMode::update(NavigationGesture gesture) {
         _carRequestActive = false;
         return;
     }
-    sendData(makeFirmwareUpdateRequest(static_cast<uint32_t>(now)), RECEIVER_MAC);
+    sendVehicleCommand(makeFirmwareUpdateRequest());
 }
 
 bool FirmwareUpdateMode::wantsExit() {

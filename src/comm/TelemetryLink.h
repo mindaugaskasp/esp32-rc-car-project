@@ -22,6 +22,10 @@ public:
     int getLatencyMs() const { return _latestLatencyMs; }
     uint32_t getReceivedCount() const { return _receivedCount; }
 
+    // The one answer to "when was the car last heard": the status LED, the dashboard,
+    // the link-mode handshake and the log all ask here. UINT32_MAX before the first report.
+    unsigned long millisSinceLastReport() const;
+
     // The receiver's applied PHY (LinkPhyMode) from the most recent telemetry. Read
     // straight from the callback-updated field so the link-mode negotiator sees every
     // report, whether or not process() has taken it yet.
@@ -31,9 +35,18 @@ public:
     // car: the two boards were not flashed from the same source.
     bool hasProtocolMismatch() const;
 
-    // One summary line every HEALTH_LOG_INTERVAL_MS, plus a rate-limited warning
-    // while the protocol mismatches; safe to call every tick.
-    void logHealthIfDue();
+    // What the reports since the previous call add up to. The car restarts its own
+    // slowest-loop and lowest-battery figures on a timer the remote cannot see, so the
+    // extremes are collected here from every report rather than read from the last one.
+    struct ReportWindow {
+        uint32_t roundTripSampleCount;
+        uint32_t roundTripSumMicros;
+        uint32_t shortestRoundTripMicros;
+        uint32_t longestRoundTripMicros;
+        uint8_t carLongestLoopMs;
+        uint16_t carLowestBatteryMillivolts; // 0 when no report arrived
+    };
+    ReportWindow takeReportWindow();
 
     struct RttDrainResult {
         uint32_t sampleCount;
@@ -56,7 +69,8 @@ private:
     static constexpr int RTT_ACCUM_MIN_RESET = 1000000;
     static constexpr int RTT_ACCUM_MAX_RESET = -1;
 
-    void noteReportArrivedLocked(const TelemetryData& report, int roundTripMs);
+    void noteReportArrivedLocked(const TelemetryData& report, int32_t roundTripMicros);
+    void noteRoundTripLocked(int32_t roundTripMicros);
 
     mutable portMUX_TYPE _mux = portMUX_INITIALIZER_UNLOCKED;
     TelemetryData _pending = {};
@@ -72,14 +86,14 @@ private:
 
     uint32_t _lostReportCount = 0;
     uint16_t _lastSequenceNumber = 0;
+    unsigned long _lastReportAtMs = 0;
+    ReportWindow _window = {};
     bool _freshReport = false;
 
     uint32_t _rejectedPacketCount = 0;
     unsigned long _lastRejectedAtMs = 0;
 
     TelemetryData _latest = {};
-    unsigned long _healthLoggedAtMs = 0;
-    unsigned long _mismatchLoggedAtMs = 0;
 };
 
 extern TelemetryLink telemetryLink;

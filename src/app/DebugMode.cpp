@@ -3,7 +3,7 @@
 #include "comm/TelemetryLink.h"
 #include "comm/JoystickSender.h"
 #include "config/ControlConfig.h"
-#include "config/WifiConfig.h"
+#include "app/persistence/SettingsStore.h"
 #include "drivers/debug/PacketTrace.h"
 #include "ui/DebugScreen.h"
 #include <stdio.h>
@@ -26,7 +26,7 @@ bool DebugMode::update(int joystickX, int joystickY, NavigationGesture gesture) 
 
     // The command goes out before anything is drawn, so a repaint never delays it.
     const bool exits = gesture == NavigationGesture::LongPress;
-    if (!exits) joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
+    if (!exits) joystickSender.send(joystickX, joystickY, activeSettings());
     draw(joystickX, joystickY);
     return exits;
 }

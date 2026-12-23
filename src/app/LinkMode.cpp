@@ -2,8 +2,7 @@
 #include "ui/LinkModeScreen.h"
 #include "comm/LinkModeController.h"
 #include "comm/DataTypes.h"
-#include "config/WifiConfig.h"
-#include "drivers/radio/EspNowDriver.h"
+#include "comm/VehicleCommandSender.h"
 #include <Arduino.h>
 
 LinkMode linkMode;
@@ -31,8 +30,8 @@ void LinkMode::update(NavigationGesture gesture) {
     // has a steady stream of frames to ride and settles quickly. This mode never
     // drives the car.
     if (_lastSendTime == 0 || now - _lastSendTime >= SEND_INTERVAL_MS) {
-        VehicleData neutral = makeNeutralCommand(static_cast<uint32_t>(now));
-        sendData(neutral, RECEIVER_MAC);
+        VehicleData neutral = makeNeutralCommand();
+        sendVehicleCommand(neutral);
         _lastSendTime = now;
     }
 

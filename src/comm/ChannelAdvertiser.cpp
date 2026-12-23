@@ -1,10 +1,11 @@
 #include "ChannelAdvertiser.h"
 #include <esp_now.h>
-#include <esp_wifi.h>
 #include <Arduino.h>
+#include "comm/ChannelScanner.h"
 #include <config/WifiConfig.h>
 #include <drivers/debug/DebugLogger.h>
 #include <drivers/debug/StatusLedDriver.h>
+#include "drivers/radio/EspNowDriver.h"
 
 static constexpr uint8_t ADVERTISEMENT_MAGIC = 0xCA;
 static constexpr uint8_t BROADCAST_MAC[MAC_ADDRESS_LENGTH] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
@@ -23,25 +24,22 @@ static_assert(sizeof(ChannelAdvertisementPacket) == 2, "ChannelAdvertisementPack
 // ── Transmitter side ──────────────────────────────────────────────────────────
 
 void initChannelBroadcast() {
-    esp_wifi_set_channel(LINK_DISCOVERY_CHANNEL, WIFI_SECOND_CHAN_NONE);
+    applyWifiChannel(LINK_DISCOVERY_CHANNEL);
 
     esp_now_peer_info_t peer = {};
     memcpy(peer.peer_addr, BROADCAST_MAC, MAC_ADDRESS_LENGTH);
     peer.channel = LINK_DISCOVERY_CHANNEL;
     peer.ifidx = WIFI_IF_STA;
     esp_now_add_peer(&peer);
-
-    debugLogger.logf("[ADVERT] Broadcasting on ch %d", LINK_DISCOVERY_CHANNEL);
 }
 
 void sendChannelAdvertisement(uint8_t channel) {
     ChannelAdvertisementPacket advertisement = {ADVERTISEMENT_MAGIC, channel};
-    esp_now_send(BROADCAST_MAC, reinterpret_cast<const uint8_t*>(&advertisement), sizeof(advertisement));
+    sendFrame(BROADCAST_MAC, reinterpret_cast<const uint8_t*>(&advertisement), sizeof(advertisement));
 }
 
 void stopChannelBroadcast() {
     esp_now_del_peer(BROADCAST_MAC);
-    debugLogger.log("[ADVERT] Broadcast stopped");
 }
 
 // ── Receiver side ─────────────────────────────────────────────────────────────
@@ -53,10 +51,12 @@ static const uint8_t* expectedAdvertisementMac = nullptr;
 
 bool tryParseChannelAdvertisement(const uint8_t* mac, const uint8_t* data, int len,
                                   const uint8_t* expectedMac, uint8_t* outChannel) {
-    if (len < static_cast<int>(sizeof(ChannelAdvertisementPacket))) return false;
+    if (len != static_cast<int>(sizeof(ChannelAdvertisementPacket))) return false;
     if (expectedMac && memcmp(mac, expectedMac, MAC_ADDRESS_LENGTH) != 0) return false;
     const ChannelAdvertisementPacket* advertisement = reinterpret_cast<const ChannelAdvertisementPacket*>(data);
     if (advertisement->magic != ADVERTISEMENT_MAGIC) return false;
+    // A broadcast cannot be encrypted, so this is the one frame anyone can forge.
+    if (advertisement->channel < 1 || advertisement->channel > WIFI_2GHZ_CHANNEL_COUNT) return false;
     if (outChannel) *outChannel = advertisement->channel;
     return true;
 }
@@ -71,7 +71,7 @@ static void onAdvertisementPacket(const uint8_t* mac, const uint8_t* data, int l
 }
 
 static void armAdvertisementListener(const uint8_t* expectedTransmitterMac) {
-    esp_wifi_set_channel(LINK_DISCOVERY_CHANNEL, WIFI_SECOND_CHAN_NONE);
+    applyWifiChannel(LINK_DISCOVERY_CHANNEL);
 
     portENTER_CRITICAL(&advertisementMux);
     receivedChannel = 0;
@@ -103,14 +103,14 @@ uint8_t waitForChannelAdvertisement(const uint8_t* expectedTransmitterMac) {
     while (!takeAdvertisedChannel(channel)) {
         if (millis() - lastWaitingLog >= WAITING_LOG_INTERVAL_MS) {
             lastWaitingLog = millis();
-            debugLogger.logf("[ADVERT] Still waiting on ch %d for transmitter...",
-                             LINK_DISCOVERY_CHANNEL);
+            debugLogger.logSamplef("[ADVERT] Still waiting on ch %d for transmitter...",
+                                   LINK_DISCOVERY_CHANNEL);
         }
         updateStatusLed(); // this wait blocks setup(); keep the status blink animating
         delay(ADVERTISEMENT_POLL_INTERVAL_MS);
     }
 
     esp_now_unregister_recv_cb();
-    debugLogger.logf("[ADVERT] Got channel: %d", channel);
+    debugLogger.logf("[ADVERT] Transmitter advertises channel %d", channel);
     return channel;
 }

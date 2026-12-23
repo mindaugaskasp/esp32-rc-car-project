@@ -1,5 +1,6 @@
 #include "DebugLogger.h"
 #include "config/DebugConfig.h"
+#include "drivers/debug/ResetReason.h"
 #include "drivers/debug/SessionLog.h"
 #include <stdarg.h>
 
@@ -8,40 +9,50 @@ DebugLogger debugLogger;
 static constexpr size_t LOG_LINE_BUFFER_BYTES = 192;
 static constexpr size_t TIMESTAMP_PREFIX_BYTES = 16;
 
-// An event is worth finding after the next reset; a stream sample is not. Stream
-// lines (stick readings, ESC output) arrive tens of times a second and would push
-// every event out of the 40-line retained ring within a second (see SessionLog.h).
-enum class LogLine : uint8_t { Event, Status, StreamSample };
+enum class LogLine : uint8_t { Event, OwnHealthStatus, PeerHealthStatus, StreamSample };
 
-static void logSerial(const char* message, LogLine kind = LogLine::Event) {
-    unsigned long timestamp = millis();
+static LogLine statusLineKind(StatusLineSlot slot) {
+    return slot == StatusLineSlot::PeerHealth ? LogLine::PeerHealthStatus : LogLine::OwnHealthStatus;
+}
+
+static void logSerial(LogLine kind, const char* format, va_list arguments) {
+    char message[LOG_LINE_BUFFER_BYTES];
+    vsnprintf(message, sizeof(message), format, arguments);
     char timestamped[LOG_LINE_BUFFER_BYTES + TIMESTAMP_PREFIX_BYTES];
-    snprintf(timestamped, sizeof(timestamped), "[%lu] %s", timestamp, message);
+    snprintf(timestamped, sizeof(timestamped), "[%lu] %s", millis(), message);
     Serial.println(timestamped);
     if (kind == LogLine::Event) appendSessionLog(timestamped);
-    if (kind == LogLine::Status) retainLatestStatusLine(timestamped);
+    if (kind == LogLine::OwnHealthStatus) retainLatestStatusLine(StatusLineSlot::OwnHealth, timestamped);
+    if (kind == LogLine::PeerHealthStatus) retainLatestStatusLine(StatusLineSlot::PeerHealth, timestamped);
 }
 
 void DebugLogger::log(const char* message) {
-    logSerial(message);
+    logf("%s", message);
 }
 
 void DebugLogger::logf(const char* format, ...) {
-    char buffer[LOG_LINE_BUFFER_BYTES];
-    va_list args;
-    va_start(args, format);
-    vsnprintf(buffer, sizeof(buffer), format, args);
-    va_end(args);
-    log(buffer);
+    va_list arguments;
+    va_start(arguments, format);
+    logSerial(LogLine::Event, format, arguments);
+    va_end(arguments);
 }
 
-void DebugLogger::logStatusf(const char* format, ...) {
-    char buffer[LOG_LINE_BUFFER_BYTES];
-    va_list args;
-    va_start(args, format);
-    vsnprintf(buffer, sizeof(buffer), format, args);
-    va_end(args);
-    logSerial(buffer, LogLine::Status);
+void DebugLogger::logStatusf(StatusLineSlot slot, const char* format, ...) {
+    va_list arguments;
+    va_start(arguments, format);
+    logSerial(statusLineKind(slot), format, arguments);
+    va_end(arguments);
+}
+
+void DebugLogger::logSamplef(const char* format, ...) {
+    va_list arguments;
+    va_start(arguments, format);
+    logSerial(LogLine::StreamSample, format, arguments);
+    va_end(arguments);
+}
+
+void DebugLogger::logBoot(const char* boardName) {
+    logf("[BOOT] %s starting after %s", boardName, resetReasonName(currentResetReason()));
 }
 
 bool DebugLogger::isDue(unsigned long& lastLoggedAtMs, unsigned long minimumIntervalMs) {
@@ -52,51 +63,25 @@ bool DebugLogger::isDue(unsigned long& lastLoggedAtMs, unsigned long minimumInte
 }
 
 void DebugLogger::logJoystick(int joystickX, int joystickY) {
-    if (!DEBUG_JOYSTICK_TO_SERIAL) {
-        return;
-    }
-#if DEBUG_LOG_MIN_INTERVAL_MS > 0
-    static unsigned long lastLogTime = 0;
-    unsigned long now = millis();
-    if (now - lastLogTime < DEBUG_LOG_MIN_INTERVAL_MS) {
-        return;
-    }
-    lastLogTime = now;
-#endif
-    char buffer[128];
-    snprintf(buffer, sizeof(buffer), "[JOY]: X=%d Y=%d", joystickX, joystickY);
-    logSerial(buffer, LogLine::StreamSample);
+    if (!DEBUG_JOYSTICK_TO_SERIAL) return;
+    static unsigned long lastLoggedAtMs = 0;
+    if (!isDue(lastLoggedAtMs, DEBUG_LOG_MIN_INTERVAL_MS)) return;
+    logSamplef("[JOY]: X=%d Y=%d", joystickX, joystickY);
 }
 
 void DebugLogger::logEsc(int speed) {
-    if (!DEBUG_ESC_TO_SERIAL) {
-        return;
-    }
-    char buffer[128];
-    snprintf(buffer, sizeof(buffer), "[ESC]: %d", speed);
-    logSerial(buffer, LogLine::StreamSample);
+    if (!DEBUG_ESC_TO_SERIAL) return;
+    logSamplef("[ESC]: %d", speed);
 }
 
 void DebugLogger::logRemoteBatteryVoltage(float volts) {
-    if (!DEBUG_BATTERY_TO_SERIAL) {
-        return;
-    }
-    static unsigned long lastLogTime = 0;
-    unsigned long now = millis();
-    if (lastLogTime != 0 && now - lastLogTime < DEBUG_BATTERY_LOG_INTERVAL_MS) {
-        return;
-    }
-    lastLogTime = now;
-    char buffer[64];
-    snprintf(buffer, sizeof(buffer), "[BATT]: remote=%.2fV", volts);
-    logSerial(buffer, LogLine::StreamSample);
+    if (!DEBUG_BATTERY_TO_SERIAL) return;
+    static unsigned long lastLoggedAtMs = 0;
+    if (!isDue(lastLoggedAtMs, DEBUG_BATTERY_LOG_INTERVAL_MS)) return;
+    logSamplef("[BATT]: remote=%.2fV", volts);
 }
 
 void DebugLogger::logRawSticks(int joystickX, int joystickY) {
-    if (!DEBUG_RAW_STICKS_EVERY_TICK) {
-        return;
-    }
-    char buffer[48];
-    snprintf(buffer, sizeof(buffer), "[RAW] X=%d Y=%d", joystickX, joystickY);
-    logSerial(buffer, LogLine::StreamSample);
+    if (!DEBUG_RAW_STICKS_EVERY_TICK) return;
+    logSamplef("[RAW] X=%d Y=%d", joystickX, joystickY);
 }

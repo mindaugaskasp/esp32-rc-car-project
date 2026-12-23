@@ -11,11 +11,10 @@
 #include "comm/DataTypes.h"
 #include "config/ControlConfig.h"
 #include "config/DebugConfig.h"
-#include "config/WifiConfig.h"
 #include "config/controller/Esp32Pins.h"
 #include "drivers/controls/Controls.h"
 #include "drivers/debug/DebugLogger.h"
-#include "drivers/radio/EspNowDriver.h"
+#include "comm/VehicleCommandSender.h"
 #include "drivers/watchdog/LoopWatchdog.h"
 #include "ui/ModeSelectMenu.h"
 #include "ui/Screen.h"
@@ -133,7 +132,7 @@ void updateTransmitterMode(NavigationGesture gesture) {
 
         case TransmitterOperatingMode::Calibration: {
             const VehicleData data = calibrationFlow.update(readJoystickX(), readJoystickY(), gesture);
-            sendData(data, RECEIVER_MAC);
+            sendVehicleCommand(data);
             if (calibrationFlow.wantsExit()) enterModeSelect(TransmitterOperatingMode::Calibration);
             return;
         }

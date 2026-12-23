@@ -2,7 +2,7 @@
 #include "drivers/servo/ServoLogic.h"
 
 void initServo();
-void setServoAngle(int command);
+void setSteeringCommand(int command);
 
 // Kept between frames so the packet-loss failsafe centres on the last calibration
 // the remote sent, not the compiled defaults.

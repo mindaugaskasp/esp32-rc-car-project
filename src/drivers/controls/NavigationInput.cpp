@@ -26,10 +26,10 @@ static void logNavigationActivity(bool pressed, NavigationGesture gesture) {
     if (!DEBUG_NAVIGATION_TO_SERIAL) return;
     if (pressed != loggedPressed) {
         loggedPressed = pressed;
-        debugLogger.logf("[NAV] button %s", pressed ? "PRESSED" : "released");
+        debugLogger.logSamplef("[NAV] button %s", pressed ? "PRESSED" : "released");
     }
     if (gesture != NavigationGesture::None) {
-        debugLogger.logf("[NAV] gesture: %s", gestureName(gesture));
+        debugLogger.logSamplef("[NAV] gesture: %s", gestureName(gesture));
     }
 }
 

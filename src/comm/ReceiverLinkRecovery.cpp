@@ -3,11 +3,20 @@
 #include "comm/ChannelScanner.h"
 #include "drivers/debug/DebugLogger.h"
 #include "drivers/radio/EspNowDriver.h"
+#include "drivers/radio/RetainedLinkChannel.h"
 
-void ReceiverLinkRecovery::begin(uint8_t operationalChannel) {
-    _operationalChannel = operationalChannel;
-    _channelPhase = LinkChannelPhase::Operational;
-    _phaseStartedAt = millis();
+void ReceiverLinkRecovery::beginAfterAdvertisement(uint8_t advertisedChannel, unsigned long now) {
+    _operationalChannel = advertisedChannel;
+    _tunedChannel = LINK_DISCOVERY_CHANNEL;
+    _channelPhase = LinkChannelPhase::Discovery;
+    _phaseStartedAt = now;
+    _awaitingCommandAfterAdvertisement = true;
+    _advertisementHeardAt = now;
+}
+
+void ReceiverLinkRecovery::beginOnRetainedChannel(uint8_t retainedChannel, unsigned long now) {
+    _operationalChannel = retainedChannel;
+    joinOperationalChannel(now);
 }
 
 bool ReceiverLinkRecovery::stashAdvertisement(const uint8_t* mac, const uint8_t* incomingData,
@@ -23,36 +32,44 @@ bool ReceiverLinkRecovery::stashAdvertisement(const uint8_t* mac, const uint8_t*
     return true;
 }
 
-bool ReceiverLinkRecovery::adoptPendingChannel(unsigned long now) {
-    bool pending = false;
-    uint8_t newChannel = 0;
+// esp_wifi_set_channel() drops whatever is in flight, so a channel the radio is
+// already on is never applied again.
+void ReceiverLinkRecovery::tuneRadioTo(uint8_t channel) {
+    if (channel == _tunedChannel) return;
+    if (applyWifiChannel(channel)) _tunedChannel = channel;
+}
 
-    portENTER_CRITICAL(&_mux);
-    if (_advertisedChannelPending) {
-        pending = true;
-        newChannel = _advertisedChannel;
-        _advertisedChannelPending = false;
-    }
-    portEXIT_CRITICAL(&_mux);
-
-    if (!pending) return false;
-
-    // The transmitter advertises on every tick it spends on the discovery channel, so
-    // most advertisements name the channel we are already serving on. Re-applying it
-    // would re-tune the radio for nothing, and esp_wifi_set_channel() drops whatever
-    // is in flight — punching holes in the command stream the advertisement was
-    // supposed to restore.
-    if (newChannel == _operationalChannel && _channelPhase == LinkChannelPhase::Operational) {
-        return false;
-    }
-
-    debugLogger.logf("[RESYNC] Advertisement heard: channel %d (was %d)", newChannel,
-                     _operationalChannel);
-    _operationalChannel = newChannel;
-    applyWifiChannel(newChannel);
+void ReceiverLinkRecovery::joinOperationalChannel(unsigned long now) {
+    _awaitingCommandAfterAdvertisement = false;
     _channelPhase = LinkChannelPhase::Operational;
-    _phaseStartedAt = now; // the alternation window restarts with the adopted channel
-    return true;
+    _phaseStartedAt = now;
+    _joinedChannelAt = now;
+    tuneRadioTo(_operationalChannel);
+    retainLinkChannel(_operationalChannel);
+    debugLogger.logf("[RESYNC] Serving on channel %d", _operationalChannel);
+}
+
+void ReceiverLinkRecovery::absorbAdvertisement(unsigned long now) {
+    portENTER_CRITICAL(&_mux);
+    const bool pending = _advertisedChannelPending;
+    const uint8_t advertisedChannel = _advertisedChannel;
+    _advertisedChannelPending = false;
+    portEXIT_CRITICAL(&_mux);
+    if (!pending) return;
+
+    // An advertisement can leak in from the discovery channel next door; one naming
+    // the channel already being served changes nothing.
+    const bool alreadyServing = _channelPhase == LinkChannelPhase::Operational
+        && advertisedChannel == _operationalChannel;
+    if (alreadyServing) return;
+
+    _operationalChannel = advertisedChannel;
+    if (_awaitingCommandAfterAdvertisement) return;
+    _awaitingCommandAfterAdvertisement = true;
+    _advertisementHeardAt = now;
+    _channelPhase = LinkChannelPhase::Discovery;
+    _phaseStartedAt = now;
+    tuneRadioTo(LINK_DISCOVERY_CHANNEL);
 }
 
 // Only the car's transmit rate changes here; it keeps receiving both rates. Dropping
@@ -66,21 +83,37 @@ void ReceiverLinkRecovery::revertPhyOnLinkLoss(unsigned long silentMs) {
     debugLogger.log("[LINKMODE] Link lost — telemetry rate back to Standard");
 }
 
-void ReceiverLinkRecovery::update(unsigned long now, unsigned long silentMs) {
-    revertPhyOnLinkLoss(silentMs);
+void ReceiverLinkRecovery::followChannelSchedule(unsigned long now, unsigned long sinceLastCommandMs) {
+    const unsigned long silentMs = silenceForChannelSchedule(sinceLastCommandMs, now - _joinedChannelAt);
+    if (silentMs < LINK_DISCOVERY_ALTERNATE_AFTER_MS) _searchLogged = false;
 
-    const LinkChannelPhase wanted = nextLinkChannelPhase(_channelPhase, silentMs,
-                                                         now - _phaseStartedAt,
+    const LinkChannelPhase wanted = nextLinkChannelPhase(_channelPhase, silentMs, now - _phaseStartedAt,
                                                          RECEIVER_DISCOVERY_WINDOWS);
     if (wanted == _channelPhase) return;
 
     _channelPhase = wanted;
     _phaseStartedAt = now;
-    if (wanted == LinkChannelPhase::Discovery) {
-        applyWifiChannel(LINK_DISCOVERY_CHANNEL);
-        debugLogger.logf("[RESYNC] Link down — listening on ch %d for advertisement",
-                         LINK_DISCOVERY_CHANNEL);
+    if (wanted == LinkChannelPhase::Operational) {
+        tuneRadioTo(_operationalChannel);
         return;
     }
-    applyWifiChannel(_operationalChannel);
+    tuneRadioTo(LINK_DISCOVERY_CHANNEL);
+    if (_searchLogged) return;
+    _searchLogged = true;
+    debugLogger.logf("[RESYNC] Link down — searching on channels %d and %d", LINK_DISCOVERY_CHANNEL,
+                     _operationalChannel);
+}
+
+void ReceiverLinkRecovery::update(unsigned long now, unsigned long sinceLastCommandMs,
+                                  bool everHeardCommand) {
+    revertPhyOnLinkLoss(sinceLastCommandMs);
+    absorbAdvertisement(now);
+    if (!_awaitingCommandAfterAdvertisement) {
+        followChannelSchedule(now, sinceLastCommandMs);
+        return;
+    }
+
+    const unsigned long sinceAdvertisementMs = now - _advertisementHeardAt;
+    const bool commandHeardSince = everHeardCommand && sinceLastCommandMs < sinceAdvertisementMs;
+    if (shouldJoinAdvertisedChannel(commandHeardSince, sinceAdvertisementMs)) joinOperationalChannel(now);
 }

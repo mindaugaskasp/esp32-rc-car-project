@@ -19,7 +19,10 @@ struct ChannelScanResult {
 // scan-screen spinner); the scan is synchronous, one channel at a time.
 ChannelScanResult scanForBestChannel(void (*progressCallback)() = nullptr);
 
-// Sets the active WiFi channel for ESP-NOW. Call before addPeer().
-void applyWifiChannel(uint8_t channel);
+// Tunes the radio; every channel change goes through here. Silent on success, because
+// a board searching for its peer hops every second or two. False, and logged, when
+// the radio refused the channel.
+bool applyWifiChannel(uint8_t channel);
 
+// The channel the radio is tuned to.
 uint8_t getSelectedChannel();

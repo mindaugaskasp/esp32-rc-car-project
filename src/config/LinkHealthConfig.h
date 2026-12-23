@@ -5,11 +5,12 @@
 
 // How often the transmitter repeats a neutral command while nothing else is being
 // sent, so the car can tell an idle stick from a lost link.
-#define COMMAND_HEARTBEAT_INTERVAL_MS 150
+#define COMMAND_HEARTBEAT_INTERVAL_MS 50
 
 // Silence after which the car holds the ESC at neutral, centres the steering and
-// demands re-arming.
-#define COMMAND_LOSS_TIMEOUT_MS 500
+// demands re-arming. The car keeps its last throttle for this long, so it is the
+// distance travelled blind: about 2 m at 30 km/h.
+#define COMMAND_LOSS_TIMEOUT_MS 250
 
 // Three heartbeats must fit inside the timeout: with fewer, a single lost frame trips
 // the failsafe at idle, and a throttle pushed before re-arming completes is ignored
@@ -32,5 +33,9 @@ static_assert(LINK_SILENCE_TIMEOUT_MS >= 3 * TELEMETRY_INTERVAL_MS,
 // How long a wrong-size or wrong-version packet keeps the protocol-mismatch
 // indication up after it was last seen.
 #define PROTOCOL_MISMATCH_HOLD_MS 2000
+
+// Share of commands the radio could not deliver over one health window at which the
+// remote says the channel has gone bad.
+#define LINK_LOSS_WARNING_PERCENT 20
 
 #define STATUS_BLINK_PERIOD_MS 250

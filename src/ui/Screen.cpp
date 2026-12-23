@@ -8,8 +8,8 @@
 Screen screen;
 
 // Low-battery blink: the affected voltage is hidden every other phase. Repaints
-// ride on the telemetry cadence (~300ms heartbeat when idle), so the effective
-// blink is approximate — that's fine for an attention cue.
+// ride on DASHBOARD_REPAINT_INTERVAL_MS, so the effective blink is approximate —
+// that's fine for an attention cue.
 static constexpr unsigned long LOW_BATTERY_BLINK_MS = 500;
 
 // Latency / loss / jitter / signal strength share one slot, cycling every DASHBOARD_STAT_DWELL_MS.

@@ -41,7 +41,7 @@ private:
     int driveCenter() const;
     int adjustCenter() const;
     int conditionedCommand(int driveRaw) const;
-    VehicleData buildCommand(int conditionedDrive, uint32_t now) const;
+    VehicleData buildCommand(int conditionedDrive) const;
 
     void applyAdjust(int adjustRaw, unsigned long now);
     void confirm();

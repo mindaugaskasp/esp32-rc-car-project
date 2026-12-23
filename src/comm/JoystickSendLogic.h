@@ -8,7 +8,7 @@
 // here strands the car on a stale throttle.
 
 // Spacing of the repeated stop frames, so one burst of interference cannot drop the
-// whole run. Well inside the receiver's PACKET_LOSS_TIMEOUT_MS.
+// whole run. Well inside the receiver's COMMAND_LOSS_TIMEOUT_MS.
 #define JOY_SEND_REPEAT_MS 100
 
 // Neutral frames sent after the stick comes home before repeating stops. The

@@ -1,10 +1,5 @@
 #pragma once
 #include <Arduino.h>
-#include "comm/DataTypes.h"
-
-// Stamps the protocol version, sequence number, link mode and servo calibration onto
-// the command and sends it.
-void sendData(VehicleData data, const uint8_t* mac);
 
 // Queues one frame for the peer. Returns false when the radio refused to queue it;
 // whether a queued frame was then acknowledged is reported by RadioLinkMonitor.
@@ -18,18 +13,6 @@ uint32_t getRejectedSendCount();
 // comm/LinkModeController (transmitter) and VehicleCommandReceiver (receiver).
 void applyLinkPhyMode(bool longRange);
 
-// Sets the linkMode byte stamped onto every outgoing VehicleData in sendData().
-// Kept as a driver-level cache so the send path carries the transmitter's desired
-// PHY without the driver depending on the comm-layer negotiation state.
-void setOutgoingLinkMode(uint8_t mode);
-
-// The servo calibration stamped onto every outgoing VehicleData, cached for the same reason.
-void setOutgoingServoCalibration(int16_t trimMicros, int16_t leftTravelMicros,
-                                 int16_t rightTravelMicros, bool isDirectionReversed);
-// Milliseconds since the last sendData() call. Used by the transmitter loop to
-// decide when to emit a keep-alive heartbeat so the receiver can distinguish an
-// idle stick from a lost link.
-unsigned long millisSinceLastSend();
 void initEspNow();
 void addPeer(const uint8_t* macAddress);
 void printMacAddress();

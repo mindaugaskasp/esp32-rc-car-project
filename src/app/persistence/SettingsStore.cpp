@@ -1,7 +1,7 @@
 #include "SettingsStore.h"
 #include "app/persistence/SettingsSchema.h"
 #include "drivers/debug/DebugLogger.h"
-#include "drivers/radio/EspNowDriver.h"
+#include "comm/VehicleCommandSender.h"
 #include <Preferences.h>
 
 static Preferences preferences;
@@ -31,11 +31,7 @@ static void readAllFields() {
 }
 
 void previewServoCalibration(const ServoCalibration& calibration) {
-    const ServoCalibration bounded = sanitizedServoCalibration(calibration);
-    setOutgoingServoCalibration(static_cast<int16_t>(bounded.trimMicros),
-                                static_cast<int16_t>(bounded.leftTravelMicros),
-                                static_cast<int16_t>(bounded.rightTravelMicros),
-                                bounded.isDirectionReversed);
+    setOutgoingServoCalibration(calibration);
 }
 
 void endServoCalibrationPreview() {

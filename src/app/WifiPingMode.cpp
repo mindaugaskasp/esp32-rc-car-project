@@ -1,8 +1,7 @@
 #include "WifiPingMode.h"
 #include "comm/TelemetryLink.h"
 #include "config/ControlConfig.h"
-#include "config/WifiConfig.h"
-#include "drivers/radio/EspNowDriver.h"
+#include "comm/VehicleCommandSender.h"
 #include "drivers/radio/RadioLinkMonitor.h"
 #include <Arduino.h>
 
@@ -27,8 +26,8 @@ void WifiPingMode::begin() {
 void WifiPingMode::sendPingIfDue(unsigned long now) {
     if (_lastSendTime != 0 && now - _lastSendTime < SEND_INTERVAL_MS) return;
 
-    VehicleData ping = makeNeutralCommand(static_cast<uint32_t>(now));
-    sendData(ping, RECEIVER_MAC);
+    VehicleData ping = makeNeutralCommand();
+    sendVehicleCommand(ping);
     _lastSendTime = now;
 }
 

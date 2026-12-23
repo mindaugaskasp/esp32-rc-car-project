@@ -131,14 +131,14 @@ ChannelScanResult scanForBestChannel(void (*progressCallback)()) {
     return result;
 }
 
-void applyWifiChannel(uint8_t channel) {
-    esp_err_t result = esp_wifi_set_channel(channel, WIFI_SECOND_CHAN_NONE);
+bool applyWifiChannel(uint8_t channel) {
+    const esp_err_t result = esp_wifi_set_channel(channel, WIFI_SECOND_CHAN_NONE);
     if (result != ESP_OK) {
         debugLogger.logf("[SCAN] Failed to set WiFi channel %d: %d", channel, result);
-        return;
+        return false;
     }
     selectedChannel = channel;
-    debugLogger.logf("[SCAN] WiFi channel set to %d", channel);
+    return true;
 }
 
 uint8_t getSelectedChannel() {

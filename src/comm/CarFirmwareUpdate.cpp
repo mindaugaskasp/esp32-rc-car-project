@@ -2,6 +2,7 @@
 #include "config/CommandProtocolConfig.h"
 #include "config/FirmwareUpdateConfig.h"
 #include "config/LinkHealthConfig.h"
+#include "config/WatchdogConfig.h"
 #include "drivers/debug/DebugLogger.h"
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/esc/EscDriver.h"
@@ -17,8 +18,9 @@ static void feedWatchdogDuringUpload(uint8_t /*percentComplete*/) {
 
 void runCarFirmwareUpdateUntilRestart() {
     setEscNeutral();
-    setServoAngle(COMMAND_CENTER);
+    setSteeringCommand(COMMAND_CENTER);
     blinkStatusLed(StatusColor::Blue, STATUS_BLINK_PERIOD_MS);
+    setLoopWatchdogTimeout(FIRMWARE_UPDATE_WATCHDOG_SECONDS);
     startFirmwareUpdateAccessPoint(FIRMWARE_UPDATE_CAR_ACCESS_POINT, feedWatchdogDuringUpload);
 
     const unsigned long startedAtMs = millis();

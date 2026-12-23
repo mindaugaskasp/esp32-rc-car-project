@@ -1,15 +1,15 @@
 #include "Controls.h"
 
+// Removes essentially the same ADC jitter as a much larger burst; more samples only
+// add latency to the control path.
+static constexpr int STICK_ADC_BURST_READS = 16;
+
 int readInput(int pin) {
-    // Oversample to smooth ADC noise. 16 samples is ~50-100us/axis on the ESP32
-    // ADC and removes essentially the same jitter as a much larger burst; higher
-    // counts only add per-loop latency to the control path for no real gain.
     long sum = 0;
-    const int numSamples = 16;
-    for (int sampleIndex = 0; sampleIndex < numSamples; sampleIndex++) {
+    for (int sampleIndex = 0; sampleIndex < STICK_ADC_BURST_READS; sampleIndex++) {
         sum += analogRead(pin);
     }
-    return static_cast<int>(sum / numSamples);
+    return static_cast<int>(sum / STICK_ADC_BURST_READS);
 }
 
 int applyAxisInvert(int raw, bool invert, int maxRaw) {

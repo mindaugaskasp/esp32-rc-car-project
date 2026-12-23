@@ -41,8 +41,6 @@ private:
     static constexpr unsigned long CONFIRM_TIMEOUT_MS = 1000;
     // Give up a request the receiver never acked while the link is still alive.
     static constexpr unsigned long REQUEST_GIVE_UP_MS = 3000;
-    // No telemetry for this long counts as "link not alive" for the give-up rule.
-    static constexpr unsigned long LINK_ALIVE_WINDOW_MS = 500;
 
     void setDesired(LinkPhyMode mode, unsigned long now);
     void absorbTelemetry(unsigned long now);
@@ -53,7 +51,6 @@ private:
     bool _confirmed = true; // applied PHY is confirmed working by returning telemetry
     unsigned long _switchAt = 0; // when _applied last changed
     unsigned long _requestAt = 0; // when _desired last changed
-    unsigned long _lastTelemetryAt = 0;
     uint32_t _lastSeenTelemetryCount = 0;
 };
 

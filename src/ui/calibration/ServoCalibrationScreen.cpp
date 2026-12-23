@@ -72,7 +72,7 @@ VehicleData ServoCalibrationScreen::update(int rawY, NavigationGesture gesture) 
         if (gesture == NavigationGesture::Tap) advanceToNextStep();
     }
     showActiveStep();
-    return makeCommand(heldSteeringCommand(), COMMAND_CENTER, static_cast<uint32_t>(now));
+    return makeCommand(heldSteeringCommand(), COMMAND_CENTER);
 }
 
 bool ServoCalibrationScreen::isComplete() const { return _state == State::Complete; }

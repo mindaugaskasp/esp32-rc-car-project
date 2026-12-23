@@ -26,20 +26,20 @@ VehicleData ResponseTuningScreen::update(int rawX, int rawY, NavigationGesture g
 
     if (_state == State::Confirmed) {
         showConfirmed();
-        return buildCommand(driveCenter(), static_cast<uint32_t>(now));
+        return buildCommand(driveCenter());
     }
 
     if (gesture == NavigationGesture::Tap) _selected = nextTuningParameter(_selected);
     if (gesture == NavigationGesture::DoubleTap) {
         confirm();
-        return buildCommand(driveCenter(), static_cast<uint32_t>(now));
+        return buildCommand(driveCenter());
     }
 
     applyAdjust(adjustAxisRaw(rawX, rawY), now);
 
     int conditioned = conditionedCommand(driveAxisRaw(rawX, rawY));
     showAdjusting(conditioned);
-    return buildCommand(conditioned, static_cast<uint32_t>(now));
+    return buildCommand(conditioned);
 }
 
 bool ResponseTuningScreen::isComplete() const { return _state == State::Confirmed; }
@@ -75,11 +75,11 @@ int ResponseTuningScreen::conditionedCommand(int driveRaw) const {
 
 // The tuned axis carries the conditioned command; the other axis is held at its
 // rest point so only the actuator under test moves.
-VehicleData ResponseTuningScreen::buildCommand(int conditionedDrive, uint32_t now) const {
+VehicleData ResponseTuningScreen::buildCommand(int conditionedDrive) const {
     if (_axis == TuningAxis::Throttle) {
-        return makeCommand(COMMAND_CENTER, conditionedDrive, now);
+        return makeCommand(COMMAND_CENTER, conditionedDrive);
     }
-    return makeCommand(conditionedDrive, COMMAND_CENTER, now);
+    return makeCommand(conditionedDrive, COMMAND_CENTER);
 }
 
 void ResponseTuningScreen::applyAdjust(int adjustRaw, unsigned long now) {

@@ -82,7 +82,7 @@ VehicleData JoystickCalibrationScreen::update(int rawX, int rawY, NavigationGest
         case State::SweepY: updateSweepY(rawY, advance, now); break;
         case State::Complete: showResult(); break;
     }
-    return makeNeutralCommand(static_cast<uint32_t>(now));
+    return makeNeutralCommand();
 }
 
 bool JoystickCalibrationScreen::isComplete() const { return _state == State::Complete; }

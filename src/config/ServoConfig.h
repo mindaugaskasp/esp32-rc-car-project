@@ -49,7 +49,7 @@
 #define SERVO_TRAVEL_MIN_MICROS 20
 #define SERVO_TRAVEL_MAX_MICROS (SERVO_PULSE_MAX_MICROS - SERVO_NEUTRAL_MICROS)
 
-// Minimum µs change required before writing a new position to the servo. Measured
-// stick noise is ~±4 raw counts (~±0.3 µs), so this only rejects sub-step dither; a
-// wider band made slow steering advance in visible jumps.
+// Minimum µs change required before writing a new position to the servo. One step
+// of the PWM timer is 1.2 µs (ACTUATOR_PWM_TIMER_BITS), so this rejects only a
+// single step of dither.
 #define SERVO_DEADBAND_MICROS 2
