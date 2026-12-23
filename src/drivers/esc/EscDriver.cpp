@@ -12,6 +12,7 @@ static Servo esc;
 static int requestedEscMicros = ESC_NEUTRAL_MICROS;
 static int currentEscMicros = ESC_NEUTRAL_MICROS;
 static AutoReverseState autoReverse;
+static StartKickState startKick;
 static unsigned long lastUpdateAtMs = 0;
 
 static void writeEscMicros(int micros) {
@@ -30,6 +31,7 @@ void initEsc() {
 void setEscNeutral() {
     requestedEscMicros = ESC_NEUTRAL_MICROS;
     autoReverse = AutoReverseState{};
+    startKick = StartKickState{};
     writeEscMicros(ESC_NEUTRAL_MICROS);
 }
 
@@ -45,7 +47,9 @@ void updateEsc() {
     const unsigned long elapsedMs = now - lastUpdateAtMs;
     lastUpdateAtMs = now;
 
-    const int targetMicros = autoReverseMicros(autoReverse, requestedEscMicros, now);
+    const int sequencedMicros = autoReverseMicros(autoReverse, requestedEscMicros, now);
+    const bool isBrake = sequencedMicros < ESC_NEUTRAL_MICROS && autoReverse.nextReverseOnlyBrakes;
+    const int targetMicros = startKickMicros(startKick, sequencedMicros, isBrake, now);
     const int nextMicros = rampedEscMicros(currentEscMicros, targetMicros, elapsedMs);
     if (nextMicros != currentEscMicros) writeEscMicros(nextMicros);
 }

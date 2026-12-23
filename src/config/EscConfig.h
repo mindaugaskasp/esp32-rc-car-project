@@ -33,3 +33,13 @@
 // frames at least) if reverse does not engage.
 #define ESC_AUTO_REVERSE_BRAKE_MS 400
 #define ESC_AUTO_REVERSE_NEUTRAL_MS 100
+
+// A sensorless brushless motor cannot be started gently: below a certain push the ESC
+// never locks onto the rotor and the shaft only rocks. So whenever the pulse leaves
+// neutral to drive, the car first sends at least ESC_START_KICK_PER_MILLE of the
+// travel for ESC_START_KICK_MS, then settles to what the stick asks for — a running
+// motor holds a lower speed than it can start at. The kick ignores the drive mode's
+// cap for that moment. Raise either value if the shaft still rocks at low stick;
+// lower them if the car lurches when pulling away.
+#define ESC_START_KICK_PER_MILLE 150
+#define ESC_START_KICK_MS 150

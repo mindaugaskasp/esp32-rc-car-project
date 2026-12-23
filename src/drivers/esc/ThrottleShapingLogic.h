@@ -2,7 +2,8 @@
 #include "drivers/esc/EscLogic.h"
 
 // Shaping applied to the ESC pulse on the car, after the command has been mapped to
-// microseconds: the forward-to-reverse sequence the ESC demands, then a ramp. Pulses
+// microseconds: the forward-to-reverse sequence the ESC demands, a start kick, then a
+// ramp. Pulses
 // below ESC_NEUTRAL_MICROS are the ESC's brake/reverse side whatever THROTTLE_INVERT
 // says, because the mirror is applied before this point.
 
@@ -46,6 +47,44 @@ inline int autoReverseMicros(AutoReverseState& state, int requestedMicros, unsig
     state.nextReverseOnlyBrakes = false;
     state.phase = AutoReversePhase::Idle;
     return requestedMicros;
+}
+
+static constexpr int ESC_START_KICK_MICROS = (ESC_MAX_MICROS - ESC_NEUTRAL_MICROS) * ESC_START_KICK_PER_MILLE / 1000;
+
+struct StartKickState {
+    bool leavingNeutral = true;
+    bool kicking = false;
+    unsigned long kickStartedAtMs = 0;
+};
+
+// The target with the start kick applied; see ESC_START_KICK_PER_MILLE. A pulse the
+// ESC will take as a brake is not a start and gets no kick.
+inline int startKickMicros(StartKickState& state, int targetMicros, bool targetIsBrake, unsigned long nowMs) {
+    if (targetMicros == ESC_NEUTRAL_MICROS) {
+        state = StartKickState{};
+        return targetMicros;
+    }
+    if (targetIsBrake) {
+        state.leavingNeutral = false;
+        state.kicking = false;
+        return targetMicros;
+    }
+    if (state.leavingNeutral) {
+        state.leavingNeutral = false;
+        state.kicking = true;
+        state.kickStartedAtMs = nowMs;
+    }
+    if (!state.kicking) return targetMicros;
+    if (nowMs - state.kickStartedAtMs >= ESC_START_KICK_MS) {
+        state.kicking = false;
+        return targetMicros;
+    }
+
+    const bool forward = targetMicros > ESC_NEUTRAL_MICROS;
+    const int kickMicros = forward ? ESC_NEUTRAL_MICROS + ESC_START_KICK_MICROS
+                                   : ESC_NEUTRAL_MICROS - ESC_START_KICK_MICROS;
+    const bool targetIsStronger = forward ? targetMicros > kickMicros : targetMicros < kickMicros;
+    return targetIsStronger ? targetMicros : kickMicros;
 }
 
 // One step of the ramp: the pulse to write now, on the way from the pulse last
