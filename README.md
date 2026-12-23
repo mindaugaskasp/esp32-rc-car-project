@@ -10,6 +10,7 @@ RC car control over ESP-NOW, built from one source tree into two firmwares: a ha
 - **Calibration, no rebuild** — stick axes, servo trim, steering direction and left/right travel, throttle and steering feel. Saved in the remote's flash; the car stores nothing.
 - **Long Range mode** — switches ESP-NOW to the LR PHY, reverting on its own if the link goes quiet.
 - **Dashboard** — both battery voltages, link latency, packet loss and jitter.
+- **Wireless flashing** — Firmware Update in the menu puts either board on its own WiFi hotspot for `make ota-tx` / `make ota-rx`.
 
 ## Wiring
 
@@ -25,6 +26,8 @@ Analog inputs must stay on **ADC1 (GPIO 1–10)**: ADC2 is unusable while Wi-Fi 
 | Receiver | 6 | ESC throttle (PWM) |
 | Both | 1 | Battery sense, through a divider |
 | Both | 38 | WS2812 status LED — see [docs/status-led.md](docs/status-led.md) |
+
+![Status LED colours on the remote and the car](docs/status-led.svg)
 
 Power the servo from the ESC's BEC, never from the ESP32's 3V3 rail, and tie every ground together. Colour-coded diagram: [Receiver wiring](https://claude.ai/artifact/6mRFc57TS4XfA27RVtkBYA).
 
@@ -49,7 +52,8 @@ make help                              # every target
 make test                              # native unit tests, no hardware needed
 make build-tx                          # static-check, then compile
 make set-tx PORT=/dev/cu.usbmodem...   # save the board's port once
-make upload-tx                         # flash
+make upload-tx                         # flash over USB
+make ota-tx                            # flash over WiFi (menu → Firmware Update first)
 make monitor-tx                        # serial at 115200
 ```
 

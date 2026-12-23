@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 624" width="900" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Status LED colours on the remote and the car</title>
+<desc id="d">Solid white: booting. Red blink: no link. Green blink: link up. Magenta blink: firmware version mismatch. Blue blink: WiFi update mode. Off: no power or wrong pin.</desc>
+<defs><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect width="900" height="624" rx="14" fill="#14171c"/>
+<text x="32" y="42" fill="#f2f4f7" font-size="20" font-weight="600">Status LED</text>
+<text x="32" y="64" fill="#8b94a3" font-size="13">Onboard WS2812, GPIO38 on both boards. Same colours on each, so the pair shows which side is unhappy.</text>
+<g fill="#8b94a3" font-size="11" font-weight="600" letter-spacing="1.2"><text x="150" y="90">STATE</text><text x="330" y="90">ON THE REMOTE (TX)</text><text x="620" y="90">ON THE CAR (RX)</text></g>
+<line x1="32" x2="868" y1="96" y2="96" stroke="#2a2f38"/>
+<circle cx="76" cy="138" r="19" fill="#f4f6fa" opacity="0.75" filter="url(#glow)"/><circle cx="76" cy="138" r="15" fill="#f4f6fa"/><circle cx="71" cy="133" r="4" fill="#ffffff" opacity="0.55"/>
+<text x="150" y="135" fill="#f2f4f7" font-size="15" font-weight="600">Solid white</text>
+<text x="150" y="154" fill="#f4f6fa" font-size="13">Booting</text>
+<text x="330" y="135" fill="#c9ced6" font-size="13">Starting up. Normal for a few seconds;</text>
+<text x="330" y="153" fill="#c9ced6" font-size="13">stuck here means the screen or radio hung.</text>
+<text x="620" y="135" fill="#c9ced6" font-size="13">Starting up, then waiting to hear</text>
+<text x="620" y="153" fill="#c9ced6" font-size="13">the remote announce its channel.</text>
+<line x1="32" x2="868" y1="180" y2="180" stroke="#2a2f38"/>
+<circle cx="52" cy="222" r="19" fill="#ff4d4d" opacity="0.75" filter="url(#glow)"/><circle cx="52" cy="222" r="15" fill="#ff4d4d"/><circle cx="47" cy="217" r="4" fill="#ffffff" opacity="0.55"/>
+<circle cx="100" cy="222" r="15" fill="#ff4d4d" fill-opacity="0.13" stroke="#ff4d4d" stroke-opacity="0.45" stroke-width="2"/>
+<path d="M72 222 h8 m-3 -3 l3 3 l-3 3" stroke="#6b7482" stroke-width="1.5" fill="none"/>
+<text x="150" y="219" fill="#f2f4f7" font-size="15" font-weight="600">Red blink</text>
+<text x="150" y="238" fill="#ff4d4d" font-size="13">No link</text>
+<text x="330" y="219" fill="#c9ced6" font-size="13">Running, but no telemetry</text>
+<text x="330" y="237" fill="#c9ced6" font-size="13">from the car.</text>
+<text x="620" y="219" fill="#c9ced6" font-size="13">Running, but no commands from the</text>
+<text x="620" y="237" fill="#c9ced6" font-size="13">remote. Motor neutral, steering centred.</text>
+<line x1="32" x2="868" y1="264" y2="264" stroke="#2a2f38"/>
+<circle cx="52" cy="306" r="19" fill="#3ddc6c" opacity="0.75" filter="url(#glow)"/><circle cx="52" cy="306" r="15" fill="#3ddc6c"/><circle cx="47" cy="301" r="4" fill="#ffffff" opacity="0.55"/>
+<circle cx="100" cy="306" r="15" fill="#3ddc6c" fill-opacity="0.13" stroke="#3ddc6c" stroke-opacity="0.45" stroke-width="2"/>
+<path d="M72 306 h8 m-3 -3 l3 3 l-3 3" stroke="#6b7482" stroke-width="1.5" fill="none"/>
+<text x="150" y="303" fill="#f2f4f7" font-size="15" font-weight="600">Green blink</text>
+<text x="150" y="322" fill="#3ddc6c" font-size="13">Link up</text>
+<text x="330" y="303" fill="#c9ced6" font-size="13">Telemetry arriving from the car.</text>
+<text x="330" y="321" fill="#c9ced6" font-size="13">Ready to drive.</text>
+<text x="620" y="303" fill="#c9ced6" font-size="13">Commands arriving from the remote.</text>
+<text x="620" y="321" fill="#c9ced6" font-size="13">Ready to drive.</text>
+<line x1="32" x2="868" y1="348" y2="348" stroke="#2a2f38"/>
+<circle cx="52" cy="390" r="19" fill="#e85bff" opacity="0.75" filter="url(#glow)"/><circle cx="52" cy="390" r="15" fill="#e85bff"/><circle cx="47" cy="385" r="4" fill="#ffffff" opacity="0.55"/>
+<circle cx="100" cy="390" r="15" fill="#e85bff" fill-opacity="0.13" stroke="#e85bff" stroke-opacity="0.45" stroke-width="2"/>
+<path d="M72 390 h8 m-3 -3 l3 3 l-3 3" stroke="#6b7482" stroke-width="1.5" fill="none"/>
+<text x="150" y="387" fill="#f2f4f7" font-size="15" font-weight="600">Magenta blink</text>
+<text x="150" y="406" fill="#e85bff" font-size="13">Version mismatch</text>
+<text x="330" y="387" fill="#c9ced6" font-size="13">The car runs different firmware.</text>
+<text x="330" y="405" fill="#c9ced6" font-size="13">Flash both boards from the same source.</text>
+<text x="620" y="387" fill="#c9ced6" font-size="13">The remote runs different firmware.</text>
+<text x="620" y="405" fill="#c9ced6" font-size="13">Flash both boards from the same source.</text>
+<line x1="32" x2="868" y1="432" y2="432" stroke="#2a2f38"/>
+<circle cx="52" cy="474" r="19" fill="#4d8dff" opacity="0.75" filter="url(#glow)"/><circle cx="52" cy="474" r="15" fill="#4d8dff"/><circle cx="47" cy="469" r="4" fill="#ffffff" opacity="0.55"/>
+<circle cx="100" cy="474" r="15" fill="#4d8dff" fill-opacity="0.13" stroke="#4d8dff" stroke-opacity="0.45" stroke-width="2"/>
+<path d="M72 474 h8 m-3 -3 l3 3 l-3 3" stroke="#6b7482" stroke-width="1.5" fill="none"/>
+<text x="150" y="471" fill="#f2f4f7" font-size="15" font-weight="600">Blue blink</text>
+<text x="150" y="490" fill="#4d8dff" font-size="13">WiFi update</text>
+<text x="330" y="471" fill="#c9ced6" font-size="13">Hotspot RC-Remote-Update is open.</text>
+<text x="330" y="489" fill="#c9ced6" font-size="13">Run make ota-tx.</text>
+<text x="620" y="471" fill="#c9ced6" font-size="13">Hotspot RC-Car-Update is open.</text>
+<text x="620" y="489" fill="#c9ced6" font-size="13">Run make ota-rx. Motor neutral.</text>
+<line x1="32" x2="868" y1="516" y2="516" stroke="#2a2f38"/>
+<circle cx="76" cy="558" r="15" fill="#1b1f26" stroke="#4a5261" stroke-width="2" stroke-dasharray="3 4"/>
+<text x="150" y="555" fill="#f2f4f7" font-size="15" font-weight="600">Off</text>
+<text x="150" y="574" fill="#8b94a3" font-size="13">No light</text>
+<text x="330" y="555" fill="#c9ced6" font-size="13">No power, no firmware,</text>
+<text x="330" y="573" fill="#c9ced6" font-size="13">or wrong STATUS_LED_PIN.</text>
+<text x="620" y="555" fill="#c9ced6" font-size="13">No power, no firmware,</text>
+<text x="620" y="573" fill="#c9ced6" font-size="13">or wrong STATUS_LED_PIN.</text>
+</svg>

@@ -8,10 +8,14 @@
 // protocolVersion is the first byte of both structs so a receiver can check it
 // before trusting any other field.
 
+// A one-off instruction riding on an otherwise ordinary command.
+enum class CommandRequest : uint8_t { None = 0, EnterFirmwareUpdate = 1 };
+
 struct VehicleData {
     uint8_t protocolVersion; // LINK_PROTOCOL_VERSION
     uint8_t linkMode; // transmitter's DESIRED PHY (LinkPhyMode)
     uint8_t servoDirectionReversed; // 0 or 1
+    uint8_t request; // CommandRequest
     uint16_t sequenceNumber; // +1 per frame; the car counts the gaps as lost commands
     // Both axes carry a transmitter-conditioned command on the fixed wire scale
     // (config/CommandProtocolConfig.h): deadzone removed, expo/rate curve applied. The
@@ -41,6 +45,12 @@ inline VehicleData makeCommand(int steeringCommand, int throttleCommand, uint32_
 // build its safe-neutral frame here.
 inline VehicleData makeNeutralCommand(uint32_t txTimestampMs) {
     return makeCommand(COMMAND_CENTER, COMMAND_CENTER, txTimestampMs);
+}
+
+inline VehicleData makeFirmwareUpdateRequest(uint32_t txTimestampMs) {
+    VehicleData command = makeNeutralCommand(txTimestampMs);
+    command.request = static_cast<uint8_t>(CommandRequest::EnterFirmwareUpdate);
+    return command;
 }
 
 struct TelemetryData {

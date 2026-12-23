@@ -18,7 +18,7 @@ _RX_MON    := $(if $(_RX_PORT),--port $(_RX_PORT),)
 # Override on the command line, e.g. make build-tx FAIL_ON=low
 FAIL_ON ?= medium
 
-.PHONY: help test check check-format check-tx check-rx build-tx build-rx upload-tx upload-rx monitor-tx monitor-rx ports set-tx set-rx clean
+.PHONY: help test check check-format check-tx check-rx build-tx build-rx upload-tx upload-rx ota-tx ota-rx monitor-tx monitor-rx ports set-tx set-rx clean
 
 help:
 	@echo "Usage: make <target> [PORT=/dev/cu.usbserial-xxx]"
@@ -35,6 +35,8 @@ help:
 	@echo "  build-rx      Static-check, then compile receiver firmware"
 	@echo "  upload-tx     Upload transmitter firmware"
 	@echo "  upload-rx     Upload receiver firmware"
+	@echo "  ota-tx        Upload transmitter firmware over WiFi (remote in update mode)"
+	@echo "  ota-rx        Upload receiver firmware over WiFi (car in update mode)"
 	@echo "  monitor-tx    Open serial monitor (transmitter baud)"
 	@echo "  monitor-rx    Open serial monitor (receiver baud)"
 	@echo "  clean         Remove build artifacts"
@@ -82,6 +84,12 @@ upload-tx: check-format check-tx
 
 upload-rx: check-format check-rx
 	$(PIO) run -e receiver --target upload $(_RX_UPLOAD)
+
+ota-tx: check-format check-tx
+	$(PIO) run -e transmitter_ota --target upload
+
+ota-rx: check-format check-rx
+	$(PIO) run -e receiver_ota --target upload
 
 monitor-tx:
 	$(PIO) device monitor -e transmitter $(_TX_MON)

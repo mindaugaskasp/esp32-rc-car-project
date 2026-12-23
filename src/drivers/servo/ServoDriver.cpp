@@ -23,16 +23,3 @@ void setServoAngle(int command) {
     currentServoMicros = targetMicros;
     servo.writeMicroseconds(currentServoMicros);
 }
-
-void twitchServo() {
-    const int centerMicros = computeServoCenterMicros(activeCalibration.trimMicros);
-    const int offsetMicros = computeServoTwitchOffsetMicros(activeCalibration);
-    for (int sweep = 0; sweep < SERVO_TWITCH_COUNT; sweep++) {
-        servo.writeMicroseconds(clampServoPulseMicros(centerMicros + offsetMicros));
-        delay(SERVO_TWITCH_HOLD_MS);
-        servo.writeMicroseconds(clampServoPulseMicros(centerMicros - offsetMicros));
-        delay(SERVO_TWITCH_HOLD_MS);
-    }
-    servo.writeMicroseconds(centerMicros);
-    currentServoMicros = centerMicros;
-}

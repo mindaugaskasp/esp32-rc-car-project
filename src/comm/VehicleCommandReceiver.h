@@ -20,6 +20,9 @@ public:
     // transmitter: the two boards were not flashed from the same source.
     bool hasProtocolMismatch() const;
 
+    // True once the remote has asked the car to take a wireless firmware update.
+    bool firmwareUpdateRequested() const { return _firmwareUpdateRequested; }
+
     // ESP-NOW callback entry point. Public only because the C callback API can't
     // reach a private member — not part of the intended call surface.
     void handleReceive(const uint8_t* mac, const uint8_t* incomingData, int len);
@@ -27,7 +30,6 @@ public:
 private:
     void dispatch(const VehicleData& command);
     void consumePendingCommand();
-    void signalLinkEstablished();
     void applyControlOutputs(const VehicleData& command);
     void applyPacketLossFailsafe(unsigned long now);
     CarLinkStatus linkStatus(LinkPhyMode reportedLinkMode, unsigned long now) const;
@@ -38,12 +40,12 @@ private:
     ReceiverLinkRecovery _recovery;
 
     int _armingCount = 0; // failsafe arming counter (see comm/ArmingLogic.h)
-    bool _linkTwitchDone = false; // one-shot "link established" servo twitch
     // Which dropout the failsafe has already acted on, identified by the arrival
     // time it followed. Comparing against that fires it once per dropout without a
     // flag the callback would have to clear.
     unsigned long _failsafeAppliedAfter = 0;
     uint16_t _failsafeTripCount = 0;
+    bool _firmwareUpdateRequested = false;
 
     uint32_t _echoTimestampMs = 0;
     unsigned long _echoReceivedAtMs = 0;

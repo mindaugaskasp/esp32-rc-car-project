@@ -1,0 +1,38 @@
+#include "CarFirmwareUpdate.h"
+#include "config/CommandProtocolConfig.h"
+#include "config/FirmwareUpdateConfig.h"
+#include "config/LinkHealthConfig.h"
+#include "drivers/debug/DebugLogger.h"
+#include "drivers/debug/StatusLedDriver.h"
+#include "drivers/esc/EscDriver.h"
+#include "drivers/servo/ServoDriver.h"
+#include "drivers/update/FirmwareUpdateDriver.h"
+#include "drivers/watchdog/LoopWatchdog.h"
+#include <Arduino.h>
+
+// An upload blocks serviceFirmwareUpdate() for longer than the watchdog allows.
+static void feedWatchdogDuringUpload(uint8_t /*percentComplete*/) {
+    feedLoopWatchdog();
+}
+
+void runCarFirmwareUpdateUntilRestart() {
+    setEscNeutral();
+    setServoAngle(COMMAND_CENTER);
+    blinkStatusLed(StatusColor::Blue, STATUS_BLINK_PERIOD_MS);
+    startFirmwareUpdateAccessPoint(FIRMWARE_UPDATE_CAR_ACCESS_POINT, feedWatchdogDuringUpload);
+
+    const unsigned long startedAtMs = millis();
+    while (true) {
+        feedLoopWatchdog();
+        const FirmwareUpdateState state = serviceFirmwareUpdate();
+        updateStatusLed();
+        if (state == FirmwareUpdateState::WaitingForUpload
+                && millis() - startedAtMs > FIRMWARE_UPDATE_IDLE_TIMEOUT_MS) {
+            debugLogger.log("[UPDATE] No upload arrived; restarting into the current firmware");
+            ESP.restart();
+        }
+        // delay() is safe: the control link is shut down, both actuators are held at
+        // neutral, and this loop only ever ends in a restart.
+        delay(FIRMWARE_UPDATE_SERVICE_INTERVAL_MS);
+    }
+}

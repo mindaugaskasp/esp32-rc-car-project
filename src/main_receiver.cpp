@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "config/DebugConfig.h"
+#include "comm/CarFirmwareUpdate.h"
 #include "config/LinkHealthConfig.h"
 #include "config/WifiConfig.h"
 #include "drivers/debug/DebugLogger.h"
@@ -63,8 +64,6 @@ static void joinTransmitterChannel() {
     addPeer(TRANSMITTER_MAC);
     capturePeerSignalStrength(TRANSMITTER_MAC);
     vehicleCommandReceiver.begin();
-    // The "link established" servo twitch fires on the first real command in
-    // VehicleCommandReceiver, not here — channel sync alone isn't a confirmed link.
     debugLogger.log("Receiver ready and waiting for ESP-NOW packets");
 }
 
@@ -79,6 +78,7 @@ void loop() {
     feedLoopWatchdog();
     updateBatteryMonitor();
     vehicleCommandReceiver.update();
+    if (vehicleCommandReceiver.firmwareUpdateRequested()) runCarFirmwareUpdateUntilRestart();
 
     blinkStatusLedOnChange(linkStatusColor(), STATUS_BLINK_PERIOD_MS);
     updateStatusLed();

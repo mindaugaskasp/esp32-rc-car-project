@@ -1,6 +1,7 @@
 #include "VehicleCommandReceiver.h"
 #include "comm/ArmingLogic.h"
 #include "comm/ChannelScanner.h"
+#include "comm/FirmwareUpdateRequestLogic.h"
 #include "config/LinkHealthConfig.h"
 #include "config/WifiConfig.h"
 #include "drivers/debug/DebugLogger.h"
@@ -48,12 +49,6 @@ bool VehicleCommandReceiver::hasProtocolMismatch() const {
         && (millis() - status.lastRejectedAtMs) <= PROTOCOL_MISMATCH_HOLD_MS;
 }
 
-void VehicleCommandReceiver::signalLinkEstablished() {
-    if (_linkTwitchDone) return;
-    _linkTwitchDone = true;
-    twitchServo();
-}
-
 // Failsafe arming (see comm/ArmingLogic.h): the ESC is held at neutral until a
 // short run of near-neutral throttle commands has arrived, re-armed from zero after
 // every packet-loss timeout. A stray in-range packet can't spin the motor, and a
@@ -88,8 +83,8 @@ void VehicleCommandReceiver::dispatch(const VehicleData& command) {
     setServoCalibration(ServoCalibration{command.servoTrimMicros, command.servoLeftTravelMicros,
                                          command.servoRightTravelMicros,
                                          command.servoDirectionReversed != 0});
-    signalLinkEstablished();
     applyControlOutputs(command);
+    if (isFirmwareUpdateRequest(command)) _firmwareUpdateRequested = true;
     _echoTimestampMs = command.txTimestampMs;
     _echoReceivedAtMs = millis();
 

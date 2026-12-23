@@ -1,0 +1,61 @@
+#include "FirmwareUpdateScreen.h"
+#include "config/FirmwareUpdateConfig.h"
+#include "drivers/display/ScreenDriver.h"
+#include "ui/ScreenUtils.h"
+#include <stdio.h>
+
+FirmwareUpdateScreen firmwareUpdateScreen;
+
+static constexpr int FOOTER_RULE_Y = 52;
+static constexpr int FOOTER_BASELINE = 61;
+static constexpr int FIRST_LINE_BASELINE = 27;
+static constexpr int LINE_HEIGHT = 10;
+static constexpr int BODY_LINE_COUNT = 3;
+
+static bool drawPage(const char* const bodyLines[BODY_LINE_COUNT], const char* footer) {
+    ScreenDriver* driver = getScreenDriver();
+    if (!driver) return false;
+    driver->clear();
+    drawScreenHeader(*driver, "FIRMWARE UPDATE");
+    driver->font(ScreenFont::Small);
+    for (int line = 0; line < BODY_LINE_COUNT; line++) {
+        driver->text(0, FIRST_LINE_BASELINE + line * LINE_HEIGHT, bodyLines[line]);
+    }
+    driver->hline(0, FOOTER_RULE_Y, ScreenDriver::W);
+    driver->font(ScreenFont::Tiny);
+    driver->text(0, FOOTER_BASELINE, footer);
+    return true;
+}
+
+static void drawPageAndSendNow(const char* const bodyLines[BODY_LINE_COUNT], const char* footer) {
+    if (drawPage(bodyLines, footer)) getScreenDriver()->sendFrameNow();
+}
+
+void FirmwareUpdateScreen::showChoice() {
+    const char* const lines[BODY_LINE_COUNT] = {"Flash over WiFi.", "Update the car first,", "then the remote."};
+    if (drawPage(lines, "Rtap:car R2x:remote Rhold:exit")) getScreenDriver()->queueFrame();
+}
+
+void FirmwareUpdateScreen::showCarRequested() {
+    const char* const lines[BODY_LINE_COUNT] = {"Car asked. Join WiFi", FIRMWARE_UPDATE_CAR_ACCESS_POINT,
+                                                "then run: make ota-rx"};
+    if (drawPage(lines, "Rhold:back")) getScreenDriver()->queueFrame();
+}
+
+void FirmwareUpdateScreen::showRemoteWaiting() {
+    const char* const lines[BODY_LINE_COUNT] = {"Join WiFi", FIRMWARE_UPDATE_REMOTE_ACCESS_POINT,
+                                                "then run: make ota-tx"};
+    drawPageAndSendNow(lines, "Rhold:cancel and reboot");
+}
+
+void FirmwareUpdateScreen::showRemoteReceiving(uint8_t percentComplete) {
+    char progressLine[24];
+    snprintf(progressLine, sizeof(progressLine), "Receiving... %u%%", static_cast<unsigned>(percentComplete));
+    const char* const lines[BODY_LINE_COUNT] = {progressLine, "Do not power off.", ""};
+    drawPageAndSendNow(lines, "Restarts when done");
+}
+
+void FirmwareUpdateScreen::showRemoteFailed() {
+    const char* const lines[BODY_LINE_COUNT] = {"Upload failed.", "Run make ota-tx again", "or reboot."};
+    drawPageAndSendNow(lines, "Rhold:reboot");
+}
