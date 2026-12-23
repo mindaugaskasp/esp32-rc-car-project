@@ -2,10 +2,9 @@
 
 #include <Arduino.h>
 #include "comm/DataTypes.h"
-#include "config/WifiConfig.h"
 
-// Hands packets from the ESP-NOW receive callback to loop(). The callback runs in
-// ISR context, so post() only copies into a single pending slot inside a critical
+// Hands commands from the ESP-NOW receive callback to loop(). The callback runs in
+// the WiFi task, so post() only copies into a single pending slot inside a critical
 // section — no allocation, no Serial, no blocking — and every decision is made later
 // by the code that calls take().
 //
@@ -13,39 +12,39 @@
 // behind it would drive the car to a position the driver has already left.
 class CommandMailbox {
 public:
-    struct Packet {
-        uint8_t mac[MAC_ADDRESS_LENGTH];
-        uint8_t data[sizeof(VehicleData)];
-        int len;
+    struct Status {
+        unsigned long lastCommandAtMs;
+        bool everReceivedCommand;
+        uint16_t lostCommandCount; // sequence-number gaps, counted on arrival
+        uint32_t rejectedPacketCount; // wrong size or protocol version
+        unsigned long lastRejectedAtMs;
     };
 
     // Starts the silence clock, so link loss is measured from here rather than from
     // the first command that may never arrive.
     void begin(unsigned long now);
 
-    // ISR context.
-    void post(const uint8_t* mac, const uint8_t* incomingData, int len);
+    // WiFi-task context. Only a current-protocol command is accepted and counts as
+    // proof of a live link; anything else is counted as rejected and dropped, or a
+    // stream of undispatched packets would hold the ESC at its last speed forever.
+    void post(const uint8_t* incomingData, int len);
 
-    bool take(Packet& packet);
+    bool take(VehicleData& command);
 
     // True once, for a command that landed after watchdog-length silence. Covers the
     // race where the packet arrives before loop() has noticed the dropout, so
     // re-arming is never skipped.
     bool takeGapFlag();
 
-    unsigned long lastCommandAtMs() const;
-
-    // Distinguishes "never heard the transmitter" from "link up": lastCommandAtMs()
-    // is seeded in begin() and so cannot tell them apart on its own.
-    bool everReceivedCommand() const;
+    Status status() const;
 
 private:
-    void noteCommandArrivedLocked(unsigned long receivedAt);
+    void noteCommandArrivedLocked(const VehicleData& command, unsigned long receivedAt);
 
     mutable portMUX_TYPE _mux = portMUX_INITIALIZER_UNLOCKED;
-    Packet _pending = {};
-    volatile bool _pendingAvailable = false;
-    unsigned long _lastCommandAt = 0;
-    volatile bool _gapPending = false;
-    volatile bool _everReceived = false;
+    VehicleData _pending = {};
+    bool _pendingAvailable = false;
+    bool _gapPending = false;
+    uint16_t _lastSequenceNumber = 0;
+    Status _status = {};
 };

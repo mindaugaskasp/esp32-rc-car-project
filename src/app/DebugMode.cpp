@@ -25,12 +25,11 @@ bool DebugMode::update(int joystickX, int joystickY, NavigationGesture gesture) 
         togglePacketTrace();
     }
 
+    // The command goes out before anything is drawn, so a repaint never delays it.
+    const bool exits = gesture == NavigationGesture::LongPress;
+    if (!exits) joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
     draw(joystickX, joystickY);
-
-    if (gesture == NavigationGesture::LongPress) return true;
-
-    joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
-    return false;
+    return exits;
 }
 
 void DebugMode::draw(int joystickX, int joystickY) {
@@ -42,11 +41,9 @@ void DebugMode::draw(int joystickX, int joystickY) {
         case Page::Joystick:
             debugScreen.showJoystickData(joystickX, joystickY, pageTag);
             break;
-        case Page::Telemetry: {
-            TelemetryData latest = telemetryLink.getLatest();
-            debugScreen.showTelemetry(latest.batteryVoltage, pageTag);
+        case Page::Telemetry:
+            debugScreen.showTelemetry(telemetryLink.getLatest(), pageTag);
             break;
-        }
         case Page::PacketTrace:
             debugScreen.showPacketTrace(isPacketTraceEnabled(), pageTag);
             break;

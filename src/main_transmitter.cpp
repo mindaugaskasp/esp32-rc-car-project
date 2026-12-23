@@ -16,6 +16,7 @@
 #include "drivers/debug/SessionLog.h"
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/radio/EspNowDriver.h"
+#include "drivers/radio/RadioLinkMonitor.h"
 #include "app/persistence/SettingsStore.h"
 #include "ui/Screen.h"
 
@@ -25,17 +26,6 @@
 // Channel the link operates on once the startup handshake picks it — kept so the
 // loop can re-advertise it if the receiver ever falls out of sync.
 static uint8_t operationalChannel = 0;
-
-// Status LED: white booting, red blink once running but with no car linked yet,
-// green blink once telemetry is flowing. See docs/status-led.md.
-static constexpr uint16_t STATUS_BLINK_PERIOD_MS = 250;
-
-// Keep-alive cadence: if a mode sent nothing this recently (idle stick, or the
-// mode menu where the Y axis drives navigation instead of the car), the loop
-// emits a neutral command so the receiver keeps hearing a steady frame. That
-// lets the receiver treat true silence as a lost link (triggering channel
-// resync) rather than mistaking an idle pause for a disconnect.
-static constexpr unsigned long HEARTBEAT_INTERVAL_MS = 300;
 
 // Non-blocking loop cadence. The loop body runs at most once per interval and
 // returns immediately in between (no delay()), so the framework's WiFi/ESP-NOW
@@ -110,27 +100,41 @@ static bool pollTelemetryArrival() {
     return received;
 }
 
-// Telemetry silence marking the link down is one fact, shared with the dashboard's
-// LINK LOST screen so the light and the screen can never disagree — see
-// LINK_SILENCE_TIMEOUT_MS in config/LinkHealthConfig.h.
+// Status LED: white booting, red blink with no car linked, green blink once telemetry
+// is flowing, magenta blink when the car speaks another protocol version. Telemetry
+// silence marking the link down is one fact, shared with the dashboard's LINK LOST
+// screen — see LINK_SILENCE_TIMEOUT_MS. LED reference: docs/status-led.md.
 static void updateLinkStatusLed(unsigned long now, bool telemetryReceived) {
     static unsigned long lastTelemetryMs = 0;
     if (telemetryReceived) lastTelemetryMs = now;
     const bool linkAlive = lastTelemetryMs > 0 && now - lastTelemetryMs < LINK_SILENCE_TIMEOUT_MS;
 
-    // Re-arm only on a state flip, otherwise the blink phase resets every tick.
-    static bool lastLinkAlive = false;
-    if (linkAlive != lastLinkAlive) {
-        lastLinkAlive = linkAlive;
-        blinkStatusLed(linkAlive ? StatusColor::Green : StatusColor::Red, STATUS_BLINK_PERIOD_MS);
-    }
+    StatusColor color = linkAlive ? StatusColor::Green : StatusColor::Red;
+    if (telemetryLink.hasProtocolMismatch()) color = StatusColor::Magenta;
+    blinkStatusLedOnChange(color, STATUS_BLINK_PERIOD_MS);
     updateStatusLed();
 }
 
+// If the active mode sent nothing this tick (the mode menu, where the stick drives
+// navigation instead of the car), a neutral command keeps the car hearing a steady
+// stream, so it can treat real silence as a lost link.
 static void sendHeartbeatIfDue() {
-    if (millisSinceLastSend() >= HEARTBEAT_INTERVAL_MS) {
+    if (millisSinceLastSend() >= COMMAND_HEARTBEAT_INTERVAL_MS) {
         sendData(makeNeutralCommand(static_cast<uint32_t>(millis())), RECEIVER_MAC);
     }
+}
+
+static void updateLinkHealth(unsigned long now) {
+    const bool telemetryReceived = pollTelemetryArrival();
+    updateLinkStatusLed(now, telemetryReceived);
+
+    // Without this the receiver can never rejoin on its own: it listens on the
+    // discovery channel after a dropout. An acknowledged command proves the car is
+    // still on this channel even when its telemetry is not getting back, and leaving
+    // the channel then would cut off a car that is still being driven.
+    const bool carHeard = telemetryReceived
+        || millisSinceLastDeliveredFrame() < LINK_SILENCE_TIMEOUT_MS;
+    updateChannelReadvertise(now, operationalChannel, carHeard);
 }
 
 void loop() {
@@ -139,13 +143,7 @@ void loop() {
     if (now - lastTickMs < LOOP_INTERVAL_MS) return;
     lastTickMs = now;
 
-    const bool telemetryReceived = pollTelemetryArrival();
-    updateLinkStatusLed(now, telemetryReceived);
-
-    // Without this the receiver can never rejoin on its own: it listens on the
-    // discovery channel after a dropout, but the transmitter only advertised once
-    // at boot, so recovery used to require rebooting the transmitter.
-    updateChannelReadvertise(now, operationalChannel, telemetryReceived);
+    updateLinkHealth(now);
 
     updateBatteryMonitor();
     debugLogger.logRemoteBatteryVoltage(getBatteryVoltage());
@@ -161,4 +159,8 @@ void loop() {
     updateTransmitterMode(currentNavigationGesture());
 
     sendHeartbeatIfDue();
+
+    // Last, so the slow panel transfer never sits between a stick read and its command.
+    screen.sendQueuedFrameIfDue();
+    telemetryLink.logHealthIfDue();
 }

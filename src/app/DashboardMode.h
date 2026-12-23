@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include "drivers/controls/NavigationGestureLogic.h"
+#include "drivers/radio/RadioLinkMonitor.h"
 
 // Drives the primary driving screen: connection-established transition, the
 // no-connection safety warning, the rotating latency/loss/jitter indicator,
@@ -46,8 +47,7 @@ private:
     bool _linkLostShown = false;
 
     unsigned long _lossWindowStart = 0;
-    uint32_t _lossWindowSentBase = 0;
-    uint32_t _lossWindowReceivedBase = 0;
+    RadioDeliveryStats _lossWindowBase{};
     int _lossPercent = -1; // -1 = not yet available
     int _jitterMs = -1; // -1 = not yet available
     int _prevRtt = -1;

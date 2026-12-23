@@ -24,3 +24,7 @@
 //  +1  = one tier larger everywhere
 // Layout coordinates are unaffected (text width is measured post-scale).
 constexpr int SCREEN_FONT_SCALE_OFFSET = -1;
+
+// Shortest time between two frames sent to the panel. A full frame over I2C outlasts
+// a 20 ms control tick, so screens that redraw every tick are held to this rate.
+constexpr unsigned long SCREEN_MIN_FRAME_INTERVAL_MS = 100;

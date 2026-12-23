@@ -140,7 +140,7 @@ void JoystickCalibrationScreen::showResult() {
 
     driver->font(ScreenFont::Tiny);
     driver->text(0, 62, "Saved.  Rhold:back");
-    driver->flush();
+    driver->queueFrame();
 }
 
 // Saved, not printed for copying: commands leave the remote normalised onto the

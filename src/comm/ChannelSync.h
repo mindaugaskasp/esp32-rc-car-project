@@ -25,4 +25,4 @@ void broadcastChannelToReceiver(const ChannelScanResult& scanResult);
 // transmitter being rebooted: first alternating with the operational channel, then
 // camping on LINK_DISCOVERY_CHANNEL and advertising there for as long as the link
 // stays down. Non-blocking — the phases advance across loop ticks.
-void updateChannelReadvertise(unsigned long now, uint8_t operationalChannel, bool telemetryReceived);
+void updateChannelReadvertise(unsigned long now, uint8_t operationalChannel, bool carHeard);

@@ -1,44 +1,46 @@
 #include "CommandMailbox.h"
-
-// A command landing after this much silence counts as ending a dropout. Keep equal
-// to the receiver's packet-loss watchdog, which judges the same silence.
-static constexpr unsigned long COMMAND_GAP_TIMEOUT_MS = 500;
+#include "comm/LinkQualityLogic.h"
+#include "config/LinkHealthConfig.h"
 
 void CommandMailbox::begin(unsigned long now) {
-    _lastCommandAt = now;
-}
-
-void CommandMailbox::noteCommandArrivedLocked(unsigned long receivedAt) {
-    if (receivedAt - _lastCommandAt > COMMAND_GAP_TIMEOUT_MS) _gapPending = true;
-    _lastCommandAt = receivedAt;
-    _everReceived = true;
-}
-
-void CommandMailbox::post(const uint8_t* mac, const uint8_t* incomingData, int len) {
-    const unsigned long receivedAt = millis();
-    const size_t copyLength = len <= 0 ? 0
-        : (len < static_cast<int>(sizeof(_pending.data)) ? static_cast<size_t>(len)
-                                                         : sizeof(_pending.data));
-    // Only a well-formed command counts as proof of a live link. Wrong-size packets
-    // are still buffered so packet tracing can report them, but must not feed the
-    // watchdog, or a stream of undispatched packets would hold the ESC at its last
-    // speed forever.
-    const bool validCommandLength = len == static_cast<int>(sizeof(VehicleData));
-
     portENTER_CRITICAL(&_mux);
-    memcpy(_pending.mac, mac, sizeof(_pending.mac));
-    if (copyLength > 0) memcpy(_pending.data, incomingData, copyLength);
-    _pending.len = len;
-    _pendingAvailable = true;
-    if (validCommandLength) noteCommandArrivedLocked(receivedAt);
+    _status.lastCommandAtMs = now;
     portEXIT_CRITICAL(&_mux);
 }
 
-bool CommandMailbox::take(Packet& packet) {
+void CommandMailbox::noteCommandArrivedLocked(const VehicleData& command, unsigned long receivedAt) {
+    if (receivedAt - _status.lastCommandAtMs > COMMAND_LOSS_TIMEOUT_MS) _gapPending = true;
+    if (_status.everReceivedCommand) {
+        _status.lostCommandCount = static_cast<uint16_t>(
+            _status.lostCommandCount + countLostCommands(_lastSequenceNumber, command.sequenceNumber));
+    }
+    _lastSequenceNumber = command.sequenceNumber;
+    _status.lastCommandAtMs = receivedAt;
+    _status.everReceivedCommand = true;
+}
+
+void CommandMailbox::post(const uint8_t* incomingData, int len) {
+    const unsigned long receivedAt = millis();
+    const bool isCurrentProtocolCommand = len == static_cast<int>(sizeof(VehicleData))
+        && incomingData[0] == LINK_PROTOCOL_VERSION;
+
+    portENTER_CRITICAL(&_mux);
+    if (isCurrentProtocolCommand) {
+        memcpy(&_pending, incomingData, sizeof(_pending));
+        _pendingAvailable = true;
+        noteCommandArrivedLocked(_pending, receivedAt);
+    } else {
+        _status.rejectedPacketCount++;
+        _status.lastRejectedAtMs = receivedAt;
+    }
+    portEXIT_CRITICAL(&_mux);
+}
+
+bool CommandMailbox::take(VehicleData& command) {
     portENTER_CRITICAL(&_mux);
     const bool available = _pendingAvailable;
     if (available) {
-        memcpy(&packet, &_pending, sizeof(packet));
+        command = _pending;
         _pendingAvailable = false;
     }
     portEXIT_CRITICAL(&_mux);
@@ -53,16 +55,9 @@ bool CommandMailbox::takeGapFlag() {
     return gap;
 }
 
-unsigned long CommandMailbox::lastCommandAtMs() const {
+CommandMailbox::Status CommandMailbox::status() const {
     portENTER_CRITICAL(&_mux);
-    const unsigned long lastCommandAt = _lastCommandAt;
+    const Status snapshot = _status;
     portEXIT_CRITICAL(&_mux);
-    return lastCommandAt;
-}
-
-bool CommandMailbox::everReceivedCommand() const {
-    portENTER_CRITICAL(&_mux);
-    const bool everReceived = _everReceived;
-    portEXIT_CRITICAL(&_mux);
-    return everReceived;
+    return snapshot;
 }

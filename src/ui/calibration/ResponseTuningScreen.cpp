@@ -77,9 +77,9 @@ int ResponseTuningScreen::conditionedCommand(int driveRaw) const {
 // rest point so only the actuator under test moves.
 VehicleData ResponseTuningScreen::buildCommand(int conditionedDrive, uint32_t now) const {
     if (_axis == TuningAxis::Throttle) {
-        return VehicleData{COMMAND_CENTER, conditionedDrive, now, 0};
+        return makeCommand(COMMAND_CENTER, conditionedDrive, now);
     }
-    return VehicleData{conditionedDrive, COMMAND_CENTER, now, 0};
+    return makeCommand(conditionedDrive, COMMAND_CENTER, now);
 }
 
 void ResponseTuningScreen::applyAdjust(int adjustRaw, unsigned long now) {

@@ -60,6 +60,11 @@ void blinkStatusLed(StatusColor color, uint16_t periodMs) {
     writeColor(color);
 }
 
+void blinkStatusLedOnChange(StatusColor color, uint16_t periodMs) {
+    if (blinkPeriodMs == periodMs && blinkColor == color) return;
+    blinkStatusLed(color, periodMs);
+}
+
 void updateStatusLed() {
     if (blinkPeriodMs == 0) return;  // solid — nothing to advance
     unsigned long now = millis();

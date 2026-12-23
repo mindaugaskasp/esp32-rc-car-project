@@ -29,21 +29,31 @@ void test_index_round_trip_covers_every_mode() {
 }
 
 void test_index_outside_the_list_falls_back_to_slowest() {
-    TEST_ASSERT_TRUE(driveModeAtIndex(-1) == DriveMode::Slow);
-    TEST_ASSERT_TRUE(driveModeAtIndex(DRIVE_MODE_COUNT) == DriveMode::Slow);
+    TEST_ASSERT_TRUE(driveModeAtIndex(-1) == DriveMode::Turtle);
+    TEST_ASSERT_TRUE(driveModeAtIndex(DRIVE_MODE_COUNT) == DriveMode::Turtle);
 }
 
 void test_caps_come_from_config() {
+    TEST_ASSERT_EQUAL(DRIVE_MODE_TURTLE_RATE, throttleCapForDriveMode(DriveMode::Turtle));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_SUPER_SLOW_RATE, throttleCapForDriveMode(DriveMode::SuperSlow));
     TEST_ASSERT_EQUAL(DRIVE_MODE_SLOW_RATE, throttleCapForDriveMode(DriveMode::Slow));
     TEST_ASSERT_EQUAL(DRIVE_MODE_AVERAGE_RATE, throttleCapForDriveMode(DriveMode::Average));
     TEST_ASSERT_EQUAL(RESPONSE_FULL_SCALE, throttleCapForDriveMode(DriveMode::FullPower));
 }
 
 void test_caps_increase_with_the_menu_order() {
-    TEST_ASSERT_LESS_THAN(throttleCapForDriveMode(DriveMode::Average),
-                          throttleCapForDriveMode(DriveMode::Slow));
-    TEST_ASSERT_LESS_THAN(throttleCapForDriveMode(DriveMode::FullPower),
-                          throttleCapForDriveMode(DriveMode::Average));
+    for (int8_t index = 1; index < DRIVE_MODE_COUNT; index++) {
+        TEST_ASSERT_LESS_THAN(throttleCapForDriveMode(driveModeAtIndex(index)),
+                              throttleCapForDriveMode(driveModeAtIndex(index - 1)));
+    }
+}
+
+// A cap at or under the floor would leave the stick nothing to modulate.
+void test_every_limited_mode_keeps_range_above_the_floor() {
+    for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
+        const ThrottleLimit limit = throttleLimitForDriveMode(driveModeAtIndex(index), THROTTLE_RATE);
+        TEST_ASSERT_GREATER_THAN(limit.floorPerMille, limit.ratePerMille);
+    }
 }
 
 void test_displayed_percent_matches_the_cap() {
@@ -107,8 +117,8 @@ void test_center_stays_neutral_for_the_receivers_arming_check() {
 void test_first_command_past_the_deadzone_clears_the_arming_band() {
     const int justForward = COMMAND_CENTER + JOY_DEADZONE_Y + 1;
     const int justReverse = COMMAND_CENTER - JOY_DEADZONE_Y - 1;
-    TEST_ASSERT_FALSE(isNeutralThrottleCommand(throttleCommandFor(justForward, DriveMode::Slow)));
-    TEST_ASSERT_FALSE(isNeutralThrottleCommand(throttleCommandFor(justReverse, DriveMode::Slow)));
+    TEST_ASSERT_FALSE(isNeutralThrottleCommand(throttleCommandFor(justForward, DriveMode::Turtle)));
+    TEST_ASSERT_FALSE(isNeutralThrottleCommand(throttleCommandFor(justReverse, DriveMode::Turtle)));
 }
 
 void test_floor_lifts_the_first_command_above_the_unfloored_one() {
@@ -165,6 +175,7 @@ int main(int argc, char** argv) {
     RUN_TEST(test_index_outside_the_list_falls_back_to_slowest);
     RUN_TEST(test_caps_come_from_config);
     RUN_TEST(test_caps_increase_with_the_menu_order);
+    RUN_TEST(test_every_limited_mode_keeps_range_above_the_floor);
     RUN_TEST(test_displayed_percent_matches_the_cap);
     RUN_TEST(test_every_mode_is_named);
     RUN_TEST(test_full_power_is_the_tuned_rate_with_no_floor);

@@ -1,17 +1,17 @@
 #include "VehicleCommandReceiver.h"
-#include "comm/TelemetryEcho.h"
 #include "comm/ArmingLogic.h"
-#include "drivers/radio/EspNowDriver.h"
 #include "comm/ChannelScanner.h"
-#include "config/DebugConfig.h"
+#include "config/LinkHealthConfig.h"
 #include "config/WifiConfig.h"
-#include "drivers/servo/ServoDriver.h"
-#include "drivers/esc/EscDriver.h"
-#include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/debug/DebugLogger.h"
+#include "drivers/esc/EscDriver.h"
+#include "drivers/radio/EspNowDriver.h"
+#include "drivers/servo/ServoDriver.h"
 #include <esp_now.h>
 
 VehicleCommandReceiver vehicleCommandReceiver;
+
+static constexpr unsigned long LONGEST_REPORTABLE_HOLD_MS = UINT16_MAX;
 
 static void onVehicleDataReceiveTrampoline(const uint8_t* mac, const uint8_t* incomingData, int len) {
     vehicleCommandReceiver.handleReceive(mac, incomingData, len);
@@ -33,12 +33,19 @@ void VehicleCommandReceiver::handleReceive(const uint8_t* mac, const uint8_t* in
     // watchdog to hold the ESC at neutral.
     if (memcmp(mac, TRANSMITTER_MAC, MAC_ADDRESS_LENGTH) != 0) return;
 
-    _mailbox.post(mac, incomingData, len);
+    _mailbox.post(incomingData, len);
 }
 
 bool VehicleCommandReceiver::isLinkAlive() const {
-    return _mailbox.everReceivedCommand()
-        && (millis() - _mailbox.lastCommandAtMs()) <= PACKET_LOSS_TIMEOUT_MS;
+    const CommandMailbox::Status status = _mailbox.status();
+    return status.everReceivedCommand
+        && (millis() - status.lastCommandAtMs) <= COMMAND_LOSS_TIMEOUT_MS;
+}
+
+bool VehicleCommandReceiver::hasProtocolMismatch() const {
+    const CommandMailbox::Status status = _mailbox.status();
+    return status.rejectedPacketCount > 0
+        && (millis() - status.lastRejectedAtMs) <= PROTOCOL_MISMATCH_HOLD_MS;
 }
 
 void VehicleCommandReceiver::signalLinkEstablished() {
@@ -52,53 +59,55 @@ void VehicleCommandReceiver::signalLinkEstablished() {
 // every packet-loss timeout. A stray in-range packet can't spin the motor, and a
 // link that drops at full throttle can't slam back to it on reconnect — the stick
 // must return home first. Steering stays live throughout; only propulsion is gated.
-void VehicleCommandReceiver::applyControlOutputs(const VehicleData& data) {
-    setServoAngle(data.servoPosition);
+void VehicleCommandReceiver::applyControlOutputs(const VehicleData& command) {
+    setServoAngle(command.servoPosition);
 
-    _armingCount = nextArmingCount(_armingCount, data.escSpeed);
+    _armingCount = nextArmingCount(_armingCount, command.escSpeed);
     if (isArmed(_armingCount)) {
-        updateEscSpeed(data.escSpeed);
+        updateEscSpeed(command.escSpeed);
     } else {
         setEscNeutral();
     }
 }
 
+CarLinkStatus VehicleCommandReceiver::linkStatus(LinkPhyMode reportedLinkMode,
+                                                 unsigned long now) const {
+    unsigned long heldMs = now - _echoReceivedAtMs;
+    if (heldMs > LONGEST_REPORTABLE_HOLD_MS) heldMs = LONGEST_REPORTABLE_HOLD_MS;
+    return CarLinkStatus{reportedLinkMode, isArmed(_armingCount), _failsafeTripCount,
+                         _mailbox.status().lostCommandCount, _echoTimestampMs,
+                         static_cast<uint16_t>(heldMs)};
+}
 
-void VehicleCommandReceiver::dispatch(const uint8_t* mac, const VehicleData& data) {
-    setServoCalibration(ServoCalibration{data.servoTrimMicros, data.servoLeftTravelMicros,
-                                         data.servoRightTravelMicros,
-                                         data.servoDirectionReversed != 0});
+void VehicleCommandReceiver::sendTelemetry(LinkPhyMode reportedLinkMode, unsigned long now) {
+    sendCarTelemetry(linkStatus(reportedLinkMode, now));
+    _lastTelemetryAtMs = now;
+}
+
+void VehicleCommandReceiver::dispatch(const VehicleData& command) {
+    setServoCalibration(ServoCalibration{command.servoTrimMicros, command.servoLeftTravelMicros,
+                                         command.servoRightTravelMicros,
+                                         command.servoDirectionReversed != 0});
     signalLinkEstablished();
-    applyControlOutputs(data);
+    applyControlOutputs(command);
+    _echoTimestampMs = command.txTimestampMs;
+    _echoReceivedAtMs = millis();
 
-    // Link-mode handshake: the command carries the transmitter's desired PHY. Adopt
-    // it if it differs, but ack the new mode in this telemetry frame and send that
-    // frame FIRST, while both boards are still on the shared PHY — only then switch.
-    // That guarantees the transmitter hears "I'm on the new PHY" before either board
-    // leaves the current one. See comm/LinkModeLogic.h.
-    const LinkPhyMode transmitterDesired = linkModeFromWire(data.linkMode);
-    const bool adoptLinkMode = rxShouldAdopt(transmitterDesired, _recovery.appliedMode());
-    const LinkPhyMode nextLinkMode = adoptLinkMode ? transmitterDesired : _recovery.appliedMode();
+    // Link-mode handshake: the command carries the transmitter's desired PHY. To adopt
+    // it, report the new mode FIRST, while both boards are still on the shared PHY, and
+    // only then switch — so the transmitter hears "I'm on the new PHY" before either
+    // board leaves the current one. See comm/LinkModeLogic.h.
+    const LinkPhyMode transmitterDesired = linkModeFromWire(command.linkMode);
+    if (!rxShouldAdopt(transmitterDesired, _recovery.appliedMode())) return;
 
-    sendTelemetryEcho(mac, data, nextLinkMode);
-
-    if (adoptLinkMode) {
-        applyLinkPhyMode(nextLinkMode == LinkPhyMode::LongRange);
-        _recovery.setAppliedMode(nextLinkMode);
-        debugLogger.logf("[LINKMODE] Adopted %s from transmitter",
-                         nextLinkMode == LinkPhyMode::LongRange ? "Long Range" : "Standard");
-    }
+    sendTelemetry(transmitterDesired, _echoReceivedAtMs);
+    applyLinkPhyMode(transmitterDesired == LinkPhyMode::LongRange);
+    _recovery.setAppliedMode(transmitterDesired);
+    debugLogger.logf("[LINKMODE] Adopted %s from transmitter",
+                     transmitterDesired == LinkPhyMode::LongRange ? "Long Range" : "Standard");
 }
 
-static void tracePacket(const CommandMailbox::Packet& packet) {
-    char peerMac[MAC_STRING_BUFFER_SIZE];
-    formatMac(peerMac, packet.mac);
-    debugLogger.logf("Packet received from: %s, len=%d", peerMac, packet.len);
-    debugLogger.logf("Packet type: %s",
-                     packet.len == sizeof(VehicleData) ? "VehicleData" : "Unknown");
-}
-
-void VehicleCommandReceiver::consumePendingPacket() {
+void VehicleCommandReceiver::consumePendingCommand() {
     // Reset before dispatch so the packet that ended the silence is the first frame
     // of the fresh arming sequence, not a continuation of the old one.
     if (_mailbox.takeGapFlag()) {
@@ -106,34 +115,45 @@ void VehicleCommandReceiver::consumePendingPacket() {
         debugLogger.log("Command gap exceeded watchdog timeout; re-arming required");
     }
 
-    CommandMailbox::Packet packet;
-    if (!_mailbox.take(packet)) return;
-    if (DEBUG_PACKET_TRACE) tracePacket(packet);
-
-    if (packet.len != static_cast<int>(sizeof(VehicleData))) return;
-    VehicleData data;
-    memcpy(&data, packet.data, sizeof(data));
-    dispatch(packet.mac, data);
+    VehicleData command;
+    if (_mailbox.take(command)) dispatch(command);
 }
 
 void VehicleCommandReceiver::applyPacketLossFailsafe(unsigned long now) {
-    const unsigned long lastCommandAt = _mailbox.lastCommandAtMs();
-    if (now - lastCommandAt <= PACKET_LOSS_TIMEOUT_MS) return;
-    if (_failsafeAppliedAfter == lastCommandAt) return; // this dropout is already handled
-    _failsafeAppliedAfter = lastCommandAt;
+    const CommandMailbox::Status status = _mailbox.status();
+    if (now - status.lastCommandAtMs <= COMMAND_LOSS_TIMEOUT_MS) return;
+    if (_failsafeAppliedAfter == status.lastCommandAtMs) return; // this dropout is already handled
+    _failsafeAppliedAfter = status.lastCommandAtMs;
 
     _armingCount = 0; // require re-arming before propulsion resumes
     setEscNeutral();
     // Center the steering too: coasting with the wheels at the last commanded lock
     // would swerve the car for as long as the link stays down.
     setServoAngle(COMMAND_CENTER);
+    if (!status.everReceivedCommand) return; // nothing was lost: no transmitter yet
+    _failsafeTripCount++;
     debugLogger.log("No ESP-NOW packet received recently; ESC neutral, steering centered");
 }
 
+void VehicleCommandReceiver::logProtocolMismatch() {
+    const uint32_t rejectedPacketCount = _mailbox.status().rejectedPacketCount;
+    if (rejectedPacketCount == _loggedRejectedPacketCount) return;
+    if (!DebugLogger::isDue(_mismatchLoggedAtMs, PROTOCOL_MISMATCH_HOLD_MS)) return;
+    _loggedRejectedPacketCount = rejectedPacketCount;
+    debugLogger.logf("[PROTO] Ignored %lu transmitter packets of the wrong size or version "
+                     "(this board speaks v%d) - flash both boards from the same source",
+                     static_cast<unsigned long>(rejectedPacketCount), LINK_PROTOCOL_VERSION);
+}
+
 void VehicleCommandReceiver::update() {
-    consumePendingPacket();
+    consumePendingCommand();
 
     const unsigned long now = millis();
+    if (_lastUpdateAtMs != 0 && now - _lastUpdateAtMs > _longestLoopMs) {
+        _longestLoopMs = now - _lastUpdateAtMs;
+    }
+    _lastUpdateAtMs = now;
+
     // A new channel means the stream we were judging is gone, so let the resynced
     // link be judged fresh rather than against silence on the old channel.
     if (_recovery.adoptPendingChannel(now)) {
@@ -142,5 +162,11 @@ void VehicleCommandReceiver::update() {
     }
 
     applyPacketLossFailsafe(now);
-    _recovery.update(now, now - _mailbox.lastCommandAtMs());
+    _recovery.update(now, now - _mailbox.status().lastCommandAtMs);
+
+    if (isLinkAlive() && now - _lastTelemetryAtMs >= TELEMETRY_INTERVAL_MS) {
+        sendTelemetry(_recovery.appliedMode(), now);
+    }
+    logProtocolMismatch();
+    logCarHealthIfDue(linkStatus(_recovery.appliedMode(), now), _longestLoopMs);
 }

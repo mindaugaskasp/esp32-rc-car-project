@@ -55,3 +55,13 @@ inline int8_t applyMenuCursorStep(int8_t cursor, MenuCursorStep step, int8_t ite
     }
     return cursor;
 }
+
+// First row to draw when a list is longer than the screen. Keeps the cursor on the
+// middle row where it can be, so the rows either side of it stay in view.
+inline int8_t firstVisibleMenuRow(int8_t cursor, int8_t itemCount, int8_t visibleRowCount) {
+    const int8_t lastPossibleFirstRow = static_cast<int8_t>(itemCount - visibleRowCount);
+    if (lastPossibleFirstRow <= 0) return 0;
+    const int8_t centred = static_cast<int8_t>(cursor - visibleRowCount / 2);
+    if (centred < 0) return 0;
+    return centred > lastPossibleFirstRow ? lastPossibleFirstRow : centred;
+}

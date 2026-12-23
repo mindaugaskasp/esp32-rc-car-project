@@ -15,7 +15,9 @@ public:
     void setI2CAddress(uint8_t sevenBitAddress);
     void init() override;
     void clear() override;
-    void flush() override;
+    void queueFrame() override;
+    void sendQueuedFrameIfDue() override;
+    void sendFrameNow() override;
     void font(ScreenFont fontChoice) override;
     void text(int x, int y, const char* content) override;
     void scrollText(int y, const char* content) override;
@@ -27,4 +29,6 @@ public:
 
 private:
     U8G2& display;
+    bool frameQueued = false;
+    unsigned long lastFrameSentAtMs = 0;
 };

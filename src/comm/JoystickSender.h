@@ -16,14 +16,11 @@ class JoystickSender {
 public:
     void send(int joystickX, int joystickY, const uint8_t* mac);
 
-    uint32_t getSentCount() const { return _sentCount; }
-
 private:
     static VehicleData buildCommand(int joystickX, int joystickY, const RuntimeSettings& settings,
                                     unsigned long now);
 
     JoystickSendState _sendState{};
-    uint32_t _sentCount = 0;
 };
 
 extern JoystickSender joystickSender;

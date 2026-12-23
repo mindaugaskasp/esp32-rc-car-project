@@ -10,6 +10,10 @@
 // Cap for each limited mode, as a share of the tuned THROTTLE_RATE (JoystickConfig.h)
 // rather than of the raw travel, so a car whose full power is already trimmed keeps
 // that trim. Full Power is the tuned rate itself and needs no constant.
+// The slowest caps must stay clear of DRIVE_MODE_THROTTLE_FLOOR below: a cap at or
+// under the floor leaves the stick no range to modulate over.
+#define DRIVE_MODE_TURTLE_RATE 100
+#define DRIVE_MODE_SUPER_SLOW_RATE 150
 #define DRIVE_MODE_SLOW_RATE 200
 #define DRIVE_MODE_AVERAGE_RATE 700
 

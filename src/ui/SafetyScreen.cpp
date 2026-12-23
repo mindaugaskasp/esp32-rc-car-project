@@ -21,5 +21,5 @@ void SafetyScreen::show() {
     driver->font(ScreenFont::Tiny);
     driver->text(0, 63, "Rhold:exit  sticks ignored");
 
-    driver->flush();
+    driver->queueFrame();
 }

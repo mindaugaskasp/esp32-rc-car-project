@@ -10,8 +10,9 @@
 // to come home first. Standard RC failsafe behavior.
 
 // Number of consecutive near-neutral throttle commands required to arm.
-// Keep small — the transmitter's idle heartbeat sends neutral frames every 300ms,
-// so arming costs well under a second once the stick is centered.
+// Keep small — at idle the car hears one neutral frame per
+// COMMAND_HEARTBEAT_INTERVAL_MS (config/LinkHealthConfig.h), so arming must fit well
+// inside a second once the stick is centred.
 static constexpr int ARM_COMMAND_THRESHOLD = 2;
 
 // How far (in normalised command units) a throttle command may sit from
