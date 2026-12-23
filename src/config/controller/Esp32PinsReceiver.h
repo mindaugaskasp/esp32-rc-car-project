@@ -21,6 +21,13 @@ constexpr int HALL_SENSOR_PIN = 4;
 constexpr int BATTERY_SENSE_PIN = 1;
 
 // Onboard WS2812 status LED (diagnostic indicator, see StatusLedDriver and
-// docs/status-led.md). GPIO48 is the ESP32-S3-DevKitC-1 default; if the LED never
-// lights, this board wires the WS2812 elsewhere — try 38 or 21.
-constexpr int STATUS_LED_PIN = 48;
+// docs/status-led.md). GPIO38, same as the transmitter, rather than the stock 48.
+// If a future receiver board never lights, its WS2812 is elsewhere: try 48 or 21.
+constexpr int STATUS_LED_PIN = 38;
+
+// WS2812 colour byte order. neopixelWrite() assumes the part's native GRB; a panel
+// wired RGB needs red and green passed swapped to compensate. This is a per-board
+// hardware fact, not a shared one — get it wrong and the red/green link indicator
+// reads as its own opposite, which looks like a link bug rather than a wiring one.
+// This board's part is native GRB, unlike the transmitter's — measured, not assumed.
+constexpr bool STATUS_LED_USES_RGB_ORDER = false;

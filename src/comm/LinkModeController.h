@@ -47,6 +47,8 @@ private:
     static constexpr unsigned long LINK_ALIVE_WINDOW_MS = 500;
 
     void setDesired(LinkPhyMode mode, unsigned long now);
+    void absorbTelemetry(unsigned long now);
+    bool revertIfSilent(unsigned long now, unsigned long silentMs);
 
     LinkPhyMode _desired = LinkPhyMode::Standard;
     LinkPhyMode _applied = LinkPhyMode::Standard;

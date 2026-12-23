@@ -13,6 +13,10 @@ void applyLinkPhyMode(bool longRange);
 // Kept as a driver-level cache so the send path carries the transmitter's desired
 // PHY without the driver depending on the comm-layer negotiation state.
 void setOutgoingLinkMode(uint8_t mode);
+
+// The servo calibration stamped onto every outgoing VehicleData, cached for the same reason.
+void setOutgoingServoCalibration(int16_t trimMicros, int16_t leftTravelMicros,
+                                 int16_t rightTravelMicros, bool isDirectionReversed);
 // Milliseconds since the last sendData() call. Used by the transmitter loop to
 // decide when to emit a keep-alive heartbeat so the receiver can distinguish an
 // idle stick from a lost link.

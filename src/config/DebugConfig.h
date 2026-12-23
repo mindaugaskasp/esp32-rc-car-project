@@ -12,6 +12,32 @@
 #define DEBUG_ESC_TO_SERIAL true
 #define DEBUG_HALL_TO_SERIAL false
 
+// Periodic readout of the remote's OWN pack voltage on the transmitter console —
+// the same value the dashboard shows. Its purpose is trimming
+// BATTERY_CALIBRATION_PER_MILLE (BatteryConfig.h) against a multimeter without
+// watching the screen, and spotting a sag under radio load. Transmitter-only: the
+// receiver already echoes its pack voltage in every telemetry frame.
+// Logs the navigation button on the transmitter: both the raw press/release edges
+// and the gesture the recogniser made of them. A bench aid for correlating what the
+// button did with what the car did — the edges give the exact moment of contact,
+// which a gesture alone cannot, since a tap is only reported after its double-tap
+// window closes. Transmitter-only; the car has no button.
+// Logs the raw stick readings on EVERY loop tick, bypassing the send gate that
+// normally suppresses an idle stick. A bench instrument for catching transients a
+// sent-only log cannot see — an intermittent wire shows as an excursion here while
+// the gate stays quiet. Costs an extra ADC burst per tick and a busy UART, so it is
+// for diagnosis, not for flying.
+#define DEBUG_RAW_STICKS_EVERY_TICK true
+
+#define DEBUG_NAVIGATION_TO_SERIAL true
+
+#define DEBUG_BATTERY_TO_SERIAL true
+
+// Time between [BATT] lines. Deliberately well above BATTERY_SAMPLE_INTERVAL_MS
+// (500ms) so the log stays readable while the smoothed value still moves between
+// lines; drop it while actively trimming the divider.
+#define DEBUG_BATTERY_LOG_INTERVAL_MS 5000
+
 // Per-packet trace on the ESP-NOW hot path (receiver command receipt + telemetry
 // echo, transmitter telemetry receipt). MUST stay false during normal operation:
 // these run on every packet, and at the full command rate the 115200 UART can't

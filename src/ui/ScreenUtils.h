@@ -11,6 +11,8 @@
 // clear/flush pair and set the body font afterwards.
 void drawScreenHeader(ScreenDriver& driver, const char* title);
 
+// barValue fills the bar on the ADC scale (0..ADC_MAX_RAW); negative draws no bar.
+// An instruction containing '\n' is drawn as two lines.
 void drawCalibrationStep(ScreenDriver& driver, const char* title, uint8_t step,
                    uint8_t totalSteps, const char* instruction, int barValue);
 

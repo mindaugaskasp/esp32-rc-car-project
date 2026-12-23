@@ -3,8 +3,6 @@
 #include "comm/LinkModeController.h"
 #include "comm/DataTypes.h"
 #include "config/WifiConfig.h"
-#include "config/controller/Esp32Pins.h"
-#include "drivers/controls/Controls.h"
 #include "drivers/radio/EspNowDriver.h"
 #include <Arduino.h>
 
@@ -13,10 +11,6 @@ LinkMode linkMode;
 void LinkMode::begin() {
     _lastSendTime = 0;
     _wantsExit = false;
-    // Require SW release before either button registers — the steering press that
-    // selected this mode from the menu is likely still held on the first frame.
-    _throttleSwWas = readButton(THROTTLE_SW_PIN);
-    _steeringSwWas = readButton(STEERING_SW_PIN);
     redrawIfChanged(/*force=*/true);
 }
 
@@ -30,7 +24,7 @@ void LinkMode::redrawIfChanged(bool force) {
     }
 }
 
-void LinkMode::update() {
+void LinkMode::update(NavigationGesture gesture) {
     unsigned long now = millis();
 
     // Send neutral continuously (not just on the loop heartbeat) so the handshake
@@ -42,17 +36,8 @@ void LinkMode::update() {
         _lastSendTime = now;
     }
 
-    bool steeringSw = readButton(STEERING_SW_PIN);
-    if (steeringSw && !_steeringSwWas) {
-        linkModeController.requestToggle();
-    }
-    _steeringSwWas = steeringSw;
-
-    bool throttleSw = readButton(THROTTLE_SW_PIN);
-    if (throttleSw && !_throttleSwWas) {
-        _wantsExit = true;
-    }
-    _throttleSwWas = throttleSw;
+    if (gesture == NavigationGesture::Tap) linkModeController.requestToggle();
+    if (gesture == NavigationGesture::LongPress) _wantsExit = true;
 
     redrawIfChanged(/*force=*/false);
 }

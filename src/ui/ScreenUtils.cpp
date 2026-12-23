@@ -1,4 +1,5 @@
 #include "ScreenUtils.h"
+#include "config/JoystickConfig.h"
 #include "drivers/debug/Esp32SysInfo.h"
 #include <Arduino.h>
 #include <stdio.h>
@@ -15,44 +16,68 @@ void drawScreenHeader(ScreenDriver& driver, const char* title) {
     driver.hline(0, SCREEN_HEADER_RULE_Y, ScreenDriver::W);
 }
 
+static constexpr int CALIBRATION_TITLE_BASELINE = 7;
+static constexpr int CALIBRATION_STEP_BASELINE = 20;
+static constexpr int CALIBRATION_INSTRUCTION_BASELINE = 32;
+static constexpr int CALIBRATION_SECOND_LINE_BASELINE = 41;
+static constexpr int CALIBRATION_RAW_VALUE_BASELINE = 44;
+static constexpr int CALIBRATION_BAR_Y = 55;
+static constexpr int CALIBRATION_BAR_HEIGHT = 8;
+static constexpr int CALIBRATION_BAR_BORDER = 1;
+static constexpr int CALIBRATION_LINE_CAPACITY = 32;
+
+static void drawCalibrationBar(ScreenDriver& driver, int barValue) {
+    if (barValue < 0) return;
+    const long boundedValue = barValue > ADC_MAX_RAW ? ADC_MAX_RAW : barValue;
+    const int innerWidth = ScreenDriver::W - 2 * CALIBRATION_BAR_BORDER;
+    const int fillWidth = static_cast<int>(boundedValue * innerWidth / ADC_MAX_RAW);
+    driver.frame(0, CALIBRATION_BAR_Y, ScreenDriver::W, CALIBRATION_BAR_HEIGHT);
+    if (fillWidth <= 0) return;
+    driver.box(CALIBRATION_BAR_BORDER, CALIBRATION_BAR_Y + CALIBRATION_BAR_BORDER, fillWidth,
+               CALIBRATION_BAR_HEIGHT - 2 * CALIBRATION_BAR_BORDER);
+}
+
+static void drawTwoLineInstruction(ScreenDriver& driver, const char* instruction,
+                                   const char* lineBreak) {
+    char firstLine[CALIBRATION_LINE_CAPACITY];
+    size_t firstLineLength = static_cast<size_t>(lineBreak - instruction);
+    if (firstLineLength >= sizeof(firstLine)) firstLineLength = sizeof(firstLine) - 1;
+    memcpy(firstLine, instruction, firstLineLength);
+    firstLine[firstLineLength] = '\0';
+    driver.scrollText(CALIBRATION_INSTRUCTION_BASELINE, firstLine);
+    driver.scrollText(CALIBRATION_SECOND_LINE_BASELINE, lineBreak + 1);
+}
+
+// A one-line instruction leaves room to print the bar's value under it.
+static void drawInstructionWithRawValue(ScreenDriver& driver, const char* instruction,
+                                        int barValue) {
+    driver.scrollText(CALIBRATION_INSTRUCTION_BASELINE, instruction);
+    if (barValue < 0) return;
+    char rawBuffer[16];
+    snprintf(rawBuffer, sizeof(rawBuffer), "Raw: %d", barValue);
+    driver.scrollText(CALIBRATION_RAW_VALUE_BASELINE, rawBuffer);
+}
+
 void drawCalibrationStep(ScreenDriver& driver, const char* title, uint8_t step,
                    uint8_t totalSteps, const char* instruction, int barValue) {
     driver.clear();
 
     driver.font(ScreenFont::Small);
-    driver.text(0, 7, title);
+    driver.text(0, CALIBRATION_TITLE_BASELINE, title);
 
     char stepBuffer[14];
     snprintf(stepBuffer, sizeof(stepBuffer), "Step %d of %d", step, totalSteps);
     driver.font(ScreenFont::Medium);
-    driver.text(0, 20, stepBuffer);
+    driver.text(0, CALIBRATION_STEP_BASELINE, stepBuffer);
 
     driver.font(ScreenFont::Small);
-    const char* nl = strchr(instruction, '\n');
-    if (nl) {
-        char line1[32];
-        int len = static_cast<int>(nl - instruction);
-        if (len > 31) len = 31;
-        memcpy(line1, instruction, len);
-        line1[len] = '\0';
-        driver.scrollText(32, line1);
-        driver.scrollText(41, nl + 1);
-        if (barValue >= 0) {
-            int barWidth = static_cast<int>(static_cast<long>(constrain(barValue, 0, 4095)) * 126 / 4095);
-            driver.frame(0, 55, 128, 8);
-            if (barWidth > 0) driver.box(1, 56, barWidth, 6);
-        }
+    const char* lineBreak = strchr(instruction, '\n');
+    if (lineBreak) {
+        drawTwoLineInstruction(driver, instruction, lineBreak);
     } else {
-        driver.scrollText(32, instruction);
-        if (barValue >= 0) {
-            char rawBuffer[16];
-            snprintf(rawBuffer, sizeof(rawBuffer), "Raw: %d", barValue);
-            driver.scrollText(44, rawBuffer);
-            int barWidth = static_cast<int>(static_cast<long>(constrain(barValue, 0, 4095)) * 126 / 4095);
-            driver.frame(0, 55, 128, 8);
-            if (barWidth > 0) driver.box(1, 56, barWidth, 6);
-        }
+        drawInstructionWithRawValue(driver, instruction, barValue);
     }
+    drawCalibrationBar(driver, barValue);
 
     driver.flush();
 }
@@ -89,7 +114,7 @@ void drawCalibrationMenu(ScreenDriver& driver, const char* above,
 
     driver.hline(0, 50, ScreenDriver::W);
     driver.font(ScreenFont::Tiny);
-    driver.text(0, 58, "Y:nav  STR:enter  THR:exit");
+    driver.text(0, 58, "Y:nav Rtap:enter Rhold:exit");
 
     driver.flush();
 }

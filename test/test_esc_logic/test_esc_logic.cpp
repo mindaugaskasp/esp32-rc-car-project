@@ -18,28 +18,28 @@ static int canonical(int micros) {
 // --- Endpoints ---
 
 void test_full_brake_returns_min() {
-    TEST_ASSERT_EQUAL(ESC_MIN_MICROS, canonical(computeEscMicros(THROTTLE_JOY_MIN)));
+    TEST_ASSERT_EQUAL(ESC_MIN_MICROS, canonical(computeEscMicros(COMMAND_MIN)));
 }
 
 void test_full_throttle_returns_max() {
-    TEST_ASSERT_EQUAL(ESC_MAX_MICROS, canonical(computeEscMicros(THROTTLE_JOY_MAX)));
+    TEST_ASSERT_EQUAL(ESC_MAX_MICROS, canonical(computeEscMicros(COMMAND_MAX)));
 }
 
 // --- Center reads neutral (deadzone is now removed transmitter-side) ---
 
 void test_center_is_neutral() {
-    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, canonical(computeEscMicros(THROTTLE_CENTER_RAW)));
+    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, canonical(computeEscMicros(COMMAND_CENTER)));
 }
 
 // --- Bidirectional mapping: below-center is reverse, above-center is forward ---
 
 void test_below_center_is_reverse() {
-    TEST_ASSERT_LESS_THAN(ESC_NEUTRAL_MICROS, canonical(computeEscMicros(THROTTLE_CENTER_RAW - 1)));
+    TEST_ASSERT_LESS_THAN(ESC_NEUTRAL_MICROS, canonical(computeEscMicros(COMMAND_CENTER - 1)));
     TEST_ASSERT_LESS_THAN(ESC_NEUTRAL_MICROS, canonical(computeEscMicros(500)));
 }
 
 void test_above_center_is_forward() {
-    TEST_ASSERT_GREATER_THAN(ESC_NEUTRAL_MICROS, canonical(computeEscMicros(THROTTLE_CENTER_RAW + 50)));
+    TEST_ASSERT_GREATER_THAN(ESC_NEUTRAL_MICROS, canonical(computeEscMicros(COMMAND_CENTER + 50)));
     TEST_ASSERT_GREATER_THAN(ESC_NEUTRAL_MICROS, canonical(computeEscMicros(3500)));
 }
 
@@ -57,17 +57,17 @@ void test_over_range_input_clamped_to_max() {
 
 // --- Specific mapped values (integer arithmetic matches Arduino map()) ---
 // Expected values are derived from the config constants, not hardcoded, so they
-// stay correct when THROTTLE_CENTER_RAW is recalibrated. They still pin the mapping
+// stay correct when COMMAND_CENTER is recalibrated. They still pin the mapping
 // to the exact Arduino map() integer arithmetic on each side of center.
 
 static int expectedBelowCenter(int rawY) {
-    return (int)((long)(rawY - THROTTLE_JOY_MIN) * (ESC_NEUTRAL_MICROS - ESC_MIN_MICROS)
-           / (THROTTLE_CENTER_RAW - THROTTLE_JOY_MIN)) + ESC_MIN_MICROS;
+    return (int)((long)(rawY - COMMAND_MIN) * (ESC_NEUTRAL_MICROS - ESC_MIN_MICROS)
+           / (COMMAND_CENTER - COMMAND_MIN)) + ESC_MIN_MICROS;
 }
 
 static int expectedAboveCenter(int rawY) {
-    return (int)((long)(rawY - THROTTLE_CENTER_RAW) * (ESC_MAX_MICROS - ESC_NEUTRAL_MICROS)
-           / (THROTTLE_JOY_MAX - THROTTLE_CENTER_RAW)) + ESC_NEUTRAL_MICROS;
+    return (int)((long)(rawY - COMMAND_CENTER) * (ESC_MAX_MICROS - ESC_NEUTRAL_MICROS)
+           / (COMMAND_MAX - COMMAND_CENTER)) + ESC_NEUTRAL_MICROS;
 }
 
 void test_known_value_below_center() {

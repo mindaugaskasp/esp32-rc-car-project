@@ -2,8 +2,6 @@
 #include "comm/TelemetryLink.h"
 #include "config/ControlConfig.h"
 #include "config/WifiConfig.h"
-#include "config/controller/Esp32Pins.h"
-#include "drivers/controls/Controls.h"
 #include "drivers/radio/EspNowDriver.h"
 #include <Arduino.h>
 
@@ -20,10 +18,6 @@ void WifiPingMode::begin() {
     _lastSendTime = 0;
     _lastScreenUpdate = 0;
     _wantsExit = false;
-    // Require SW release before exit/reset registers — the button that selected
-    // this mode from the menu is likely still held on the first frame.
-    _throttleSwWas = readButton(THROTTLE_SW_PIN);
-    _steeringSwWas = readButton(STEERING_SW_PIN);
 
     telemetryLink.drainRttStats(); // discard anything accumulated before entering this mode
     _lastReceivedCount = telemetryLink.getReceivedCount();
@@ -73,29 +67,16 @@ void WifiPingMode::refreshScreenIfDue(unsigned long now) {
     _lastScreenUpdate = now;
 }
 
-void WifiPingMode::handleButtons() {
-    const bool throttleSw = readButton(THROTTLE_SW_PIN);
-    const bool steeringSw = readButton(STEERING_SW_PIN);
-
-    if (throttleSw && !_throttleSwWas) { // throttle = exit/back
-        _wantsExit = true;
-    }
-    if (steeringSw && !_steeringSwWas) { // steering = reset stats (the in-mode action)
-        begin();
-    }
-
-    _throttleSwWas = throttleSw;
-    _steeringSwWas = steeringSw;
-}
-
-void WifiPingMode::update() {
+void WifiPingMode::update(NavigationGesture gesture) {
     const unsigned long now = millis();
 
     sendPingIfDue(now);
     telemetryLink.process(); // drain the pending buffer to prevent buildup
     accumulateRttStats();
     refreshScreenIfDue(now);
-    handleButtons();
+
+    if (gesture == NavigationGesture::Tap) begin(); // reset the running stats
+    if (gesture == NavigationGesture::LongPress) _wantsExit = true;
 }
 
 bool WifiPingMode::wantsExit() {

@@ -1,31 +1,20 @@
 #include <unity.h>
-#include "drivers/controls/InputConditioningLogic.h"
-
-// Config-agnostic fixture: a symmetric axis so both sides have span 2000.
-static const int CENTER = 2000;
-static const int MIN_RAW = 0;
-static const int MAX_RAW = 4000;
-static const int DEADZONE = 100;
-static const int SPAN = 2000;
+#include "../InputConditioningFixture.h"
 
 void setUp() {}
 void tearDown() {}
 
-static int linearAxis(int raw) {
-    return conditionAxis(raw, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, RESPONSE_FULL_SCALE);
-}
-
 // --- Deadzone ---
 
 void test_within_deadzone_returns_center() {
-    TEST_ASSERT_EQUAL(CENTER, linearAxis(CENTER + 50));
-    TEST_ASSERT_EQUAL(CENTER, linearAxis(CENTER - 50));
+    TEST_ASSERT_EQUAL(COMMAND_CENTER, linearAxis(CENTER + 50));
+    TEST_ASSERT_EQUAL(COMMAND_CENTER, linearAxis(CENTER - 50));
 }
 
 void test_deadzone_edge_returns_center() {
     // magnitude == deadzone is NOT outside (condition is magnitude > deadzone)
-    TEST_ASSERT_EQUAL(CENTER, linearAxis(CENTER + DEADZONE));
-    TEST_ASSERT_EQUAL(CENTER, linearAxis(CENTER - DEADZONE));
+    TEST_ASSERT_EQUAL(COMMAND_CENTER, linearAxis(CENTER + DEADZONE));
+    TEST_ASSERT_EQUAL(COMMAND_CENTER, linearAxis(CENTER - DEADZONE));
 }
 
 void test_just_outside_deadzone_not_center() {
@@ -38,47 +27,47 @@ void test_just_outside_deadzone_not_center() {
 // linear map reads neutral and the motor stays stopped.
 void test_resting_jitter_conditions_to_center() {
     for (int raw = CENTER - DEADZONE; raw <= CENTER + DEADZONE; raw++) {
-        TEST_ASSERT_EQUAL(CENTER, linearAxis(raw));
+        TEST_ASSERT_EQUAL(COMMAND_CENTER, linearAxis(raw));
     }
 }
 
-// --- Identity: expo=0, rate=full reproduces the raw reading outside the deadzone ---
+// --- Identity: expo=0, rate=full maps travel proportionally onto the wire scale ---
 
 void test_linear_is_identity_outside_deadzone() {
-    TEST_ASSERT_EQUAL(3000, linearAxis(3000));
-    TEST_ASSERT_EQUAL(1000, linearAxis(1000));
-    TEST_ASSERT_EQUAL(MAX_RAW, linearAxis(MAX_RAW));
-    TEST_ASSERT_EQUAL(MIN_RAW, linearAxis(MIN_RAW));
+    TEST_ASSERT_EQUAL(commandAbove(1000, SPAN), linearAxis(CENTER + 1000));
+    TEST_ASSERT_EQUAL(commandBelow(1000, SPAN), linearAxis(CENTER - 1000));
+    TEST_ASSERT_EQUAL(COMMAND_MAX, linearAxis(MAX_RAW));
+    TEST_ASSERT_EQUAL(COMMAND_MIN, linearAxis(MIN_RAW));
 }
 
 void test_shape_deflection_identity_fast_path() {
-    TEST_ASSERT_EQUAL(750, shapeDeflection(750, SPAN, 0, RESPONSE_FULL_SCALE));
+    TEST_ASSERT_EQUAL(750, shapeDeflection(750, SPAN, 0, RESPONSE_FULL_SCALE, RESPONSE_NO_FLOOR));
 }
 
 // --- Expo softens near center but preserves the endpoints ---
 
 void test_expo_softens_near_center() {
-    int linearDeflection = linearAxis(CENTER + 200) - CENTER;
-    int expoDeflection = conditionAxis(CENTER + 200, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 500, RESPONSE_FULL_SCALE) - CENTER;
+    int linearDeflection = linearAxis(CENTER + 200) - COMMAND_CENTER;
+    int expoDeflection = conditionAxis(CENTER + 200, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 500, RESPONSE_FULL_SCALE, RESPONSE_NO_FLOOR) - COMMAND_CENTER;
     TEST_ASSERT_LESS_THAN(linearDeflection, expoDeflection);
     TEST_ASSERT_GREATER_THAN(0, expoDeflection);
 }
 
 void test_expo_preserves_full_deflection() {
-    TEST_ASSERT_EQUAL(MAX_RAW, conditionAxis(MAX_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 800, RESPONSE_FULL_SCALE));
-    TEST_ASSERT_EQUAL(MIN_RAW, conditionAxis(MIN_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 800, RESPONSE_FULL_SCALE));
+    TEST_ASSERT_EQUAL(COMMAND_MAX, conditionAxis(MAX_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 800, RESPONSE_FULL_SCALE, RESPONSE_NO_FLOOR));
+    TEST_ASSERT_EQUAL(COMMAND_MIN, conditionAxis(MIN_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 800, RESPONSE_FULL_SCALE, RESPONSE_NO_FLOOR));
 }
 
 // --- Rate caps the maximum output ---
 
 void test_rate_scales_full_deflection() {
     // rate 500 => 50% of span at full stick
-    TEST_ASSERT_EQUAL(CENTER + SPAN / 2, conditionAxis(MAX_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, 500));
-    TEST_ASSERT_EQUAL(CENTER - SPAN / 2, conditionAxis(MIN_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, 500));
+    TEST_ASSERT_EQUAL(commandAbove(1, 2), conditionAxis(MAX_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, 500, RESPONSE_NO_FLOOR));
+    TEST_ASSERT_EQUAL(commandBelow(1, 2), conditionAxis(MIN_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, 500, RESPONSE_NO_FLOOR));
 }
 
 void test_shape_deflection_endpoint_preserved_with_rate_full() {
-    TEST_ASSERT_EQUAL(SPAN, shapeDeflection(SPAN, SPAN, 600, RESPONSE_FULL_SCALE));
+    TEST_ASSERT_EQUAL(SPAN, shapeDeflection(SPAN, SPAN, 600, RESPONSE_FULL_SCALE, RESPONSE_NO_FLOOR));
 }
 
 // --- Clamping ---
@@ -89,15 +78,15 @@ void test_out_of_range_input_clamped() {
 }
 
 void test_zero_span_is_zero() {
-    TEST_ASSERT_EQUAL(0, shapeDeflection(100, 0, 0, RESPONSE_FULL_SCALE));
+    TEST_ASSERT_EQUAL(0, shapeDeflection(100, 0, 0, RESPONSE_FULL_SCALE, RESPONSE_NO_FLOOR));
 }
 
 // --- Monotonicity across the full range (with a curve applied) ---
 
 void test_monotonic_non_decreasing_with_curve() {
-    int prev = conditionAxis(MIN_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 500, 800);
+    int prev = conditionAxis(MIN_RAW, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 500, 800, RESPONSE_NO_FLOOR);
     for (int raw = MIN_RAW + 1; raw <= MAX_RAW; raw++) {
-        int curr = conditionAxis(raw, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 500, 800);
+        int curr = conditionAxis(raw, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 500, 800, RESPONSE_NO_FLOOR);
         TEST_ASSERT_GREATER_OR_EQUAL(prev, curr);
         prev = curr;
     }

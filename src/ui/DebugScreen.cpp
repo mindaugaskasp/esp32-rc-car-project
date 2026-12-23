@@ -1,7 +1,8 @@
 #include "DebugScreen.h"
-#include "drivers/display/ScreenDriver.h"
 #include "ScreenUtils.h"
 #include "config/ControlConfig.h"
+#include "drivers/display/ScreenDriver.h"
+#include "app/persistence/SettingsStore.h"
 #include <Arduino.h>
 #include <stdio.h>
 
@@ -41,13 +42,13 @@ void DebugScreen::showJoystickData(int joystickX, int joystickY, const char* pag
     snprintf(buffer, sizeof(buffer), "Y raw: %d", joystickY);
     driver->text(0, 26, buffer);
 
-    snprintf(buffer, sizeof(buffer), "X delta: %+d", joystickX - STEERING_CENTER_RAW);
+    snprintf(buffer, sizeof(buffer), "X delta: %+d", joystickX - activeSettings().steering.centerRaw);
     driver->text(0, 36, buffer);
 
-    snprintf(buffer, sizeof(buffer), "Y delta: %+d", joystickY - THROTTLE_CENTER_RAW);
+    snprintf(buffer, sizeof(buffer), "Y delta: %+d", joystickY - activeSettings().throttle.centerRaw);
     driver->text(0, 44, buffer);
 
-    drawDebugFooter(*driver, "THR:menu  STR:next page");
+    drawDebugFooter(*driver, "Rtap:next page  Rhold:menu");
     driver->flush();
 }
 
@@ -70,7 +71,7 @@ void DebugScreen::showTelemetry(float batteryVoltage, int speedRpm, const char* 
     snprintf(buffer, sizeof(buffer), "RX: %lu ms", millis());
     driver->text(0, 36, buffer);
 
-    drawDebugFooter(*driver, "THR:menu  STR:next page");
+    drawDebugFooter(*driver, "Rtap:next page  Rhold:menu");
     driver->flush();
 }
 
@@ -89,6 +90,6 @@ void DebugScreen::showPacketTrace(bool enabled, const char* pageTag) {
     driver->font(ScreenFont::Tiny);
     driver->text(0, 44, "Heavy UART load - off");
 
-    drawDebugFooter(*driver, "THR:menu  STR hold:toggle");
+    drawDebugFooter(*driver, "Rtap:page R2x:toggle Rhold:menu");
     driver->flush();
 }

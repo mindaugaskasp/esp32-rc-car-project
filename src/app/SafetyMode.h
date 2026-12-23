@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include "drivers/controls/NavigationGestureLogic.h"
 
 // Emergency-stop mode. While active it continuously transmits a safe-neutral
 // command so the receiver holds the ESC at neutral, overriding any creep from a
@@ -9,13 +10,12 @@
 class SafetyMode {
 public:
     void begin();
-    void update();
-    // Returns true (once) when the user requests exit via throttle.
+    void update(NavigationGesture gesture);
+    // Returns true (once) when the user requests exit with a long press.
     bool wantsExit();
 
 private:
     static constexpr unsigned long SEND_INTERVAL_MS = 20; // ~50Hz neutral hold
-    bool _throttleSwWas = false;
     unsigned long _lastSendTime = 0;
     bool _wantsExit = false;
 };

@@ -4,11 +4,15 @@
 #include "ui/WifiScanScreen.h"
 #include "comm/ChannelScanner.h"
 #include "comm/ChannelAdvertiser.h"
+#include "comm/LinkDiscoveryLogic.h"
 #include <Arduino.h>
 
-// even if the two boards aren't powered on at exactly the same moment. Keep in
-// sync with CHANNEL_SYNC_TIMEOUT_MS in main_receiver.cpp.
+// Boot handshake window: how long the transmitter advertises before dropping to its
+// operational channel. Long enough to cover a receiver that is still booting, and no
+// longer — a receiver that misses it is picked up by updateChannelReadvertise() below,
+// which camps on the discovery channel once the link is clearly down.
 static constexpr unsigned long CHANNEL_BROADCAST_MS = 12000;
+static constexpr unsigned long CHANNEL_BROADCAST_INTERVAL_MS = 200;
 
 ChannelScanResult scanChannel() {
     // Scan for the least congested 2.4GHz channel (runs before ESP-NOW init).
@@ -18,7 +22,7 @@ ChannelScanResult scanChannel() {
 }
 
 void broadcastChannelToReceiver(const ChannelScanResult& scanResult) {
-    // Broadcast the chosen channel on ADVERTISEMENT_CHANNEL so the receiver can sync.
+    // Broadcast the chosen channel on LINK_DISCOVERY_CHANNEL so the receiver can sync.
     // Display scan results while broadcasting — both happen simultaneously.
     initChannelBroadcast();
     unsigned long scanShownAt = millis();
@@ -26,45 +30,39 @@ void broadcastChannelToReceiver(const ChannelScanResult& scanResult) {
         sendChannelAdvertisement(scanResult.bestChannel);
         int secsLeft = static_cast<int>((CHANNEL_BROADCAST_MS - (millis() - scanShownAt)) / 1000);
         wifiScanScreen.showResult(scanResult, secsLeft, /*broadcasting=*/true);
-        if (readButton(THROTTLE_SW_PIN) || readButton(STEERING_SW_PIN)) break;
-        delay(200);
+        if (readButton(STEERING_SW_PIN)) break; // let the user skip the wait
+        delay(CHANNEL_BROADCAST_INTERVAL_MS);
     }
     stopChannelBroadcast();
 }
 
-// The receiver alternates 1.5s listening on ADVERTISEMENT_CHANNEL with 1.5s back on
-// the operational channel, so a single advertisement packet would usually miss it.
-// Advertise for longer than one full listen/serve cycle to guarantee an overlap.
-static constexpr unsigned long READVERTISE_AFTER_LOSS_MS = 5000;
-static constexpr unsigned long READVERTISE_WINDOW_MS = 3500;
-
+// Both boards run the same two-phase fallback (comm/LinkDiscoveryLogic.h): alternate
+// with the operational channel while the link has only just dropped, then camp on the
+// discovery channel once it is clearly gone. Camping is what lets a receiver powered
+// on long after the transmitter still find it — the transmitter is sitting on the
+// rendezvous channel advertising, not cycling away from it.
 void updateChannelReadvertise(unsigned long now, uint8_t operationalChannel, bool telemetryReceived) {
     static unsigned long lastTelemetryMs = 0;
-    static unsigned long readvertiseStartedMs = 0;
-    static bool readvertising = false;
+    static unsigned long phaseStartedMs = 0;
+    static LinkChannelPhase phase = LinkChannelPhase::Operational;
 
-    if (lastTelemetryMs == 0) lastTelemetryMs = now;
+    if (lastTelemetryMs == 0 || telemetryReceived) lastTelemetryMs = now;
 
-    if (readvertising) {
-        sendChannelAdvertisement(operationalChannel);
-        if (now - readvertiseStartedMs >= READVERTISE_WINDOW_MS) {
+    const LinkChannelPhase wanted = nextLinkChannelPhase(phase, now - lastTelemetryMs,
+                                                         now - phaseStartedMs,
+                                                         TRANSMITTER_DISCOVERY_WINDOWS);
+    if (wanted != phase) {
+        phase = wanted;
+        phaseStartedMs = now;
+        if (phase == LinkChannelPhase::Discovery) {
+            initChannelBroadcast(); // also hops the radio to LINK_DISCOVERY_CHANNEL
+        } else {
             stopChannelBroadcast();
             applyWifiChannel(operationalChannel);
-            readvertising = false;
-            lastTelemetryMs = now; // restart the countdown before trying again
         }
-        return;
     }
 
-    if (telemetryReceived) {
-        lastTelemetryMs = now;
-        return;
-    }
-    // Only fires once the link is already dead, so leaving the operational channel
-    // costs nothing: the receiver's watchdog is holding the ESC at neutral anyway.
-    if (now - lastTelemetryMs >= READVERTISE_AFTER_LOSS_MS) {
-        initChannelBroadcast();
-        readvertiseStartedMs = now;
-        readvertising = true;
-    }
+    // Advertise on every tick we are on the discovery channel, including the whole
+    // camped phase — the receiver may start listening at any moment.
+    if (phase == LinkChannelPhase::Discovery) sendChannelAdvertisement(operationalChannel);
 }

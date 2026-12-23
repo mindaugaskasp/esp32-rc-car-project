@@ -31,47 +31,54 @@ void WifiScanScreen::showScanning() {
     driver->flush();
 }
 
-void WifiScanScreen::showResult(const ChannelScanResult& result, int countdownSecs, bool broadcasting) {
-    ScreenDriver* driver = getScreenDriver();
-    if (!driver) return;
-
+// Live spinner: showResult() is called every ~200ms across the broadcast window, so
+// advancing the frame here gives a visibly turning indicator while the car is being
+// synced. The scan phase is a single blocking call and cannot animate.
+void WifiScanScreen::drawSyncRow(ScreenDriver& driver, const ChannelScanResult& result,
+                                 bool broadcasting) {
     char buffer[32];
-    driver->clear();
-
-    drawScreenHeader(*driver, "WIFI ANALYSIS");
-
-    driver->font(ScreenFont::Small);
-
-    snprintf(buffer, sizeof(buffer), "Channel:  %d", result.bestChannel);
-    driver->text(0, 24, buffer);
-
-    snprintf(buffer, sizeof(buffer), "Quality:  %s", result.qualityLabel);
-    driver->text(0, 34, buffer);
-
-    snprintf(buffer, sizeof(buffer), "APs seen: %d total", result.totalApCount);
-    driver->text(0, 44, buffer);
-
     if (broadcasting) {
-        // Live spinner: showResult() is called every ~200ms across the broadcast
-        // window, so advancing the frame here gives a visibly turning indicator
-        // while the car is being synced (the scan phase above is a single blocking
-        // call and cannot animate).
         snprintf(buffer, sizeof(buffer), ">Syncing car ch %d [%c]",
                  result.bestChannel, SPINNER_CHARS[_spinnerFrame % SPINNER_COUNT]);
         _spinnerFrame++;
     } else {
         snprintf(buffer, sizeof(buffer), "Ch load:  %d APs", result.channelApCount);
     }
-    driver->text(0, 54, buffer);
+    driver.text(0, 54, buffer);
+}
 
-    driver->hline(0, 57, ScreenDriver::W);
-    driver->font(ScreenFont::Tiny);
+static void drawScanFooter(ScreenDriver& driver, int countdownSecs, bool broadcasting) {
+    char buffer[32];
+    driver.hline(0, 57, ScreenDriver::W);
+    driver.font(ScreenFont::Tiny);
+    // Any press of the navigation button skips the wait — a level read, not a
+    // gesture, so it is not one of the Rtap/Rhold vocabulary.
     if (broadcasting) {
-        snprintf(buffer, sizeof(buffer), "%ds  Bcasting  [SW:skip]", countdownSecs);
+        snprintf(buffer, sizeof(buffer), "%ds broadcasting Rpress:skip", countdownSecs);
     } else {
-        snprintf(buffer, sizeof(buffer), "%ds  [SW: skip]", countdownSecs);
+        snprintf(buffer, sizeof(buffer), "%ds  Rpress:skip", countdownSecs);
     }
-    driver->text(0, 63, buffer);
+    driver.text(0, 63, buffer);
+}
 
+void WifiScanScreen::showResult(const ChannelScanResult& result, int countdownSecs,
+                                bool broadcasting) {
+    ScreenDriver* driver = getScreenDriver();
+    if (!driver) return;
+
+    char buffer[32];
+    driver->clear();
+    drawScreenHeader(*driver, "WIFI ANALYSIS");
+    driver->font(ScreenFont::Small);
+
+    snprintf(buffer, sizeof(buffer), "Channel:  %d", result.bestChannel);
+    driver->text(0, 24, buffer);
+    snprintf(buffer, sizeof(buffer), "Quality:  %s", result.qualityLabel);
+    driver->text(0, 34, buffer);
+    snprintf(buffer, sizeof(buffer), "APs seen: %d total", result.totalApCount);
+    driver->text(0, 44, buffer);
+
+    drawSyncRow(*driver, result, broadcasting);
+    drawScanFooter(*driver, countdownSecs, broadcasting);
     driver->flush();
 }

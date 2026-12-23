@@ -1,14 +1,18 @@
 #include "DebugLogger.h"
 #include "config/DebugConfig.h"
+#include "drivers/debug/SessionLog.h"
 #include <stdarg.h>
 
 DebugLogger debugLogger;
 
+// Every line goes to the retained ring as well as the wire, so a line printed while
+// nobody was connected is still there after the next reset (see SessionLog.h).
 static void logSerial(const char* message) {
     unsigned long timestamp = millis();
     char timestamped[192];
     snprintf(timestamped, sizeof(timestamped), "[%lu] %s", timestamp, message);
     Serial.println(timestamped);
+    appendSessionLog(timestamped);
 }
 
 void DebugLogger::log(const char* message) {
@@ -64,5 +68,29 @@ void DebugLogger::logHallRpm(int rpm) {
 #endif
     char buffer[128];
     snprintf(buffer, sizeof(buffer), "[HALL]: rpm=%d", rpm);
+    logSerial(buffer);
+}
+
+void DebugLogger::logRemoteBatteryVoltage(float volts) {
+    if (!DEBUG_BATTERY_TO_SERIAL) {
+        return;
+    }
+    static unsigned long lastLogTime = 0;
+    unsigned long now = millis();
+    if (lastLogTime != 0 && now - lastLogTime < DEBUG_BATTERY_LOG_INTERVAL_MS) {
+        return;
+    }
+    lastLogTime = now;
+    char buffer[64];
+    snprintf(buffer, sizeof(buffer), "[BATT]: remote=%.2fV", volts);
+    logSerial(buffer);
+}
+
+void DebugLogger::logRawSticks(int joystickX, int joystickY) {
+    if (!DEBUG_RAW_STICKS_EVERY_TICK) {
+        return;
+    }
+    char buffer[48];
+    snprintf(buffer, sizeof(buffer), "[RAW] X=%d Y=%d", joystickX, joystickY);
     logSerial(buffer);
 }

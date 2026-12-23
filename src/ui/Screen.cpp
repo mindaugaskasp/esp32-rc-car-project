@@ -118,7 +118,7 @@ static void drawLinkStatRow(ScreenDriver* driver, const DashboardData& dashboard
         driver->text(0, statBaseline, buffer);
     }
 
-    driver->text(ScreenDriver::W - driver->textW("STR:menu"), statBaseline, "STR:menu");
+    driver->text(ScreenDriver::W - driver->textW("Rtap:menu"), statBaseline, "Rtap:menu");
 }
 
 static void drawSpeedBlock(ScreenDriver* driver, const DashboardData& dashboard) {

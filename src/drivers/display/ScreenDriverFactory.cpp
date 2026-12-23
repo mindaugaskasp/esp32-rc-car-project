@@ -48,24 +48,30 @@ static bool i2cDeviceResponds(uint8_t sevenBitAddress) {
     return Wire.endTransmission() == 0;
 }
 
-ScreenDriver* createScreenDriver() {
-    // Recover a stuck bus BEFORE Wire.begin(): recoverI2cBus() leaves the pins as
-    // plain INPUT (no pull), so Wire.begin() must run last to (re)enable the
-    // internal pull-ups. Otherwise SDA/SCL float low and the S3 I2C peripheral
-    // blocks forever waiting for an idle (both-high) bus.
+// Recover a stuck bus BEFORE Wire.begin(): recoverI2cBus() leaves the pins as plain
+// INPUT (no pull), so Wire.begin() must run last to (re)enable the internal
+// pull-ups. Otherwise SDA/SCL float low and the S3 I2C peripheral blocks forever
+// waiting for an idle (both-high) bus.
+static void openI2cBus() {
     recoverI2cBus();
     Wire.begin(SCREEN_SDA_PIN, SCREEN_SCL_PIN);
     Wire.setTimeOut(50);  // ms — a stuck bus must not block a probe forever
+}
+
+// Modules ship at 0x3C or 0x3D. Returns 0 when nothing answers.
+static uint8_t detectPanelAddress() {
+    if (i2cDeviceResponds(OLED_ADDRESS_PRIMARY)) return OLED_ADDRESS_PRIMARY;
+    if (i2cDeviceResponds(OLED_ADDRESS_ALTERNATE)) return OLED_ADDRESS_ALTERNATE;
+    return 0;
+}
+
+ScreenDriver* createScreenDriver() {
+    openI2cBus();
 
     // The display is non-critical: probe for it and, if nothing answers, return
     // nullptr so the transmitter boots headless (WiFi/controls still run) instead
-    // of hanging in the panel's init. Modules ship at 0x3C or 0x3D.
-    uint8_t detectedAddress = 0;
-    if (i2cDeviceResponds(OLED_ADDRESS_PRIMARY)) {
-        detectedAddress = OLED_ADDRESS_PRIMARY;
-    } else if (i2cDeviceResponds(OLED_ADDRESS_ALTERNATE)) {
-        detectedAddress = OLED_ADDRESS_ALTERNATE;
-    }
+    // of hanging in the panel's init.
+    const uint8_t detectedAddress = detectPanelAddress();
     if (detectedAddress == 0) {
         debugLogger.log("[SCREEN] no panel detected - running headless");
         return nullptr;
@@ -80,9 +86,8 @@ ScreenDriver* createScreenDriver() {
 #elif ACTIVE_SCREEN_PROTOCOL == SCREEN_PROTOCOL_SH1106
     static Sh1106ScreenDriver driver;
 #endif
-    if (detectedAddress == OLED_ADDRESS_ALTERNATE) {
-        driver.setI2CAddress(OLED_ADDRESS_ALTERNATE);
-    }
+    if (detectedAddress == OLED_ADDRESS_ALTERNATE) driver.setI2CAddress(OLED_ADDRESS_ALTERNATE);
+
     // Hand the bus back to U8g2 cleanly: display.begin() calls Wire.begin() again,
     // and the ESP32-S3 I2C driver hangs on a second Wire.begin() unless the first
     // is ended (the classic ESP32 tolerated the double-init; the S3 does not).

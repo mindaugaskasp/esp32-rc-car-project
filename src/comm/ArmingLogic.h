@@ -1,4 +1,5 @@
 #pragma once
+#include "config/CommandProtocolConfig.h"
 #include "config/ControlConfig.h"
 
 // Failsafe arming for the receiver's ESC: after boot and after every packet-loss
@@ -13,14 +14,14 @@
 // so arming costs well under a second once the stick is centered.
 static constexpr int ARM_COMMAND_THRESHOLD = 2;
 
-// How far (in conditioned ADC units) a throttle command may sit from
-// THROTTLE_CENTER_RAW and still count as neutral for arming. The transmitter
+// How far (in normalised command units) a throttle command may sit from
+// COMMAND_CENTER and still count as neutral for arming. The transmitter
 // snaps in-deadzone sticks exactly to center, so this only needs to tolerate a
 // barely-deflected stick; 100 units ≈ 20µs of ESC pulse — no meaningful motion.
 static constexpr int ARM_NEUTRAL_THROTTLE_BAND = 100;
 
 inline bool isNeutralThrottleCommand(int throttleCommand) {
-    int deflection = throttleCommand - THROTTLE_CENTER_RAW;
+    int deflection = throttleCommand - COMMAND_CENTER;
     if (deflection < 0) deflection = -deflection;
     return deflection <= ARM_NEUTRAL_THROTTLE_BAND;
 }

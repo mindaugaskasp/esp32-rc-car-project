@@ -23,7 +23,7 @@ void LinkModeScreen::show(LinkPhyMode applied, bool switching) {
 
     driver->hline(0, 55, ScreenDriver::W);
     driver->font(ScreenFont::Tiny);
-    driver->text(0, 63, "STEER:toggle  THR:exit");
+    driver->text(0, 63, "Rtap:toggle  Rhold:exit");
 
     driver->flush();
 }
