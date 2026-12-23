@@ -1,5 +1,6 @@
 #include "FirmwareUpdateScreen.h"
 #include "config/FirmwareUpdateConfig.h"
+#include "config/LinkSecretsConfig.h"
 #include "drivers/display/ScreenDriver.h"
 #include "ui/ScreenUtils.h"
 #include <stdio.h>
@@ -39,14 +40,16 @@ void FirmwareUpdateScreen::showChoice(bool remoteSelected) {
 }
 
 void FirmwareUpdateScreen::showCarRequested() {
-    const char* const lines[BODY_LINE_COUNT] = {"Car asked. Join WiFi", FIRMWARE_UPDATE_CAR_ACCESS_POINT,
-                                                "then run: make ota-rx"};
+    const char* const lines[BODY_LINE_COUNT] = {"WiFi: " FIRMWARE_UPDATE_CAR_ACCESS_POINT,
+                                                "Pass: " FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD,
+                                                "Join, run make ota-rx"};
     if (drawPage(lines, "Rhold:back")) getScreenDriver()->queueFrame();
 }
 
 void FirmwareUpdateScreen::showRemoteWaiting() {
-    const char* const lines[BODY_LINE_COUNT] = {"Join WiFi", FIRMWARE_UPDATE_REMOTE_ACCESS_POINT,
-                                                "then run: make ota-tx"};
+    const char* const lines[BODY_LINE_COUNT] = {"WiFi: " FIRMWARE_UPDATE_REMOTE_ACCESS_POINT,
+                                                "Pass: " FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD,
+                                                "Join, run make ota-tx"};
     drawPageAndSendNow(lines, "Rhold:cancel and reboot");
 }
 
