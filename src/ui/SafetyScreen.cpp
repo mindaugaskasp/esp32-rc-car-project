@@ -19,7 +19,7 @@ void SafetyScreen::show() {
 
     driver->hline(0, 55, ScreenDriver::W);
     driver->font(ScreenFont::Tiny);
-    driver->text(0, 63, "THR:exit  stick ignored");
+    driver->text(0, 63, "Rhold:exit  sticks ignored");
 
     driver->flush();
 }

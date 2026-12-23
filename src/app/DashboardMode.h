@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include "drivers/controls/NavigationGestureLogic.h"
 
 // Drives the primary driving screen: connection-established transition, the
 // no-connection safety warning, the rotating latency/loss/jitter indicator,
@@ -10,9 +11,9 @@ public:
     // no-connection timeout has a reference point.
     void markSetupComplete();
 
-    // Returns true if the user pressed a button to open the mode menu (caller
-    // should switch to ModeSelect; no joystick data was sent this tick).
-    bool update(int joystickX, int joystickY);
+    // Returns true if the user tapped to open the mode menu (caller should switch
+    // to ModeSelect; no joystick data was sent this tick).
+    bool update(int joystickX, int joystickY, NavigationGesture gesture);
 
     // Repaints the dashboard from the latest telemetry. Also used externally
     // when ModeSelect cancels back into Dashboard.
@@ -20,6 +21,11 @@ public:
 
 private:
     void showSyncWarning();
+    void showLinkLost();
+    bool awaitingFirstContact(unsigned long now);
+    void advanceConnectionScreens(bool newTelemetry, unsigned long now);
+    void refreshLinkFreshness(unsigned long now);
+    void showLinkLostIfSilent(unsigned long now);
     void updateLinkStats(bool newTelemetry);
 
     static constexpr unsigned long CONNECTION_MESSAGE_MS = 3000;
@@ -31,6 +37,13 @@ private:
     bool _dashboardShown = false;
     unsigned long _setupCompletedAt = 0;
     bool _syncWarningShown = false;
+
+    // The dashboard repaints only when telemetry arrives, so a dropped link would
+    // otherwise leave the last frame up looking live. Latched so the I2C panel is
+    // not rewritten on every tick the link stays down.
+    unsigned long _lastTelemetryAt = 0;
+    uint32_t _lastTelemetryCount = 0;
+    bool _linkLostShown = false;
 
     unsigned long _lossWindowStart = 0;
     uint32_t _lossWindowSentBase = 0;

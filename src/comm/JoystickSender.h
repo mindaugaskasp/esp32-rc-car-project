@@ -1,25 +1,28 @@
 #pragma once
 #include <stdint.h>
 #include "comm/DataTypes.h"
+#include "drivers/controls/RuntimeSettingsLogic.h"
+#include "comm/JoystickSendLogic.h"
 
-// Decides when to actually transmit joystick data: repeat-suppression while
-// idle, forced periodic resend while off-center, and quick-update bursts
-// during fast stick movement. See send() for the exact rules.
+// Transmits joystick samples to the car, suppressing repeats while the sticks are
+// idle. The send rules — including the repeated return-to-neutral that keeps a
+// dropped packet from stranding the car on a stale throttle — live in
+// comm/JoystickSendLogic.h.
+//
+// Every tuned value it shapes a command with (drive mode, deadzones, expo, rate)
+// is read from the settings store on each send, so a change made in a menu takes
+// effect on the very next command with nothing to keep in sync here.
 class JoystickSender {
 public:
-    // Sends (or suppresses) one joystick sample. centerRaw is the assumed ADC
-    // rest point for both axes, used by the outside-neutral/direction-change checks.
-    void send(int joystickX, int joystickY, int centerRaw, const uint8_t* mac);
+    void send(int joystickX, int joystickY, const uint8_t* mac);
 
     uint32_t getSentCount() const { return _sentCount; }
 
 private:
-    static constexpr unsigned long SEND_REPEAT_MS = 100;
+    static VehicleData buildCommand(int joystickX, int joystickY, const RuntimeSettings& settings,
+                                    unsigned long now);
 
-    int _prevJoyX = -1, _prevJoyY = -1;
-    int _lastSentX = -1, _lastSentY = -1;
-    unsigned long _lastSendTime = 0;
-    int _consecX = 0, _consecY = 0;
+    JoystickSendState _sendState{};
     uint32_t _sentCount = 0;
 };
 

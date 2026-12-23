@@ -2,8 +2,6 @@
 #include "ui/SafetyScreen.h"
 #include "comm/DataTypes.h"
 #include "config/WifiConfig.h"
-#include "config/controller/Esp32Pins.h"
-#include "drivers/controls/Controls.h"
 #include "drivers/radio/EspNowDriver.h"
 #include <Arduino.h>
 
@@ -12,13 +10,10 @@ SafetyMode safetyMode;
 void SafetyMode::begin() {
     _lastSendTime = 0;
     _wantsExit = false;
-    // Require SW release before exit registers — the steering press that selected this
-    // mode from the menu is likely still held on the first frame.
-    _throttleSwWas = readButton(THROTTLE_SW_PIN);
     safetyScreen.show();
 }
 
-void SafetyMode::update() {
+void SafetyMode::update(NavigationGesture gesture) {
     unsigned long now = millis();
 
     // Force the ESC to neutral every tick. Sending continuously (not just on the
@@ -30,11 +25,7 @@ void SafetyMode::update() {
         _lastSendTime = now;
     }
 
-    bool throttleSw = readButton(THROTTLE_SW_PIN);
-    if (throttleSw && !_throttleSwWas) {
-        _wantsExit = true;
-    }
-    _throttleSwWas = throttleSw;
+    if (gesture == NavigationGesture::LongPress) _wantsExit = true;
 }
 
 bool SafetyMode::wantsExit() {

@@ -6,15 +6,15 @@
 // (43, 44), SPI flash (26-32), octal PSRAM on the R8 module (33-37), RGB LED (48).
 
 // Joystick ADC inputs — ADC1 channels. Left stick drives throttle (Y, also menu
-// up/down navigation), right stick drives steering (X). Each stick's axis + button
-// sit on adjacent header pins: throttle on GPIO4/5, steering on GPIO9/10.
+// up/down navigation), right stick drives steering (X).
 constexpr int THROTTLE_Y_PIN = 4; // ADC1_CH3 — left stick, throttle
 constexpr int STEERING_X_PIN = 9; // ADC1_CH8 — right stick, steering
 
-// Joystick push-button switches (active LOW, INPUT_PULLUP). Navigation convention:
-// STEERING_SW enters/selects/advances (goes deeper), THROTTLE_SW exits/backs out.
-constexpr int THROTTLE_SW_PIN = 5; // left stick (throttle) button — exit / back / cancel
-constexpr int STEERING_SW_PIN = 10; // right stick (steering) button — enter / select / advance
+// The remote's only push-button: the steering-stick click (active LOW, INPUT_PULLUP).
+// It carries the whole UI through tap / double-tap / long-press — see
+// drivers/controls/NavigationGestureLogic.h. The left stick's own switch is
+// deliberately unused and need not be wired; GPIO5 is free.
+constexpr int STEERING_SW_PIN = 10; // right stick (steering) button — the navigation button
 
 // Physical DEBUG-mode toggle switch (active LOW, INPUT_PULLUP): wire one leg to
 // this pin and the other to GND. While ON it reveals the Debug Info menu entry,
@@ -35,4 +35,10 @@ constexpr int SCREEN_SCL_PIN = 18;
 // this Waveshare board (the ESP32-S3-DevKitC-1 default is 48); if a future board
 // never lights, its WS2812 is wired elsewhere — try 48 or 21.
 constexpr int STATUS_LED_PIN = 38;
+
+// WS2812 colour byte order. neopixelWrite() assumes the part's native GRB; a panel
+// wired RGB needs red and green passed swapped to compensate. This is a per-board
+// hardware fact, not a shared one — get it wrong and the red/green link indicator
+// reads as its own opposite, which looks like a link bug rather than a wiring one.
+constexpr bool STATUS_LED_USES_RGB_ORDER = true;
   

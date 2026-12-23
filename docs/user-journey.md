@@ -1,0 +1,131 @@
+# Remote user journey
+
+Every screen on the transmitter is driven by **one button: the right (steering) stick's
+click**, on `STEERING_SW_PIN` (GPIO 10). The left stick's click was removed — GPIO 5 is
+free and need not be wired.
+
+Timings live in [`src/config/NavigationConfig.h`](../src/config/NavigationConfig.h); the
+recogniser is [`src/drivers/controls/NavigationGestureLogic.h`](../src/drivers/controls/NavigationGestureLogic.h),
+covered by `test/test_navigation_gesture_logic/`.
+
+## Gestures
+
+| Gesture | On screen | Timing | Meaning |
+|---|---|---|---|
+| Tap | `Rtap:` | press < `NAV_LONG_PRESS_MS`, acts `NAV_DOUBLE_TAP_WINDOW_MS` after release | Primary — go in, advance, toggle |
+| Double tap | `R2x:` | second press within `NAV_DOUBLE_TAP_WINDOW_MS` (280 ms) of the first release | The screen's secondary action |
+| Hold | `Rhold:` | fires at `NAV_LONG_PRESS_MS` (1 s), while still held | Back / exit / cancel — identical everywhere |
+
+The **`R`** prefix marks the right stick's click, so a footer reads unambiguously against
+the left stick's `Y:nav`. Two consequences of the recogniser are worth knowing:
+
+- A single tap is **withheld for 280 ms** so it cannot fire ahead of a double tap. This is
+  why every tap has a slight, deliberate lag.
+- A completed hold **swallows the release**, so backing out never also selects something.
+
+The hold is a full second on purpose: the button sits under the driving thumb, and
+cancelling a calibration wizard discards work.
+
+Gestures are sampled once per loop tick in `main_transmitter.cpp` and passed down as a
+parameter. No mode reads the button itself, so none can steal a press edge from another,
+and a gesture is a one-tick event — a held button never re-fires.
+
+## Navigation map
+
+```
+Dashboard  (root — left stick is live throttle, no menu gesture)
+  │
+  └─ Rtap ─→ SELECT MODE  (left stick Y taps move the cursor)
+               │
+               ├─ Rtap ─→ Drive Mode        (speed limit)
+               ├─ Rtap ─→ Session Data ──── Rtap ─→ Speed graph
+               ├─ Rtap ─→ Safety Stop
+               ├─ Rtap ─→ Debug Info        (3 pages)
+               ├─ Rtap ─→ Calibration ───── Rtap ─→ wizard ──→ result
+               ├─ Rtap ─→ WiFi Ping
+               ├─ Rtap ─→ Long Range
+               ├─ Rtap ─→ Reset Settings ── R2x ─→ erase saved settings
+               └─ Rtap ─→ Reboot            (counts down, restarts)
+
+Rhold  ←──  back one level, from every screen.
+            A hold on the Dashboard does nothing — there is nowhere further back.
+```
+
+## Screen by screen
+
+The panel is 128×64. The footer uses `u8g2_font_4x6_tf` at 4 px per character, so a footer
+string may not exceed **32 characters**.
+
+| Screen | Level | `Rtap` | `R2x` | `Rhold` | Left stick | Footer |
+|---|---|---|---|---|---|---|
+| Dashboard | root | open menu | — | — | live throttle | `Rtap:menu` |
+| Select Mode | menu | select row | — | → Dashboard | Y: move cursor | `Y:nav Rtap:select Rhold:exit` |
+| Drive Mode | mode | apply highlighted row² | — | → menu | Y: move cursor | `Y:nav Rtap:set Rhold:exit` |
+| Session Data | mode | speed graph | reset session | → menu | — | `Rtap:graph R2x:reset Rhold:exit` |
+| Speed graph | page | — | — | → stats | — | `Rhold:back` |
+| Safety Stop | mode | — | — | → menu | ignored | `Rhold:exit  sticks ignored` |
+| Long Range | mode | toggle PHY | — | → menu | — | `Rtap:toggle  Rhold:exit` |
+| WiFi Ping | mode | reset stats | — | → menu | — | `Rtap:reset  Rhold:exit` |
+| Debug Info | mode | next page | toggle trace¹ | → menu | drives the car | `Rtap:page R2x:toggle Rhold:menu` |
+| Calibration | mode | launch item | — | → menu | Y: move cursor | `Y:nav Rtap:enter Rhold:exit` |
+| Joystick Axis | wizard | next sweep | — | cancel | swept to both stops | `lo… hi…  Rtap:next` |
+| Servo Alignment | wizard | next step; saves on the last | swap steering direction¹ | cancel, nothing saved | Y: adjust trim, then each travel limit | `Y:adj  Rtap:next` |
+| Throttle Test | wizard | stop the motor | — | → cal menu | Y: raise / lower throttle | `Y:+/-…%  Rtap:stop  Rhold:exit` |
+| Throttle/Steering Feel | wizard | cycle parameter | confirm + print | cancel | drive + adjust axes | `… X:adj R2x:save` |
+| Calibration result | pause | → cal menu | — | → cal menu | — | `Saved.  Rhold:back` |
+| Reset Settings | mode | — | erase saved settings | → menu | — | `R2x:erase  Rhold:cancel` |
+
+¹ Offered only on the page or step that shows its state: the Packet Trace page, and
+Servo Alignment's Direction step.
+
+² Every mode is listed with the share of full throttle it allows, and a `*` marks the one
+in force — the screen stays open after a tap so that marker is the confirmation. The limit
+is applied on the remote, before the command is sent, so the car needs no reflash to follow
+it. The selection is saved, so the remote powers up in the mode it was left in. See
+[`src/config/DriveModeConfig.h`](../src/config/DriveModeConfig.h) for the caps and the
+floor that keeps a limited range from feeling dead.
+
+## Servo Alignment
+
+Five steps, each advanced with `Rtap`:
+
+1. **Wheels straight?** — a prompt to seat the horn before trimming.
+2. **Trim** — left stick Y moves the center, `SERVO_CALIBRATION_STEP_MICROS` per step;
+   held, it keeps stepping.
+3. **Direction** — the servo is held at full left lock. If the wheels point right
+   instead, the servo is mounted mirrored: `R2x` swaps the direction, and the two
+   travel limits change sides with it so each stays on its own physical stop.
+4. **Left limit** — still at full left lock, Y widens or narrows how far the servo
+   travels, so the change is seen on the linkage as it is made.
+5. **Right limit** — the same for the other side. The two sides are independent,
+   because a linkage rarely has equal throw each way.
+
+Widen a limit until the linkage just reaches its stop, then back off a step or two: a
+servo held against the stop stalls and strips its gears. Nothing is stored until the
+last `Rtap`; `Rhold` at any step restores the saved calibration. Travel starts at
+`SERVO_DEFAULT_TRAVEL_MICROS` and is bounded by `SERVO_TRAVEL_MIN_MICROS` /
+`SERVO_TRAVEL_MAX_MICROS` in [`src/config/ServoConfig.h`](../src/config/ServoConfig.h).
+The car has no storage of its own: trim and both limits ride on every command frame.
+
+## Saved settings
+
+Drive mode, stick calibration, deadzone / expo / rate and the servo calibration are
+kept in the remote's flash and survive a power cycle — the stored fields are listed in
+[`src/app/persistence/SettingsSchema.h`](../src/app/persistence/SettingsSchema.h).
+**Reset Settings** returns all of them to the firmware defaults in `src/config/`.
+
+## Why the wizards work this way
+
+`CalibrationFlow::updateRunning()` swallows `Rhold` before dispatching to the active
+wizard. That is what leaves `Rtap` and `R2x` free for each wizard's own steps, and it is
+the reason Throttle/Steering Feel could drop its old hold-to-confirm: confirm moved to
+`R2x`, and the hold became a uniform cancel.
+
+## Adding a screen
+
+1. Take `NavigationGesture` as an `update()` parameter — never call `readButton()`.
+2. `Rhold` means back. Do not repurpose it; a user who has learned it anywhere has
+   learned it everywhere.
+3. `Rtap` is the one obvious forward action. If a screen needs a second, it is `R2x`, and
+   its state must be visible on that screen.
+4. Keep the footer ≤ 32 characters and prefix every button gesture with `R`.

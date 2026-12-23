@@ -2,43 +2,36 @@
 
 #include <stdint.h>
 #include "comm/DataTypes.h"
+#include "drivers/controls/HeldAxisRepeatLogic.h"
+#include "drivers/controls/NavigationGestureLogic.h"
+#include "drivers/display/ScreenDriver.h"
+#include "drivers/servo/ServoLogic.h"
 
-// Unified servo calibration: physical centering guide → center trim → left limit → right limit.
-// Phase 1: Confirm wheels are straight (mechanical setup)
-// Phase 2: Y-tap to adjust center trim; X-right tap to proceed
-// Phase 3: Steer LEFT to mechanical stop, Y-hold to confirm
-// Phase 4: Steer RIGHT to mechanical stop, Y-hold to confirm
+// Servo calibration wizard: confirm the wheels are straight, trim the center, check
+// the steering direction, then set how far the servo travels to each side. From the
+// direction step on the servo is held at full lock, so a wrong direction and every
+// limit adjustment are seen on the linkage. The left stick's Y steps the value (held,
+// it keeps stepping), a double tap swaps the direction, a tap advances, and nothing
+// is stored until the last step is confirmed.
 class ServoCalibrationScreen {
 public:
     void begin();
-    VehicleData update(int rawX, int rawY);
+    VehicleData update(int rawY, NavigationGesture gesture);
     bool isComplete() const;
 
 private:
-    enum class State : uint8_t { AlignCenter, TrimCenter, TestLeft, TestRight, Complete };
+    enum class State : uint8_t { AlignCenter, TrimCenter, Direction, LeftLimit, RightLimit, Complete };
     State _state = State::AlignCenter;
 
-    int _trimOffsetRaw = 0;
-    int _leftRaw = 0;
-    int _rightRaw = 0;
+    ServoCalibration _calibration{};
+    HeldAxisRepeatState _stepState{};
 
-    bool _yWasUp = false;
-    bool _yWasDown = false;
-    bool _steeringSwWas = false; // STEERING_SW — confirm trim done, proceed
-    unsigned long _yUpStart = 0;
-    unsigned long _yDownStart = 0;
+    void stepActiveValue(int direction);
+    void advanceToNextStep();
+    int heldSteeringCommand() const;
 
-    static constexpr int STEP_RAW = 10;
-    static constexpr int MAX_OFFSET = 400;
-    static constexpr unsigned long TAP_MAX_MS = 700;
-    static constexpr unsigned long HOLD_MS = 1000;
-
-    int trimDeltaMicros() const;
-    int rawToMicros(int rawX) const;
-
-    void showAlignCenter();
-    void showTrimCenter();
-    void showTestLimit(bool isLeft, int rawX);
-    void showResult();
-    void printResult();
+    void showActiveStep() const;
+    void showTravelLimit(ScreenDriver& driver, uint8_t step, const char* side,
+                         int travelMicros, const char* tapAction) const;
+    void showResult(ScreenDriver& driver) const;
 };

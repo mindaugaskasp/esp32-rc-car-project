@@ -7,22 +7,22 @@ void tearDown() {}
 // --- Neutral classification ---
 
 void test_exact_center_is_neutral() {
-    TEST_ASSERT_TRUE(isNeutralThrottleCommand(THROTTLE_CENTER_RAW));
+    TEST_ASSERT_TRUE(isNeutralThrottleCommand(COMMAND_CENTER));
 }
 
 void test_band_edges_are_neutral() {
-    TEST_ASSERT_TRUE(isNeutralThrottleCommand(THROTTLE_CENTER_RAW + ARM_NEUTRAL_THROTTLE_BAND));
-    TEST_ASSERT_TRUE(isNeutralThrottleCommand(THROTTLE_CENTER_RAW - ARM_NEUTRAL_THROTTLE_BAND));
+    TEST_ASSERT_TRUE(isNeutralThrottleCommand(COMMAND_CENTER + ARM_NEUTRAL_THROTTLE_BAND));
+    TEST_ASSERT_TRUE(isNeutralThrottleCommand(COMMAND_CENTER - ARM_NEUTRAL_THROTTLE_BAND));
 }
 
 void test_just_outside_band_is_not_neutral() {
-    TEST_ASSERT_FALSE(isNeutralThrottleCommand(THROTTLE_CENTER_RAW + ARM_NEUTRAL_THROTTLE_BAND + 1));
-    TEST_ASSERT_FALSE(isNeutralThrottleCommand(THROTTLE_CENTER_RAW - ARM_NEUTRAL_THROTTLE_BAND - 1));
+    TEST_ASSERT_FALSE(isNeutralThrottleCommand(COMMAND_CENTER + ARM_NEUTRAL_THROTTLE_BAND + 1));
+    TEST_ASSERT_FALSE(isNeutralThrottleCommand(COMMAND_CENTER - ARM_NEUTRAL_THROTTLE_BAND - 1));
 }
 
 void test_full_throttle_and_full_brake_are_not_neutral() {
-    TEST_ASSERT_FALSE(isNeutralThrottleCommand(THROTTLE_JOY_MAX));
-    TEST_ASSERT_FALSE(isNeutralThrottleCommand(THROTTLE_JOY_MIN));
+    TEST_ASSERT_FALSE(isNeutralThrottleCommand(COMMAND_MAX));
+    TEST_ASSERT_FALSE(isNeutralThrottleCommand(COMMAND_MIN));
 }
 
 // --- Arming progression ---
@@ -31,33 +31,33 @@ void test_neutral_commands_arm_after_threshold() {
     int armingCount = 0;
     for (int frame = 0; frame < ARM_COMMAND_THRESHOLD; frame++) {
         TEST_ASSERT_FALSE(isArmed(armingCount));
-        armingCount = nextArmingCount(armingCount, THROTTLE_CENTER_RAW);
+        armingCount = nextArmingCount(armingCount, COMMAND_CENTER);
     }
     TEST_ASSERT_TRUE(isArmed(armingCount));
 }
 
 void test_non_neutral_command_restarts_count() {
-    int armingCount = nextArmingCount(0, THROTTLE_CENTER_RAW);
+    int armingCount = nextArmingCount(0, COMMAND_CENTER);
     TEST_ASSERT_EQUAL(1, armingCount);
-    armingCount = nextArmingCount(armingCount, THROTTLE_JOY_MAX);
+    armingCount = nextArmingCount(armingCount, COMMAND_MAX);
     TEST_ASSERT_EQUAL(0, armingCount);
 }
 
 void test_held_full_throttle_never_arms() {
     int armingCount = 0;
     for (int frame = 0; frame < 100; frame++) {
-        armingCount = nextArmingCount(armingCount, THROTTLE_JOY_MAX);
+        armingCount = nextArmingCount(armingCount, COMMAND_MAX);
     }
     TEST_ASSERT_FALSE(isArmed(armingCount));
 }
 
 void test_armed_state_persists_through_any_command() {
     int armingCount = ARM_COMMAND_THRESHOLD;
-    armingCount = nextArmingCount(armingCount, THROTTLE_JOY_MAX);
+    armingCount = nextArmingCount(armingCount, COMMAND_MAX);
     TEST_ASSERT_TRUE(isArmed(armingCount));
-    armingCount = nextArmingCount(armingCount, THROTTLE_JOY_MIN);
+    armingCount = nextArmingCount(armingCount, COMMAND_MIN);
     TEST_ASSERT_TRUE(isArmed(armingCount));
-    armingCount = nextArmingCount(armingCount, THROTTLE_CENTER_RAW);
+    armingCount = nextArmingCount(armingCount, COMMAND_CENTER);
     TEST_ASSERT_TRUE(isArmed(armingCount));
 }
 
@@ -66,13 +66,13 @@ void test_armed_state_persists_through_any_command() {
 
 void test_reconnect_at_throttle_requires_stick_home_first() {
     int armingCount = 0; // reset by the packet-loss watchdog
-    armingCount = nextArmingCount(armingCount, THROTTLE_JOY_MAX); // stick still held
-    armingCount = nextArmingCount(armingCount, THROTTLE_JOY_MAX);
-    armingCount = nextArmingCount(armingCount, THROTTLE_JOY_MAX);
+    armingCount = nextArmingCount(armingCount, COMMAND_MAX); // stick still held
+    armingCount = nextArmingCount(armingCount, COMMAND_MAX);
+    armingCount = nextArmingCount(armingCount, COMMAND_MAX);
     TEST_ASSERT_FALSE(isArmed(armingCount));
 
-    armingCount = nextArmingCount(armingCount, THROTTLE_CENTER_RAW); // stick released
-    armingCount = nextArmingCount(armingCount, THROTTLE_CENTER_RAW);
+    armingCount = nextArmingCount(armingCount, COMMAND_CENTER); // stick released
+    armingCount = nextArmingCount(armingCount, COMMAND_CENTER);
     TEST_ASSERT_TRUE(isArmed(armingCount));
 }
 

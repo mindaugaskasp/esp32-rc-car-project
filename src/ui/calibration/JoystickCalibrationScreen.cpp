@@ -1,9 +1,8 @@
 #include "JoystickCalibrationScreen.h"
 #include "JoystickCalibrationLogic.h"
+#include "app/persistence/SettingsStore.h"
 #include "ui/ScreenUtils.h"
-#include "drivers/controls/Controls.h"
 #include "drivers/debug/DebugLogger.h"
-#include "config/controller/Esp32Pins.h"
 #include <Arduino.h>
 
 static constexpr unsigned long RELEASE_MS = 2000;
@@ -18,61 +17,71 @@ void JoystickCalibrationScreen::begin() {
     _maxX = _maxY = 0;
     _restMinX = _restMinY = ADC_MAX_RAW;
     _restMaxX = _restMaxY = 0;
-    _steeringSwWas = readButton(STEERING_SW_PIN); // require steering release before it advances a step
     showRelease(2);
 }
 
-VehicleData JoystickCalibrationScreen::update(int rawX, int rawY) {
-    unsigned long now = millis();
-    unsigned long elapsed = now - _stateEnteredAt;
-    bool steeringSw = readButton(STEERING_SW_PIN);
-    bool steeringSwPressed = steeringSw && !_steeringSwWas; // rising edge = advance the current sweep step
+void JoystickCalibrationScreen::enterState(State next, unsigned long now) {
+    _state = next;
+    _stateEnteredAt = now;
+}
+
+void JoystickCalibrationScreen::updateRelease(unsigned long elapsed, unsigned long now) {
+    showRelease(static_cast<int>((RELEASE_MS - min(elapsed, RELEASE_MS)) / 1000) + 1);
+    if (elapsed >= RELEASE_MS) enterState(State::MeasureCenter, now);
+}
+
+// Capture resting jitter per axis (it drives the deadzone suggestion), but ignore
+// implausible readings — a stray full-deflection sample from a bump or a glitch
+// would otherwise dominate min/max and inflate the deadzone.
+void JoystickCalibrationScreen::sampleRest(int raw, int& restMin, int& restMax) {
+    if (!isPlausibleRestSample(raw)) return;
+    if (raw < restMin) restMin = raw;
+    if (raw > restMax) restMax = raw;
+}
+
+void JoystickCalibrationScreen::updateMeasureCenter(int rawX, int rawY, unsigned long elapsed,
+                                                    unsigned long now) {
+    _sumX += rawX; _sumY += rawY; _sampleCount++;
+    sampleRest(rawX, _restMinX, _restMaxX);
+    sampleRest(rawY, _restMinY, _restMaxY);
+    showMeasuring(constrain(static_cast<int>(static_cast<long>(elapsed) * ADC_MAX_RAW / CENTER_MS),
+                            0, ADC_MAX_RAW));
+    if (elapsed < CENTER_MS) return;
+    _centerX = computeCenterRaw(_sumX, _sampleCount);
+    _centerY = computeCenterRaw(_sumY, _sampleCount);
+    enterState(State::SweepX, now);
+}
+
+void JoystickCalibrationScreen::updateSweepX(int rawX, bool advance, unsigned long now) {
+    if (rawX < _minX) _minX = rawX;
+    if (rawX > _maxX) _maxX = rawX;
+    showSweepX(rawX);
+    if (advance) enterState(State::SweepY, now);
+}
+
+void JoystickCalibrationScreen::updateSweepY(int rawY, bool advance, unsigned long now) {
+    if (rawY < _minY) _minY = rawY;
+    if (rawY > _maxY) _maxY = rawY;
+    showSweepY(rawY);
+    if (!advance) return;
+    enterState(State::Complete, now);
+    saveResults();
+    printResults();
+    showResult();
+}
+
+VehicleData JoystickCalibrationScreen::update(int rawX, int rawY, NavigationGesture gesture) {
+    const unsigned long now = millis();
+    const unsigned long elapsed = now - _stateEnteredAt;
+    const bool advance = gesture == NavigationGesture::Tap; // a tap advances the sweep step
 
     switch (_state) {
-        case State::Release: {
-            int secsLeft = static_cast<int>((RELEASE_MS - min(elapsed, RELEASE_MS)) / 1000) + 1;
-            showRelease(secsLeft);
-            if (elapsed >= RELEASE_MS) { _state = State::MeasureCenter; _stateEnteredAt = now; }
-            break;
-        }
-        case State::MeasureCenter:
-            _sumX += rawX; _sumY += rawY; _sampleCount++;
-            // Capture resting jitter per axis (drives the deadzone suggestion), but
-            // ignore implausible readings — a stray full-deflection sample from a
-            // bump or glitch would otherwise dominate min/max and inflate the deadzone.
-            if (isPlausibleRestSample(rawX)) {
-                if (rawX < _restMinX) _restMinX = rawX;
-                if (rawX > _restMaxX) _restMaxX = rawX;
-            }
-            if (isPlausibleRestSample(rawY)) {
-                if (rawY < _restMinY) _restMinY = rawY;
-                if (rawY > _restMaxY) _restMaxY = rawY;
-            }
-            showMeasuring(constrain(static_cast<int>(static_cast<long>(elapsed) * ADC_MAX_RAW / CENTER_MS), 0, ADC_MAX_RAW));
-            if (elapsed >= CENTER_MS) {
-                _centerX = computeCenterRaw(_sumX, _sampleCount);
-                _centerY = computeCenterRaw(_sumY, _sampleCount);
-                _state = State::SweepX;
-                _stateEnteredAt = now;
-            }
-            break;
-        case State::SweepX:
-            if (rawX < _minX) _minX = rawX;
-            if (rawX > _maxX) _maxX = rawX;
-            showSweepX(rawX);
-            if (steeringSwPressed) { _state = State::SweepY; _stateEnteredAt = now; }
-            break;
-        case State::SweepY:
-            if (rawY < _minY) _minY = rawY;
-            if (rawY > _maxY) _maxY = rawY;
-            showSweepY(rawY);
-            if (steeringSwPressed) { _state = State::Complete; printResults(); showResult(); }
-            break;
-        case State::Complete:
-            showResult();
-            break;
+        case State::Release: updateRelease(elapsed, now); break;
+        case State::MeasureCenter: updateMeasureCenter(rawX, rawY, elapsed, now); break;
+        case State::SweepX: updateSweepX(rawX, advance, now); break;
+        case State::SweepY: updateSweepY(rawY, advance, now); break;
+        case State::Complete: showResult(); break;
     }
-    _steeringSwWas = steeringSw;
     return makeNeutralCommand(static_cast<uint32_t>(now));
 }
 
@@ -95,7 +104,7 @@ void JoystickCalibrationScreen::showSweepX(int rawX) {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
     char instruction[44];
-    snprintf(instruction, sizeof(instruction), "Sweep X left<->right\nlo%d hi%d  STR:next", _minX, _maxX);
+    snprintf(instruction, sizeof(instruction), "Sweep X left<->right\nlo%d hi%d  Rtap:next", _minX, _maxX);
     drawCalibrationStep(*driver,"JOY CAL - X AXIS", 2, 3, instruction, rawX);
 }
 
@@ -103,7 +112,7 @@ void JoystickCalibrationScreen::showSweepY(int rawY) {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
     char instruction[44];
-    snprintf(instruction, sizeof(instruction), "Sweep Y up<->down\nlo%d hi%d  STR:done", _minY, _maxY);
+    snprintf(instruction, sizeof(instruction), "Sweep Y up<->down\nlo%d hi%d  Rtap:done", _minY, _maxY);
     drawCalibrationStep(*driver,"JOY CAL - Y AXIS", 3, 3, instruction, rawY);
 }
 
@@ -130,8 +139,23 @@ void JoystickCalibrationScreen::showResult() {
     driver->scrollText(40, buffer);
 
     driver->font(ScreenFont::Tiny);
-    driver->text(0, 62, "THR:back  cfg in serial log");
+    driver->text(0, 62, "Saved.  Rhold:back");
     driver->flush();
+}
+
+// Saved, not printed for copying: commands leave the remote normalised onto the
+// fixed wire scale, so the car needs no matching change and these values are the
+// transmitter's alone. The expo/rate the Feel wizard owns is carried across
+// untouched — recalibrating the axis must not silently undo a tuned curve.
+void JoystickCalibrationScreen::saveResults() const {
+    const AxisTuning& steering = activeSettings().steering;
+    const AxisTuning& throttle = activeSettings().throttle;
+    saveSteeringTuning(AxisTuning{_centerX, _minX, _maxX,
+                                  suggestDeadzone(_centerX, _restMinX, _restMaxX),
+                                  steering.expoPerMille, steering.ratePerMille});
+    saveThrottleTuning(AxisTuning{_centerY, _minY, _maxY,
+                                  suggestDeadzone(_centerY, _restMinY, _restMaxY),
+                                  throttle.expoPerMille, throttle.ratePerMille});
 }
 
 void JoystickCalibrationScreen::printResults() {
@@ -141,7 +165,7 @@ void JoystickCalibrationScreen::printResults() {
                      _centerX, _restMinX, _restMaxX, _minX, _maxX);
     debugLogger.logf("[JOY CAL] Y center=%d rest[%d..%d] travel[%d..%d]",
                      _centerY, _restMinY, _restMaxY, _minY, _maxY);
-    debugLogger.log("[JOY CAL] Suggested ControlConfig.h values:");
+    debugLogger.log("[JOY CAL] Saved to storage. Equivalent JoystickConfig.h defaults:");
     debugLogger.logf("[JOY CAL]   #define STEERING_CENTER_RAW %d", _centerX);
     debugLogger.logf("[JOY CAL]   #define THROTTLE_CENTER_RAW %d", _centerY);
     debugLogger.logf("[JOY CAL]   #define JOY_DEADZONE_X %d", deadzoneX);

@@ -4,13 +4,13 @@
 #include "comm/JoystickSender.h"
 #include "drivers/controls/DebugModeSwitch.h"
 #include "config/ControlConfig.h"
+#include "config/LinkHealthConfig.h"
 #include "config/WifiConfig.h"
 #include "ui/Screen.h"
 #include "drivers/display/ScreenDriver.h"
 #include "drivers/battery/BatteryLogic.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/hall/SpeedLogic.h"
-#include "ui/ModeSelectMenu.h"
 #include <Arduino.h>
 #include <cmath>
 
@@ -28,11 +28,47 @@ void DashboardMode::showSyncWarning() {
     driver->text(0, 10, "NO CONNECTION");
     driver->hline(0, 13, ScreenDriver::W);
     driver->font(ScreenFont::Small);
-    driver->text(0, 25, "Channel sync failed.");
-    driver->text(0, 35, "Restart car AND");
-    driver->text(0, 45, "remote together to");
-    driver->text(0, 55, "re-sync channels.");
+    driver->text(0, 25, "Searching for car");
+    driver->text(0, 35, "on discovery channel.");
+    driver->text(0, 45, "Power the car on -");
+    driver->text(0, 55, "it will be found.");
     driver->flush();
+}
+
+void DashboardMode::showLinkLost() {
+    ScreenDriver* driver = getScreenDriver();
+    if (!driver) return;
+    driver->clear();
+    driver->font(ScreenFont::Medium);
+    driver->text(0, 10, "LINK LOST");
+    driver->hline(0, 13, ScreenDriver::W);
+    driver->font(ScreenFont::Small);
+    driver->text(0, 27, "Car not responding.");
+    driver->text(0, 37, "Motor held neutral.");
+    driver->text(0, 47, "Reconnecting...");
+    driver->font(ScreenFont::Tiny);
+    driver->text(0, 62, "Rtap:menu");
+    driver->flush();
+}
+
+// Link freshness comes from the packet COUNT, never from process(): process()
+// dedups on (voltage, RPM), so a car standing still with a steady battery yields
+// false for every packet while the link is perfectly alive. The status LED already
+// counts packets, so keying off the same source makes the light and this screen
+// agree by construction rather than by coincidence.
+void DashboardMode::refreshLinkFreshness(unsigned long now) {
+    const uint32_t telemetryCount = telemetryLink.getReceivedCount();
+    if (telemetryCount == _lastTelemetryCount) return;
+    _lastTelemetryCount = telemetryCount;
+    _lastTelemetryAt = now;
+    if (_linkLostShown) show(); // telemetry is back; show() clears the latch and repaints
+}
+
+void DashboardMode::showLinkLostIfSilent(unsigned long now) {
+    if (!_dashboardShown || _linkLostShown) return;
+    if (now - _lastTelemetryAt <= LINK_SILENCE_TIMEOUT_MS) return;
+    showLinkLost();
+    _linkLostShown = true;
 }
 
 void DashboardMode::updateLinkStats(bool newTelemetry) {
@@ -72,6 +108,11 @@ static int millivoltsFromVolts(float volts) {
 }
 
 void DashboardMode::show() {
+    // Re-arm the silence check: a repaint requested from outside (returning here
+    // from the menu) must not leave a stale LINK LOST latched, nor hide a link that
+    // is still down — the next tick re-evaluates either way.
+    _linkLostShown = false;
+
     TelemetryData latest = telemetryLink.getLatest();
     float remoteBatteryVoltage = getBatteryVoltage();
 
@@ -95,20 +136,21 @@ void DashboardMode::show() {
     screen.showDashboard(dashboard);
 }
 
-bool DashboardMode::update(int joystickX, int joystickY) {
-    unsigned long now = millis();
-
-    if (!_connectionEstablished && _setupCompletedAt > 0
-            && now - _setupCompletedAt > NO_CONNECTION_TIMEOUT_MS) {
-        if (!_syncWarningShown) {
-            showSyncWarning();
-            _syncWarningShown = true;
-        }
-        joystickSender.send(joystickX, joystickY, STEERING_CENTER_RAW, RECEIVER_MAC);
-        return false;
+// Held until the first telemetry ever arrives. Until then there is no dashboard to
+// draw, only the warning that the car has not been heard from.
+bool DashboardMode::awaitingFirstContact(unsigned long now) {
+    if (_connectionEstablished || _setupCompletedAt == 0) return false;
+    if (now - _setupCompletedAt <= NO_CONNECTION_TIMEOUT_MS) return false;
+    if (!_syncWarningShown) {
+        showSyncWarning();
+        _syncWarningShown = true;
     }
+    return true;
+}
 
-    bool newTelemetry = telemetryLink.process();
+// The "connected" banner holds for CONNECTION_MESSAGE_MS before the dashboard
+// itself takes over, so the transition is readable rather than a flicker.
+void DashboardMode::advanceConnectionScreens(bool newTelemetry, unsigned long now) {
     if (newTelemetry) {
         sessionTracker.recordSpeed(telemetryLink.getLatest().speedRpm);
         if (!_connectionEstablished) {
@@ -126,13 +168,27 @@ bool DashboardMode::update(int joystickX, int joystickY) {
         _dashboardShown = true;
         show();
     }
+}
 
-    updateLinkStats(newTelemetry);
+bool DashboardMode::update(int joystickX, int joystickY, NavigationGesture gesture) {
+    const unsigned long now = millis();
 
-    if (modeSelectMenu.checkOpenRequest()) {
-        return true;
+    if (awaitingFirstContact(now)) {
+        joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
+        return false;
     }
 
-    joystickSender.send(joystickX, joystickY, STEERING_CENTER_RAW, RECEIVER_MAC);
+    const bool newTelemetry = telemetryLink.process();
+    advanceConnectionScreens(newTelemetry, now);
+
+    updateLinkStats(newTelemetry);
+    refreshLinkFreshness(now);
+    showLinkLostIfSilent(now);
+
+    // Dashboard is the root screen, so there is nothing to back out to: only a
+    // tap is meaningful here, and it opens the mode menu.
+    if (gesture == NavigationGesture::Tap) return true;
+
+    joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
     return false;
 }

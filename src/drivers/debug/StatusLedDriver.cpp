@@ -25,9 +25,14 @@ static void writeColor(StatusColor color) {
         case StatusColor::Magenta: red = STATUS_LED_LEVEL; blue = STATUS_LED_LEVEL; break;
         case StatusColor::White: red = STATUS_LED_LEVEL; green = STATUS_LED_LEVEL; blue = STATUS_LED_LEVEL; break;
     }
-    // This board's WS2812 uses RGB byte order while neopixelWrite() assumes GRB,
-    // so red and green come out swapped — pass them swapped to compensate.
-    neopixelWrite(STATUS_LED_PIN, green, red, blue);
+    // Compensate for a panel wired RGB by passing red and green swapped; a native
+    // GRB part takes them straight. Which this board is lives with its pin — see
+    // STATUS_LED_USES_RGB_ORDER in config/controller/.
+    if (STATUS_LED_USES_RGB_ORDER) {
+        neopixelWrite(STATUS_LED_PIN, green, red, blue);
+    } else {
+        neopixelWrite(STATUS_LED_PIN, red, green, blue);
+    }
 }
 
 void initStatusLed() {

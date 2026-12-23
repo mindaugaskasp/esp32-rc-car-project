@@ -52,7 +52,7 @@ void SessionScreen::showStats(const SessionStats& stats) {
 
     driver->hline(0, 57, ScreenDriver::W);
     driver->font(ScreenFont::Tiny);
-    driver->text(0, 63, "STR:graph THR:exit hold:reset");
+    driver->text(0, 63, "Rtap:graph R2x:reset Rhold:exit");
 
     driver->flush();
 }
@@ -79,7 +79,7 @@ void SessionScreen::showGraph(const SpeedHistory& history, float maxSpeedKmh) {
     }
 
     driver->font(ScreenFont::Tiny);
-    driver->text(0, 63, "THR:back");
+    driver->text(0, 63, "Rhold:back");
     snprintf(buffer, sizeof(buffer), "max %.1f", maxSpeedKmh);
     driver->text(ScreenDriver::W - driver->textW(buffer), 63, buffer);
 

@@ -92,10 +92,27 @@ void setOutgoingLinkMode(uint8_t mode) {
     outgoingLinkMode = mode;
 }
 
+static int16_t outgoingServoTrimMicros = SERVO_DEFAULT_TRIM_MICROS;
+static int16_t outgoingServoLeftTravelMicros = SERVO_DEFAULT_TRAVEL_MICROS;
+static int16_t outgoingServoRightTravelMicros = SERVO_DEFAULT_TRAVEL_MICROS;
+static bool outgoingServoDirectionReversed = SERVO_DEFAULT_DIRECTION_REVERSED;
+
+void setOutgoingServoCalibration(int16_t trimMicros, int16_t leftTravelMicros,
+                                 int16_t rightTravelMicros, bool isDirectionReversed) {
+    outgoingServoDirectionReversed = isDirectionReversed;
+    outgoingServoTrimMicros = trimMicros;
+    outgoingServoLeftTravelMicros = leftTravelMicros;
+    outgoingServoRightTravelMicros = rightTravelMicros;
+}
+
 void sendData(VehicleData data, const uint8_t* mac) {
     // Stamp the transmitter's current desired PHY onto every frame so the receiver
     // always learns of a mode change regardless of which send site produced it.
     data.linkMode = outgoingLinkMode;
+    data.servoTrimMicros = outgoingServoTrimMicros;
+    data.servoLeftTravelMicros = outgoingServoLeftTravelMicros;
+    data.servoRightTravelMicros = outgoingServoRightTravelMicros;
+    data.servoDirectionReversed = outgoingServoDirectionReversed ? 1 : 0;
     esp_err_t result = esp_now_send(mac, reinterpret_cast<const uint8_t*>(&data), sizeof(data));
     if (result != ESP_OK) {
         debugLogger.logf("ESP-NOW send failed: %d", result);

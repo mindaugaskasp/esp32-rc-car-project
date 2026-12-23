@@ -1,4 +1,5 @@
 #pragma once
+#include "config/CommandProtocolConfig.h"
 
 #include <stdint.h>
 #include "config/ControlConfig.h"
@@ -13,8 +14,14 @@ struct VehicleData {
     int escSpeed; // Y axis (throttle command)
     uint32_t txTimestampMs; // transmitter millis() at send time, echoed back for RTT
     uint8_t linkMode; // transmitter's DESIRED PHY (LinkPhyMode); stamped on every frame by sendData()
+    // The remote's stored servo calibration (drivers/servo/ServoLogic.h); stamped on
+    // every frame by sendData().
+    uint8_t servoDirectionReversed; // 0 or 1; fills the padding after linkMode
+    int16_t servoTrimMicros;
+    int16_t servoLeftTravelMicros;
+    int16_t servoRightTravelMicros;
 };
-static_assert(sizeof(VehicleData) == 16, "VehicleData wire size changed");
+static_assert(sizeof(VehicleData) == 20, "VehicleData wire size changed");
 
 // The one definition of a "hold still" command: steering and throttle each at their
 // measured rest point so the receiver's center-based maps read neutral. Every
@@ -22,9 +29,9 @@ static_assert(sizeof(VehicleData) == 16, "VehicleData wire size changed");
 // {STEERING_CENTER_RAW, STEERING_CENTER_RAW, …} is what made the motor creep, since
 // the ESC neutral is THROTTLE_CENTER_RAW, not STEERING_CENTER_RAW.
 inline VehicleData makeNeutralCommand(uint32_t txTimestampMs) {
-    // linkMode 0 (Standard) here is a placeholder — sendData() overwrites it with
-    // the transmitter's current desired mode before the frame goes out.
-    return VehicleData{STEERING_CENTER_RAW, THROTTLE_CENTER_RAW, txTimestampMs, 0};
+    // linkMode and the servo calibration are left zero — sendData() overwrites them
+    // with the transmitter's current values before the frame goes out.
+    return VehicleData{COMMAND_CENTER, COMMAND_CENTER, txTimestampMs, 0};
 }
 
 struct TelemetryData {

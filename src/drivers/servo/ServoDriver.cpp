@@ -5,31 +5,32 @@
 
 static Servo servo;
 
-static int currentServoMicros = SERVO_CENTER_MICROS;
-
-// Clamped so a travel limit tightened below the nominal offset still wins: the
-// wiggle must never drive the linkage into its stops.
-static constexpr int TWITCH_OFFSET_MICROS = SERVO_TWITCH_OFFSET_MICROS < SERVO_MAX_TRAVEL_MICROS
-    ? SERVO_TWITCH_OFFSET_MICROS : SERVO_MAX_TRAVEL_MICROS;
+static ServoCalibration activeCalibration = defaultServoCalibration();
+static int currentServoMicros = computeServoCenterMicros(SERVO_DEFAULT_TRIM_MICROS);
 
 void initServo() {
-    servo.attach(SERVO_PIN, SERVO_MIN_MICROS, SERVO_MAX_MICROS);
+    servo.attach(SERVO_PIN, SERVO_PULSE_MIN_MICROS, SERVO_PULSE_MAX_MICROS);
     servo.writeMicroseconds(currentServoMicros);
 }
 
-void setServoAngle(int rawX) {
-    int targetMicros = computeServoMicros(rawX);
+void setServoCalibration(const ServoCalibration& calibration) {
+    activeCalibration = sanitizedServoCalibration(calibration);
+}
+
+void setServoAngle(int command) {
+    const int targetMicros = computeServoMicros(command, activeCalibration);
     if (abs(targetMicros - currentServoMicros) < SERVO_DEADBAND_MICROS) return;
     currentServoMicros = targetMicros;
     servo.writeMicroseconds(currentServoMicros);
 }
 
 void twitchServo() {
-    const int centerMicros = SERVO_CENTER_MICROS;
+    const int centerMicros = computeServoCenterMicros(activeCalibration.trimMicros);
+    const int offsetMicros = computeServoTwitchOffsetMicros(activeCalibration);
     for (int sweep = 0; sweep < SERVO_TWITCH_COUNT; sweep++) {
-        servo.writeMicroseconds(centerMicros + TWITCH_OFFSET_MICROS);
+        servo.writeMicroseconds(clampServoPulseMicros(centerMicros + offsetMicros));
         delay(SERVO_TWITCH_HOLD_MS);
-        servo.writeMicroseconds(centerMicros - TWITCH_OFFSET_MICROS);
+        servo.writeMicroseconds(clampServoPulseMicros(centerMicros - offsetMicros));
         delay(SERVO_TWITCH_HOLD_MS);
     }
     servo.writeMicroseconds(centerMicros);
