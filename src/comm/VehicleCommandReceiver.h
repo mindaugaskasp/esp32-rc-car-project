@@ -6,6 +6,7 @@
 #include "comm/FirmwareUpdateRequestLogic.h"
 #include "comm/LinkModeLogic.h"
 #include "comm/ReceiverLinkRecovery.h"
+#include "drivers/debug/LoopGapMonitor.h"
 
 // Turns arriving commands into servo and ESC output, and holds them at neutral when
 // the transmitter goes quiet. The callback-side handoff is CommandMailbox; finding
@@ -13,7 +14,15 @@
 // back is CarTelemetry.
 class VehicleCommandReceiver {
 public:
-    void begin(); // registers the ESP-NOW receive callback
+    // Either one registers the ESP-NOW receive callback. The first follows a channel
+    // advertisement heard on the discovery channel; the second goes straight back to
+    // the channel in use before an unplanned reset.
+    void beginAfterAdvertisement(uint8_t advertisedChannel);
+    void beginOnRetainedChannel(uint8_t retainedChannel);
+
+    // Sleeps until a packet arrives, for at most one scheduler tick, so loop() handles
+    // a command the moment it lands without spinning a core in between.
+    void waitForPacketOrTick();
     void update(); // call every loop(): dispatches commands, runs the watchdog, reports
 
     bool isLinkAlive() const;
@@ -29,11 +38,12 @@ public:
     void handleReceive(const uint8_t* mac, const uint8_t* incomingData, int len);
 
 private:
+    void listenForCommands(unsigned long now);
     void dispatch(const VehicleData& command);
     void consumePendingCommand();
     void applyControlOutputs(const VehicleData& command);
-    void applyPacketLossFailsafe(unsigned long now);
-    CarLinkStatus linkStatus(LinkPhyMode reportedLinkMode, unsigned long now) const;
+    void applyPacketLossFailsafe(const CommandMailbox::Status& status, unsigned long sinceLastCommandMs);
+    CarLinkStatus linkStatus(LinkPhyMode reportedLinkMode) const;
     void sendTelemetry(LinkPhyMode reportedLinkMode, unsigned long now);
     void logProtocolMismatch();
 
@@ -49,14 +59,14 @@ private:
     FirmwareUpdateRequestRun _updateRequestRun = {};
     bool _firmwareUpdateRequested = false;
 
-    uint32_t _echoTimestampMs = 0;
-    unsigned long _echoReceivedAtMs = 0;
+    uint32_t _echoTimestampMicros = 0;
+    uint32_t _echoReceivedAtMicros = 0;
     unsigned long _lastTelemetryAtMs = 0;
 
     uint32_t _loggedRejectedPacketCount = 0;
     unsigned long _mismatchLoggedAtMs = 0;
-    unsigned long _lastUpdateAtMs = 0;
-    unsigned long _longestLoopMs = 0;
+    LoopGapMonitor _loopGaps;
+    TaskHandle_t _loopTask = nullptr;
 };
 
 extern VehicleCommandReceiver vehicleCommandReceiver;

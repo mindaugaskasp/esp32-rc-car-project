@@ -44,7 +44,7 @@ Classes/types PascalCase · functions/variables camelCase · constants and macro
 - **No single-character names.** Sole exception: `x`/`y`/`w`/`h` in the display drawing API.
 - **No cryptic abbreviations** — `TransmitterOperatingMode`, not `TxMode`. Exempt only: `Esc`, `Pwm`, `Adc`, `Rpm`, `Rtt`, `Mac`, `I2C`, `Micros`, fixed-width suffixes.
 - Always `enum class`, never unscoped `enum`.
-- A comment is a last resort, justified only when intent cannot be carried by the code: a hardware quirk, a timing or protocol constraint, an ISR-safety reason, a workaround, or a cross-file invariant. Never restate the code; if a rename would remove the comment, rename instead.
+- A comment is a last resort, justified only when intent cannot be carried by the code: a hardware quirk, a timing or protocol constraint, a callback-safety reason, a workaround, or a cross-file invariant. Never restate the code; if a rename would remove the comment, rename instead.
 
 ## C++ on this target
 
@@ -59,7 +59,7 @@ Classes/types PascalCase · functions/variables camelCase · constants and macro
 
 ## Runtime constraints
 
-Wire structs are POD — fixed-width fields, no constructors or virtuals, guarded by a `static_assert` on `sizeof`. ESP-NOW receive callbacks run in ISR context: **no allocation, no `Serial`, no locks, no blocking** — copy into a static pending buffer inside a critical section, set a flag, and do the real work in `loop()`. `delay()` is banned in `loop()` and in driver update functions. It is allowed in one-time init where the timing *is* the feature, in `setup()` for settling, and in a one-shot event that provably cannot overlap active control (see the reboot countdown in `app/TransmitterModeMachine.cpp`, which runs after the last command has been sent) — such a use must carry a comment saying why it is safe. Use `millis()` deltas everywhere else. Target loop cycle 20–50 ms with no blocking I/O.
+Wire structs are POD — fixed-width fields, no constructors or virtuals, guarded by a `static_assert` on `sizeof`. ESP-NOW receive callbacks run in the WiFi task, ahead of `loop()` and able to interrupt it mid-statement, so they are held to ISR rules: **no allocation, no `Serial`, no locks, no blocking** — copy into a static pending buffer inside a critical section, set a flag, and do the real work in `loop()`. `delay()` is banned in `loop()` and in driver update functions. It is allowed in one-time init where the timing *is* the feature, in `setup()` for settling, and in a one-shot event that provably cannot overlap active control (see the reboot countdown in `app/TransmitterModeMachine.cpp`, which runs after the last command has been sent) — such a use must carry a comment saying why it is safe. Use `millis()` deltas everywhere else. Target loop cycle 20–50 ms with no blocking I/O.
 
 ## Testing
 

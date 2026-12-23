@@ -2,7 +2,7 @@
 
 // The rendezvous contract both boards obey while the link is down. Every value here
 // is shared by the transmitter's re-advertise cycle (comm/ChannelSync.cpp) and the
-// receiver's resync cycle (comm/VehicleCommandReceiver.cpp): fork one and the two
+// receiver's resync cycle (comm/ReceiverLinkRecovery.cpp): fork one and the two
 // boards hunt for each other on incompatible schedules. Reflash BOTH boards when any
 // of these change. Kept as #define for native-test / Arduino parity — see CLAUDE.md.
 
@@ -19,10 +19,24 @@
 #define LINK_DISCOVERY_ALTERNATE_AFTER_MS 3000
 #define LINK_DISCOVERY_ALTERNATE_MS 1500
 
-// The transmitter's advertisement window. It MUST span a whole receiver alternation
-// cycle (2 x LINK_DISCOVERY_ALTERNATE_MS), or the two boards can alternate in
-// antiphase and never overlap — asserted in comm/LinkDiscoveryLogic.h.
+// The transmitter's advertisement window, at boot and in every later re-discovery. It
+// MUST span a whole receiver alternation cycle (2 x LINK_DISCOVERY_ALTERNATE_MS), or
+// the two boards can alternate in antiphase and never overlap — asserted in
+// comm/LinkDiscoveryLogic.h.
 #define LINK_DISCOVERY_ADVERTISE_MS 3500
+
+// Spacing of the advertisements inside that window. Paced rather than every tick:
+// the discovery channel is shared with ordinary WiFi, and flooding it only raises the
+// odds of colliding with the one advertisement the car needs.
+#define LINK_DISCOVERY_ADVERTISE_INTERVAL_MS 200
+
+// How long the car stays on the discovery channel after an advertisement, waiting for
+// a command there. A transmitter that is searching sends commands alongside its
+// advertisements, and the car's acknowledgement of one is what tells it the car is
+// found; leaving at once would strand it advertising to nobody. A transmitter that is
+// only booting sends none, so after this wait the car goes to the advertised channel
+// alone. Must cover several heartbeats — asserted in comm/LinkDiscoveryLogic.h.
+#define LINK_DISCOVERY_COMMAND_WAIT_MS 300
 
 // Phase 2, sustained loss. Alternating is abandoned and both boards camp on the
 // discovery channel — transmitter advertising, receiver listening — until they find

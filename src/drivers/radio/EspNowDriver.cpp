@@ -35,7 +35,7 @@ static void enableStandardAndLongRangeReception() {
     if (protocolResult != ESP_OK) debugLogger.logf("Failed to enable LR reception: %d", protocolResult);
 }
 
-static void logTransmitPower() {
+static void applyTransmitPowerLimit() {
     esp_wifi_set_max_tx_power(RADIO_MAX_TX_POWER_QUARTER_DBM);
     int8_t appliedQuarterDbm = 0;
     esp_wifi_get_max_tx_power(&appliedQuarterDbm);
@@ -64,7 +64,7 @@ void initEspNow() {
     // session-only, so every board comes up on this default ("usual mode").
     enableStandardAndLongRangeReception();
     applyLinkPhyMode(ESP_NOW_LONG_RANGE);
-    logTransmitPower();
+    applyTransmitPowerLimit();
 
     esp_err_t initResult = esp_now_init();
     if (initResult != ESP_OK) {
@@ -76,6 +76,8 @@ void initEspNow() {
     static_assert(sizeof(LINK_ENCRYPTION_KEY) - 1 == ESP_NOW_KEY_LEN, "LINK_ENCRYPTION_KEY must be 16 characters");
     esp_now_set_pmk(reinterpret_cast<const uint8_t*>(LINK_ENCRYPTION_KEY));
     debugLogger.log("Link encryption on");
+#else
+    debugLogger.log("Link encryption OFF - set LINK_ENCRYPTION_KEY in config/LocalSecrets.h");
 #endif
     initRadioLinkMonitor();
 }
@@ -91,7 +93,6 @@ bool sendFrame(const uint8_t* mac, const uint8_t* payload, size_t payloadLength)
 uint32_t getRejectedSendCount() {
     return rejectedSendCount;
 }
-
 
 void formatMac(char* out, const uint8_t* mac) {
     snprintf(out, MAC_STRING_BUFFER_SIZE, "%02X:%02X:%02X:%02X:%02X:%02X",
@@ -129,43 +130,3 @@ void printMacAddress() {
     debugLogger.logf("Device MAC: %s", WiFi.macAddress().c_str());
 #endif
 }
-
-#ifdef IS_TRANSMITTER
-static unsigned long lastSendTimeMs = 0;
-static uint8_t outgoingLinkMode = 0; // LinkPhyMode stamped on every outgoing frame
-
-void setOutgoingLinkMode(uint8_t mode) {
-    outgoingLinkMode = mode;
-}
-
-static int16_t outgoingServoTrimMicros = SERVO_DEFAULT_TRIM_MICROS;
-static int16_t outgoingServoLeftTravelMicros = SERVO_DEFAULT_TRAVEL_MICROS;
-static int16_t outgoingServoRightTravelMicros = SERVO_DEFAULT_TRAVEL_MICROS;
-static bool outgoingServoDirectionReversed = SERVO_DEFAULT_DIRECTION_REVERSED;
-
-void setOutgoingServoCalibration(int16_t trimMicros, int16_t leftTravelMicros,
-                                 int16_t rightTravelMicros, bool isDirectionReversed) {
-    outgoingServoDirectionReversed = isDirectionReversed;
-    outgoingServoTrimMicros = trimMicros;
-    outgoingServoLeftTravelMicros = leftTravelMicros;
-    outgoingServoRightTravelMicros = rightTravelMicros;
-}
-
-static uint16_t nextSequenceNumber = 0;
-
-void sendData(VehicleData data, const uint8_t* mac) {
-    data.protocolVersion = LINK_PROTOCOL_VERSION;
-    data.sequenceNumber = nextSequenceNumber++;
-    data.linkMode = outgoingLinkMode;
-    data.servoTrimMicros = outgoingServoTrimMicros;
-    data.servoLeftTravelMicros = outgoingServoLeftTravelMicros;
-    data.servoRightTravelMicros = outgoingServoRightTravelMicros;
-    data.servoDirectionReversed = outgoingServoDirectionReversed ? 1 : 0;
-    sendFrame(mac, reinterpret_cast<const uint8_t*>(&data), sizeof(data));
-    lastSendTimeMs = millis();
-}
-
-unsigned long millisSinceLastSend() {
-    return millis() - lastSendTimeMs;
-}
-#endif

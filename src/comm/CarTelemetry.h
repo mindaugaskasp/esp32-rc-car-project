@@ -12,8 +12,8 @@ struct CarLinkStatus {
     bool isArmed;
     uint16_t failsafeTripCount;
     uint16_t lostCommandCount;
-    uint32_t echoTimestampMs; // txTimestampMs of the newest command
-    uint16_t echoHeldMs; // how long ago that command arrived
+    uint32_t echoTimestampMicros; // txTimestampMicros of the newest command
+    uint32_t echoHeldMicros; // how long ago that command arrived
     unsigned long longestLoopMs; // slowest loop() pass since the last health line
 };
 

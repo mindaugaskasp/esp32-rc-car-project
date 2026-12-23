@@ -1,13 +1,17 @@
 #include <Arduino.h>
 #include "app/DashboardMode.h"
+#include "app/StartupChannelHandshake.h"
 #include "app/TransmitterModeMachine.h"
 #include "comm/ChannelScanner.h"
 #include "comm/ChannelSync.h"
 #include "comm/DataTypes.h"
 #include "comm/LinkModeController.h"
+#include "comm/RemoteLinkLog.h"
 #include "comm/TelemetryLink.h"
+#include "comm/VehicleCommandSender.h"
 #include "config/DebugConfig.h"
 #include "config/LinkHealthConfig.h"
+#include "config/WatchdogConfig.h"
 #include "config/WifiConfig.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/controls/DebugModeSwitch.h"
@@ -17,6 +21,7 @@
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/radio/EspNowDriver.h"
 #include "drivers/radio/RadioLinkMonitor.h"
+#include "drivers/radio/RetainedLinkChannel.h"
 #include "drivers/update/FirmwareRollback.h"
 #include "drivers/watchdog/LoopWatchdog.h"
 #include "app/persistence/SettingsStore.h"
@@ -38,13 +43,13 @@ static constexpr unsigned long LOOP_INTERVAL_MS = 20;
 static void initRemoteHardware() {
     Serial.setTxBufferSize(SERIAL_TRANSMIT_BUFFER_BYTES);
     Serial.begin(BAUD_RATE);
-    delay(500);  // also lets the RMT/USB settle so the first WS2812 write below isn't dropped
+    delay(SERIAL_MONITOR_CONNECT_MS);  // also lets the RMT/USB settle so the first WS2812 write below isn't dropped
 
-    // Before any log line of this boot: recover what the previous session left in
-    // RTC memory and print it, so a reset triggered by plugging in the monitor
-    // surrenders the evidence rather than destroying it.
+    // Before any log line of this boot, so the lines that led up to the reset are
+    // printed ahead of the ones that follow it.
     initSessionLog();
     dumpRetainedSessionLog();
+    debugLogger.logBoot("RC remote");
 
     initStatusLed();
     setStatusLed(StatusColor::White);  // solid white through setup(); stays lit if setup() stalls
@@ -56,19 +61,31 @@ static void initRemoteHardware() {
     screen.begin();  // shows "Initializing..."
 }
 
-// Picks the operational channel and tells the car about it. The scan MUST run
-// before ESP-NOW is initialised — an active ESP-NOW session makes it return 0 APs
-// on every channel.
-static void joinCarOnBestChannel() {
-    screen.showStartup("Scanning WiFi...");
-    const ChannelScanResult scanResult = scanChannel();
+// After a crash or brownout the car is still on the channel the link was using, so
+// the remote goes straight back to it. Otherwise it scans for the quietest channel
+// and advertises it; the scan MUST run before ESP-NOW is initialised — an active
+// ESP-NOW session makes it return 0 APs on every channel.
+static uint8_t chooseOperationalChannel() {
+    const uint8_t retainedChannel = linkChannelRetainedAcrossUnplannedReset();
+    if (retainedChannel != 0) {
+        screen.showStartup("Rejoining car...");
+        initEspNow();
+        return retainedChannel;
+    }
 
+    screen.showStartup("Scanning WiFi...");
+    const ChannelScanResult scanResult = scanForQuietestChannel();
     screen.showStartup("Starting WiFi...");
     initEspNow();
+    advertiseChannelAtStartup(scanResult);
+    return scanResult.bestChannel;
+}
 
-    broadcastChannelToReceiver(scanResult);
-    applyWifiChannel(scanResult.bestChannel);
-    operationalChannel = scanResult.bestChannel;
+static void joinCar() {
+    operationalChannel = chooseOperationalChannel();
+    applyWifiChannel(operationalChannel);
+    retainLinkChannel(operationalChannel);
+    debugLogger.logf("[SCAN] Operating on channel %d", operationalChannel);
 
     screen.showStartup("Registering peer...");
     addPeer(RECEIVER_MAC);
@@ -76,7 +93,7 @@ static void joinCarOnBestChannel() {
     printMacAddress();
 
     screen.showStartup("Sending probe...");
-    sendData(makeNeutralCommand(static_cast<uint32_t>(millis())), RECEIVER_MAC);
+    sendVehicleCommand(makeNeutralCommand());
 }
 
 static void startLinkServices() {
@@ -91,19 +108,17 @@ static void startLinkServices() {
 void setup() {
     startFirmwareProbation();
     initRemoteHardware();
-    joinCarOnBestChannel();
+    joinCar();
     startLinkServices();
-    initLoopWatchdog(); // last: the channel scan and boot advertisement above block for seconds
+    initLoopWatchdog(REMOTE_LOOP_WATCHDOG_SECONDS); // last: the channel scan and boot advertisement above block for seconds
 }
 
 // Status LED: white booting, red blink with no car linked, green blink once telemetry
 // is flowing, magenta blink when the car speaks another protocol version. Telemetry
 // silence marking the link down is one fact, shared with the dashboard's LINK LOST
 // screen — see LINK_SILENCE_TIMEOUT_MS. LED reference: docs/status-led.md.
-static void updateLinkStatusLed(unsigned long now, bool telemetryReceived) {
-    static unsigned long lastTelemetryMs = 0;
-    if (telemetryReceived) lastTelemetryMs = now;
-    const bool linkAlive = lastTelemetryMs > 0 && now - lastTelemetryMs < LINK_SILENCE_TIMEOUT_MS;
+static void updateLinkStatusLed() {
+    const bool linkAlive = telemetryLink.millisSinceLastReport() < LINK_SILENCE_TIMEOUT_MS;
 
     StatusColor color = linkAlive ? StatusColor::Green : StatusColor::Red;
     if (telemetryLink.hasProtocolMismatch()) color = StatusColor::Magenta;
@@ -115,14 +130,14 @@ static void updateLinkStatusLed(unsigned long now, bool telemetryReceived) {
 // navigation instead of the car), a neutral command keeps the car hearing a steady
 // stream, so it can treat real silence as a lost link.
 static void sendHeartbeatIfDue() {
-    if (millisSinceLastSend() >= COMMAND_HEARTBEAT_INTERVAL_MS) {
-        sendData(makeNeutralCommand(static_cast<uint32_t>(millis())), RECEIVER_MAC);
+    if (millisSinceLastVehicleCommand() >= COMMAND_HEARTBEAT_INTERVAL_MS) {
+        sendVehicleCommand(makeNeutralCommand());
     }
 }
 
 static void updateLinkHealth(unsigned long now) {
     const bool telemetryReceived = telemetryLink.process();
-    updateLinkStatusLed(now, telemetryReceived);
+    updateLinkStatusLed();
 
     // Without this the receiver can never rejoin on its own: it listens on the
     // discovery channel after a dropout. An acknowledged command proves the car is
@@ -159,5 +174,5 @@ void loop() {
 
     // Last, so the slow panel transfer never sits between a stick read and its command.
     screen.sendQueuedFrameIfDue();
-    telemetryLink.logHealthIfDue();
+    remoteLinkLog.update(now);
 }

@@ -39,7 +39,7 @@ void CalibrationFlow::returnToMenu() {
 }
 
 VehicleData CalibrationFlow::update(int rawX, int rawY, NavigationGesture gesture) {
-    const VehicleData neutral = makeNeutralCommand(static_cast<uint32_t>(millis()));
+    const VehicleData neutral = makeNeutralCommand();
     switch (_state) {
         case State::Menu: return updateMenu(rawY, gesture);
         case State::Running: return updateRunning(rawX, rawY, gesture);
@@ -71,7 +71,7 @@ VehicleData CalibrationFlow::updateMenu(int rawY, NavigationGesture gesture) {
     }
     if (gesture == NavigationGesture::LongPress) _wantsExit = true;
 
-    return makeNeutralCommand(static_cast<uint32_t>(millis()));
+    return makeNeutralCommand();
 }
 
 VehicleData CalibrationFlow::updateRunning(int rawX, int rawY, NavigationGesture gesture) {
@@ -79,7 +79,7 @@ VehicleData CalibrationFlow::updateRunning(int rawX, int rawY, NavigationGesture
     // leaves the tap and double tap free for the wizard's own steps.
     if (gesture == NavigationGesture::LongPress) {
         returnToMenu();
-        return makeNeutralCommand(static_cast<uint32_t>(millis()));
+        return makeNeutralCommand();
     }
 
     VehicleData data = dispatchUpdate(rawX, rawY, gesture);
@@ -107,7 +107,7 @@ VehicleData CalibrationFlow::dispatchUpdate(int rawX, int rawY, NavigationGestur
         case 3: return _responseTuning.update(rawX, rawY, gesture);
         case 4: return _throttleTest.update(rawY, gesture);
     }
-    return makeNeutralCommand(static_cast<uint32_t>(millis()));
+    return makeNeutralCommand();
 }
 
 bool CalibrationFlow::dispatchIsComplete() {

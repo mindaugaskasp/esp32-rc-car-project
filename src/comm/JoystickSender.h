@@ -10,15 +10,14 @@
 // comm/JoystickSendLogic.h.
 //
 // Every tuned value it shapes a command with (drive mode, deadzones, expo, rate)
-// is read from the settings store on each send, so a change made in a menu takes
-// effect on the very next command with nothing to keep in sync here.
+// is handed in on each send, so a change made in a menu takes effect on the very
+// next command with nothing to keep in sync here.
 class JoystickSender {
 public:
-    void send(int joystickX, int joystickY, const uint8_t* mac);
+    void send(int joystickX, int joystickY, const RuntimeSettings& settings);
 
 private:
-    static VehicleData buildCommand(int joystickX, int joystickY, const RuntimeSettings& settings,
-                                    unsigned long now);
+    static VehicleData buildCommand(int joystickX, int joystickY, const RuntimeSettings& settings);
 
     JoystickSendState _sendState{};
 };

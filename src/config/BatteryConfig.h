@@ -26,11 +26,13 @@
 
 // Sampling cadence and noise handling. Each sample averages a burst of ADC
 // reads (motor PWM couples noise onto the rail), then an EMA smooths across
-// samples: NUM/DEN = weight of the newest sample.
-#define BATTERY_SAMPLE_INTERVAL_MS 500
+// samples: NUM/DEN = weight of the newest sample. The interval is short so the
+// lowest sample of a health window catches a sag under throttle; the weight is
+// small so the displayed voltage still settles over about a second and a half.
+#define BATTERY_SAMPLE_INTERVAL_MS 100
 #define BATTERY_ADC_BURST_READS 8
 #define BATTERY_SMOOTHING_NUM 1
-#define BATTERY_SMOOTHING_DEN 4
+#define BATTERY_SMOOTHING_DEN 16
 
 // Low-voltage warning thresholds (dashboard "LOW BATT" alert, see
 // updateLowVoltageWarning in BatteryLogic.h). Car: 2S LiPo, 3.5V/cell ≈ 20%

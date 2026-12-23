@@ -2,8 +2,10 @@
 #include "config/DebugConfig.h"
 #include "comm/CarFirmwareUpdate.h"
 #include "config/LinkHealthConfig.h"
+#include "config/WatchdogConfig.h"
 #include "config/WifiConfig.h"
 #include "drivers/debug/DebugLogger.h"
+#include "drivers/debug/ResetReason.h"
 #include "drivers/debug/SessionLog.h"
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/servo/ServoDriver.h"
@@ -11,6 +13,7 @@
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/radio/EspNowDriver.h"
 #include "drivers/radio/RadioLinkMonitor.h"
+#include "drivers/radio/RetainedLinkChannel.h"
 #include "drivers/update/FirmwareRollback.h"
 #include "drivers/watchdog/LoopWatchdog.h"
 #include "comm/ChannelScanner.h"
@@ -38,34 +41,41 @@ static void holdActuatorsSafe() {
 static void initCarHardware() {
     Serial.setTxBufferSize(SERIAL_TRANSMIT_BUFFER_BYTES);
     Serial.begin(BAUD_RATE);
-    delay(500); // Wait for serial monitor to connect
+    // Gives a serial monitor time to connect. Skipped after a crash or brownout, when
+    // nobody is attaching one and the car is waiting to be driven again.
+    if (!wasResetUnplanned()) delay(SERIAL_MONITOR_CONNECT_MS);
 
-    // Before any log line of this boot: recover what the previous session left in
-    // RTC memory and print it, so a reset triggered by plugging in the monitor
-    // surrenders the evidence rather than destroying it.
+    // Before any log line of this boot, so the lines that led up to the reset are
+    // printed ahead of the ones that follow it.
     initSessionLog();
     dumpRetainedSessionLog();
 
     initStatusLed();
     setStatusLed(StatusColor::White);
-    debugLogger.log("RC Car Starting...");
+    debugLogger.logBoot("RC car");
     printMacAddress();
 
     initBatteryMonitor();
     debugLogger.log("Servo, ESC, and battery monitor initialized");
 }
 
-// Camps on the rendezvous channel until the transmitter announces its own. Blocks
-// (the vehicle stays neutral throughout) rather than inventing a fallback channel
-// that the transmitter has no reason to be listening on.
+// After a crash or brownout the transmitter is still on the channel the link was
+// using, so the car goes straight back to it. Otherwise it camps on the rendezvous
+// channel until the transmitter announces its own, blocking (the vehicle stays neutral
+// throughout) rather than inventing a channel the transmitter has no reason to be on.
 static void joinTransmitterChannel() {
     initEspNow();
     blinkStatusLed(StatusColor::Red, STATUS_BLINK_PERIOD_MS); // running; no transmitter link yet
 
-    applyWifiChannel(waitForChannelAdvertisement(TRANSMITTER_MAC));
+    const uint8_t retainedChannel = linkChannelRetainedAcrossUnplannedReset();
+    const uint8_t advertisedChannel = retainedChannel != 0 ? 0 : waitForChannelAdvertisement(TRANSMITTER_MAC);
     addPeer(TRANSMITTER_MAC);
     capturePeerSignalStrength(TRANSMITTER_MAC);
-    vehicleCommandReceiver.begin();
+    if (retainedChannel != 0) {
+        vehicleCommandReceiver.beginOnRetainedChannel(retainedChannel);
+    } else {
+        vehicleCommandReceiver.beginAfterAdvertisement(advertisedChannel);
+    }
     debugLogger.log("Receiver ready and waiting for ESP-NOW packets");
 }
 
@@ -74,11 +84,12 @@ void setup() {
     startFirmwareProbation();
     initCarHardware();
     joinTransmitterChannel();
-    initLoopWatchdog(); // last: waiting for the transmitter above may block for minutes
+    initLoopWatchdog(CAR_LOOP_WATCHDOG_SECONDS); // last: waiting for the transmitter above may block for minutes
 }
 
 void loop() {
     feedLoopWatchdog();
+    vehicleCommandReceiver.waitForPacketOrTick();
     updateBatteryMonitor();
     vehicleCommandReceiver.update();
     if (vehicleCommandReceiver.firmwareUpdateRequested()) runCarFirmwareUpdateUntilRestart();

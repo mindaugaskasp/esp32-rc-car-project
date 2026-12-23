@@ -1,10 +1,9 @@
 #include "JoystickSender.h"
+#include "comm/VehicleCommandSender.h"
 #include "config/ControlConfig.h"
 #include "drivers/controls/InputConditioningLogic.h"
 #include "drivers/debug/DebugLogger.h"
 #include "drivers/debug/PacketTrace.h"
-#include "drivers/radio/EspNowDriver.h"
-#include "app/persistence/SettingsStore.h"
 #include <Arduino.h>
 
 JoystickSender joystickSender;
@@ -14,7 +13,7 @@ JoystickSender joystickSender;
 // which sticks are fitted. The drive mode supplies the throttle's rate and floor,
 // which is the whole of the speed limit.
 VehicleData JoystickSender::buildCommand(int joystickX, int joystickY,
-                                         const RuntimeSettings& settings, unsigned long now) {
+                                         const RuntimeSettings& settings) {
     const AxisTuning& steering = settings.steering;
     const AxisTuning& throttle = settings.throttle;
     const ThrottleLimit limit = throttleLimitForDriveMode(settings.driveMode,
@@ -25,26 +24,18 @@ VehicleData JoystickSender::buildCommand(int joystickX, int joystickY,
                       RESPONSE_NO_FLOOR),
         conditionAxis(joystickY, throttle.centerRaw, throttle.minRaw, throttle.maxRaw,
                       throttle.deadzoneRaw, throttle.expoPerMille, limit.ratePerMille,
-                      limit.floorPerMille),
-        static_cast<uint32_t>(now));
+                      limit.floorPerMille));
 }
 
-void JoystickSender::send(int joystickX, int joystickY, const uint8_t* mac) {
+void JoystickSender::send(int joystickX, int joystickY, const RuntimeSettings& settings) {
     const unsigned long now = millis();
-    const RuntimeSettings& settings = activeSettings();
-
     const JoystickRest rest{{settings.steering.centerRaw, settings.steering.deadzoneRaw},
                             {settings.throttle.centerRaw, settings.throttle.deadzoneRaw}};
     if (!shouldSendJoystickSample(_sendState, joystickX, joystickY, now, rest)) return;
 
     debugLogger.logJoystick(joystickX, joystickY);
-    const VehicleData data = buildCommand(joystickX, joystickY, settings, now);
-    sendData(data, mac);
-
-    if (isPacketTraceEnabled()) {
-        debugLogger.logf("[TRACE] TX cmd x=%d y=%d ts=%lu",
-                         joystickX, joystickY, static_cast<unsigned long>(data.txTimestampMs));
-    }
+    sendVehicleCommand(buildCommand(joystickX, joystickY, settings));
+    if (isPacketTraceEnabled()) debugLogger.logSamplef("[TRACE] TX cmd x=%d y=%d", joystickX, joystickY);
 
     _sendState = afterJoystickSend(_sendState, joystickX, joystickY, now, rest);
 }

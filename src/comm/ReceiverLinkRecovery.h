@@ -7,28 +7,29 @@
 
 // Everything the receiver does to FIND the transmitter again once commands stop:
 // the channel it serves on, the fallback schedule that alternates with and then
-// camps on the discovery channel, and the PHY revert that keeps a stranded Long
-// Range receiver from missing a transmitter that rebooted into Standard.
+// camps on the discovery channel, the rendezvous when an advertisement is heard,
+// and the PHY revert that keeps a stranded Long Range receiver from missing a
+// transmitter that rebooted into Standard.
 //
 // Split out of VehicleCommandReceiver, which owns the opposite concern — what to do
 // with commands that ARE arriving. The two meet only through how long the link has
 // been silent, which the caller passes in.
 class ReceiverLinkRecovery {
 public:
-    void begin(uint8_t operationalChannel);
+    // The transmitter was just heard advertising this channel, and the radio is still
+    // on the discovery channel.
+    void beginAfterAdvertisement(uint8_t advertisedChannel, unsigned long now);
 
-    // ISR context (ESP-NOW receive callback): records a channel advertisement from
-    // the paired transmitter and returns true when the packet was one. No
+    // Straight back onto the channel in use before an unplanned reset.
+    void beginOnRetainedChannel(uint8_t retainedChannel, unsigned long now);
+
+    // WiFi-task context (ESP-NOW receive callback): records a channel advertisement
+    // from the paired transmitter and returns true when the packet was one. No
     // allocation, no Serial, no blocking.
     bool stashAdvertisement(const uint8_t* mac, const uint8_t* incomingData, int len);
 
-    // True when a fresh advertisement moved us to a new channel. The caller then
-    // skips the rest of its cycle, leaving the ESC neutral until a real command
-    // arrives on that channel.
-    bool adoptPendingChannel(unsigned long now);
-
-    // Call every loop() tick with how long the command stream has been silent.
-    void update(unsigned long now, unsigned long silentMs);
+    // Call every loop() pass with how long the command stream has been silent.
+    void update(unsigned long now, unsigned long sinceLastCommandMs, bool everHeardCommand);
 
     // The PHY currently in force. VehicleCommandReceiver's link-mode handshake is
     // the other writer, which is why this is not private state.
@@ -37,16 +38,24 @@ public:
 
 private:
     void revertPhyOnLinkLoss(unsigned long silentMs);
+    void absorbAdvertisement(unsigned long now);
+    void joinOperationalChannel(unsigned long now);
+    void followChannelSchedule(unsigned long now, unsigned long sinceLastCommandMs);
+    void tuneRadioTo(uint8_t channel);
 
-    // Boot default is Standard, matching initEspNow(). The handshake adopts the
-    // transmitter's desired PHY; a long silence reverts here, so a stranded Long
-    // Range receiver drops back to the PHY the transmitter always reboots into.
-    LinkPhyMode _appliedLinkMode = LinkPhyMode::Standard;
+    LinkPhyMode _appliedLinkMode = ESP_NOW_LONG_RANGE ? LinkPhyMode::LongRange : LinkPhyMode::Standard;
 
-    uint8_t _operationalChannel = 0;      // the channel we serve commands on
+    uint8_t _operationalChannel = 0;
+    uint8_t _tunedChannel = 0;
     LinkChannelPhase _channelPhase = LinkChannelPhase::Operational;
-    unsigned long _phaseStartedAt = 0;    // millis() the current phase began
+    unsigned long _phaseStartedAt = 0;
+    unsigned long _joinedChannelAt = 0;
+
+    bool _awaitingCommandAfterAdvertisement = false;
+    unsigned long _advertisementHeardAt = 0;
+    bool _searchLogged = false;
+
     portMUX_TYPE _mux = portMUX_INITIALIZER_UNLOCKED;
-    volatile bool _advertisedChannelPending = false; // set by the ESP-NOW callback
-    volatile uint8_t _advertisedChannel = 0;
+    bool _advertisedChannelPending = false;
+    uint8_t _advertisedChannel = 0;
 };

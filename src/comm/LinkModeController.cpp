@@ -1,5 +1,7 @@
 #include "LinkModeController.h"
 #include "comm/TelemetryLink.h"
+#include "comm/VehicleCommandSender.h"
+#include "config/LinkHealthConfig.h"
 #include "drivers/radio/EspNowDriver.h"
 #include "drivers/debug/DebugLogger.h"
 #include <Arduino.h>
@@ -17,15 +19,14 @@ void LinkModeController::begin(bool bootLongRange) {
     unsigned long now = millis();
     _switchAt = now;
     _requestAt = now;
-    _lastTelemetryAt = now;
     _lastSeenTelemetryCount = telemetryLink.getReceivedCount();
-    setOutgoingLinkMode(linkModeToWire(_desired));
+    setOutgoingLinkMode(_desired);
 }
 
 void LinkModeController::setDesired(LinkPhyMode mode, unsigned long now) {
     _desired = mode;
     _requestAt = now;
-    setOutgoingLinkMode(linkModeToWire(_desired));
+    setOutgoingLinkMode(_desired);
 }
 
 void LinkModeController::requestToggle() {
@@ -40,7 +41,6 @@ void LinkModeController::absorbTelemetry(unsigned long now) {
     const uint32_t telemetryCount = telemetryLink.getReceivedCount();
     if (telemetryCount == _lastSeenTelemetryCount) return;
     _lastSeenTelemetryCount = telemetryCount;
-    _lastTelemetryAt = now;
 
     const LinkPhyMode receiverApplied = linkModeFromWire(telemetryLink.getRemoteLinkModeRaw());
     if (txShouldAdopt(receiverApplied, _desired, _applied)) {
@@ -72,10 +72,10 @@ bool LinkModeController::revertIfSilent(unsigned long now, unsigned long silentM
 void LinkModeController::update(unsigned long now) {
     absorbTelemetry(now);
 
-    const unsigned long silentMs = now - _lastTelemetryAt;
+    const unsigned long silentMs = telemetryLink.millisSinceLastReport();
     if (revertIfSilent(now, silentMs)) return;
 
-    const bool linkAlive = silentMs < LINK_ALIVE_WINDOW_MS;
+    const bool linkAlive = silentMs < LINK_SILENCE_TIMEOUT_MS;
     if (txShouldGiveUpRequest(_desired, _applied, linkAlive, now - _requestAt,
                               REQUEST_GIVE_UP_MS)) {
         setDesired(_applied, now);

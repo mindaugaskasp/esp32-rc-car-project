@@ -104,6 +104,33 @@ void test_traffic_after_camping_returns_to_operational() {
                                                  RECEIVER_DISCOVERY_WINDOWS)));
 }
 
+// --- Joining an advertised channel ---
+
+void test_car_waits_on_the_discovery_channel_for_a_command() {
+    TEST_ASSERT_FALSE(shouldJoinAdvertisedChannel(false, LINK_DISCOVERY_COMMAND_WAIT_MS - 1));
+}
+
+void test_car_joins_as_soon_as_a_command_arrives() {
+    TEST_ASSERT_TRUE(shouldJoinAdvertisedChannel(true, 0));
+}
+
+void test_car_joins_alone_when_no_command_comes() {
+    TEST_ASSERT_TRUE(shouldJoinAdvertisedChannel(false, LINK_DISCOVERY_COMMAND_WAIT_MS));
+}
+
+void test_joining_a_channel_restarts_the_wait_for_the_transmitter() {
+    const unsigned long longSilenceMs = LINK_DISCOVERY_CAMP_AFTER_MS + 1;
+    TEST_ASSERT_EQUAL(100, silenceForChannelSchedule(longSilenceMs, 100));
+    TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Operational),
+                      phase(nextLinkChannelPhase(LinkChannelPhase::Operational,
+                                                 silenceForChannelSchedule(longSilenceMs, 100), 100,
+                                                 RECEIVER_DISCOVERY_WINDOWS)));
+}
+
+void test_a_command_after_joining_is_what_the_schedule_counts() {
+    TEST_ASSERT_EQUAL(40, silenceForChannelSchedule(40, 5000));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_recent_traffic_stays_operational);
@@ -116,5 +143,10 @@ int main() {
     RUN_TEST(test_camping_never_leaves_the_discovery_channel);
     RUN_TEST(test_both_boards_camp_so_they_always_converge);
     RUN_TEST(test_traffic_after_camping_returns_to_operational);
+    RUN_TEST(test_car_waits_on_the_discovery_channel_for_a_command);
+    RUN_TEST(test_car_joins_as_soon_as_a_command_arrives);
+    RUN_TEST(test_car_joins_alone_when_no_command_comes);
+    RUN_TEST(test_joining_a_channel_restarts_the_wait_for_the_transmitter);
+    RUN_TEST(test_a_command_after_joining_is_what_the_schedule_counts);
     return UNITY_END();
 }

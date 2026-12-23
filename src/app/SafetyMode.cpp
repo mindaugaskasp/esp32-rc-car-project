@@ -1,8 +1,7 @@
 #include "SafetyMode.h"
 #include "ui/SafetyScreen.h"
 #include "comm/DataTypes.h"
-#include "config/WifiConfig.h"
-#include "drivers/radio/EspNowDriver.h"
+#include "comm/VehicleCommandSender.h"
 #include <Arduino.h>
 
 SafetyMode safetyMode;
@@ -20,8 +19,8 @@ void SafetyMode::update(NavigationGesture gesture) {
     // heartbeat cadence) cancels creep immediately and keeps the receiver's
     // packet-loss watchdog from tripping while the stop is engaged.
     if (_lastSendTime == 0 || now - _lastSendTime >= SEND_INTERVAL_MS) {
-        VehicleData stop = makeNeutralCommand(static_cast<uint32_t>(now));
-        sendData(stop, RECEIVER_MAC);
+        VehicleData stop = makeNeutralCommand();
+        sendVehicleCommand(stop);
         _lastSendTime = now;
     }
 

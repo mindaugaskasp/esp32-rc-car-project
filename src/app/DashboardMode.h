@@ -25,8 +25,8 @@ private:
     void showLinkLost();
     bool awaitingFirstContact(unsigned long now);
     void advanceConnectionScreens(bool newTelemetry, unsigned long now);
-    void refreshLinkFreshness(unsigned long now);
-    void showLinkLostIfSilent(unsigned long now);
+    void repaintWhenLinkReturns();
+    void showLinkLostIfSilent();
     void updateLinkStats(bool newTelemetry);
 
     static constexpr unsigned long CONNECTION_MESSAGE_MS = 3000;
@@ -45,7 +45,6 @@ private:
     // The dashboard repaints only when telemetry arrives, so a dropped link would
     // otherwise leave the last frame up looking live. Latched so the I2C panel is
     // not rewritten on every tick the link stays down.
-    unsigned long _lastTelemetryAt = 0;
     uint32_t _lastTelemetryCount = 0;
     bool _linkLostShown = false;
     unsigned long _lastRepaintAt = 0;
