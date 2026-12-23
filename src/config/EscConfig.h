@@ -13,3 +13,7 @@
 // NOTE: this only mirrors the ESC output. JOY_INVERT_Y (JoystickConfig.h) flips
 // the raw axis — do not enable both for the throttle axis or they cancel out.
 #define THROTTLE_INVERT false
+
+// Pulse repeat rate. 50 Hz is what every ESC accepts; raise only for an ESC whose
+// manual allows it.
+#define ESC_PWM_FREQUENCY_HZ 50

@@ -2,11 +2,10 @@
 // (Standard <-> Long Range). No Arduino or hardware dependency so it can be
 // unit-tested natively (see test/test_link_mode_logic).
 //
-// Coordination model: the two boards must always agree on the PHY, or they go
-// deaf to each other. Standard is the universal fallback both boards can always
-// reach, so every failure path converges back to Standard. LongRange is only
-// ever entered by a confirmed handshake; any silence during or after a switch
-// drops the board back to Standard on its own, so the pair re-converges there.
+// Coordination model: both boards always receive Standard and Long Range frames,
+// so a disagreement about the mode never makes them deaf to each other; the mode
+// only selects each board's transmit rate. LongRange is entered by a confirmed
+// handshake, and a switch that is never confirmed falls back to Standard.
 #pragma once
 #include <stdint.h>
 
@@ -42,16 +41,15 @@ inline bool txShouldAdopt(LinkPhyMode receiverApplied, LinkPhyMode transmitterDe
     return transmitterApplied != transmitterDesired && receiverApplied == transmitterDesired;
 }
 
-// Safety net (both boards): if we are on a non-Standard PHY and the link has gone
-// silent for the timeout, revert to Standard. The timeout is short while a fresh
-// switch is still unconfirmed (fast recovery from a lost ack) and long once the
-// Long Range link is confirmed working (so ordinary out-of-range gaps don't force
-// a counter-productive downgrade — only a sustained loss, e.g. a peer reboot to
-// Standard, does).
+// Safety net (transmitter): a fresh switch to Long Range that no telemetry confirms
+// is undone after a short silence, in case the LR rate does not work between these
+// two boards at all. Once Long Range is confirmed it is kept through any dropout:
+// both boards always receive both rates (see applyLinkPhyMode), so silence there
+// means range, and falling back to the shorter-range rate would only make it worse.
 inline bool shouldRevertToStandard(LinkPhyMode applied, bool confirmed, unsigned long silentMs,
-                                   unsigned long unconfirmedTimeoutMs, unsigned long confirmedTimeoutMs) {
-    if (applied == LinkPhyMode::Standard) return false;
-    return silentMs >= (confirmed ? confirmedTimeoutMs : unconfirmedTimeoutMs);
+                                   unsigned long unconfirmedTimeoutMs) {
+    if (applied == LinkPhyMode::Standard || confirmed) return false;
+    return silentMs >= unconfirmedTimeoutMs;
 }
 
 // Transmitter: give up a request the receiver never acked while the link is still

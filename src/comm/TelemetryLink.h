@@ -10,9 +10,13 @@ public:
     // Registers the ESP-NOW receive callback. Call once after initEspNow().
     void begin();
 
-    // Takes the pending report, if any. Returns true when one arrived since the
-    // last call.
+    // Takes the pending report, if any. Called once per tick by the main loop, so
+    // every mode reads the same cache. Returns true when one arrived since the last call.
     bool process();
+    // True during a tick whose process() call took a new report.
+    bool hasFreshReport() const { return _freshReport; }
+    // Reports the car sent that never arrived, counted from gaps in their sequence.
+    uint32_t getLostReportCount() const;
 
     TelemetryData getLatest() const { return _latest; }
     int getLatencyMs() const { return _latestLatencyMs; }
@@ -65,6 +69,10 @@ private:
     volatile int _rttMinMs = RTT_ACCUM_MIN_RESET;
     volatile int _rttMaxMs = RTT_ACCUM_MAX_RESET;
     volatile int _latestLatencyMs = -1;
+
+    uint32_t _lostReportCount = 0;
+    uint16_t _lastSequenceNumber = 0;
+    bool _freshReport = false;
 
     uint32_t _rejectedPacketCount = 0;
     unsigned long _lastRejectedAtMs = 0;

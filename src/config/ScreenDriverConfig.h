@@ -25,6 +25,11 @@
 // Layout coordinates are unaffected (text width is measured post-scale).
 constexpr int SCREEN_FONT_SCALE_OFFSET = -1;
 
-// Shortest time between two frames sent to the panel. A full frame over I2C outlasts
-// a 20 ms control tick, so screens that redraw every tick are held to this rate.
+// Shortest time between the start of two frames sent to the panel, so screens that
+// redraw every tick do not keep the bus busy continuously.
 constexpr unsigned long SCREEN_MIN_FRAME_INTERVAL_MS = 100;
+
+// A queued frame is sent this many 8-pixel tile rows per control tick. Two rows of a
+// 128-pixel panel are about 6 ms at 400 kHz, well inside a 20 ms tick; the panel
+// height must be a multiple of it.
+constexpr uint8_t SCREEN_BAND_TILE_ROWS = 2;

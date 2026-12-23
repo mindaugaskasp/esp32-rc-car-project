@@ -55,15 +55,15 @@ bool ReceiverLinkRecovery::adoptPendingChannel(unsigned long now) {
     return true;
 }
 
-// A transmitter that reboots comes up on the boot PHY (Standard), so a receiver left
-// on Long Range would never hear it. Drop back once the link has been down long
-// enough that a reboot is the likely cause.
+// Only the car's transmit rate changes here; it keeps receiving both rates. Dropping
+// back means the car's first telemetry after a dropout uses the rate every remote
+// can hear, and a remote still on Long Range re-requests it with its first command.
 void ReceiverLinkRecovery::revertPhyOnLinkLoss(unsigned long silentMs) {
     if (silentMs < LINK_DISCOVERY_ALTERNATE_AFTER_MS) return;
     if (_appliedLinkMode == LinkPhyMode::Standard) return;
     applyLinkPhyMode(false);
     _appliedLinkMode = LinkPhyMode::Standard;
-    debugLogger.log("[LINKMODE] Link lost — reverted PHY to Standard");
+    debugLogger.log("[LINKMODE] Link lost — telemetry rate back to Standard");
 }
 
 void ReceiverLinkRecovery::update(unsigned long now, unsigned long silentMs) {

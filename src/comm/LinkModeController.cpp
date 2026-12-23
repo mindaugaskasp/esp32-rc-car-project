@@ -57,8 +57,7 @@ void LinkModeController::absorbTelemetry(unsigned long now) {
 }
 
 bool LinkModeController::revertIfSilent(unsigned long now, unsigned long silentMs) {
-    if (!shouldRevertToStandard(_applied, _confirmed, silentMs, CONFIRM_TIMEOUT_MS,
-                                LINK_DEAD_REVERT_MS)) {
+    if (!shouldRevertToStandard(_applied, _confirmed, silentMs, CONFIRM_TIMEOUT_MS)) {
         return false;
     }
     applyLinkPhyMode(false);
@@ -66,7 +65,7 @@ bool LinkModeController::revertIfSilent(unsigned long now, unsigned long silentM
     _confirmed = true;
     _switchAt = now;
     setDesired(LinkPhyMode::Standard, now);
-    debugLogger.log("[LINKMODE] Link silent — reverted to Standard");
+    debugLogger.log("[LINKMODE] Long Range never confirmed — reverted to Standard");
     return true;
 }
 

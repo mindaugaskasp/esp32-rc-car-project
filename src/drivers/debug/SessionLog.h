@@ -9,4 +9,7 @@
 
 void initSessionLog();            // call before the first log line of the boot
 void appendSessionLog(const char* line);
+// Keeps only the newest status line, in a slot of its own, so a line repeated every
+// few seconds cannot push the events out of the rolling log.
+void retainLatestStatusLine(const char* line);
 void dumpRetainedSessionLog();    // prints what the previous session left, then clears it

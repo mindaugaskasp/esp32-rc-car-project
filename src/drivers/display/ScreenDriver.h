@@ -20,8 +20,9 @@ public:
     virtual void init() = 0;
 
     // Buffer control. A full frame takes longer to send than one control tick, so a
-    // screen drawn from loop() only queues its frame; the loop sends it after the
-    // tick's command has gone out, no faster than SCREEN_MIN_FRAME_INTERVAL_MS.
+    // screen drawn from loop() only queues its frame; the loop calls
+    // sendQueuedFrameIfDue() after each tick's command has gone out, and each call
+    // sends one band of the frame.
     virtual void clear() = 0;
     virtual void queueFrame() = 0;
     virtual void sendQueuedFrameIfDue() = 0;

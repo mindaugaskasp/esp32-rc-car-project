@@ -30,6 +30,9 @@ private:
     void updateLinkStats(bool newTelemetry);
 
     static constexpr unsigned long CONNECTION_MESSAGE_MS = 3000;
+    // Telemetry arrives every TELEMETRY_INTERVAL_MS; nothing on the dashboard needs
+    // redrawing that often, and each redraw costs a panel transfer.
+    static constexpr unsigned long DASHBOARD_REPAINT_INTERVAL_MS = 250;
     static constexpr unsigned long NO_CONNECTION_TIMEOUT_MS = 15000;
     static constexpr unsigned long LOSS_WINDOW_MS = 5000; // recompute loss% over this rolling window
 
@@ -45,6 +48,7 @@ private:
     unsigned long _lastTelemetryAt = 0;
     uint32_t _lastTelemetryCount = 0;
     bool _linkLostShown = false;
+    unsigned long _lastRepaintAt = 0;
 
     unsigned long _lossWindowStart = 0;
     RadioDeliveryStats _lossWindowBase{};

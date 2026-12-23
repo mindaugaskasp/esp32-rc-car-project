@@ -16,7 +16,7 @@ Both boards use the same scheme, so a glance at the pair tells you which side is
 | **Green blink** | Link active — packets flowing both ways | None — healthy |
 | **Green → red** | Link lost mid-drive (RX watchdog trips, ESC forced neutral) | Check range / interference / battery |
 | **Magenta blink** | The other board is sending packets of a different size or protocol version — only one board was reflashed | Flash both boards from the same source |
-| **Blue blink** | Firmware update mode: the board's WiFi hotspot is open and the control link is shut down | Join the hotspot and run `make ota-tx` / `make ota-rx`, or wait — the car reboots after 5 minutes |
+| **Blue blink** | Firmware update mode: the board's WiFi hotspot is open and the control link is shut down | Join the hotspot and run `make ota-tx` / `make ota-rx`, or wait — the car reboots after 2 minutes |
 | **Off / no light** | Not powered, firmware not running, or wrong `STATUS_LED_PIN` | Check power/flash; if firmware runs but dark, fix the pin (38 on these boards; try 48 or 21) |
 
 Both blinking green = healthy link. Both red = they can't hear each other. One green and one red is

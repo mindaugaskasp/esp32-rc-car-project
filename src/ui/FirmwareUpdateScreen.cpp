@@ -1,5 +1,6 @@
 #include "FirmwareUpdateScreen.h"
 #include "config/FirmwareUpdateConfig.h"
+#include "config/LinkSecretsConfig.h"
 #include "drivers/display/ScreenDriver.h"
 #include "ui/ScreenUtils.h"
 #include <stdio.h>
@@ -31,20 +32,24 @@ static void drawPageAndSendNow(const char* const bodyLines[BODY_LINE_COUNT], con
     if (drawPage(bodyLines, footer)) getScreenDriver()->sendFrameNow();
 }
 
-void FirmwareUpdateScreen::showChoice() {
-    const char* const lines[BODY_LINE_COUNT] = {"Flash over WiFi.", "Update the car first,", "then the remote."};
-    if (drawPage(lines, "Rtap:car R2x:remote Rhold:exit")) getScreenDriver()->queueFrame();
+void FirmwareUpdateScreen::showChoice(bool remoteSelected) {
+    const char* const lines[BODY_LINE_COUNT] = {remoteSelected ? "  Car" : "> Car",
+                                                remoteSelected ? "> Remote" : "  Remote",
+                                                "Update the car first."};
+    if (drawPage(lines, "Rtap:switch R2x:start Rhold:exit")) getScreenDriver()->queueFrame();
 }
 
 void FirmwareUpdateScreen::showCarRequested() {
-    const char* const lines[BODY_LINE_COUNT] = {"Car asked. Join WiFi", FIRMWARE_UPDATE_CAR_ACCESS_POINT,
-                                                "then run: make ota-rx"};
+    const char* const lines[BODY_LINE_COUNT] = {"WiFi: " FIRMWARE_UPDATE_CAR_ACCESS_POINT,
+                                                "Pass: " FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD,
+                                                "Join, run make ota-rx"};
     if (drawPage(lines, "Rhold:back")) getScreenDriver()->queueFrame();
 }
 
 void FirmwareUpdateScreen::showRemoteWaiting() {
-    const char* const lines[BODY_LINE_COUNT] = {"Join WiFi", FIRMWARE_UPDATE_REMOTE_ACCESS_POINT,
-                                                "then run: make ota-tx"};
+    const char* const lines[BODY_LINE_COUNT] = {"WiFi: " FIRMWARE_UPDATE_REMOTE_ACCESS_POINT,
+                                                "Pass: " FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD,
+                                                "Join, run make ota-tx"};
     drawPageAndSendNow(lines, "Rhold:cancel and reboot");
 }
 

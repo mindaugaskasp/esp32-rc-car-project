@@ -12,7 +12,7 @@ void CommandMailbox::noteCommandArrivedLocked(const VehicleData& command, unsign
     if (receivedAt - _status.lastCommandAtMs > COMMAND_LOSS_TIMEOUT_MS) _gapPending = true;
     if (_status.everReceivedCommand) {
         _status.lostCommandCount = static_cast<uint16_t>(
-            _status.lostCommandCount + countLostCommands(_lastSequenceNumber, command.sequenceNumber));
+            _status.lostCommandCount + countLostFrames(_lastSequenceNumber, command.sequenceNumber));
     }
     _lastSequenceNumber = command.sequenceNumber;
     _status.lastCommandAtMs = receivedAt;
@@ -21,8 +21,7 @@ void CommandMailbox::noteCommandArrivedLocked(const VehicleData& command, unsign
 
 void CommandMailbox::post(const uint8_t* incomingData, int len) {
     const unsigned long receivedAt = millis();
-    const bool isCurrentProtocolCommand = len == static_cast<int>(sizeof(VehicleData))
-        && incomingData[0] == LINK_PROTOCOL_VERSION;
+    const bool isCurrentProtocolCommand = isCurrentProtocolPacket(incomingData, len, sizeof(VehicleData));
 
     portENTER_CRITICAL(&_mux);
     if (isCurrentProtocolCommand) {

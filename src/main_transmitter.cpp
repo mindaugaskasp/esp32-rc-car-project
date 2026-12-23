@@ -17,6 +17,8 @@
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/radio/EspNowDriver.h"
 #include "drivers/radio/RadioLinkMonitor.h"
+#include "drivers/update/FirmwareRollback.h"
+#include "drivers/watchdog/LoopWatchdog.h"
 #include "app/persistence/SettingsStore.h"
 #include "ui/Screen.h"
 
@@ -34,6 +36,7 @@ static uint8_t operationalChannel = 0;
 static constexpr unsigned long LOOP_INTERVAL_MS = 20;
 
 static void initRemoteHardware() {
+    Serial.setTxBufferSize(SERIAL_TRANSMIT_BUFFER_BYTES);
     Serial.begin(BAUD_RATE);
     delay(500);  // also lets the RMT/USB settle so the first WS2812 write below isn't dropped
 
@@ -69,6 +72,7 @@ static void joinCarOnBestChannel() {
 
     screen.showStartup("Registering peer...");
     addPeer(RECEIVER_MAC);
+    capturePeerSignalStrength(RECEIVER_MAC);
     printMacAddress();
 
     screen.showStartup("Sending probe...");
@@ -85,19 +89,11 @@ static void startLinkServices() {
 }
 
 void setup() {
+    startFirmwareProbation();
     initRemoteHardware();
     joinCarOnBestChannel();
     startLinkServices();
-}
-
-// Telemetry arriving is the transmitter's only proof the car is reachable; it
-// drives both the status LED and the re-advertise fallback.
-static bool pollTelemetryArrival() {
-    static uint32_t lastTelemetryCount = 0;
-    const uint32_t telemetryCount = telemetryLink.getReceivedCount();
-    const bool received = telemetryCount != lastTelemetryCount;
-    lastTelemetryCount = telemetryCount;
-    return received;
+    initLoopWatchdog(); // last: the channel scan and boot advertisement above block for seconds
 }
 
 // Status LED: white booting, red blink with no car linked, green blink once telemetry
@@ -125,7 +121,7 @@ static void sendHeartbeatIfDue() {
 }
 
 static void updateLinkHealth(unsigned long now) {
-    const bool telemetryReceived = pollTelemetryArrival();
+    const bool telemetryReceived = telemetryLink.process();
     updateLinkStatusLed(now, telemetryReceived);
 
     // Without this the receiver can never rejoin on its own: it listens on the
@@ -138,6 +134,7 @@ static void updateLinkHealth(unsigned long now) {
 }
 
 void loop() {
+    feedLoopWatchdog();
     static unsigned long lastTickMs = 0;
     const unsigned long now = millis();
     if (now - lastTickMs < LOOP_INTERVAL_MS) return;

@@ -3,6 +3,7 @@
 #include "config/DebugConfig.h"
 #include "config/LinkHealthConfig.h"
 #include "config/WifiConfig.h"
+#include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/debug/DebugLogger.h"
 #include "drivers/debug/PacketTrace.h"
 #include "drivers/radio/EspNowDriver.h"
@@ -20,6 +21,8 @@ void TelemetryLink::begin() {
 }
 
 void TelemetryLink::noteReportArrivedLocked(const TelemetryData& report, int roundTripMs) {
+    if (_receivedCount > 0) _lostReportCount += countLostFrames(_lastSequenceNumber, report.sequenceNumber);
+    _lastSequenceNumber = report.sequenceNumber;
     _pending = report;
     _pendingAvailable = true;
     _receivedCount++;
@@ -38,9 +41,7 @@ void TelemetryLink::handleReceive(const uint8_t* mac, const uint8_t* incomingDat
     if (memcmp(mac, RECEIVER_MAC, MAC_ADDRESS_LENGTH) != 0) return;
 
     const uint32_t now = millis();
-    const bool isCurrentProtocolReport = len == static_cast<int>(sizeof(TelemetryData))
-        && incomingData[0] == LINK_PROTOCOL_VERSION;
-    if (!isCurrentProtocolReport) {
+    if (!isCurrentProtocolPacket(incomingData, len, sizeof(TelemetryData))) {
         portENTER_CRITICAL(&_mux);
         _rejectedPacketCount++;
         _lastRejectedAtMs = now;
@@ -65,6 +66,7 @@ bool TelemetryLink::process() {
         _pendingAvailable = false;
     }
     portEXIT_CRITICAL(&_mux);
+    _freshReport = available;
 
     if (available && isPacketTraceEnabled()) {
         debugLogger.logf("[TRACE] RX telem %umV echo=%lu",
@@ -79,6 +81,13 @@ uint8_t TelemetryLink::getRemoteLinkModeRaw() const {
     const uint8_t mode = _remoteLinkModeRaw;
     portEXIT_CRITICAL(&_mux);
     return mode;
+}
+
+uint32_t TelemetryLink::getLostReportCount() const {
+    portENTER_CRITICAL(&_mux);
+    const uint32_t lostReportCount = _lostReportCount;
+    portEXIT_CRITICAL(&_mux);
+    return lostReportCount;
 }
 
 bool TelemetryLink::hasProtocolMismatch() const {
@@ -97,17 +106,21 @@ void TelemetryLink::logHealthIfDue() {
     }
     if (!DebugLogger::isDue(_healthLoggedAtMs, HEALTH_LOG_INTERVAL_MS)) return;
     const RadioDeliveryStats delivery = getRadioDeliveryStats();
-    debugLogger.logf("[HEALTH] cmds ok=%lu fail=%lu refused=%lu rtt=%dms | car rssi=%ddBm "
-                     "lostCmds=%u failsafes=%u %s batt=%umV reset=%u",
-                     static_cast<unsigned long>(delivery.deliveredCount),
-                     static_cast<unsigned long>(delivery.undeliveredCount),
-                     static_cast<unsigned long>(getRejectedSendCount()), _latestLatencyMs,
-                     static_cast<int>(_latest.commandRssiDbm),
-                     static_cast<unsigned>(_latest.lostCommandCount),
-                     static_cast<unsigned>(_latest.failsafeTripCount),
-                     _latest.isArmed ? "armed" : "disarmed",
-                     static_cast<unsigned>(_latest.batteryMillivolts),
-                     static_cast<unsigned>(_latest.resetReason));
+    debugLogger.logStatusf("[HEALTH] cmds ok=%lu fail=%lu refused=%lu rtt=%dms rssi=%ddBm lostTelem=%lu "
+                           "batt=%umV | car rssi=%ddBm lostCmds=%u failsafes=%u %s batt=%umV loopMax=%ums reset=%u",
+                           static_cast<unsigned long>(delivery.deliveredCount),
+                           static_cast<unsigned long>(delivery.undeliveredCount),
+                           static_cast<unsigned long>(getRejectedSendCount()), _latestLatencyMs,
+                           static_cast<int>(getPeerSignalStrengthDbm()),
+                           static_cast<unsigned long>(getLostReportCount()),
+                           static_cast<unsigned>(getBatteryMillivolts()),
+                           static_cast<int>(_latest.commandRssiDbm),
+                           static_cast<unsigned>(_latest.lostCommandCount),
+                           static_cast<unsigned>(_latest.failsafeTripCount),
+                           _latest.isArmed ? "armed" : "disarmed",
+                           static_cast<unsigned>(_latest.batteryMillivolts),
+                           static_cast<unsigned>(_latest.longestLoopMs),
+                           static_cast<unsigned>(_latest.resetReason));
 }
 
 TelemetryLink::RttDrainResult TelemetryLink::drainRttStats() {

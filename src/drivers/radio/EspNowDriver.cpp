@@ -1,10 +1,14 @@
 #include "EspNowDriver.h"
+#include "config/LinkSecretsConfig.h"
 #include "config/WifiConfig.h"
 #include <esp_now.h>
 #include <esp_wifi.h>
 #include <WiFi.h>
 #include "drivers/debug/DebugLogger.h"
 #include "drivers/radio/RadioLinkMonitor.h"
+
+static constexpr int QUARTER_DBM_PER_DBM = 4;
+static constexpr int PERCENT_SCALE = 100;
 
 static const char* espNowErrorToString(esp_err_t code) {
     switch (code) {
@@ -21,25 +25,31 @@ static const char* espNowErrorToString(esp_err_t code) {
     }
 }
 
+// Both boards always RECEIVE Standard and Long Range frames; the link mode only picks
+// the rate this board TRANSMITS at. A board that has fallen back to Standard can
+// therefore still hear a peer that is on Long Range, so the pair can never go deaf
+// to each other. LR is Espressif-proprietary: ESP32-to-ESP32 only.
+static void enableStandardAndLongRangeReception() {
+    const uint8_t protocols = WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G | WIFI_PROTOCOL_11N | WIFI_PROTOCOL_LR;
+    const esp_err_t protocolResult = esp_wifi_set_protocol(WIFI_IF_STA, protocols);
+    if (protocolResult != ESP_OK) debugLogger.logf("Failed to enable LR reception: %d", protocolResult);
+}
+
+static void logTransmitPower() {
+    esp_wifi_set_max_tx_power(RADIO_MAX_TX_POWER_QUARTER_DBM);
+    int8_t appliedQuarterDbm = 0;
+    esp_wifi_get_max_tx_power(&appliedQuarterDbm);
+    debugLogger.logf("Transmit power limit: %d.%02d dBm", appliedQuarterDbm / QUARTER_DBM_PER_DBM,
+                     (appliedQuarterDbm % QUARTER_DBM_PER_DBM) * (PERCENT_SCALE / QUARTER_DBM_PER_DBM));
+}
+
 void applyLinkPhyMode(bool longRange) {
-    // Must run after the WiFi driver is started (WiFi.mode() / esp_now_init() have
-    // done so). Keep B/G/N alongside LR so the interface still supports standard
-    // rates; LR alone would make it LR-only. LR is Espressif-proprietary, so it
-    // only interoperates ESP32-to-ESP32.
-    uint8_t protocols = WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G | WIFI_PROTOCOL_11N;
-    if (longRange) protocols |= WIFI_PROTOCOL_LR;
-    esp_err_t protocolResult = esp_wifi_set_protocol(WIFI_IF_STA, protocols);
-    // The protocol bitmap only decides what this board can receive. ESP-NOW sends at a
-    // fixed rate that has to be set separately, or "Long Range" keeps transmitting at
-    // the standard 1 Mbps.
-    if (protocolResult == ESP_OK) {
-        protocolResult = esp_wifi_config_espnow_rate(
-            WIFI_IF_STA, longRange ? WIFI_PHY_RATE_LORA_250K : WIFI_PHY_RATE_1M_L);
-    }
+    const esp_err_t protocolResult = esp_wifi_config_espnow_rate(
+        WIFI_IF_STA, longRange ? WIFI_PHY_RATE_LORA_250K : WIFI_PHY_RATE_1M_L);
     if (protocolResult != ESP_OK) {
-        debugLogger.logf("Failed to set PHY protocol (LR=%d): %d", longRange ? 1 : 0, protocolResult);
+        debugLogger.logf("Failed to set transmit rate (LR=%d): %d", longRange ? 1 : 0, protocolResult);
     } else {
-        debugLogger.logf("PHY set to %s", longRange ? "Long Range" : "Standard");
+        debugLogger.logf("Transmit rate set to %s", longRange ? "Long Range" : "Standard");
     }
 }
 
@@ -52,7 +62,9 @@ void initEspNow() {
     // Boot PHY: ESP_NOW_LONG_RANGE is the compile-time default. Long Range can also
     // be toggled at runtime from the transmitter's Link Mode screen; that state is
     // session-only, so every board comes up on this default ("usual mode").
+    enableStandardAndLongRangeReception();
     applyLinkPhyMode(ESP_NOW_LONG_RANGE);
+    logTransmitPower();
 
     esp_err_t initResult = esp_now_init();
     if (initResult != ESP_OK) {
@@ -60,6 +72,11 @@ void initEspNow() {
     } else {
         debugLogger.log("ESP-NOW initialized");
     }
+#ifdef LINK_ENCRYPTION_KEY
+    static_assert(sizeof(LINK_ENCRYPTION_KEY) - 1 == ESP_NOW_KEY_LEN, "LINK_ENCRYPTION_KEY must be 16 characters");
+    esp_now_set_pmk(reinterpret_cast<const uint8_t*>(LINK_ENCRYPTION_KEY));
+    debugLogger.log("Link encryption on");
+#endif
     initRadioLinkMonitor();
 }
 
@@ -86,7 +103,12 @@ void addPeer(const uint8_t* macAddress) {
     memcpy(peerInfo.peer_addr, macAddress, MAC_ADDRESS_LENGTH);
     peerInfo.channel = 0;
     peerInfo.ifidx = WIFI_IF_STA;
+#ifdef LINK_ENCRYPTION_KEY
+    peerInfo.encrypt = true;
+    memcpy(peerInfo.lmk, LINK_ENCRYPTION_KEY, ESP_NOW_KEY_LEN);
+#else
     peerInfo.encrypt = false;
+#endif
 
     esp_err_t peerResult = esp_now_add_peer(&peerInfo);
     char peerMac[MAC_STRING_BUFFER_SIZE];

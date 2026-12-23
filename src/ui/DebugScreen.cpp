@@ -52,7 +52,8 @@ void DebugScreen::showJoystickData(int joystickX, int joystickY, const char* pag
     driver->queueFrame();
 }
 
-void DebugScreen::showTelemetry(const TelemetryData& telemetry, const char* pageTag) {
+void DebugScreen::showTelemetry(const TelemetryData& telemetry, int remoteSignalStrengthDbm,
+                                uint32_t lostReportCount, const char* pageTag) {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
 
@@ -66,13 +67,17 @@ void DebugScreen::showTelemetry(const TelemetryData& telemetry, const char* page
              telemetry.isArmed ? "ARMED" : "DISARMED");
     driver->text(0, 17, buffer);
 
-    snprintf(buffer, sizeof(buffer), "RSSI %ddBm reset %u", static_cast<int>(telemetry.commandRssiDbm),
-             static_cast<unsigned>(telemetry.resetReason));
+    snprintf(buffer, sizeof(buffer), "RSSI car %d remote %d", static_cast<int>(telemetry.commandRssiDbm),
+             remoteSignalStrengthDbm);
     driver->text(0, 26, buffer);
 
     snprintf(buffer, sizeof(buffer), "Lost %u Failsafe %u", static_cast<unsigned>(telemetry.lostCommandCount),
              static_cast<unsigned>(telemetry.failsafeTripCount));
     driver->text(0, 35, buffer);
+
+    snprintf(buffer, sizeof(buffer), "LostRx %lu loop %ums rst %u", static_cast<unsigned long>(lostReportCount),
+             static_cast<unsigned>(telemetry.longestLoopMs), static_cast<unsigned>(telemetry.resetReason));
+    driver->text(0, 44, buffer);
 
     drawDebugFooter(*driver, "Rtap:next page  Rhold:menu");
     driver->queueFrame();

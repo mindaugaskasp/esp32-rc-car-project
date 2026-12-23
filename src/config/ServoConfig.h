@@ -8,6 +8,10 @@
 // below is only its starting value.
 #define SERVO_NEUTRAL_MICROS 1500
 
+// Pulse repeat rate. 50 Hz suits every servo; a digital servo follows commands
+// sooner at 100-200 Hz, while an analog one can overheat. Raise only on the bench.
+#define SERVO_PWM_FREQUENCY_HZ 50
+
 // The widest pulse the servo accepts. The only bound on the center trim, and the
 // final clamp on every pulse, so an extreme trim saturates rather than wraps.
 #define SERVO_PULSE_MIN_MICROS 500

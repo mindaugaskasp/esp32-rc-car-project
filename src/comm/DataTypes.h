@@ -1,6 +1,7 @@
 #pragma once
 #include "config/CommandProtocolConfig.h"
 
+#include <stddef.h>
 #include <stdint.h>
 #include "config/ControlConfig.h"
 #include "comm/LinkModeLogic.h"
@@ -66,5 +67,12 @@ struct TelemetryData {
     uint16_t failsafeTripCount; // command-loss failsafes since the car booted
     uint16_t lostCommandCount; // sequence-number gaps since the car booted
     int8_t commandRssiDbm; // signal strength of the transmitter at the car; 0 = unknown
+    uint8_t longestLoopMs; // car's slowest loop() pass since its last health line, capped at 255
+    uint16_t sequenceNumber; // +1 per report; the remote counts the gaps as lost telemetry
 };
 static_assert(sizeof(TelemetryData) == 20, "TelemetryData wire size changed");
+
+// The one test both boards apply before trusting a packet from their peer.
+inline bool isCurrentProtocolPacket(const uint8_t* packet, int packetLength, size_t expectedLength) {
+    return packetLength == static_cast<int>(expectedLength) && packet[0] == LINK_PROTOCOL_VERSION;
+}

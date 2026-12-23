@@ -5,17 +5,21 @@
 
 DebugLogger debugLogger;
 
+static constexpr size_t LOG_LINE_BUFFER_BYTES = 192;
+static constexpr size_t TIMESTAMP_PREFIX_BYTES = 16;
+
 // An event is worth finding after the next reset; a stream sample is not. Stream
 // lines (stick readings, ESC output) arrive tens of times a second and would push
 // every event out of the 40-line retained ring within a second (see SessionLog.h).
-enum class LogLine : uint8_t { Event, StreamSample };
+enum class LogLine : uint8_t { Event, Status, StreamSample };
 
 static void logSerial(const char* message, LogLine kind = LogLine::Event) {
     unsigned long timestamp = millis();
-    char timestamped[192];
+    char timestamped[LOG_LINE_BUFFER_BYTES + TIMESTAMP_PREFIX_BYTES];
     snprintf(timestamped, sizeof(timestamped), "[%lu] %s", timestamp, message);
     Serial.println(timestamped);
     if (kind == LogLine::Event) appendSessionLog(timestamped);
+    if (kind == LogLine::Status) retainLatestStatusLine(timestamped);
 }
 
 void DebugLogger::log(const char* message) {
@@ -23,12 +27,21 @@ void DebugLogger::log(const char* message) {
 }
 
 void DebugLogger::logf(const char* format, ...) {
-    char buffer[128];
+    char buffer[LOG_LINE_BUFFER_BYTES];
     va_list args;
     va_start(args, format);
     vsnprintf(buffer, sizeof(buffer), format, args);
     va_end(args);
     log(buffer);
+}
+
+void DebugLogger::logStatusf(const char* format, ...) {
+    char buffer[LOG_LINE_BUFFER_BYTES];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(buffer, sizeof(buffer), format, args);
+    va_end(args);
+    logSerial(buffer, LogLine::Status);
 }
 
 bool DebugLogger::isDue(unsigned long& lastLoggedAtMs, unsigned long minimumIntervalMs) {
@@ -76,7 +89,7 @@ void DebugLogger::logRemoteBatteryVoltage(float volts) {
     lastLogTime = now;
     char buffer[64];
     snprintf(buffer, sizeof(buffer), "[BATT]: remote=%.2fV", volts);
-    logSerial(buffer);
+    logSerial(buffer, LogLine::StreamSample);
 }
 
 void DebugLogger::logRawSticks(int joystickX, int joystickY) {

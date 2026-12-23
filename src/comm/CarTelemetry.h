@@ -14,9 +14,11 @@ struct CarLinkStatus {
     uint16_t lostCommandCount;
     uint32_t echoTimestampMs; // txTimestampMs of the newest command
     uint16_t echoHeldMs; // how long ago that command arrived
+    unsigned long longestLoopMs; // slowest loop() pass since the last health line
 };
 
 void sendCarTelemetry(const CarLinkStatus& status);
 
-// One summary line every HEALTH_LOG_INTERVAL_MS; safe to call every loop().
-void logCarHealthIfDue(const CarLinkStatus& status, unsigned long longestLoopMs);
+// One summary line every HEALTH_LOG_INTERVAL_MS; safe to call every loop(). Returns
+// true on the calls that logged, so the caller can start a new loop-time window.
+bool logCarHealthIfDue(const CarLinkStatus& status);

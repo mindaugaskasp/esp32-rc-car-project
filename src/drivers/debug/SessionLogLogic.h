@@ -11,6 +11,8 @@
 // this firmware does.
 static constexpr uint16_t SESSION_LOG_LINE_COUNT = 40;
 static constexpr uint16_t SESSION_LOG_LINE_LENGTH = 96;
+// Room for a whole health line (comm/CarTelemetry.cpp, comm/TelemetryLink.cpp).
+static constexpr uint16_t SESSION_LOG_STATUS_LINE_LENGTH = 200;
 
 struct SessionLogIndex {
     uint16_t nextSlot;   // where the next line is written

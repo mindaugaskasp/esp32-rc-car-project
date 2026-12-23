@@ -42,15 +42,29 @@ void U8g2ScreenDriver::queueFrame() {
     frameQueued = true;
 }
 
+// A whole frame takes longer to transfer than one control tick, so a queued frame
+// goes out one band per call. If a mode redraws meanwhile, the remaining bands carry
+// the newer picture and that redraw's own queued frame follows, so the mix lasts a
+// few ticks at most.
 void U8g2ScreenDriver::sendQueuedFrameIfDue() {
-    if (!frameQueued) return;
-    if (millis() - lastFrameSentAtMs < SCREEN_MIN_FRAME_INTERVAL_MS) return;
-    sendFrameNow();
+    if (nextBandTileRow == NO_BAND_PENDING) {
+        if (!frameQueued) return;
+        if (millis() - lastFrameSentAtMs < SCREEN_MIN_FRAME_INTERVAL_MS) return;
+        frameQueued = false;
+        nextBandTileRow = 0;
+    }
+    display.updateDisplayArea(0, static_cast<uint8_t>(nextBandTileRow), display.getBufferTileWidth(),
+                              SCREEN_BAND_TILE_ROWS);
+    nextBandTileRow += SCREEN_BAND_TILE_ROWS;
+    if (nextBandTileRow < display.getBufferTileHeight()) return;
+    nextBandTileRow = NO_BAND_PENDING;
+    lastFrameSentAtMs = millis();
 }
 
 void U8g2ScreenDriver::sendFrameNow() {
     display.sendBuffer();
     frameQueued = false;
+    nextBandTileRow = NO_BAND_PENDING;
     lastFrameSentAtMs = millis();
 }
 

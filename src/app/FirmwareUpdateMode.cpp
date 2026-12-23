@@ -7,12 +7,14 @@
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/radio/EspNowDriver.h"
 #include "drivers/update/FirmwareUpdateDriver.h"
+#include "drivers/watchdog/LoopWatchdog.h"
 #include "ui/FirmwareUpdateScreen.h"
 #include <Arduino.h>
 
 FirmwareUpdateMode firmwareUpdateMode;
 
 static void showUploadProgress(uint8_t percentComplete) {
+    feedLoopWatchdog();
     firmwareUpdateScreen.showRemoteReceiving(percentComplete);
 }
 
@@ -25,6 +27,7 @@ static void showUploadProgress(uint8_t percentComplete) {
 
     FirmwareUpdateState shownState = FirmwareUpdateState::WaitingForUpload;
     while (true) {
+        feedLoopWatchdog();
         const FirmwareUpdateState state = serviceFirmwareUpdate();
         if (state == FirmwareUpdateState::Failed && shownState != state) {
             firmwareUpdateScreen.showRemoteFailed();
@@ -39,9 +42,10 @@ static void showUploadProgress(uint8_t percentComplete) {
 }
 
 void FirmwareUpdateMode::begin() {
+    _remoteSelected = false;
     _carRequestActive = false;
     _wantsExit = false;
-    firmwareUpdateScreen.showChoice();
+    firmwareUpdateScreen.showChoice(_remoteSelected);
 }
 
 void FirmwareUpdateMode::update(NavigationGesture gesture) {
@@ -50,8 +54,12 @@ void FirmwareUpdateMode::update(NavigationGesture gesture) {
         _wantsExit = true;
         return;
     }
-    if (gesture == NavigationGesture::DoubleTap) runRemoteFirmwareUpdateUntilRestart();
-    if (gesture == NavigationGesture::Tap) {
+    if (gesture == NavigationGesture::Tap && !_carRequestActive) {
+        _remoteSelected = !_remoteSelected;
+        firmwareUpdateScreen.showChoice(_remoteSelected);
+    }
+    if (gesture == NavigationGesture::DoubleTap) {
+        if (_remoteSelected) runRemoteFirmwareUpdateUntilRestart();
         _carRequestActive = true;
         _carRequestStartedAtMs = now;
         firmwareUpdateScreen.showCarRequested();
