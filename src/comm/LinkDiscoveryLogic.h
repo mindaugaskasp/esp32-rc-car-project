@@ -71,8 +71,12 @@ inline unsigned long silenceForChannelSchedule(unsigned long sinceLastCommandMs,
 }
 
 // A channel advertisement is only for a car that has lost its transmitter. While
-// commands are arriving the car is where it should be, and obeying a stray or forged
-// advertisement would take it off a working link.
-inline bool shouldHeedAdvertisement(bool everHeardCommand, unsigned long sinceLastCommandMs) {
+// commands are arriving on the operational channel the car is where it should be, and
+// obeying a stray or forged advertisement would take it off a working link. On the
+// discovery channel the advertisement is always wanted: a searching transmitter sends
+// commands there too, and the car must still learn which channel to follow it to.
+inline bool shouldHeedAdvertisement(LinkChannelPhase carPhase, bool everHeardCommand,
+                                    unsigned long sinceLastCommandMs) {
+    if (carPhase == LinkChannelPhase::Discovery) return true;
     return !everHeardCommand || sinceLastCommandMs > COMMAND_LOSS_TIMEOUT_MS;
 }

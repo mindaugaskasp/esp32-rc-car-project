@@ -28,6 +28,8 @@ public:
     void frame(int x, int y, int w, int h) override;
 
 private:
+    void sendBand(uint8_t tileRow);
+
     U8G2& display;
     static constexpr int NO_BAND_PENDING = -1;
     bool frameQueued = false;

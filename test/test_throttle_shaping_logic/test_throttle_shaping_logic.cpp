@@ -44,36 +44,51 @@ void test_a_car_that_was_never_driven_is_at_standstill() {
     TEST_ASSERT_TRUE(isAtStandstill(estimate));
 }
 
-void test_driving_owes_coasting_time_in_proportion_to_the_pulse() {
+static constexpr unsigned long LONG_ENOUGH_TO_REACH_ANY_SPEED_MS = 60000;
+
+static StandstillEstimate estimateAfterDrivingAt(int drivePulseMicros) {
     StandstillEstimate estimate;
-    noteDriving(estimate, FORWARD, 0);
-    TEST_ASSERT_EQUAL_UINT32(200UL * ESC_COAST_TO_STANDSTILL_MS_PER_MICRO, estimate.coastMsUntilStandstill);
-    noteDriving(estimate, REVERSE, 0);
-    TEST_ASSERT_EQUAL_UINT32(200UL * ESC_COAST_TO_STANDSTILL_MS_PER_MICRO, estimate.coastMsUntilStandstill);
+    noteDriving(estimate, drivePulseMicros, LONG_ENOUGH_TO_REACH_ANY_SPEED_MS);
+    return estimate;
+}
+
+void test_sustained_driving_owes_coasting_time_in_proportion_to_the_pulse() {
+    TEST_ASSERT_EQUAL_UINT32(200UL * ESC_COAST_TO_STANDSTILL_MS_PER_MICRO,
+                             estimateAfterDrivingAt(FORWARD).coastMsUntilStandstill);
+    TEST_ASSERT_EQUAL_UINT32(200UL * ESC_COAST_TO_STANDSTILL_MS_PER_MICRO,
+                             estimateAfterDrivingAt(REVERSE).coastMsUntilStandstill);
+}
+
+void test_a_flick_of_the_throttle_owes_only_the_speed_it_had_time_to_build() {
+    StandstillEstimate estimate;
+    noteDriving(estimate, ESC_MAX_MICROS, 60);
+    TEST_ASSERT_EQUAL_UINT32(60UL * ESC_SPEED_BUILD_FACTOR, estimate.coastMsUntilStandstill);
 }
 
 void test_easing_off_slows_the_car_only_at_the_coasting_rate() {
-    StandstillEstimate estimate;
-    noteDriving(estimate, ESC_MAX_MICROS, 0);
+    StandstillEstimate estimate = estimateAfterDrivingAt(ESC_MAX_MICROS);
     const unsigned long owedAtFullThrottle = estimate.coastMsUntilStandstill;
     noteDriving(estimate, FORWARD, 100);
     TEST_ASSERT_EQUAL_UINT32(owedAtFullThrottle - 100, estimate.coastMsUntilStandstill);
 }
 
-void test_braking_stops_the_car_sooner_than_coasting() {
-    StandstillEstimate coasting;
-    StandstillEstimate braking;
-    noteDriving(coasting, FORWARD, 0);
-    noteDriving(braking, FORWARD, 0);
+void test_a_full_brake_stops_the_car_sooner_than_coasting() {
+    StandstillEstimate coasting = estimateAfterDrivingAt(FORWARD);
+    StandstillEstimate braking = estimateAfterDrivingAt(FORWARD);
     creditStoppingTime(coasting, 100);
-    noteBraking(braking, 100);
+    noteBraking(braking, ESC_MIN_MICROS, 100);
     TEST_ASSERT_EQUAL_UINT32(coasting.coastMsUntilStandstill - 100UL * (ESC_BRAKE_STOPPING_FACTOR - 1),
                              braking.coastMsUntilStandstill);
 }
 
+void test_a_light_brake_stops_the_car_no_sooner_than_coasting() {
+    TEST_ASSERT_EQUAL_UINT32(1, brakeStoppingFactor(ESC_NEUTRAL_MICROS - ESC_NEUTRAL_BAND_MICROS));
+    TEST_ASSERT_EQUAL_UINT32(ESC_BRAKE_STOPPING_FACTOR, brakeStoppingFactor(ESC_MIN_MICROS));
+    TEST_ASSERT_LESS_THAN_UINT32(ESC_BRAKE_STOPPING_FACTOR, brakeStoppingFactor(REVERSE));
+}
+
 void test_stopping_time_never_goes_below_zero() {
-    StandstillEstimate estimate;
-    noteDriving(estimate, FORWARD, 0);
+    StandstillEstimate estimate = estimateAfterDrivingAt(FORWARD);
     creditStoppingTime(estimate, 1000000UL);
     TEST_ASSERT_TRUE(isAtStandstill(estimate));
 }
@@ -241,11 +256,35 @@ static constexpr unsigned long FULL_THROTTLE_COAST_MS =
     static_cast<unsigned long>(ESC_MAX_MICROS - ESC_NEUTRAL_MICROS) * ESC_COAST_TO_STANDSTILL_MS_PER_MICRO;
 static constexpr unsigned long FULL_THROTTLE_BRAKE_MS = FULL_THROTTLE_COAST_MS / ESC_BRAKE_STOPPING_FACTOR;
 
-void test_a_brake_takes_effect_in_one_pass() {
+void test_a_brake_on_a_rolling_car_takes_effect_in_one_pass() {
     ShapingRun run;
     holdRequest(run, ESC_MAX_MICROS, 1000);
     holdRequest(run, ESC_MIN_MICROS, 1);
     TEST_ASSERT_EQUAL(ESC_MIN_MICROS, run.pulseMicros);
+}
+
+void test_the_first_reverse_pull_on_a_standing_car_is_ramped() {
+    ShapingRun run;
+    holdRequest(run, ESC_NEUTRAL_MICROS, 100);
+    holdRequest(run, ESC_MIN_MICROS, 1);
+    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS - ESC_RAMP_MICROS_PER_MS, run.pulseMicros);
+}
+
+void test_a_light_brake_is_held_longer_than_a_full_one() {
+    ShapingRun run;
+    holdRequest(run, ESC_MAX_MICROS, 2000);
+    holdRequest(run, ESC_NEUTRAL_MICROS - ESC_NEUTRAL_BAND_MICROS, FULL_THROTTLE_BRAKE_MS * 2);
+    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS - ESC_NEUTRAL_BAND_MICROS, run.pulseMicros);
+    TEST_ASSERT_TRUE(run.state.autoReverse.nextReverseOnlyBrakes);
+}
+
+void test_a_gentle_start_soon_after_a_flick_is_still_kicked() {
+    ShapingRun run;
+    holdRequest(run, ESC_NEUTRAL_MICROS, 100);
+    holdRequest(run, ESC_MAX_MICROS, 60);
+    holdRequest(run, ESC_NEUTRAL_MICROS, 2000);
+    holdRequest(run, GENTLE_FORWARD, ESC_START_KICK_MS / 2);
+    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS + ESC_START_KICK_MICROS, run.pulseMicros);
 }
 
 void test_a_held_brake_lasts_until_the_car_is_estimated_stopped_then_reverses() {
@@ -311,9 +350,11 @@ int main() {
     RUN_TEST(test_changing_side_ramps_out_from_neutral);
     RUN_TEST(test_no_time_passing_moves_nothing_away_from_neutral);
     RUN_TEST(test_a_car_that_was_never_driven_is_at_standstill);
-    RUN_TEST(test_driving_owes_coasting_time_in_proportion_to_the_pulse);
+    RUN_TEST(test_sustained_driving_owes_coasting_time_in_proportion_to_the_pulse);
+    RUN_TEST(test_a_flick_of_the_throttle_owes_only_the_speed_it_had_time_to_build);
     RUN_TEST(test_easing_off_slows_the_car_only_at_the_coasting_rate);
-    RUN_TEST(test_braking_stops_the_car_sooner_than_coasting);
+    RUN_TEST(test_a_full_brake_stops_the_car_sooner_than_coasting);
+    RUN_TEST(test_a_light_brake_stops_the_car_no_sooner_than_coasting);
     RUN_TEST(test_stopping_time_never_goes_below_zero);
     RUN_TEST(test_forward_passes_straight_through);
     RUN_TEST(test_reverse_after_forward_brakes_then_releases_then_reverses);
@@ -331,7 +372,10 @@ int main() {
     RUN_TEST(test_a_car_still_rolling_is_not_kicked);
     RUN_TEST(test_a_request_inside_the_neutral_band_is_not_kicked);
     RUN_TEST(test_a_brake_is_never_kicked);
-    RUN_TEST(test_a_brake_takes_effect_in_one_pass);
+    RUN_TEST(test_a_brake_on_a_rolling_car_takes_effect_in_one_pass);
+    RUN_TEST(test_the_first_reverse_pull_on_a_standing_car_is_ramped);
+    RUN_TEST(test_a_light_brake_is_held_longer_than_a_full_one);
+    RUN_TEST(test_a_gentle_start_soon_after_a_flick_is_still_kicked);
     RUN_TEST(test_a_held_brake_lasts_until_the_car_is_estimated_stopped_then_reverses);
     RUN_TEST(test_reverse_after_the_brake_is_ramped_and_kicked);
     RUN_TEST(test_lifting_and_reapplying_the_throttle_while_rolling_is_not_kicked);

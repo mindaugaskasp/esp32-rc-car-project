@@ -8,6 +8,15 @@
 static_assert(FIRMWARE_UPDATE_REQUEST_BURST_MS >= 2 * FIRMWARE_UPDATE_REQUEST_HOLD_MS,
               "the request burst must outlast the hold the car demands, with margin for lost frames");
 
+static_assert(FIRMWARE_UPDATE_REQUEST_BURST_MS - FIRMWARE_UPDATE_REQUEST_HOLD_MS >= 2 * FIRMWARE_UPDATE_CAR_QUIET_MS,
+              "a car that obeys must have been quiet for the whole test by the end of the burst");
+
+// The remote's verdict at the end of its request burst. A car that was not linked
+// when asked cannot have heard the request, however quiet it is.
+inline bool didCarEnterUpdateMode(bool carWasLinkedAtRequest, unsigned long sinceLastTelemetryMs) {
+    return carWasLinkedAtRequest && sinceLastTelemetryMs >= FIRMWARE_UPDATE_CAR_QUIET_MS;
+}
+
 // The car leaves the control link for update mode only on a request that also holds
 // the throttle at neutral, so no frame can both drive the car and take it offline.
 inline bool isFirmwareUpdateRequest(const VehicleData& command) {

@@ -112,6 +112,8 @@ release:
 	@echo "$(VERSION)" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "VERSION must be MAJOR.MINOR.PATCH"; exit 1; }
 	@test "$$(git rev-parse --abbrev-ref HEAD)" = main || { echo "Releases are tagged on main"; exit 1; }
 	@test -z "$$(git status --porcelain)" || { echo "Commit or stash your changes first"; exit 1; }
+	@git fetch --quiet origin main
+	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "main differs from origin/main: pull or push first"; exit 1; }
 	$(MAKE) test check
 	git tag -a v$(VERSION) -m "Release v$(VERSION)"
 	@echo "Tagged v$(VERSION). Publish it with: git push origin v$(VERSION)"

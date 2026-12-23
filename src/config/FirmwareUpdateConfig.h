@@ -29,6 +29,12 @@
 // between, before it obeys. One stray or forged frame is never enough.
 #define FIRMWARE_UPDATE_REQUEST_HOLD_MS 400
 
+// A car that obeys the request shuts its control link down, so its telemetry stops.
+// Silence this long at the end of the burst is how the remote knows the car is in
+// update mode; telemetry still arriving means the request was not obeyed. Several
+// TELEMETRY_INTERVAL_MS (LinkHealthConfig.h), so one lost report is not mistaken for it.
+#define FIRMWARE_UPDATE_CAR_QUIET_MS 300
+
 #define FIRMWARE_UPDATE_SERVICE_INTERVAL_MS 20
 
 // Blink period of the status LED while firmware is arriving: clearly faster than

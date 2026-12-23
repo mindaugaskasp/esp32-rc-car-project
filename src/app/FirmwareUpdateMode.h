@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 #include "drivers/controls/MenuCursorLogic.h"
 #include "drivers/controls/NavigationGestureLogic.h"
 
@@ -14,19 +15,22 @@ public:
     void update(int joystickY, NavigationGesture gesture);
     bool wantsExit();
 
-    // True from the end of the request burst until the screen is left. The car's
-    // access point may share a channel with this remote, so the caller stops
-    // transmitting for that time and the upload has the channel to itself.
-    bool isCarUpdateUnderway() const { return _carUpdateRequested && !_carRequestActive; }
+    // True once the car has gone quiet in answer to the request, until the screen is
+    // left. The caller stops transmitting for that time, so the upload has the air to
+    // itself whichever channel this remote was on.
+    bool isCarUpdateUnderway() const { return _carUpdateStage == CarUpdateStage::Underway; }
 
 private:
     void moveSelection(int joystickY, unsigned long now);
-    void repeatCarRequest(unsigned long now);
+    void requestCarUpdate(unsigned long now);
+    void advanceCarRequest(unsigned long now);
+
+    enum class CarUpdateStage : uint8_t { NotRequested, Requesting, Underway, Unanswered };
 
     bool _remoteSelected = false;
     MenuCursorState _cursorState{};
-    bool _carUpdateRequested = false;
-    bool _carRequestActive = false;
+    CarUpdateStage _carUpdateStage = CarUpdateStage::NotRequested;
+    bool _carWasLinkedAtRequest = false;
     unsigned long _carRequestStartedAtMs = 0;
     bool _wantsExit = false;
 };

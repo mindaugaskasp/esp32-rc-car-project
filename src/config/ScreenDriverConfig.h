@@ -34,8 +34,13 @@ constexpr unsigned long SCREEN_MIN_FRAME_INTERVAL_MS = 100;
 // height must be a multiple of it.
 constexpr uint8_t SCREEN_BAND_TILE_ROWS = 2;
 
+// How long one I2C transfer to the panel may take. A healthy one (24 bytes at 400 kHz)
+// is under a millisecond; the core's 50 ms default would make a stuck bus hold the
+// loop for half a second per band before SCREEN_BAND_STALL_MS could notice.
+constexpr uint16_t SCREEN_I2C_TIMEOUT_MS = 10;
+
 // A band that takes this long means the I2C bus is stuck (a pinched or shorted wire):
-// every transfer is then running into the bus timeout, and a whole band of them
-// would hold the loop past the car's COMMAND_LOSS_TIMEOUT_MS (LinkHealthConfig.h).
-// The panel is given up for the session so the car stays drivable.
+// every transfer is then running into SCREEN_I2C_TIMEOUT_MS, and redrawing would hold
+// the loop for a large part of the car's COMMAND_LOSS_TIMEOUT_MS (LinkHealthConfig.h)
+// on every band. The panel is given up for the session so the car stays drivable.
 constexpr unsigned long SCREEN_BAND_STALL_MS = 60;

@@ -1,6 +1,9 @@
 #include "FirmwareUpdateMode.h"
 #include "comm/DataTypes.h"
+#include "comm/FirmwareUpdateRequestLogic.h"
+#include "comm/TelemetryLink.h"
 #include "config/FirmwareUpdateConfig.h"
+#include "config/LinkHealthConfig.h"
 #include "drivers/controls/NavigationInput.h"
 #include "comm/VehicleCommandSender.h"
 #include "drivers/update/FirmwareUpdateDriver.h"
@@ -52,8 +55,7 @@ static void showRemoteUpdateState(FirmwareUpdateState state) {
 void FirmwareUpdateMode::begin() {
     _remoteSelected = false;
     _cursorState = MenuCursorState{};
-    _carUpdateRequested = false;
-    _carRequestActive = false;
+    _carUpdateStage = CarUpdateStage::NotRequested;
     _wantsExit = false;
     firmwareUpdateScreen.showChoice(_remoteSelected);
 }
@@ -73,27 +75,36 @@ void FirmwareUpdateMode::update(int joystickY, NavigationGesture gesture) {
         _wantsExit = true;
         return;
     }
-    if (_carUpdateRequested) {
-        repeatCarRequest(now);
+    if (_carUpdateStage != CarUpdateStage::NotRequested) {
+        advanceCarRequest(now);
         return;
     }
     moveSelection(joystickY, now);
     if (gesture != NavigationGesture::DoubleTap) return;
     if (_remoteSelected) runRemoteFirmwareUpdateUntilRestart();
-    _carUpdateRequested = true;
-    _carRequestActive = true;
-    _carRequestStartedAtMs = now;
-    firmwareUpdateScreen.showCarRequested();
-    repeatCarRequest(now);
+    requestCarUpdate(now);
 }
 
-void FirmwareUpdateMode::repeatCarRequest(unsigned long now) {
-    if (!_carRequestActive) return;
-    if (now - _carRequestStartedAtMs > FIRMWARE_UPDATE_REQUEST_BURST_MS) {
-        _carRequestActive = false;
+void FirmwareUpdateMode::requestCarUpdate(unsigned long now) {
+    _carUpdateStage = CarUpdateStage::Requesting;
+    _carWasLinkedAtRequest = telemetryLink.millisSinceLastReport() < LINK_SILENCE_TIMEOUT_MS;
+    _carRequestStartedAtMs = now;
+    firmwareUpdateScreen.showCarRequested();
+    advanceCarRequest(now);
+}
+
+void FirmwareUpdateMode::advanceCarRequest(unsigned long now) {
+    if (_carUpdateStage != CarUpdateStage::Requesting) return;
+    if (now - _carRequestStartedAtMs <= FIRMWARE_UPDATE_REQUEST_BURST_MS) {
+        sendVehicleCommand(makeFirmwareUpdateRequest());
         return;
     }
-    sendVehicleCommand(makeFirmwareUpdateRequest());
+    if (didCarEnterUpdateMode(_carWasLinkedAtRequest, telemetryLink.millisSinceLastReport())) {
+        _carUpdateStage = CarUpdateStage::Underway;
+        return;
+    }
+    _carUpdateStage = CarUpdateStage::Unanswered;
+    firmwareUpdateScreen.showCarUnanswered();
 }
 
 bool FirmwareUpdateMode::wantsExit() {

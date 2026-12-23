@@ -9,30 +9,30 @@ import subprocess
 Import("env")  # noqa: F821 - injected by PlatformIO
 
 MOST_REPORTABLE_CHANGES = 255
-DESCRIBE_PATTERN = re.compile(r"v(\d+)\.(\d+)\.(\d+)-(\d+)-g[0-9a-f]+(-dirty)?")
+DESCRIBE_PATTERN = re.compile(r"v(\d+)\.(\d+)\.(\d+)-(\d+)-g[0-9a-f]+")
 
 
-def describe_checkout(project_dir):
-    command = ["git", "describe", "--tags", "--long", "--dirty", "--match", "v[0-9]*"]
+def git_output(project_dir, arguments):
     try:
-        return subprocess.check_output(command, cwd=project_dir, stderr=subprocess.DEVNULL, text=True).strip()
+        return subprocess.check_output(["git"] + arguments, cwd=project_dir, stderr=subprocess.DEVNULL, text=True).strip()
     except (OSError, subprocess.CalledProcessError):
-        return ""
+        return None
 
 
-def version_defines(description):
-    match = DESCRIBE_PATTERN.fullmatch(description)
-    if not match:
+def version_defines(project_dir):
+    description = git_output(project_dir, ["describe", "--tags", "--long", "--match", "v[0-9]*"])
+    # Untracked files count as uncommitted work, which "git describe --dirty" does not see.
+    uncommitted = git_output(project_dir, ["status", "--porcelain"])
+    match = DESCRIBE_PATTERN.fullmatch(description or "")
+    if not match or uncommitted is None:
         return [("FIRMWARE_VERSION_MAJOR", 0), ("FIRMWARE_VERSION_MINOR", 0), ("FIRMWARE_VERSION_PATCH", 0),
                 ("FIRMWARE_VERSION_CHANGES_SINCE_RELEASE", MOST_REPORTABLE_CHANGES)]
-    commits_since_tag = int(match.group(4))
-    uncommitted_work = 1 if match.group(5) else 0
-    changes = min(commits_since_tag + uncommitted_work, MOST_REPORTABLE_CHANGES)
+    changes = min(int(match.group(4)) + (1 if uncommitted else 0), MOST_REPORTABLE_CHANGES)
     return [("FIRMWARE_VERSION_MAJOR", int(match.group(1))), ("FIRMWARE_VERSION_MINOR", int(match.group(2))),
             ("FIRMWARE_VERSION_PATCH", int(match.group(3))), ("FIRMWARE_VERSION_CHANGES_SINCE_RELEASE", changes)]
 
 
-DEFINES = version_defines(describe_checkout(env["PROJECT_DIR"]))  # noqa: F821
+DEFINES = version_defines(env["PROJECT_DIR"])  # noqa: F821
 print("Firmware version: %s" % ", ".join("%s=%d" % define for define in DEFINES))
 
 

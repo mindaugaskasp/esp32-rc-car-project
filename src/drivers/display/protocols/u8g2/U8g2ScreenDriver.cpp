@@ -3,6 +3,7 @@
 #include "drivers/debug/DebugLogger.h"
 #include <Arduino.h>
 #include <U8g2lib.h>
+#include <Wire.h>
 
 // Applies SCREEN_FONT_SCALE_OFFSET to the requested tier, clamped to the
 // available range, so a single config value shifts the whole UI's text size.
@@ -33,6 +34,7 @@ void U8g2ScreenDriver::setI2CAddress(uint8_t sevenBitAddress) {
 
 void U8g2ScreenDriver::init() {
     display.begin();
+    Wire.setTimeOut(SCREEN_I2C_TIMEOUT_MS);
 }
 
 void U8g2ScreenDriver::clear() {
@@ -55,24 +57,27 @@ void U8g2ScreenDriver::sendQueuedFrameIfDue() {
         frameQueued = false;
         nextBandTileRow = 0;
     }
-    const unsigned long bandStartedAtMs = millis();
-    display.updateDisplayArea(0, static_cast<uint8_t>(nextBandTileRow), display.getBufferTileWidth(),
-                              SCREEN_BAND_TILE_ROWS);
-    if (millis() - bandStartedAtMs >= SCREEN_BAND_STALL_MS) {
-        busStalled = true;
-        debugLogger.log("[SCREEN] panel bus stalled - display off until restart");
-        return;
-    }
+    sendBand(static_cast<uint8_t>(nextBandTileRow));
     nextBandTileRow += SCREEN_BAND_TILE_ROWS;
     if (nextBandTileRow < display.getBufferTileHeight()) return;
     nextBandTileRow = NO_BAND_PENDING;
     lastFrameSentAtMs = millis();
 }
 
+void U8g2ScreenDriver::sendBand(uint8_t tileRow) {
+    const unsigned long bandStartedAtMs = millis();
+    display.updateDisplayArea(0, tileRow, display.getBufferTileWidth(), SCREEN_BAND_TILE_ROWS);
+    if (millis() - bandStartedAtMs < SCREEN_BAND_STALL_MS) return;
+    busStalled = true;
+    debugLogger.log("[SCREEN] panel bus stalled - display off until restart");
+}
+
 void U8g2ScreenDriver::sendFrameNow() {
-    display.sendBuffer();
     frameQueued = false;
     nextBandTileRow = NO_BAND_PENDING;
+    for (uint8_t tileRow = 0; tileRow < display.getBufferTileHeight() && !busStalled; tileRow += SCREEN_BAND_TILE_ROWS) {
+        sendBand(tileRow);
+    }
     lastFrameSentAtMs = millis();
 }
 
