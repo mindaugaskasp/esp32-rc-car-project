@@ -142,14 +142,18 @@ void test_a_joined_car_goes_looking_once_the_transmitter_is_overdue() {
     TEST_ASSERT_EQUAL(LINK_DISCOVERY_ALTERNATE_AFTER_MS, silenceForChannelSchedule(longSilenceMs, overdueMs));
 }
 
-void test_a_car_receiving_commands_ignores_advertisements() {
-    TEST_ASSERT_FALSE(shouldHeedAdvertisement(true, 0));
-    TEST_ASSERT_FALSE(shouldHeedAdvertisement(true, COMMAND_LOSS_TIMEOUT_MS));
+void test_a_car_receiving_commands_on_its_channel_ignores_advertisements() {
+    TEST_ASSERT_FALSE(shouldHeedAdvertisement(LinkChannelPhase::Operational, true, 0));
+    TEST_ASSERT_FALSE(shouldHeedAdvertisement(LinkChannelPhase::Operational, true, COMMAND_LOSS_TIMEOUT_MS));
 }
 
 void test_a_car_without_a_transmitter_heeds_advertisements() {
-    TEST_ASSERT_TRUE(shouldHeedAdvertisement(true, COMMAND_LOSS_TIMEOUT_MS + 1));
-    TEST_ASSERT_TRUE(shouldHeedAdvertisement(false, 0));
+    TEST_ASSERT_TRUE(shouldHeedAdvertisement(LinkChannelPhase::Operational, true, COMMAND_LOSS_TIMEOUT_MS + 1));
+    TEST_ASSERT_TRUE(shouldHeedAdvertisement(LinkChannelPhase::Operational, false, 0));
+}
+
+void test_a_car_on_the_discovery_channel_heeds_advertisements_even_while_commands_arrive() {
+    TEST_ASSERT_TRUE(shouldHeedAdvertisement(LinkChannelPhase::Discovery, true, 0));
 }
 
 void test_a_command_after_joining_is_what_the_schedule_counts() {
@@ -174,8 +178,9 @@ int main() {
     RUN_TEST(test_joining_a_channel_restarts_the_wait_for_the_transmitter);
     RUN_TEST(test_a_joined_car_is_still_listening_when_the_advertisement_window_closes);
     RUN_TEST(test_a_joined_car_goes_looking_once_the_transmitter_is_overdue);
-    RUN_TEST(test_a_car_receiving_commands_ignores_advertisements);
+    RUN_TEST(test_a_car_receiving_commands_on_its_channel_ignores_advertisements);
     RUN_TEST(test_a_car_without_a_transmitter_heeds_advertisements);
+    RUN_TEST(test_a_car_on_the_discovery_channel_heeds_advertisements_even_while_commands_arrive);
     RUN_TEST(test_a_command_after_joining_is_what_the_schedule_counts);
     return UNITY_END();
 }

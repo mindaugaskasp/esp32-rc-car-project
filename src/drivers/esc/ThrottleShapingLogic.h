@@ -1,6 +1,7 @@
 #pragma once
 #include "config/DriveModeConfig.h"
 #include "drivers/esc/EscLogic.h"
+#include "drivers/esc/StandstillEstimateLogic.h"
 
 // Shaping applied to the ESC pulse on the car, after the command has been mapped to
 // microseconds: the forward-to-reverse sequence the ESC demands, a start kick, then a
@@ -10,44 +11,6 @@
 static_assert((ESC_MAX_MICROS - ESC_NEUTRAL_MICROS) * DRIVE_MODE_THROTTLE_FLOOR / 1000 >= ESC_NEUTRAL_BAND_MICROS,
               "the slowest command a limited drive mode sends must land outside the band "
               "the car treats as neutral");
-
-inline int escOffsetFromNeutral(int micros) {
-    return micros < ESC_NEUTRAL_MICROS ? ESC_NEUTRAL_MICROS - micros : micros - ESC_NEUTRAL_MICROS;
-}
-
-inline bool isOutsideEscNeutralBand(int micros) {
-    return escOffsetFromNeutral(micros) >= ESC_NEUTRAL_BAND_MICROS;
-}
-
-// How much longer the car would have to coast before it is taken as standing still.
-// See ESC_COAST_TO_STANDSTILL_MS_PER_MICRO.
-struct StandstillEstimate {
-    unsigned long coastMsUntilStandstill = 0;
-};
-
-inline bool isAtStandstill(const StandstillEstimate& estimate) {
-    return estimate.coastMsUntilStandstill == 0;
-}
-
-inline void creditStoppingTime(StandstillEstimate& estimate, unsigned long coastEquivalentMs) {
-    estimate.coastMsUntilStandstill = estimate.coastMsUntilStandstill > coastEquivalentMs
-        ? estimate.coastMsUntilStandstill - coastEquivalentMs : 0;
-}
-
-// A lighter pulse than the car was last driven at lets it slow at the coasting rate
-// until it has come down to the speed that pulse holds.
-inline void noteDriving(StandstillEstimate& estimate, int drivePulseMicros, unsigned long elapsedMs) {
-    creditStoppingTime(estimate, elapsedMs);
-    const unsigned long coastMsFromThisPulse =
-        static_cast<unsigned long>(escOffsetFromNeutral(drivePulseMicros)) * ESC_COAST_TO_STANDSTILL_MS_PER_MICRO;
-    if (coastMsFromThisPulse > estimate.coastMsUntilStandstill) {
-        estimate.coastMsUntilStandstill = coastMsFromThisPulse;
-    }
-}
-
-inline void noteBraking(StandstillEstimate& estimate, unsigned long elapsedMs) {
-    creditStoppingTime(estimate, elapsedMs * ESC_BRAKE_STOPPING_FACTOR);
-}
 
 enum class AutoReversePhase : uint8_t { Idle, Braking, Releasing };
 
@@ -159,6 +122,9 @@ struct ThrottleShapingState {
 };
 
 // One pass of the whole chain: the pulse to write now for what the driver is asking.
+// A brake skips the ramp only on a car taken to be rolling. The car cannot see whether
+// the ESC will brake or reverse on a pulse sent from standstill, and a standing car
+// loses nothing by having it ramped.
 inline int shapedEscMicros(ThrottleShapingState& state, int requestedMicros, int currentMicros,
                            unsigned long nowMs) {
     const unsigned long elapsedMs = nowMs - state.lastShapedAtMs;
@@ -168,16 +134,16 @@ inline int shapedEscMicros(ThrottleShapingState& state, int requestedMicros, int
     const int sequencedMicros = autoReverseMicros(state.autoReverse, requestedMicros, wasAtStandstill, nowMs);
     const bool isBrake = sequencedMicros < ESC_NEUTRAL_MICROS && isOutsideEscNeutralBand(sequencedMicros)
         && state.autoReverse.nextReverseOnlyBrakes;
+    const int targetMicros = startKickMicros(state.startKick, sequencedMicros, isBrake, wasAtStandstill, nowMs);
+    const bool isUrgentBrake = isBrake && !wasAtStandstill;
+    const int nextMicros = isUrgentBrake ? targetMicros : rampedEscMicros(currentMicros, targetMicros, elapsedMs);
 
     if (isBrake) {
-        noteBraking(state.standstill, elapsedMs);
-    } else if (isOutsideEscNeutralBand(sequencedMicros)) {
-        noteDriving(state.standstill, sequencedMicros, elapsedMs);
+        noteBraking(state.standstill, nextMicros, elapsedMs);
+    } else if (isOutsideEscNeutralBand(nextMicros)) {
+        noteDriving(state.standstill, nextMicros, elapsedMs);
     } else {
         creditStoppingTime(state.standstill, elapsedMs);
     }
-
-    const int targetMicros = startKickMicros(state.startKick, sequencedMicros, isBrake, wasAtStandstill, nowMs);
-    if (isBrake) return targetMicros;
-    return rampedEscMicros(currentMicros, targetMicros, elapsedMs);
+    return nextMicros;
 }

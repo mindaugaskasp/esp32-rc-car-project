@@ -29,17 +29,21 @@
 // How fast a driving pulse may move AWAY from neutral, so a flicked stick reaches the
 // ESC as a short ramp rather than a step that jolts the drivetrain. 3 us/ms crosses
 // the whole 400 us from neutral to full throttle in about 130 ms. Moving back toward
-// neutral is never limited, and a brake is never ramped: letting go or braking takes
-// effect at once.
+// neutral is never limited, and a brake on a rolling car is never ramped: letting go
+// or braking takes effect at once.
 #define ESC_RAMP_MICROS_PER_MS 3
 
-// The car has no speed sensor, so it estimates when it has rolled to a stop: every
-// microsecond of drive pulse is taken to need ESC_COAST_TO_STANDSTILL_MS_PER_MICRO of
-// coasting (about 4.8 s from full throttle), and braking stops the car
-// ESC_BRAKE_STOPPING_FACTOR times sooner than coasting. Deliberately pessimistic:
-// overestimating only holds the brake a little longer. Tune on the bench with the
-// wheels off the ground, and replace with the RPM sensor once it is fitted.
+// The car has no speed sensor, so it estimates when it has rolled to a stop
+// (drivers/esc/StandstillEstimateLogic.h): every microsecond of drive pulse is taken
+// to need ESC_COAST_TO_STANDSTILL_MS_PER_MICRO of coasting (about 4.8 s from full
+// throttle); driving builds that up ESC_SPEED_BUILD_FACTOR times faster than coasting
+// sheds it (full speed after about a second at full throttle); and a full brake stops
+// the car ESC_BRAKE_STOPPING_FACTOR times sooner than coasting, a lighter one
+// proportionally less. Deliberately pessimistic: overestimating only holds the brake
+// a little longer. Tune on the bench with the wheels off the ground, and replace with
+// the RPM sensor once it is fitted.
 #define ESC_COAST_TO_STANDSTILL_MS_PER_MICRO 12
+#define ESC_SPEED_BUILD_FACTOR 5
 #define ESC_BRAKE_STOPPING_FACTOR 4
 
 // The ESC runs in forward / brake / reverse mode: after driving forward, a reverse

@@ -46,6 +46,11 @@ void FirmwareUpdateScreen::showCarRequested() {
     if (drawPage(lines, "Rhold:back")) getScreenDriver()->queueFrame();
 }
 
+void FirmwareUpdateScreen::showCarUnanswered() {
+    const char* const lines[BODY_LINE_COUNT] = {"Car did not answer.", "It is still in", "driving mode."};
+    if (drawPage(lines, "Rhold:back")) getScreenDriver()->queueFrame();
+}
+
 void FirmwareUpdateScreen::showRemoteWaiting(bool computerJoined) {
     const char* const lines[BODY_LINE_COUNT] = {"WiFi: " FIRMWARE_UPDATE_REMOTE_ACCESS_POINT,
                                                 "Pass: " FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD,
