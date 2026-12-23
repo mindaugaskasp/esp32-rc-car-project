@@ -16,20 +16,15 @@ RC car control over ESP-NOW, built from one source tree into two firmwares: a ha
 
 Analog inputs must stay on **ADC1 (GPIO 1–10)**: ADC2 is unusable while Wi-Fi is active. Pin maps live in `src/config/controller/`.
 
-| Board | GPIO | Connected to |
-|---|---|---|
-| Transmitter | 4 | Left stick — throttle axis, also menu up/down |
-| Transmitter | 9 / 10 | Right stick — steering axis / click (the navigation button) |
-| Transmitter | 17 / 18 | OLED 128x64, I2C SDA / SCL |
-| Transmitter | 15 | DEBUG mode switch, other leg to GND |
-| Receiver | 5 | Steering servo (PWM) |
-| Receiver | 6 | ESC throttle (PWM) |
-| Both | 1 | Battery sense, through a divider |
-| Both | 38 | WS2812 status LED — see [docs/status-led.md](docs/status-led.md) |
+![Remote wiring: sticks, OLED, switch, battery sense and status LED on their GPIOs](docs/wiring-remote.svg)
+
+![Car wiring: servo, ESC, battery, voltage sensor and status LED, with the BEC powering the board](docs/wiring-car.svg)
+
+On the car the battery feeds the ESC, and the ESC's 5 V BEC powers both the servo and the board (5V pin) — never the servo from the 3V3 rail. Every ground joins at one point. Wire colours: amber analog, blue switch, purple I2C, green PWM, pink LED data, dashed red power, grey ground.
 
 ![Status LED colours on the remote and the car](docs/status-led.svg)
 
-Power the servo from the ESC's BEC, never from the ESP32's 3V3 rail, and tie every ground together. Colour-coded diagram: [Receiver wiring](https://claude.ai/artifact/6mRFc57TS4XfA27RVtkBYA).
+LED troubleshooting: [docs/status-led.md](docs/status-led.md).
 
 ## Controls
 

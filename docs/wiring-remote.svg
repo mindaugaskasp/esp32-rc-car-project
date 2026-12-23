@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 590" width="1040" role="img" aria-label="Remote wiring: left stick to GPIO4, right stick to GPIO9 and GPIO10, OLED on GPIO17 and GPIO18, status LED on GPIO38, debug switch on GPIO15, battery sense on GPIO1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Remote wiring</title>
+<style>svg{--bg:#111418;--card:#181c22;--ink:#eceff3;--mute:#98a2b0;--line:#2c323b;--board:#1d5c45;--boardedge:#2f8a68;--can:#aeb4bd;--canink:#15181d;--part:#20252d;--partin:#2c333d;--cap:#cfd5de;--analog:#f0a53a;--digital:#6aa5ff;--i2c:#b68cff;--pwm:#45d08a;--led:#ff6fb8;--power:#ff7a66;--screen:#05080c;--glow:#ffd24a;--gnd:#b4bcc8;--ink:#eceff3}
+.board{fill:var(--board);stroke:var(--boardedge);stroke-width:2}.trace{fill:none;stroke:#e3c66a;stroke-width:2.5}
+.can{fill:var(--can)}.canlabel{fill:var(--canink);font-weight:700;font-size:15px}.cansub{fill:#d7efe4;font-size:11px}
+.can + .canlabel + .cansub{fill:var(--canink)}
+.boardname{fill:#fff;font-weight:700;font-size:13px;letter-spacing:.04em}.usb{fill:var(--can)}
+.gpio{fill:#fff;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.part{fill:var(--part);stroke:var(--line);stroke-width:1.5}.partin{fill:var(--partin)}.cap{fill:var(--cap)}
+.ptitle{fill:var(--ink);font-weight:650;font-size:13px}.psub{fill:var(--mute);font-size:12px}.wlabel{fill:var(--ink);font-size:12px}
+.wire{stroke-width:3;stroke-linecap:round;fill:none}.wire-dash{stroke-dasharray:7 6}
+.k-analog{stroke:var(--analog);fill:var(--analog)}.k-digital{stroke:var(--digital);fill:var(--digital)}.k-i2c{stroke:var(--i2c);fill:var(--i2c)}
+.k-pwm{stroke:var(--pwm);fill:var(--pwm)}.k-led{stroke:var(--led);fill:var(--led)}.k-power{stroke:var(--power);fill:var(--power)}
+.k-gnd{stroke:var(--gnd);fill:var(--gnd)}.wire.k-gnd{fill:none;stroke-width:2.5}.gndpoint{fill:var(--gnd)}.gndsym{stroke:var(--gnd);stroke-width:3;stroke-linecap:round;fill:none}.gl{fill:var(--mute)}
+.thick{stroke-width:6}polyline.wire,line.wire{fill:none}
+.pad{stroke:none}.dot{stroke:none}
+.screen{fill:var(--screen)}.screenink{stroke:#7fe3ff;stroke-width:3;stroke-linecap:round;fill:none}
+.glow{fill:var(--glow);opacity:.28}.bulb{fill:var(--glow);stroke:var(--ink);stroke-width:1.5}.bulbbase{fill:var(--mute)}
+.rays{stroke:var(--glow);stroke-width:2.5;stroke-linecap:round;fill:none}
+.horn{stroke:var(--cap);stroke-width:7;stroke-linecap:round}.fins{stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.motorwire{stroke:var(--mute);stroke-width:2.5}
+</style>
+<rect width="1040" height="590" rx="14" fill="#181c22"/>
+<text x="24" y="34" fill="#eceff3" font-size="19" font-weight="650">Remote wiring</text>
+<rect class="board" x="400" y="40" width="240" height="440" rx="10"/>
+<path class="trace" d="M486 56 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h8"/>
+<rect class="can" x="470" y="62" width="100" height="120" rx="4"/>
+<text class="canlabel" x="520" y="116" text-anchor="middle">ESP32-S3</text>
+<text class="cansub" x="520" y="134" text-anchor="middle">Wi-Fi · ESP-NOW</text>
+<text class="boardname" x="520" y="446" text-anchor="middle">REMOTE (transmitter)</text>
+<text class="cansub" x="520" y="462" text-anchor="middle">ESP32-S3-DevKitC-1</text>
+<rect class="usb" x="496" y="470" width="48" height="16" rx="4"/>
+<rect class="part" x="30" y="65" width="170" height="130" rx="10"/>
+<circle class="partin" cx="82" cy="133" r="34"/>
+<circle class="cap" cx="88" cy="128" r="17"/>
+<text class="ptitle" x="42" y="85">Left stick</text>
+<text class="psub" x="128" y="127">throttle</text>
+<text class="psub" x="128" y="143">+ menu nav</text>
+<rect class="pad k-analog" x="393" y="124" width="14" height="12" rx="2"/>
+<text class="gpio" x="416" y="134" text-anchor="start">GPIO4</text>
+<line class="wire k-analog" x1="393" y1="130" x2="200" y2="130"/>
+<circle class="dot k-analog" cx="200" cy="130" r="4"/>
+<text class="wlabel" x="296" y="122" text-anchor="middle">Y axis · analog</text>
+<rect class="part" x="30" y="275" width="170" height="130" rx="10"/>
+<circle class="partin" cx="82" cy="343" r="34"/>
+<circle class="cap" cx="88" cy="338" r="17"/>
+<text class="ptitle" x="42" y="295">Right stick</text>
+<text class="psub" x="128" y="337">steering</text>
+<text class="psub" x="128" y="353">+ click</text>
+<rect class="pad k-analog" x="393" y="319" width="14" height="12" rx="2"/>
+<text class="gpio" x="416" y="329" text-anchor="start">GPIO9</text>
+<line class="wire k-analog" x1="393" y1="325" x2="200" y2="325"/>
+<circle class="dot k-analog" cx="200" cy="325" r="4"/>
+<text class="wlabel" x="296" y="317" text-anchor="middle">X axis · analog</text>
+<rect class="pad k-digital" x="393" y="359" width="14" height="12" rx="2"/>
+<text class="gpio" x="416" y="369" text-anchor="start">GPIO10</text>
+<line class="wire k-digital" x1="393" y1="365" x2="200" y2="365"/>
+<circle class="dot k-digital" cx="200" cy="365" r="4"/>
+<text class="wlabel" x="296" y="357" text-anchor="middle">click · to GND</text>
+<rect class="part" x="830" y="60" width="180" height="110" rx="10"/>
+<rect class="screen" x="846" y="88" width="148" height="68" rx="4"/>
+<path class="screenink" d="M856 104 h70 M856 120 h110 M856 136 h48"/>
+<text class="ptitle" x="842" y="80">OLED 128×64 · I2C</text>
+<rect class="pad k-i2c" x="633" y="94" width="14" height="12" rx="2"/>
+<text class="gpio" x="624" y="104" text-anchor="end">GPIO17</text>
+<line class="wire k-i2c" x1="647" y1="100" x2="830" y2="100"/>
+<circle class="dot k-i2c" cx="830" cy="100" r="4"/>
+<text class="wlabel" x="738" y="92" text-anchor="middle">SDA</text>
+<rect class="pad k-i2c" x="633" y="130" width="14" height="12" rx="2"/>
+<text class="gpio" x="624" y="140" text-anchor="end">GPIO18</text>
+<line class="wire k-i2c" x1="647" y1="136" x2="830" y2="136"/>
+<circle class="dot k-i2c" cx="830" cy="136" r="4"/>
+<text class="wlabel" x="738" y="128" text-anchor="middle">SCL</text>
+<circle class="glow" cx="866" cy="234" r="30"/>
+<path class="bulb" d="M849 232 a17 17 0 1 1 34 0 c0 9 -7 12 -8 20 h-18 c-1 -8 -8 -11 -8 -20 z"/>
+<rect class="bulbbase" x="857" y="253" width="18" height="11" rx="2"/>
+<path class="rays" d="M832 232 h-9 M900 232 h9 M866 198 v-9 M842 208 l-6 -6 M890 208 l6 -6"/>
+<text class="ptitle" x="918" y="234">Status LED</text>
+<text class="psub" x="918" y="251">WS2812, onboard</text>
+<rect class="pad k-led" x="633" y="226" width="14" height="12" rx="2"/>
+<text class="gpio" x="624" y="236" text-anchor="end">GPIO38</text>
+<line class="wire k-led" x1="647" y1="232" x2="832" y2="232"/>
+<circle class="dot k-led" cx="832" cy="232" r="4"/>
+<text class="wlabel" x="739" y="224" text-anchor="middle">data</text>
+<rect class="part" x="830" y="300" width="180" height="62" rx="10"/>
+<text class="ptitle" x="842" y="320">DEBUG switch</text>
+<text class="psub" x="842" y="338">other leg to GND</text>
+<rect class="pad k-digital" x="633" y="325" width="14" height="12" rx="2"/>
+<text class="gpio" x="624" y="335" text-anchor="end">GPIO15</text>
+<line class="wire k-digital" x1="647" y1="331" x2="830" y2="331"/>
+<circle class="dot k-digital" cx="830" cy="331" r="4"/>
+<text class="wlabel" x="738" y="323" text-anchor="middle">on / off</text>
+<rect class="part" x="830" y="392" width="180" height="62" rx="10"/>
+<text class="ptitle" x="842" y="412">Remote battery</text>
+<text class="psub" x="842" y="430">30k / 7.5k divider</text>
+<rect class="pad k-analog" x="633" y="417" width="14" height="12" rx="2"/>
+<text class="gpio" x="624" y="427" text-anchor="end">GPIO1</text>
+<line class="wire k-analog" x1="647" y1="423" x2="830" y2="423"/>
+<circle class="dot k-analog" cx="830" cy="423" r="4"/>
+<text class="wlabel" x="738" y="415" text-anchor="middle">voltage sense</text>
+<polyline class="wire k-gnd" points="30,160 14,160 14,540 520,540"/>
+<circle class="dot k-gnd" cx="30" cy="160" r="4"/>
+<polyline class="wire k-gnd" points="115,405 115,540 520,540"/>
+<circle class="dot k-gnd" cx="115" cy="405" r="4"/>
+<polyline class="wire k-gnd" points="1010,115 1026,115 1026,540 520,540"/>
+<circle class="dot k-gnd" cx="1010" cy="115" r="4"/>
+<polyline class="wire k-gnd" points="1010,331 1026,331"/>
+<circle class="dot k-gnd" cx="1010" cy="331" r="4"/>
+<polyline class="wire k-gnd" points="920,454 920,540 520,540"/>
+<circle class="dot k-gnd" cx="920" cy="454" r="4"/>
+<polyline class="wire k-gnd" points="610,486 610,540 520,540"/>
+<circle class="dot k-gnd" cx="610" cy="486" r="4"/>
+<circle class="dot k-gnd" cx="610" cy="540" r="3.5"/>
+<circle class="dot k-gnd" cx="1026" cy="540" r="3.5"/>
+<circle class="dot k-gnd" cx="115" cy="540" r="3.5"/>
+<circle class="dot k-gnd" cx="14" cy="540" r="3.5"/>
+<circle class="dot k-gnd" cx="920" cy="540" r="3.5"/>
+<circle class="gndpoint" cx="520" cy="540" r="9"/>
+<path class="gndsym" d="M520 549 v9 M506 558 h28 M511 564 h18 M516 570 h8"/>
+<text class="ptitle" x="542" y="562">Common GND point</text>
+<rect class="pad k-gnd" x="603" y="474" width="14" height="12" rx="2"/>
+<text class="gpio" x="610" y="468" text-anchor="middle">GND</text>
+<text class="wlabel gl" x="121" y="430">GND</text>
+<text class="wlabel gl" x="926" y="478">GND</text>
+<text class="wlabel gl" x="616" y="512">GND</text>
+</svg>
