@@ -52,6 +52,7 @@ static void showRemoteUpdateState(FirmwareUpdateState state) {
 void FirmwareUpdateMode::begin() {
     _remoteSelected = false;
     _cursorState = MenuCursorState{};
+    _carUpdateRequested = false;
     _carRequestActive = false;
     _wantsExit = false;
     firmwareUpdateScreen.showChoice(_remoteSelected);
@@ -59,7 +60,7 @@ void FirmwareUpdateMode::begin() {
 
 void FirmwareUpdateMode::moveSelection(int joystickY, unsigned long now) {
     const MenuCursorStep step = detectMenuCursorStep(_cursorState, joystickY, now);
-    if (step == MenuCursorStep::None || _carRequestActive) return;
+    if (step == MenuCursorStep::None) return;
     const bool remoteSelected = step == MenuCursorStep::Next;
     if (remoteSelected == _remoteSelected) return;
     _remoteSelected = remoteSelected;
@@ -72,13 +73,21 @@ void FirmwareUpdateMode::update(int joystickY, NavigationGesture gesture) {
         _wantsExit = true;
         return;
     }
-    moveSelection(joystickY, now);
-    if (gesture == NavigationGesture::DoubleTap) {
-        if (_remoteSelected) runRemoteFirmwareUpdateUntilRestart();
-        _carRequestActive = true;
-        _carRequestStartedAtMs = now;
-        firmwareUpdateScreen.showCarRequested();
+    if (_carUpdateRequested) {
+        repeatCarRequest(now);
+        return;
     }
+    moveSelection(joystickY, now);
+    if (gesture != NavigationGesture::DoubleTap) return;
+    if (_remoteSelected) runRemoteFirmwareUpdateUntilRestart();
+    _carUpdateRequested = true;
+    _carRequestActive = true;
+    _carRequestStartedAtMs = now;
+    firmwareUpdateScreen.showCarRequested();
+    repeatCarRequest(now);
+}
+
+void FirmwareUpdateMode::repeatCarRequest(unsigned long now) {
     if (!_carRequestActive) return;
     if (now - _carRequestStartedAtMs > FIRMWARE_UPDATE_REQUEST_BURST_MS) {
         _carRequestActive = false;

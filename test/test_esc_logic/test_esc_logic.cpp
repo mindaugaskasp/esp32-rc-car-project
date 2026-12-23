@@ -88,6 +88,23 @@ void test_output_always_within_esc_range() {
     }
 }
 
+// --- Which request changes are acted on ---
+
+void test_a_change_smaller_than_the_deadband_is_ignored() {
+    TEST_ASSERT_FALSE(isEscRequestChangeSignificant(1700 + ESC_DEADBAND_MICROS - 1, 1700));
+    TEST_ASSERT_FALSE(isEscRequestChangeSignificant(1700, 1700));
+}
+
+void test_a_change_of_the_deadband_or_more_is_acted_on() {
+    TEST_ASSERT_TRUE(isEscRequestChangeSignificant(1700 + ESC_DEADBAND_MICROS, 1700));
+    TEST_ASSERT_TRUE(isEscRequestChangeSignificant(1700 - ESC_DEADBAND_MICROS, 1700));
+}
+
+void test_a_return_to_neutral_is_never_ignored() {
+    TEST_ASSERT_TRUE(isEscRequestChangeSignificant(ESC_NEUTRAL_MICROS, ESC_NEUTRAL_MICROS + 1));
+    TEST_ASSERT_TRUE(isEscRequestChangeSignificant(ESC_NEUTRAL_MICROS, ESC_NEUTRAL_MICROS - 1));
+}
+
 int main(int argc, char **argv) {
     UNITY_BEGIN();
     RUN_TEST(test_full_brake_returns_min);
@@ -100,5 +117,8 @@ int main(int argc, char **argv) {
     RUN_TEST(test_known_value_below_center);
     RUN_TEST(test_known_value_above_center);
     RUN_TEST(test_output_always_within_esc_range);
+    RUN_TEST(test_a_change_smaller_than_the_deadband_is_ignored);
+    RUN_TEST(test_a_change_of_the_deadband_or_more_is_acted_on);
+    RUN_TEST(test_a_return_to_neutral_is_never_ignored);
     return UNITY_END();
 }

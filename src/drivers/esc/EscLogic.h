@@ -8,12 +8,6 @@ static constexpr int ESC_MIN_MICROS = 1100;
 static constexpr int ESC_NEUTRAL_MICROS = 1500;
 static constexpr int ESC_MAX_MICROS = 1900;
 
-// Servo-library attach() bounds. Deliberately wider than the operational
-// ESC_MIN/MAX range so the driver can command the full standard 1000-2000µs span
-// during ESC arming/programming without the library clamping it to the run range.
-static constexpr int ESC_ATTACH_MIN_MICROS = 1000;
-static constexpr int ESC_ATTACH_MAX_MICROS = 2000;
-
 // ESC PWM pulse width (µs) for a conditioned throttle command. The transmitter has
 // already removed the deadzone, applied the expo/rate curve AND normalised the
 // result onto the fixed wire scale, so this is a pure linear endpoint map around
@@ -45,4 +39,14 @@ inline int computeEscMicros(int command) {
 #endif
 
     return targetSpeed;
+}
+
+// Whether a newly requested pulse differs enough from the one in force to act on. A
+// return to exact neutral always does: dropping it would leave the ESC a few
+// microseconds off neutral with the stick released.
+inline bool isEscRequestChangeSignificant(int requestedMicros, int previousRequestedMicros) {
+    if (requestedMicros == previousRequestedMicros) return false;
+    if (requestedMicros == ESC_NEUTRAL_MICROS) return true;
+    const int change = requestedMicros - previousRequestedMicros;
+    return (change < 0 ? -change : change) >= ESC_DEADBAND_MICROS;
 }

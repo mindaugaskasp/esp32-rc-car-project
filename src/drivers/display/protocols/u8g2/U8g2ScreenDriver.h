@@ -31,6 +31,7 @@ private:
     U8G2& display;
     static constexpr int NO_BAND_PENDING = -1;
     bool frameQueued = false;
+    bool busStalled = false;
     int nextBandTileRow = NO_BAND_PENDING;
     unsigned long lastFrameSentAtMs = 0;
 };

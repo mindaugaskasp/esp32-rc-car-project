@@ -120,11 +120,36 @@ void test_car_joins_alone_when_no_command_comes() {
 
 void test_joining_a_channel_restarts_the_wait_for_the_transmitter() {
     const unsigned long longSilenceMs = LINK_DISCOVERY_CAMP_AFTER_MS + 1;
-    TEST_ASSERT_EQUAL(100, silenceForChannelSchedule(longSilenceMs, 100));
+    TEST_ASSERT_EQUAL(0, silenceForChannelSchedule(longSilenceMs, 100));
     TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Operational),
                       phase(nextLinkChannelPhase(LinkChannelPhase::Operational,
                                                  silenceForChannelSchedule(longSilenceMs, 100), 100,
                                                  RECEIVER_DISCOVERY_WINDOWS)));
+}
+
+void test_a_joined_car_is_still_listening_when_the_advertisement_window_closes() {
+    const unsigned long longSilenceMs = LINK_DISCOVERY_CAMP_AFTER_MS + 1;
+    const unsigned long firstCommandDueMs = LINK_DISCOVERY_ADVERTISE_MS + LINK_DISCOVERY_FIRST_COMMAND_MARGIN_MS;
+    const unsigned long silentMs = silenceForChannelSchedule(longSilenceMs, firstCommandDueMs - 1);
+    TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Operational),
+                      phase(nextLinkChannelPhase(LinkChannelPhase::Operational, silentMs, firstCommandDueMs - 1,
+                                                 RECEIVER_DISCOVERY_WINDOWS)));
+}
+
+void test_a_joined_car_goes_looking_once_the_transmitter_is_overdue() {
+    const unsigned long longSilenceMs = LINK_DISCOVERY_CAMP_AFTER_MS + 1;
+    const unsigned long overdueMs = LINK_DISCOVERY_JOIN_GRACE_MS + LINK_DISCOVERY_ALTERNATE_AFTER_MS;
+    TEST_ASSERT_EQUAL(LINK_DISCOVERY_ALTERNATE_AFTER_MS, silenceForChannelSchedule(longSilenceMs, overdueMs));
+}
+
+void test_a_car_receiving_commands_ignores_advertisements() {
+    TEST_ASSERT_FALSE(shouldHeedAdvertisement(true, 0));
+    TEST_ASSERT_FALSE(shouldHeedAdvertisement(true, COMMAND_LOSS_TIMEOUT_MS));
+}
+
+void test_a_car_without_a_transmitter_heeds_advertisements() {
+    TEST_ASSERT_TRUE(shouldHeedAdvertisement(true, COMMAND_LOSS_TIMEOUT_MS + 1));
+    TEST_ASSERT_TRUE(shouldHeedAdvertisement(false, 0));
 }
 
 void test_a_command_after_joining_is_what_the_schedule_counts() {
@@ -147,6 +172,10 @@ int main() {
     RUN_TEST(test_car_joins_as_soon_as_a_command_arrives);
     RUN_TEST(test_car_joins_alone_when_no_command_comes);
     RUN_TEST(test_joining_a_channel_restarts_the_wait_for_the_transmitter);
+    RUN_TEST(test_a_joined_car_is_still_listening_when_the_advertisement_window_closes);
+    RUN_TEST(test_a_joined_car_goes_looking_once_the_transmitter_is_overdue);
+    RUN_TEST(test_a_car_receiving_commands_ignores_advertisements);
+    RUN_TEST(test_a_car_without_a_transmitter_heeds_advertisements);
     RUN_TEST(test_a_command_after_joining_is_what_the_schedule_counts);
     return UNITY_END();
 }

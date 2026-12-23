@@ -46,6 +46,7 @@ Dashboard  (root — left stick is live throttle, no menu gesture)
                ├─ Rtap ─→ Reset Settings ── R2x ─→ erase saved settings
                ├─ Rtap ─→ Firmware Update ─ Rtap ─→ switch between car and remote
                │                            R2x ──→ chosen board opens its update hotspot
+               ├─ Rtap ─→ Version           (release each board runs)
                └─ Rtap ─→ Reboot            (counts down, restarts)
 
 Rhold  ←──  back one level, from every screen.
@@ -74,6 +75,7 @@ string may not exceed **32 characters**.
 | Calibration result | pause | → cal menu | — | → cal menu | — | `Saved.  Rhold:back` |
 | Reset Settings | mode | — | erase saved settings | → menu | — | `R2x:erase  Rhold:cancel` |
 | Firmware Update | mode | switch car / remote | chosen board → update mode | → menu (reboot once the remote is updating) | — | `Rtap:switch R2x:start Rhold:exit` |
+| Version | mode | — | — | → menu | — | `Rhold:back` |
 
 ¹ Offered only on the page or step that shows its state: the Packet Trace page, and
 Servo Alignment's Direction step.

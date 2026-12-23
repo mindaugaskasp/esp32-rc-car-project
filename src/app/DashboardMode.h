@@ -3,8 +3,7 @@
 #include "drivers/controls/NavigationGestureLogic.h"
 #include "drivers/radio/RadioLinkMonitor.h"
 
-// Drives the primary driving screen: connection-established transition, the
-// no-connection safety warning, the rotating latency/loss/jitter indicator,
+// Drives the primary driving screen: the no-connection safety warning, the rotating latency/loss/jitter indicator,
 // and forwarding joystick input to the car.
 class DashboardMode {
 public:
@@ -24,20 +23,17 @@ private:
     void showSyncWarning();
     void showLinkLost();
     bool awaitingFirstContact(unsigned long now);
-    void advanceConnectionScreens(bool newTelemetry, unsigned long now);
+    void repaintOnTelemetry(bool newTelemetry, unsigned long now);
     void repaintWhenLinkReturns();
     void showLinkLostIfSilent();
     void updateLinkStats(bool newTelemetry);
 
-    static constexpr unsigned long CONNECTION_MESSAGE_MS = 3000;
     // Telemetry arrives every TELEMETRY_INTERVAL_MS; nothing on the dashboard needs
     // redrawing that often, and each redraw costs a panel transfer.
     static constexpr unsigned long DASHBOARD_REPAINT_INTERVAL_MS = 250;
     static constexpr unsigned long NO_CONNECTION_TIMEOUT_MS = 15000;
     static constexpr unsigned long LOSS_WINDOW_MS = 5000; // recompute loss% over this rolling window
 
-    bool _connectionEstablished = false;
-    unsigned long _connectionEstablishedAt = 0;
     bool _dashboardShown = false;
     unsigned long _setupCompletedAt = 0;
     bool _syncWarningShown = false;

@@ -1,19 +1,15 @@
 #include "ServoDriver.h"
 #include "ServoLogic.h"
-#include "config/ActuatorPwmConfig.h"
 #include <config/controller/Esp32Pins.h>
-#include <ESP32Servo.h>
-
-static Servo servo;
+#include "drivers/pwm/ActuatorPwmDriver.h"
+#include <Arduino.h>
 
 static ServoCalibration activeCalibration = defaultServoCalibration();
 static int currentServoMicros = computeServoCenterMicros(SERVO_DEFAULT_TRIM_MICROS);
 
-void initServo() {
-    servo.setTimerWidth(ACTUATOR_PWM_TIMER_BITS);
-    servo.setPeriodHertz(SERVO_PWM_FREQUENCY_HZ);
-    servo.attach(SERVO_PIN, SERVO_PULSE_MIN_MICROS, SERVO_PULSE_MAX_MICROS);
-    servo.writeMicroseconds(currentServoMicros);
+bool initServo() {
+    return initActuatorPwm(ActuatorPwmOutput::Servo, SERVO_PIN, SERVO_PWM_FREQUENCY_HZ,
+                           static_cast<uint32_t>(currentServoMicros));
 }
 
 void setServoCalibration(const ServoCalibration& calibration) {
@@ -24,5 +20,5 @@ void setSteeringCommand(int command) {
     const int targetMicros = computeServoMicros(command, activeCalibration);
     if (abs(targetMicros - currentServoMicros) < SERVO_DEADBAND_MICROS) return;
     currentServoMicros = targetMicros;
-    servo.writeMicroseconds(currentServoMicros);
+    setActuatorPulseMicros(ActuatorPwmOutput::Servo, static_cast<uint32_t>(currentServoMicros));
 }

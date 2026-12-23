@@ -1,6 +1,7 @@
 #include "CarTelemetry.h"
 #include "comm/ChannelScanner.h"
 #include "comm/DataTypes.h"
+#include "comm/FirmwareVersion.h"
 #include "comm/LinkQualityLogic.h"
 #include "config/DebugConfig.h"
 #include "config/WifiConfig.h"
@@ -40,6 +41,7 @@ void sendCarTelemetry(const CarLinkStatus& status) {
         status.longestLoopMs > LONGEST_REPORTABLE_LOOP_MS ? LONGEST_REPORTABLE_LOOP_MS : status.longestLoopMs);
     telemetry.wifiChannel = getSelectedChannel();
     telemetry.uptimeSeconds = cappedUptimeSeconds();
+    telemetry.firmwareVersion = builtFirmwareVersion();
     sendFrame(TRANSMITTER_MAC, reinterpret_cast<const uint8_t*>(&telemetry), sizeof(telemetry));
 }
 

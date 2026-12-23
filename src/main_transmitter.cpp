@@ -34,10 +34,9 @@
 // loop can re-advertise it if the receiver ever falls out of sync.
 static uint8_t operationalChannel = 0;
 
-// Non-blocking loop cadence. The loop body runs at most once per interval and
-// returns immediately in between (no delay()), so the framework's WiFi/ESP-NOW
-// background tasks and any pending telemetry are serviced promptly instead of
-// the loop sitting blocked. Target cycle stays in the 20-50ms window.
+// Loop cadence. The loop body runs at most once per interval and sleeps a single
+// scheduler tick in between, so the framework's WiFi/ESP-NOW background tasks and
+// any pending telemetry are serviced promptly. Target cycle stays in the 20-50ms window.
 static constexpr unsigned long LOOP_INTERVAL_MS = 20;
 
 static void initRemoteHardware() {
@@ -130,6 +129,7 @@ static void updateLinkStatusLed() {
 // navigation instead of the car), a neutral command keeps the car hearing a steady
 // stream, so it can treat real silence as a lost link.
 static void sendHeartbeatIfDue() {
+    if (isCarFirmwareUpdateUnderway()) return;
     if (millisSinceLastVehicleCommand() >= COMMAND_HEARTBEAT_INTERVAL_MS) {
         sendVehicleCommand(makeNeutralCommand());
     }
@@ -138,6 +138,7 @@ static void sendHeartbeatIfDue() {
 static void updateLinkHealth(unsigned long now) {
     const bool telemetryReceived = telemetryLink.process();
     updateLinkStatusLed();
+    if (isCarFirmwareUpdateUnderway()) return;
 
     // Without this the receiver can never rejoin on its own: it listens on the
     // discovery channel after a dropout. An acknowledged command proves the car is
@@ -152,7 +153,12 @@ void loop() {
     feedLoopWatchdog();
     static unsigned long lastTickMs = 0;
     const unsigned long now = millis();
-    if (now - lastTickMs < LOOP_INTERVAL_MS) return;
+    if (now - lastTickMs < LOOP_INTERVAL_MS) {
+        // One scheduler tick (1 ms) asleep instead of spinning: the stick is read no
+        // later than a millisecond after it is due, and the core idles in between.
+        vTaskDelay(1);
+        return;
+    }
     lastTickMs = now;
 
     updateLinkHealth(now);

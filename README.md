@@ -10,6 +10,7 @@ RC car control over ESP-NOW, built from one source tree into two firmwares: a ha
 - **Calibration, no rebuild** — stick axes, servo trim, steering direction and left/right travel, throttle and steering feel. Saved in the remote's flash; the car stores nothing.
 - **Long Range mode** — switches ESP-NOW to the LR PHY, reverting on its own if the link goes quiet.
 - **Dashboard** — both battery voltages, link latency, packet loss and jitter.
+- **Versions** — every build is stamped with its git release tag; Version in the menu shows what the remote and the car run.
 - **Wireless flashing** — Firmware Update in the menu puts either board on its own WiFi hotspot for `make ota-tx` / `make ota-rx`; a build that crashes rolls back. Set your own hotspot password and link encryption key in `src/config/LocalSecrets.h` (see `LocalSecrets.example.h`).
 
 ## Wiring
@@ -50,9 +51,12 @@ make set-tx PORT=/dev/cu.usbmodem...   # save the board's port once
 make upload-tx                         # flash over USB
 make ota-tx                            # flash over WiFi (menu → Firmware Update first)
 make monitor-tx                        # serial at 115200
+make release VERSION=1.2.0             # tests, checks, then tag v1.2.0
 ```
 
 The same targets end in `-rx` for the receiver. Every build runs `pio check` first and stops on a medium- or high-severity defect.
+
+Releases are annotated git tags named `vMAJOR.MINOR.PATCH`, made on a clean `main` with `make release`. A board flashed from the tagged commit reports `v1.2.0`; one built three changes later reports `v1.2.0+3`. Flash both boards from the same tag.
 
 ## Layout and configuration
 
@@ -60,4 +64,4 @@ The same targets end in `-rx` for the receiver. Every build runs `pio check` fir
 
 Tuning lives in `src/config/`, one file per subsystem. Both firmwares compile the same config, so changing a shared constant means reflashing **both** boards. Stick, servo and feel values there are only the defaults a fresh or reset remote starts from. `ScreenDriverConfig.h` selects the OLED controller (SSD1306, SSD1309 or SH1106) at compile time; the wrong choice leaves the screen blank.
 
-Libraries: `madhephaestus/ESP32Servo` (servo and ESC PWM) and `olikraus/U8g2` (OLED).
+Library: `olikraus/U8g2` (OLED). Servo and ESC pulses come from the ESP-IDF MCPWM driver (`drivers/pwm`).
