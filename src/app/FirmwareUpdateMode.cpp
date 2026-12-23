@@ -1,41 +1,50 @@
 #include "FirmwareUpdateMode.h"
 #include "comm/DataTypes.h"
 #include "config/FirmwareUpdateConfig.h"
-#include "config/LinkHealthConfig.h"
 #include "drivers/controls/NavigationInput.h"
-#include "drivers/debug/StatusLedDriver.h"
 #include "comm/VehicleCommandSender.h"
 #include "drivers/update/FirmwareUpdateDriver.h"
+#include "drivers/update/FirmwareUpdateIndicator.h"
 #include "drivers/watchdog/LoopWatchdog.h"
 #include "ui/FirmwareUpdateScreen.h"
 #include <Arduino.h>
 
 FirmwareUpdateMode firmwareUpdateMode;
 
+// Called for every block of about 1.4 kB. Sending a frame to the display takes longer
+// than receiving a block, so the screen is redrawn only when the figure on it changes.
 static void showUploadProgress(uint8_t percentComplete) {
+    static int shownPercent = -1;
     feedLoopWatchdog();
+    indicateFirmwareUpdateState(FirmwareUpdateState::Receiving);
+    if (percentComplete == shownPercent) return;
+    shownPercent = percentComplete;
     firmwareUpdateScreen.showRemoteReceiving(percentComplete);
+}
+
+static void showRemoteUpdateState(FirmwareUpdateState state) {
+    if (state == FirmwareUpdateState::Failed) {
+        firmwareUpdateScreen.showRemoteFailed();
+        return;
+    }
+    firmwareUpdateScreen.showRemoteWaiting(state == FirmwareUpdateState::ComputerJoined);
 }
 
 // delay() is safe: the control link has been shut down, so there is nothing left to
 // keep responsive, and this loop only ever ends in a restart.
 [[noreturn]] static void runRemoteFirmwareUpdateUntilRestart() {
     startFirmwareUpdateAccessPoint(FIRMWARE_UPDATE_REMOTE_ACCESS_POINT, showUploadProgress);
-    blinkStatusLed(StatusColor::Blue, STATUS_BLINK_PERIOD_MS);
-    firmwareUpdateScreen.showRemoteWaiting();
-
     FirmwareUpdateState shownState = FirmwareUpdateState::WaitingForUpload;
+    showRemoteUpdateState(shownState);
     while (true) {
         feedLoopWatchdog();
         const FirmwareUpdateState state = serviceFirmwareUpdate();
-        if (state == FirmwareUpdateState::Failed && shownState != state) {
-            firmwareUpdateScreen.showRemoteFailed();
-        }
+        if (state != shownState) showRemoteUpdateState(state);
         shownState = state;
+        indicateFirmwareUpdateState(state);
 
         updateNavigationInput();
         if (currentNavigationGesture() == NavigationGesture::LongPress) ESP.restart();
-        updateStatusLed();
         delay(FIRMWARE_UPDATE_SERVICE_INTERVAL_MS);
     }
 }

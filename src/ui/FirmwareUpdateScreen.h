@@ -9,7 +9,8 @@ public:
     // remoteSelected marks which board a double tap would put into update mode.
     void showChoice(bool remoteSelected);
     void showCarRequested();
-    void showRemoteWaiting();
+    // computerJoined: something has connected to the remote's access point.
+    void showRemoteWaiting(bool computerJoined);
     void showRemoteReceiving(uint8_t percentComplete);
     void showRemoteFailed();
 };

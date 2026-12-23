@@ -2,8 +2,8 @@
 
 // Wireless firmware update. A board in update mode stops driving, opens its own WiFi
 // access point and waits for an upload from PlatformIO (make ota-tx / make ota-rx).
-// The access point always has the address 192.168.4.1, which is what the *_ota
-// environments in platformio.ini upload to.
+// The access point always has the address 192.168.4.1, which is what the ota-tx and
+// ota-rx targets in the Makefile upload to.
 
 #define FIRMWARE_UPDATE_REMOTE_ACCESS_POINT "RC-Remote-Update"
 #define FIRMWARE_UPDATE_CAR_ACCESS_POINT "RC-Car-Update"
@@ -24,6 +24,10 @@
 #define FIRMWARE_UPDATE_REQUEST_HOLD_MS 400
 
 #define FIRMWARE_UPDATE_SERVICE_INTERVAL_MS 20
+
+// Blink period of the status LED while firmware is arriving: clearly faster than
+// STATUS_BLINK_PERIOD_MS, so progress shows on the car, which has no screen.
+#define FIRMWARE_UPDATE_RECEIVING_BLINK_PERIOD_MS 80
 
 // How long a wirelessly uploaded firmware must run without a reset before it is kept
 // (drivers/update/FirmwareRollback.h). Long enough to get through setup and into the

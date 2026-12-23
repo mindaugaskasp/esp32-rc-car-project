@@ -46,10 +46,11 @@ void FirmwareUpdateScreen::showCarRequested() {
     if (drawPage(lines, "Rhold:back")) getScreenDriver()->queueFrame();
 }
 
-void FirmwareUpdateScreen::showRemoteWaiting() {
+void FirmwareUpdateScreen::showRemoteWaiting(bool computerJoined) {
     const char* const lines[BODY_LINE_COUNT] = {"WiFi: " FIRMWARE_UPDATE_REMOTE_ACCESS_POINT,
                                                 "Pass: " FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD,
-                                                "Join, run make ota-tx"};
+                                                computerJoined ? "Joined! Run make ota-tx"
+                                                               : "Join, run make ota-tx"};
     drawPageAndSendNow(lines, "Rhold:cancel and reboot");
 }
 
