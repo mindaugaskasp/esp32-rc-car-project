@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 #include "config/CommandProtocolConfig.h"
 #include "config/ControlConfig.h"
 

@@ -17,3 +17,19 @@
 // Pulse repeat rate. 50 Hz is what every ESC accepts; raise only for an ESC whose
 // manual allows it.
 #define ESC_PWM_FREQUENCY_HZ 50
+
+// How fast the pulse may move AWAY from neutral, so a flicked stick reaches the ESC
+// as a short ramp rather than a step that jolts the drivetrain. 3 us/ms crosses the
+// whole 400 us from neutral to full throttle in about 130 ms. Moving back toward
+// neutral is never limited: letting go or braking takes effect at once.
+#define ESC_RAMP_MICROS_PER_MS 3
+
+// The ESC runs in forward / brake / reverse mode: after driving forward, a reverse
+// pulse only brakes, and reverse engages once the ESC has seen neutral again. The car
+// does that for the driver — with the stick held in reverse it brakes for
+// ESC_AUTO_REVERSE_BRAKE_MS, drops to neutral for ESC_AUTO_REVERSE_NEUTRAL_MS, then
+// re-applies the stick, which the ESC now takes as reverse. Lengthen the brake if the
+// car is still rolling when reverse cuts in; lengthen the neutral (several 20 ms PWM
+// frames at least) if reverse does not engage.
+#define ESC_AUTO_REVERSE_BRAKE_MS 400
+#define ESC_AUTO_REVERSE_NEUTRAL_MS 100
