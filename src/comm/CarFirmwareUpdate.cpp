@@ -22,15 +22,18 @@ void runCarFirmwareUpdateUntilRestart() {
     setLoopWatchdogTimeout(FIRMWARE_UPDATE_WATCHDOG_SECONDS);
     startFirmwareUpdateAccessPoint(FIRMWARE_UPDATE_CAR_ACCESS_POINT, keepAliveDuringUpload);
 
-    const unsigned long startedAtMs = millis();
+    // The wait restarts whenever something happens (a computer joins, an upload
+    // fails), so a failed upload can be retried but never strands the car here.
+    unsigned long idleSinceMs = millis();
+    FirmwareUpdateState previousState = FirmwareUpdateState::WaitingForUpload;
     while (true) {
         feedLoopWatchdog();
         const FirmwareUpdateState state = serviceFirmwareUpdate();
         indicateFirmwareUpdateState(state);
-        const bool uploadNotStarted = state == FirmwareUpdateState::WaitingForUpload
-            || state == FirmwareUpdateState::ComputerJoined;
-        if (uploadNotStarted && millis() - startedAtMs > FIRMWARE_UPDATE_IDLE_TIMEOUT_MS) {
-            debugLogger.log("[UPDATE] No upload arrived; restarting into the current firmware");
+        if (state != previousState) idleSinceMs = millis();
+        previousState = state;
+        if (millis() - idleSinceMs > FIRMWARE_UPDATE_IDLE_TIMEOUT_MS) {
+            debugLogger.log("[UPDATE] No upload completed; restarting into the current firmware");
             ESP.restart();
         }
         // delay() is safe: the control link is shut down, both actuators are held at

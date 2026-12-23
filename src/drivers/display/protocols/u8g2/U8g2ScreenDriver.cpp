@@ -1,5 +1,6 @@
 #include "U8g2ScreenDriver.h"
 #include "config/ScreenDriverConfig.h"
+#include "drivers/debug/DebugLogger.h"
 #include <Arduino.h>
 #include <U8g2lib.h>
 
@@ -47,14 +48,21 @@ void U8g2ScreenDriver::queueFrame() {
 // the newer picture and that redraw's own queued frame follows, so the mix lasts a
 // few ticks at most.
 void U8g2ScreenDriver::sendQueuedFrameIfDue() {
+    if (busStalled) return;
     if (nextBandTileRow == NO_BAND_PENDING) {
         if (!frameQueued) return;
         if (millis() - lastFrameSentAtMs < SCREEN_MIN_FRAME_INTERVAL_MS) return;
         frameQueued = false;
         nextBandTileRow = 0;
     }
+    const unsigned long bandStartedAtMs = millis();
     display.updateDisplayArea(0, static_cast<uint8_t>(nextBandTileRow), display.getBufferTileWidth(),
                               SCREEN_BAND_TILE_ROWS);
+    if (millis() - bandStartedAtMs >= SCREEN_BAND_STALL_MS) {
+        busStalled = true;
+        debugLogger.log("[SCREEN] panel bus stalled - display off until restart");
+        return;
+    }
     nextBandTileRow += SCREEN_BAND_TILE_ROWS;
     if (nextBandTileRow < display.getBufferTileHeight()) return;
     nextBandTileRow = NO_BAND_PENDING;

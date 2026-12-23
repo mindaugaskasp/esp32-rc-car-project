@@ -119,7 +119,7 @@ void DashboardMode::show() {
 // Held until the first telemetry ever arrives. Until then there is no dashboard to
 // draw, only the warning that the car has not been heard from.
 bool DashboardMode::awaitingFirstContact(unsigned long now) {
-    if (_connectionEstablished || _setupCompletedAt == 0) return false;
+    if (_dashboardShown || _setupCompletedAt == 0) return false;
     // A car switched on after the warning went up still has to end the wait.
     if (telemetryLink.getReceivedCount() > 0) return false;
     if (now - _setupCompletedAt <= NO_CONNECTION_TIMEOUT_MS) return false;
@@ -130,25 +130,13 @@ bool DashboardMode::awaitingFirstContact(unsigned long now) {
     return true;
 }
 
-// The "connected" banner holds for CONNECTION_MESSAGE_MS before the dashboard
-// itself takes over, so the transition is readable rather than a flicker.
-void DashboardMode::advanceConnectionScreens(bool newTelemetry, unsigned long now) {
-    if (newTelemetry) {
-        if (!_connectionEstablished) {
-            _connectionEstablished = true;
-            _connectionEstablishedAt = now;
-        }
-        if (!_dashboardShown) {
-            screen.showConnectionEstablished();
-        } else if (now - _lastRepaintAt >= DASHBOARD_REPAINT_INTERVAL_MS) {
-            show();
-        }
-    }
-    if (_connectionEstablished && !_dashboardShown
-            && now - _connectionEstablishedAt >= CONNECTION_MESSAGE_MS) {
-        _dashboardShown = true;
-        show();
-    }
+// The first report already carries everything the dashboard shows, so it is drawn
+// as soon as that report arrives.
+void DashboardMode::repaintOnTelemetry(bool newTelemetry, unsigned long now) {
+    if (!newTelemetry) return;
+    if (_dashboardShown && now - _lastRepaintAt < DASHBOARD_REPAINT_INTERVAL_MS) return;
+    _dashboardShown = true;
+    show();
 }
 
 bool DashboardMode::update(int joystickX, int joystickY, NavigationGesture gesture) {
@@ -164,7 +152,7 @@ bool DashboardMode::update(int joystickX, int joystickY, NavigationGesture gestu
     if (awaitingContact) return false;
 
     const bool newTelemetry = telemetryLink.hasFreshReport();
-    advanceConnectionScreens(newTelemetry, now);
+    repaintOnTelemetry(newTelemetry, now);
 
     updateLinkStats(newTelemetry);
     repaintWhenLinkReturns();

@@ -16,6 +16,7 @@ static constexpr MenuEntry MENU[] = {
     {"Long Range", TransmitterOperatingMode::LinkMode, false},
     {"Reset Settings", TransmitterOperatingMode::SettingsReset, false},
     {"Firmware Update", TransmitterOperatingMode::FirmwareUpdate, false},
+    {"Version", TransmitterOperatingMode::Version, false},
     {"Reboot", TransmitterOperatingMode::Reboot, false},
 };
 static constexpr int8_t MENU_COUNT = sizeof(MENU) / sizeof(MENU[0]);

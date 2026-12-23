@@ -14,11 +14,18 @@ public:
     void update(int joystickY, NavigationGesture gesture);
     bool wantsExit();
 
+    // True from the end of the request burst until the screen is left. The car's
+    // access point may share a channel with this remote, so the caller stops
+    // transmitting for that time and the upload has the channel to itself.
+    bool isCarUpdateUnderway() const { return _carUpdateRequested && !_carRequestActive; }
+
 private:
     void moveSelection(int joystickY, unsigned long now);
+    void repeatCarRequest(unsigned long now);
 
     bool _remoteSelected = false;
     MenuCursorState _cursorState{};
+    bool _carUpdateRequested = false;
     bool _carRequestActive = false;
     unsigned long _carRequestStartedAtMs = 0;
     bool _wantsExit = false;

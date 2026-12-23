@@ -49,7 +49,6 @@
 #define SERVO_TRAVEL_MIN_MICROS 20
 #define SERVO_TRAVEL_MAX_MICROS (SERVO_PULSE_MAX_MICROS - SERVO_NEUTRAL_MICROS)
 
-// Minimum µs change required before writing a new position to the servo. One step
-// of the PWM timer is 1.2 µs (ACTUATOR_PWM_TIMER_BITS), so this rejects only a
-// single step of dither.
+// Minimum µs change required before writing a new position to the servo. The output
+// resolves 1 µs, so this rejects only a single count of dither.
 #define SERVO_DEADBAND_MICROS 2

@@ -49,13 +49,13 @@ void ReceiverLinkRecovery::joinOperationalChannel(unsigned long now) {
     debugLogger.logf("[RESYNC] Serving on channel %d", _operationalChannel);
 }
 
-void ReceiverLinkRecovery::absorbAdvertisement(unsigned long now) {
+void ReceiverLinkRecovery::absorbAdvertisement(unsigned long now, bool linkIsCarryingCommands) {
     portENTER_CRITICAL(&_mux);
     const bool pending = _advertisedChannelPending;
     const uint8_t advertisedChannel = _advertisedChannel;
     _advertisedChannelPending = false;
     portEXIT_CRITICAL(&_mux);
-    if (!pending) return;
+    if (!pending || linkIsCarryingCommands) return;
 
     // An advertisement can leak in from the discovery channel next door; one naming
     // the channel already being served changes nothing.
@@ -107,7 +107,7 @@ void ReceiverLinkRecovery::followChannelSchedule(unsigned long now, unsigned lon
 void ReceiverLinkRecovery::update(unsigned long now, unsigned long sinceLastCommandMs,
                                   bool everHeardCommand) {
     revertPhyOnLinkLoss(sinceLastCommandMs);
-    absorbAdvertisement(now);
+    absorbAdvertisement(now, !shouldHeedAdvertisement(everHeardCommand, sinceLastCommandMs));
     if (!_awaitingCommandAfterAdvertisement) {
         followChannelSchedule(now, sinceLastCommandMs);
         return;

@@ -1,4 +1,5 @@
 #include "DebugLogger.h"
+#include "comm/FirmwareVersion.h"
 #include "config/DebugConfig.h"
 #include "drivers/debug/ResetReason.h"
 #include "drivers/debug/SessionLog.h"
@@ -52,7 +53,9 @@ void DebugLogger::logSamplef(const char* format, ...) {
 }
 
 void DebugLogger::logBoot(const char* boardName) {
-    logf("[BOOT] %s starting after %s", boardName, resetReasonName(currentResetReason()));
+    char versionText[FIRMWARE_VERSION_TEXT_SIZE];
+    formatFirmwareVersion(builtFirmwareVersion(), versionText, sizeof(versionText));
+    logf("[BOOT] %s %s starting after %s", boardName, versionText, resetReasonName(currentResetReason()));
 }
 
 bool DebugLogger::isDue(unsigned long& lastLoggedAtMs, unsigned long minimumIntervalMs) {

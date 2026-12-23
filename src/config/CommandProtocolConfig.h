@@ -12,7 +12,7 @@
 // Bump whenever VehicleData or TelemetryData (comm/DataTypes.h) changes layout or
 // meaning. A board that receives another version ignores the packet and says so,
 // instead of failing silently when only one board was reflashed.
-#define LINK_PROTOCOL_VERSION 5
+#define LINK_PROTOCOL_VERSION 6
 
 #define COMMAND_MIN 0
 #define COMMAND_CENTER 2048

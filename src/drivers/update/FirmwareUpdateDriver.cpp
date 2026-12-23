@@ -1,5 +1,6 @@
 #include "FirmwareUpdateDriver.h"
 #include "config/FirmwareUpdateConfig.h"
+#include "config/LinkDiscoveryConfig.h"
 #include "config/LinkSecretsConfig.h"
 #include "drivers/debug/DebugLogger.h"
 #include <ArduinoOTA.h>
@@ -8,6 +9,9 @@
 #include <esp_wifi.h>
 
 static constexpr unsigned int PERCENT_SCALE = 100;
+
+static_assert(FIRMWARE_UPDATE_ACCESS_POINT_CHANNEL != LINK_DISCOVERY_CHANNEL,
+              "an upload must not share a channel with the remote's search for the car");
 
 static FirmwareUpdateState state = FirmwareUpdateState::WaitingForUpload;
 static FirmwareUpdateProgressHandler progressHandler = nullptr;
@@ -30,7 +34,7 @@ void startFirmwareUpdateAccessPoint(const char* accessPointName,
     // The control link leaves Long Range enabled on the radio, and an access point
     // that inherits it is not listed by phones or computers.
     esp_wifi_set_protocol(WIFI_IF_AP, WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G | WIFI_PROTOCOL_11N);
-    if (!WiFi.softAP(accessPointName, FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD)) {
+    if (!WiFi.softAP(accessPointName, FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD, FIRMWARE_UPDATE_ACCESS_POINT_CHANNEL)) {
         debugLogger.logf("[UPDATE] Access point %s failed to start", accessPointName);
     }
 

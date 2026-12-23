@@ -1,7 +1,7 @@
 #pragma once
 #include "drivers/servo/ServoLogic.h"
 
-void initServo();
+bool initServo();
 void setSteeringCommand(int command);
 
 // Kept between frames so the packet-loss failsafe centres on the last calibration

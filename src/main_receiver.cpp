@@ -10,6 +10,7 @@
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/servo/ServoDriver.h"
 #include "drivers/esc/EscDriver.h"
+#include "drivers/pwm/ActuatorPwmDriver.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/radio/EspNowDriver.h"
 #include "drivers/radio/RadioLinkMonitor.h"
@@ -33,12 +34,20 @@ static StatusColor linkStatusColor() {
 // switching noise that can be read as throttle. Every millisecond spent elsewhere
 // first is a millisecond the car can move on its own after a reset, so this runs
 // before Serial, the LED, or anything else that can block.
-static void holdActuatorsSafe() {
-    initServo();
-    initEsc();
+static bool holdActuatorsSafe() {
+    const bool servoStarted = initServo();
+    const bool escStarted = initEsc();
+    return servoStarted && escStarted;
 }
 
-static void initCarHardware() {
+static void logActuatorOutputs(bool actuatorsStarted) {
+    if (!actuatorsStarted) debugLogger.log("[PWM] Servo or ESC output failed to start");
+    debugLogger.logf("[PWM] Servo pulse %lu us, ESC pulse %lu us",
+                     static_cast<unsigned long>(readActuatorPulseMicros(ActuatorPwmOutput::Servo)),
+                     static_cast<unsigned long>(readActuatorPulseMicros(ActuatorPwmOutput::Esc)));
+}
+
+static void initCarHardware(bool actuatorsStarted) {
     Serial.setTxBufferSize(SERIAL_TRANSMIT_BUFFER_BYTES);
     Serial.begin(BAUD_RATE);
     // Gives a serial monitor time to connect. Skipped after a crash or brownout, when
@@ -56,7 +65,7 @@ static void initCarHardware() {
     printMacAddress();
 
     initBatteryMonitor();
-    debugLogger.log("Servo, ESC, and battery monitor initialized");
+    logActuatorOutputs(actuatorsStarted);
 }
 
 // After a crash or brownout the transmitter is still on the channel the link was
@@ -80,9 +89,9 @@ static void joinTransmitterChannel() {
 }
 
 void setup() {
-    holdActuatorsSafe();
+    const bool actuatorsStarted = holdActuatorsSafe();
     startFirmwareProbation();
-    initCarHardware();
+    initCarHardware(actuatorsStarted);
     joinTransmitterChannel();
     initLoopWatchdog(CAR_LOOP_WATCHDOG_SECONDS); // last: waiting for the transmitter above may block for minutes
 }

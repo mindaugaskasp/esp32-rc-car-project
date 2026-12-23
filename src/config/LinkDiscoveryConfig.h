@@ -25,6 +25,18 @@
 // comm/LinkDiscoveryLogic.h.
 #define LINK_DISCOVERY_ADVERTISE_MS 3500
 
+// From the end of a boot advertisement window to the transmitter's first command on
+// its operational channel: screen redraws and link start-up, with room to spare.
+#define LINK_DISCOVERY_FIRST_COMMAND_MARGIN_MS 1000
+
+// A car that joins an advertised channel gets there while the transmitter is still
+// advertising. For this long after joining, hearing nothing is expected and does not
+// count as silence, so the car is still listening when the window closes and the
+// first command arrives. Derived so that silence can reach
+// LINK_DISCOVERY_ALTERNATE_AFTER_MS only after the window and its margin have passed.
+#define LINK_DISCOVERY_JOIN_GRACE_MS \
+    (LINK_DISCOVERY_ADVERTISE_MS + LINK_DISCOVERY_FIRST_COMMAND_MARGIN_MS - LINK_DISCOVERY_ALTERNATE_AFTER_MS)
+
 // Spacing of the advertisements inside that window. Paced rather than every tick:
 // the discovery channel is shared with ordinary WiFi, and flooding it only raises the
 // odds of colliding with the one advertisement the car needs.

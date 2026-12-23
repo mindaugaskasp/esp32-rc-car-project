@@ -7,6 +7,7 @@
 #include "app/SafetyMode.h"
 #include "app/SettingsResetMode.h"
 #include "app/TransmitterMenu.h"
+#include "app/VersionMode.h"
 #include "app/WifiPingMode.h"
 #include "comm/DataTypes.h"
 #include "config/ControlConfig.h"
@@ -64,6 +65,7 @@ static void beginMode(TransmitterOperatingMode mode) {
         case TransmitterOperatingMode::DriveModeSelect: driveModeSelector.begin(); break;
         case TransmitterOperatingMode::SettingsReset: settingsResetMode.begin(); break;
         case TransmitterOperatingMode::FirmwareUpdate: firmwareUpdateMode.begin(); break;
+        case TransmitterOperatingMode::Version: versionMode.begin(); break;
         case TransmitterOperatingMode::Reboot: rebootAfterCountdown(); break;
         default: break;  // ModeSelect is entered via enterModeSelect(), not here
     }
@@ -101,6 +103,8 @@ static bool updateSettingScreen(TransmitterOperatingMode mode, NavigationGesture
             settingsResetMode.update(gesture); return settingsResetMode.wantsExit();
         case TransmitterOperatingMode::FirmwareUpdate:
             firmwareUpdateMode.update(readJoystickY(), gesture); return firmwareUpdateMode.wantsExit();
+        case TransmitterOperatingMode::Version:
+            versionMode.update(gesture); return versionMode.wantsExit();
         case TransmitterOperatingMode::DriveModeSelect:
             driveModeSelector.update(readJoystickY(), gesture); return driveModeSelector.wantsExit();
         default:
@@ -141,4 +145,8 @@ void updateTransmitterMode(NavigationGesture gesture) {
             if (updateSettingScreen(currentMode, gesture)) enterModeSelect(currentMode);
             return;
     }
+}
+
+bool isCarFirmwareUpdateUnderway() {
+    return currentMode == TransmitterOperatingMode::FirmwareUpdate && firmwareUpdateMode.isCarUpdateUnderway();
 }

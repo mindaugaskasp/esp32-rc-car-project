@@ -41,16 +41,17 @@ void VehicleCommandReceiver::waitForPacketOrTick() {
 
 void VehicleCommandReceiver::handleReceive(const uint8_t* mac, const uint8_t* incomingData,
                                            int len) {
-    if (_loopTask) xTaskNotifyGive(_loopTask);
-    if (_recovery.stashAdvertisement(mac, incomingData, len)) return;
+    const bool isAdvertisement = _recovery.stashAdvertisement(mac, incomingData, len);
 
     // Safety: only the paired transmitter may command the vehicle. Dropping any other
     // sender here means stray ESP-NOW traffic can never drive the ESC or servo, and it
     // never refreshes the packet-loss timer — so an absent transmitter leaves the
     // watchdog to hold the ESC at neutral.
-    if (memcmp(mac, TRANSMITTER_MAC, MAC_ADDRESS_LENGTH) != 0) return;
+    const bool isFromTransmitter = memcmp(mac, TRANSMITTER_MAC, MAC_ADDRESS_LENGTH) == 0;
+    if (!isAdvertisement && isFromTransmitter) _mailbox.post(incomingData, len);
 
-    _mailbox.post(incomingData, len);
+    // Woken only once the packet is stored, so the loop never wakes to an empty mailbox.
+    if (_loopTask) xTaskNotifyGive(_loopTask);
 }
 
 bool VehicleCommandReceiver::isLinkAlive() const {

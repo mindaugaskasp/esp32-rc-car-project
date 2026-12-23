@@ -23,7 +23,6 @@ public:
     void showStartup(const char* message);
     // Call at the end of each loop tick, after the tick's command has been sent.
     void sendQueuedFrameIfDue();
-    void showConnectionEstablished();
     void showDashboard(const DashboardData& data);
 };
 

@@ -38,7 +38,7 @@ public:
 
 private:
     void revertPhyOnLinkLoss(unsigned long silentMs);
-    void absorbAdvertisement(unsigned long now);
+    void absorbAdvertisement(unsigned long now, bool linkIsCarryingCommands);
     void joinOperationalChannel(unsigned long now);
     void followChannelSchedule(unsigned long now, unsigned long sinceLastCommandMs);
     void tuneRadioTo(uint8_t channel);

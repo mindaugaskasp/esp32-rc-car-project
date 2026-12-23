@@ -1,11 +1,53 @@
 #pragma once
+#include "config/DriveModeConfig.h"
 #include "drivers/esc/EscLogic.h"
 
 // Shaping applied to the ESC pulse on the car, after the command has been mapped to
 // microseconds: the forward-to-reverse sequence the ESC demands, a start kick, then a
-// ramp. Pulses
-// below ESC_NEUTRAL_MICROS are the ESC's brake/reverse side whatever THROTTLE_INVERT
-// says, because the mirror is applied before this point.
+// ramp. Pulses below ESC_NEUTRAL_MICROS are the ESC's brake/reverse side whatever
+// THROTTLE_INVERT says, because the mirror is applied before this point.
+
+static_assert((ESC_MAX_MICROS - ESC_NEUTRAL_MICROS) * DRIVE_MODE_THROTTLE_FLOOR / 1000 >= ESC_NEUTRAL_BAND_MICROS,
+              "the slowest command a limited drive mode sends must land outside the band "
+              "the car treats as neutral");
+
+inline int escOffsetFromNeutral(int micros) {
+    return micros < ESC_NEUTRAL_MICROS ? ESC_NEUTRAL_MICROS - micros : micros - ESC_NEUTRAL_MICROS;
+}
+
+inline bool isOutsideEscNeutralBand(int micros) {
+    return escOffsetFromNeutral(micros) >= ESC_NEUTRAL_BAND_MICROS;
+}
+
+// How much longer the car would have to coast before it is taken as standing still.
+// See ESC_COAST_TO_STANDSTILL_MS_PER_MICRO.
+struct StandstillEstimate {
+    unsigned long coastMsUntilStandstill = 0;
+};
+
+inline bool isAtStandstill(const StandstillEstimate& estimate) {
+    return estimate.coastMsUntilStandstill == 0;
+}
+
+inline void creditStoppingTime(StandstillEstimate& estimate, unsigned long coastEquivalentMs) {
+    estimate.coastMsUntilStandstill = estimate.coastMsUntilStandstill > coastEquivalentMs
+        ? estimate.coastMsUntilStandstill - coastEquivalentMs : 0;
+}
+
+// A lighter pulse than the car was last driven at lets it slow at the coasting rate
+// until it has come down to the speed that pulse holds.
+inline void noteDriving(StandstillEstimate& estimate, int drivePulseMicros, unsigned long elapsedMs) {
+    creditStoppingTime(estimate, elapsedMs);
+    const unsigned long coastMsFromThisPulse =
+        static_cast<unsigned long>(escOffsetFromNeutral(drivePulseMicros)) * ESC_COAST_TO_STANDSTILL_MS_PER_MICRO;
+    if (coastMsFromThisPulse > estimate.coastMsUntilStandstill) {
+        estimate.coastMsUntilStandstill = coastMsFromThisPulse;
+    }
+}
+
+inline void noteBraking(StandstillEstimate& estimate, unsigned long elapsedMs) {
+    creditStoppingTime(estimate, elapsedMs * ESC_BRAKE_STOPPING_FACTOR);
+}
 
 enum class AutoReversePhase : uint8_t { Idle, Braking, Releasing };
 
@@ -19,14 +61,16 @@ struct AutoReverseState {
 };
 
 // The pulse to aim for, given what the driver is asking for. See
-// ESC_AUTO_REVERSE_BRAKE_MS for the sequence.
-inline int autoReverseMicros(AutoReverseState& state, int requestedMicros, unsigned long nowMs) {
-    if (requestedMicros > ESC_NEUTRAL_MICROS) {
-        state = AutoReverseState{};
+// ESC_AUTO_REVERSE_MIN_BRAKE_MS for the sequence. A pulse inside the neutral band
+// neither arms the sequence nor counts as braking, because the ESC does not see it.
+inline int autoReverseMicros(AutoReverseState& state, int requestedMicros, bool carAtStandstill,
+                             unsigned long nowMs) {
+    if (!isOutsideEscNeutralBand(requestedMicros)) {
+        state.phase = AutoReversePhase::Idle;
         return requestedMicros;
     }
-    if (requestedMicros == ESC_NEUTRAL_MICROS) {
-        state.phase = AutoReversePhase::Idle;
+    if (requestedMicros > ESC_NEUTRAL_MICROS) {
+        state = AutoReverseState{};
         return requestedMicros;
     }
     if (!state.nextReverseOnlyBrakes) return requestedMicros;
@@ -38,7 +82,8 @@ inline int autoReverseMicros(AutoReverseState& state, int requestedMicros, unsig
         return requestedMicros;
     }
     if (state.phase == AutoReversePhase::Braking) {
-        if (phaseElapsedMs < ESC_AUTO_REVERSE_BRAKE_MS) return requestedMicros;
+        const bool brakeRegistered = phaseElapsedMs >= ESC_AUTO_REVERSE_MIN_BRAKE_MS;
+        if (!brakeRegistered || !carAtStandstill) return requestedMicros;
         state.phase = AutoReversePhase::Releasing;
         state.phaseStartedAtMs = nowMs;
         return ESC_NEUTRAL_MICROS;
@@ -52,26 +97,22 @@ inline int autoReverseMicros(AutoReverseState& state, int requestedMicros, unsig
 static constexpr int ESC_START_KICK_MICROS = (ESC_MAX_MICROS - ESC_NEUTRAL_MICROS) * ESC_START_KICK_PER_MILLE / 1000;
 
 struct StartKickState {
-    bool leavingNeutral = true;
+    bool driving = false;
     bool kicking = false;
     unsigned long kickStartedAtMs = 0;
 };
 
 // The target with the start kick applied; see ESC_START_KICK_PER_MILLE. A pulse the
 // ESC will take as a brake is not a start and gets no kick.
-inline int startKickMicros(StartKickState& state, int targetMicros, bool targetIsBrake, unsigned long nowMs) {
-    if (targetMicros == ESC_NEUTRAL_MICROS) {
+inline int startKickMicros(StartKickState& state, int targetMicros, bool targetIsBrake, bool carAtStandstill,
+                           unsigned long nowMs) {
+    if (targetIsBrake || !isOutsideEscNeutralBand(targetMicros)) {
         state = StartKickState{};
         return targetMicros;
     }
-    if (targetIsBrake) {
-        state.leavingNeutral = false;
-        state.kicking = false;
-        return targetMicros;
-    }
-    if (state.leavingNeutral) {
-        state.leavingNeutral = false;
-        state.kicking = true;
+    if (!state.driving) {
+        state.driving = true;
+        state.kicking = carAtStandstill;
         state.kickStartedAtMs = nowMs;
     }
     if (!state.kicking) return targetMicros;
@@ -89,7 +130,7 @@ inline int startKickMicros(StartKickState& state, int targetMicros, bool targetI
 
 // One step of the ramp: the pulse to write now, on the way from the pulse last
 // written to the target. Only movement away from neutral is limited, and a change of
-// side starts from neutral, so releasing and braking are never delayed.
+// side starts from neutral, so releasing is never delayed.
 inline int rampedEscMicros(int currentMicros, int targetMicros, unsigned long elapsedMs) {
     const int targetOffset = targetMicros - ESC_NEUTRAL_MICROS;
     int currentOffset = currentMicros - ESC_NEUTRAL_MICROS;
@@ -105,4 +146,38 @@ inline int rampedEscMicros(int currentMicros, int targetMicros, unsigned long el
     if (allowedStep >= remaining) return targetMicros;
     const int nextDistance = currentDistance + static_cast<int>(allowedStep);
     return ESC_NEUTRAL_MICROS + (targetOffset < 0 ? -nextDistance : nextDistance);
+}
+
+// Everything the shaping remembers between passes. It outlives a failsafe: the ESC's
+// own forward/brake/reverse state and the car's momentum do not reset when the link
+// drops.
+struct ThrottleShapingState {
+    StandstillEstimate standstill;
+    AutoReverseState autoReverse;
+    StartKickState startKick;
+    unsigned long lastShapedAtMs = 0;
+};
+
+// One pass of the whole chain: the pulse to write now for what the driver is asking.
+inline int shapedEscMicros(ThrottleShapingState& state, int requestedMicros, int currentMicros,
+                           unsigned long nowMs) {
+    const unsigned long elapsedMs = nowMs - state.lastShapedAtMs;
+    state.lastShapedAtMs = nowMs;
+
+    const bool wasAtStandstill = isAtStandstill(state.standstill);
+    const int sequencedMicros = autoReverseMicros(state.autoReverse, requestedMicros, wasAtStandstill, nowMs);
+    const bool isBrake = sequencedMicros < ESC_NEUTRAL_MICROS && isOutsideEscNeutralBand(sequencedMicros)
+        && state.autoReverse.nextReverseOnlyBrakes;
+
+    if (isBrake) {
+        noteBraking(state.standstill, elapsedMs);
+    } else if (isOutsideEscNeutralBand(sequencedMicros)) {
+        noteDriving(state.standstill, sequencedMicros, elapsedMs);
+    } else {
+        creditStoppingTime(state.standstill, elapsedMs);
+    }
+
+    const int targetMicros = startKickMicros(state.startKick, sequencedMicros, isBrake, wasAtStandstill, nowMs);
+    if (isBrake) return targetMicros;
+    return rampedEscMicros(currentMicros, targetMicros, elapsedMs);
 }

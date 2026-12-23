@@ -18,7 +18,7 @@ _RX_MON    := $(if $(_RX_PORT),--port $(_RX_PORT),)
 # Override on the command line, e.g. make build-tx FAIL_ON=low
 FAIL_ON ?= medium
 
-.PHONY: help test check check-format check-tx check-rx build-tx build-rx upload-tx upload-rx ota-tx ota-rx monitor-tx monitor-rx ports set-tx set-rx clean
+.PHONY: help test check check-format check-tx check-rx build-tx build-rx upload-tx upload-rx ota-tx ota-rx monitor-tx monitor-rx ports set-tx set-rx release clean
 
 help:
 	@echo "Usage: make <target> [PORT=/dev/cu.usbserial-xxx]"
@@ -39,6 +39,7 @@ help:
 	@echo "  ota-rx        Upload receiver firmware over WiFi (car in update mode)"
 	@echo "  monitor-tx    Open serial monitor (transmitter baud)"
 	@echo "  monitor-rx    Open serial monitor (receiver baud)"
+	@echo "  release       Test, check, then tag a release  (make release VERSION=1.2.0)"
 	@echo "  clean         Remove build artifacts"
 
 ports:
@@ -102,6 +103,18 @@ monitor-tx:
 
 monitor-rx:
 	$(PIO) device monitor -e receiver $(_RX_MON)
+
+# The tag is what scripts/firmware_version.py stamps into both firmwares, so it is
+# only made on a clean main that passes the tests and static analysis. Flash both
+# boards after tagging: a build made before the tag still reports the previous one.
+release:
+	$(if $(VERSION),,$(error VERSION is required, e.g. make release VERSION=1.2.0))
+	@echo "$(VERSION)" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "VERSION must be MAJOR.MINOR.PATCH"; exit 1; }
+	@test "$$(git rev-parse --abbrev-ref HEAD)" = main || { echo "Releases are tagged on main"; exit 1; }
+	@test -z "$$(git status --porcelain)" || { echo "Commit or stash your changes first"; exit 1; }
+	$(MAKE) test check
+	git tag -a v$(VERSION) -m "Release v$(VERSION)"
+	@echo "Tagged v$(VERSION). Publish it with: git push origin v$(VERSION)"
 
 clean:
 	$(PIO) run --target clean

@@ -4,7 +4,7 @@
 #include "drivers/controls/NavigationGestureLogic.h"
 
 // The scrollable top-level mode menu (Dashboard / Drive Mode / Safety / Debug /
-// Calibration / WiFi Ping / Long Range / Reboot).
+// Calibration / WiFi Ping / Long Range / Version / Reboot).
 // Deliberately knows nothing about the other mode classes or TransmitterOperatingMode — it only
 // reports selection/cancellation; the caller owns the actual mode switch.
 class ModeSelectMenu {

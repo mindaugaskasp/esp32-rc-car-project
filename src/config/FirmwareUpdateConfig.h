@@ -8,11 +8,17 @@
 #define FIRMWARE_UPDATE_REMOTE_ACCESS_POINT "RC-Remote-Update"
 #define FIRMWARE_UPDATE_CAR_ACCESS_POINT "RC-Car-Update"
 
+// Channel of the update access point. Kept off LINK_DISCOVERY_CHANNEL
+// (LinkDiscoveryConfig.h), where a remote that has lost the car advertises — asserted
+// in drivers/update/FirmwareUpdateDriver.cpp.
+#define FIRMWARE_UPDATE_ACCESS_POINT_CHANNEL 11
+
 // The access point password is FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD in
 // config/LinkSecretsConfig.h.
 
 // The car has no button to leave update mode with, so it reboots into normal
-// driving firmware when no upload has started within this time.
+// driving firmware when this long passes with no computer joining and no upload
+// starting, or after an upload has failed.
 #define FIRMWARE_UPDATE_IDLE_TIMEOUT_MS 120000
 
 // How long the remote keeps repeating the request, so one lost frame cannot leave

@@ -3,7 +3,7 @@
 
 enum class TransmitterOperatingMode : uint8_t {
     Dashboard, Debug, ModeSelect, Calibration, WifiPing,
-    Safety, LinkMode, DriveModeSelect, SettingsReset, FirmwareUpdate, Reboot
+    Safety, LinkMode, DriveModeSelect, SettingsReset, FirmwareUpdate, Version, Reboot
 };
 
 // The mode menu's rows: which modes are listed, in what order, and under what name.

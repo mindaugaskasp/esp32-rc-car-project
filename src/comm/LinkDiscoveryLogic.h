@@ -16,6 +16,9 @@ static_assert(LINK_DISCOVERY_COMMAND_WAIT_MS >= 3 * COMMAND_HEARTBEAT_INTERVAL_M
 static_assert(LINK_DISCOVERY_COMMAND_WAIT_MS < LINK_DISCOVERY_ALTERNATE_MS,
               "the wait for a command must end inside the car's discovery window");
 
+static_assert(LINK_DISCOVERY_ADVERTISE_MS + LINK_DISCOVERY_FIRST_COMMAND_MARGIN_MS > LINK_DISCOVERY_ALTERNATE_AFTER_MS,
+              "the grace after joining an advertised channel must be positive");
+
 // Which channel a board should be on right now.
 enum class LinkChannelPhase : uint8_t { Operational, Discovery };
 
@@ -57,9 +60,19 @@ inline bool shouldJoinAdvertisedChannel(bool commandHeardSinceAdvertisement,
 }
 
 // Silence as the channel schedule judges it. Joining an advertised channel starts the
-// wait afresh, so the car gives the transmitter a full ALTERNATE_AFTER to show up
-// there before it goes looking again.
+// wait afresh, and the first LINK_DISCOVERY_JOIN_GRACE_MS there are not silence at
+// all: the transmitter is still finishing its advertisement window.
 inline unsigned long silenceForChannelSchedule(unsigned long sinceLastCommandMs,
                                                unsigned long sinceJoinedChannelMs) {
-    return sinceLastCommandMs < sinceJoinedChannelMs ? sinceLastCommandMs : sinceJoinedChannelMs;
+    const bool commandHeardSinceJoining = sinceLastCommandMs < sinceJoinedChannelMs;
+    if (commandHeardSinceJoining) return sinceLastCommandMs;
+    if (sinceJoinedChannelMs < LINK_DISCOVERY_JOIN_GRACE_MS) return 0;
+    return sinceJoinedChannelMs - LINK_DISCOVERY_JOIN_GRACE_MS;
+}
+
+// A channel advertisement is only for a car that has lost its transmitter. While
+// commands are arriving the car is where it should be, and obeying a stray or forged
+// advertisement would take it off a working link.
+inline bool shouldHeedAdvertisement(bool everHeardCommand, unsigned long sinceLastCommandMs) {
+    return !everHeardCommand || sinceLastCommandMs > COMMAND_LOSS_TIMEOUT_MS;
 }

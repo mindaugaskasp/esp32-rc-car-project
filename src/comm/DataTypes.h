@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "config/ControlConfig.h"
+#include "comm/FirmwareVersionLogic.h"
 #include "comm/LinkModeLogic.h"
 
 // protocolVersion is the first byte of both structs so a receiver can check it
@@ -72,8 +73,9 @@ struct TelemetryData {
     uint8_t wifiChannel; // the channel the car's radio is tuned to
     uint16_t sequenceNumber; // +1 per report; the remote counts the gaps as lost telemetry
     uint16_t uptimeSeconds; // since the car booted, capped at 65535 rather than wrapped
+    FirmwareVersion firmwareVersion; // the release the car's firmware was built from
 };
-static_assert(sizeof(TelemetryData) == 28, "TelemetryData wire size changed");
+static_assert(sizeof(TelemetryData) == 32, "TelemetryData wire size changed");
 
 // The one test both boards apply before trusting a packet from their peer.
 inline bool isCurrentProtocolPacket(const uint8_t* packet, int packetLength, size_t expectedLength) {

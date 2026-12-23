@@ -55,20 +55,6 @@ void Screen::sendQueuedFrameIfDue() {
     if (driver) driver->sendQueuedFrameIfDue();
 }
 
-void Screen::showConnectionEstablished() {
-    ScreenDriver* driver = getScreenDriver();
-    if (!driver) return;
-    driver->clear();
-
-    drawScreenHeader(*driver, "RC Remote");
-
-    driver->font(ScreenFont::Small);
-    driver->text(0, 25, "Car connected!");
-    driver->text(0, 35, "Loading dashboard...");
-
-    driver->queueFrame();
-}
-
 // Car voltage left, remote voltage right; a low pack blinks its own reading out.
 static void drawBatteryRow(ScreenDriver* driver, const DashboardData& dashboard) {
     char buffer[32];

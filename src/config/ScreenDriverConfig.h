@@ -33,3 +33,9 @@ constexpr unsigned long SCREEN_MIN_FRAME_INTERVAL_MS = 100;
 // 128-pixel panel are about 6 ms at 400 kHz, well inside a 20 ms tick; the panel
 // height must be a multiple of it.
 constexpr uint8_t SCREEN_BAND_TILE_ROWS = 2;
+
+// A band that takes this long means the I2C bus is stuck (a pinched or shorted wire):
+// every transfer is then running into the bus timeout, and a whole band of them
+// would hold the loop past the car's COMMAND_LOSS_TIMEOUT_MS (LinkHealthConfig.h).
+// The panel is given up for the session so the car stays drivable.
+constexpr unsigned long SCREEN_BAND_STALL_MS = 60;
