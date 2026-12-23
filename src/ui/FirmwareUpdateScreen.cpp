@@ -36,7 +36,7 @@ void FirmwareUpdateScreen::showChoice(bool remoteSelected) {
     const char* const lines[BODY_LINE_COUNT] = {remoteSelected ? "  Car" : "> Car",
                                                 remoteSelected ? "> Remote" : "  Remote",
                                                 "Update the car first."};
-    if (drawPage(lines, "Rtap:switch R2x:start Rhold:exit")) getScreenDriver()->queueFrame();
+    if (drawPage(lines, "Y:nav R2x:start Rhold:exit")) getScreenDriver()->queueFrame();
 }
 
 void FirmwareUpdateScreen::showCarRequested() {

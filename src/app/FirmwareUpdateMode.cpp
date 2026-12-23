@@ -42,21 +42,28 @@ static void showUploadProgress(uint8_t percentComplete) {
 
 void FirmwareUpdateMode::begin() {
     _remoteSelected = false;
+    _cursorState = MenuCursorState{};
     _carRequestActive = false;
     _wantsExit = false;
     firmwareUpdateScreen.showChoice(_remoteSelected);
 }
 
-void FirmwareUpdateMode::update(NavigationGesture gesture) {
+void FirmwareUpdateMode::moveSelection(int joystickY, unsigned long now) {
+    const MenuCursorStep step = detectMenuCursorStep(_cursorState, joystickY, now);
+    if (step == MenuCursorStep::None || _carRequestActive) return;
+    const bool remoteSelected = step == MenuCursorStep::Next;
+    if (remoteSelected == _remoteSelected) return;
+    _remoteSelected = remoteSelected;
+    firmwareUpdateScreen.showChoice(_remoteSelected);
+}
+
+void FirmwareUpdateMode::update(int joystickY, NavigationGesture gesture) {
     const unsigned long now = millis();
     if (gesture == NavigationGesture::LongPress) {
         _wantsExit = true;
         return;
     }
-    if (gesture == NavigationGesture::Tap && !_carRequestActive) {
-        _remoteSelected = !_remoteSelected;
-        firmwareUpdateScreen.showChoice(_remoteSelected);
-    }
+    moveSelection(joystickY, now);
     if (gesture == NavigationGesture::DoubleTap) {
         if (_remoteSelected) runRemoteFirmwareUpdateUntilRestart();
         _carRequestActive = true;
