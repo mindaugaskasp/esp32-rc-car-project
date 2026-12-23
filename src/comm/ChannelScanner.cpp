@@ -16,15 +16,13 @@ static constexpr int SCAN_SETTLE_FRAME_MS = 25;
 // time ≈ SCAN_MS_PER_CHANNEL * WIFI_2GHZ_CHANNEL_COUNT, same as a single scan.
 static constexpr uint32_t SCAN_MS_PER_CHANNEL = 250;
 
-// Congestion score constants
-static constexpr int RSSI_SCORE_BASE = 100; // offsets negative RSSI into a positive contribution
-static constexpr int QUALITY_THRESHOLD_GOOD = 30;
-static constexpr int QUALITY_THRESHOLD_FAIR = 70;
-
-static const char* qualityForScore(int score) {
-    if (score == 0) return "Excellent";
-    if (score < QUALITY_THRESHOLD_GOOD) return "Good";
-    if (score < QUALITY_THRESHOLD_FAIR) return "Fair";
+static const char* channelQualityName(ChannelQuality quality) {
+    switch (quality) {
+        case ChannelQuality::Excellent: return "Excellent";
+        case ChannelQuality::Good: return "Good";
+        case ChannelQuality::Fair: return "Fair";
+        case ChannelQuality::Poor: return "Poor";
+    }
     return "Poor";
 }
 
@@ -32,6 +30,7 @@ static const char* qualityForScore(int score) {
 // number indexes directly.
 struct ChannelScores {
     int score[WIFI_2GHZ_CHANNEL_COUNT + 1] = {};
+    int strongestDisturbance[WIFI_2GHZ_CHANNEL_COUNT + 1] = {};
     int apCount[WIFI_2GHZ_CHANNEL_COUNT + 1] = {};
     int totalApCount = 0;
 };
@@ -50,6 +49,19 @@ static void settleRadioForScan(void (*progressCallback)()) {
     }
 }
 
+static void addNetworkToScores(ChannelScores& scores, int networkChannel, int rssiDbm) {
+    if (networkChannel < 1 || networkChannel > WIFI_2GHZ_CHANNEL_COUNT) return;
+    const int networkScore = congestionScoreForRssi(rssiDbm);
+    for (int disturbed = 1; disturbed <= WIFI_2GHZ_CHANNEL_COUNT; disturbed++) {
+        const int disturbance = overlapWeightedScore(networkScore, disturbed - networkChannel);
+        scores.score[disturbed] += disturbance;
+        if (disturbance > scores.strongestDisturbance[disturbed]) {
+            scores.strongestDisturbance[disturbed] = disturbance;
+        }
+    }
+    scores.apCount[networkChannel]++;
+}
+
 // One short synchronous scan per channel — as reliable as a single all-channel
 // scan without flaky async polling, and ticking the spinner between channels keeps
 // the animation turning across what is otherwise one long blocking call.
@@ -66,15 +78,7 @@ static ChannelScores accumulateChannelScores(void (*progressCallback)()) {
         if (numAPs < 0) numAPs = 0; // negative = WIFI_SCAN_FAILED → treat as no APs
 
         for (int apIndex = 0; apIndex < numAPs; apIndex++) {
-            const int channel = WiFi.channel(apIndex);
-            if (channel < 1 || channel > WIFI_2GHZ_CHANNEL_COUNT) continue;
-            // Stronger signals count more: -30dBm → 70pts, -80dBm → 20pts, -100dBm → 0pts
-            int contribution = RSSI_SCORE_BASE + WiFi.RSSI(apIndex);
-            if (contribution < 0) contribution = 0;
-            for (int disturbed = 1; disturbed <= WIFI_2GHZ_CHANNEL_COUNT; disturbed++) {
-                scores.score[disturbed] += overlapWeightedScore(contribution, disturbed - channel);
-            }
-            scores.apCount[channel]++;
+            addNetworkToScores(scores, WiFi.channel(apIndex), WiFi.RSSI(apIndex));
         }
         scores.totalApCount += numAPs;
         WiFi.scanDelete();
@@ -99,8 +103,9 @@ static void logChannelScores(const ChannelScores& scores) {
     debugLogger.logf("[SCAN] scanned %d channels, %d APs total",
                      WIFI_2GHZ_CHANNEL_COUNT, scores.totalApCount);
     for (int channelNumber = 1; channelNumber <= WIFI_2GHZ_CHANNEL_COUNT; channelNumber++) {
-        debugLogger.logf("[SCAN] Ch%2d  score=%3d  APs=%d", channelNumber,
-                         scores.score[channelNumber], scores.apCount[channelNumber]);
+        debugLogger.logf("[SCAN] Ch%2d  score=%3d  strongest=%2d  APs=%d", channelNumber,
+                         scores.score[channelNumber], scores.strongestDisturbance[channelNumber],
+                         scores.apCount[channelNumber]);
     }
 }
 
@@ -122,11 +127,11 @@ ChannelScanResult scanForBestChannel(void (*progressCallback)()) {
     result.channelScore = scores.score[bestChannel];
     result.channelApCount = clampToByte(scores.apCount[bestChannel]);
     result.totalApCount = clampToByte(scores.totalApCount);
-    result.qualityLabel = qualityForScore(result.channelScore);
+    result.qualityLabel = channelQualityName(rateChannelQuality(scores.strongestDisturbance[bestChannel]));
 
-    debugLogger.logf("[SCAN] Best ch: %d  quality: %s  score: %d  APs on ch: %d / total: %d",
+    debugLogger.logf("[SCAN] Best ch: %d  quality: %s  score: %d  strongest: %d  APs on ch: %d / total: %d",
                      bestChannel, result.qualityLabel, result.channelScore,
-                     result.channelApCount, result.totalApCount);
+                     scores.strongestDisturbance[bestChannel], result.channelApCount, result.totalApCount);
 
     return result;
 }

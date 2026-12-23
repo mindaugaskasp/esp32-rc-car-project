@@ -100,7 +100,7 @@ static bool updateSettingScreen(TransmitterOperatingMode mode, NavigationGesture
         case TransmitterOperatingMode::SettingsReset:
             settingsResetMode.update(gesture); return settingsResetMode.wantsExit();
         case TransmitterOperatingMode::FirmwareUpdate:
-            firmwareUpdateMode.update(gesture); return firmwareUpdateMode.wantsExit();
+            firmwareUpdateMode.update(readJoystickY(), gesture); return firmwareUpdateMode.wantsExit();
         case TransmitterOperatingMode::DriveModeSelect:
             driveModeSelector.update(readJoystickY(), gesture); return driveModeSelector.wantsExit();
         default:

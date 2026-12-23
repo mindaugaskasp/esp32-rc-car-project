@@ -85,11 +85,17 @@ upload-tx: check-format check-tx
 upload-rx: check-format check-rx
 	$(PIO) run -e receiver --target upload $(_RX_UPLOAD)
 
+# A wireless upload reuses the ordinary environment and its finished build, switching
+# only the upload method. The computer is on the board's access point with no internet
+# at this point, so nothing here may need a download. 192.168.4.1 is the address of
+# that access point — see src/config/FirmwareUpdateConfig.h.
+OTA_UPLOAD := --target upload --upload-port 192.168.4.1
+
 ota-tx: check-format check-tx
-	$(PIO) run -e transmitter_ota --target upload
+	PLATFORMIO_UPLOAD_PROTOCOL=espota $(PIO) run -e transmitter $(OTA_UPLOAD)
 
 ota-rx: check-format check-rx
-	$(PIO) run -e receiver_ota --target upload
+	PLATFORMIO_UPLOAD_PROTOCOL=espota $(PIO) run -e receiver $(OTA_UPLOAD)
 
 monitor-tx:
 	$(PIO) device monitor -e transmitter $(_TX_MON)

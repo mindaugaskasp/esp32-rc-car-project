@@ -27,7 +27,12 @@ void startFirmwareUpdateAccessPoint(const char* accessPointName,
     esp_now_deinit();
     esp_wifi_set_promiscuous(false);
     WiFi.mode(WIFI_AP);
-    WiFi.softAP(accessPointName, FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD);
+    // The control link leaves Long Range enabled on the radio, and an access point
+    // that inherits it is not listed by phones or computers.
+    esp_wifi_set_protocol(WIFI_IF_AP, WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G | WIFI_PROTOCOL_11N);
+    if (!WiFi.softAP(accessPointName, FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD)) {
+        debugLogger.logf("[UPDATE] Access point %s failed to start", accessPointName);
+    }
 
     ArduinoOTA.setMdnsEnabled(false);
     ArduinoOTA.onStart([]() { state = FirmwareUpdateState::Receiving; });
@@ -42,5 +47,7 @@ void startFirmwareUpdateAccessPoint(const char* accessPointName,
 
 FirmwareUpdateState serviceFirmwareUpdate() {
     ArduinoOTA.handle();
-    return state;
+    if (state != FirmwareUpdateState::WaitingForUpload) return state;
+    return WiFi.softAPgetStationNum() > 0 ? FirmwareUpdateState::ComputerJoined
+                                          : FirmwareUpdateState::WaitingForUpload;
 }

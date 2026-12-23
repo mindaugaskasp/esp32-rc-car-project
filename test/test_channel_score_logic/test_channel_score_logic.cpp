@@ -31,6 +31,36 @@ void test_a_channel_between_two_busy_ones_is_not_scored_as_clear() {
     TEST_ASSERT_GREATER_THAN(scoreOnChannel11, scoreOnChannel3);
 }
 
+void test_stronger_networks_score_higher_and_inaudible_ones_score_nothing() {
+    TEST_ASSERT_GREATER_THAN(congestionScoreForRssi(-80), congestionScoreForRssi(-30));
+    TEST_ASSERT_EQUAL(0, congestionScoreForRssi(-RSSI_SCORE_BASE));
+    TEST_ASSERT_EQUAL(0, congestionScoreForRssi(-RSSI_SCORE_BASE - 20));
+}
+
+static int quality(ChannelQuality value) {
+    return static_cast<int>(value);
+}
+
+void test_an_undisturbed_channel_is_excellent() {
+    TEST_ASSERT_EQUAL(quality(ChannelQuality::Excellent), quality(rateChannelQuality(0)));
+}
+
+void test_quality_follows_the_strongest_disturbing_network() {
+    const int faint = congestionScoreForRssi(CHANNEL_QUALITY_GOOD_BELOW_DBM - 1);
+    const int moderate = congestionScoreForRssi(CHANNEL_QUALITY_GOOD_BELOW_DBM);
+    const int strong = congestionScoreForRssi(CHANNEL_QUALITY_FAIR_BELOW_DBM);
+    TEST_ASSERT_EQUAL(quality(ChannelQuality::Good), quality(rateChannelQuality(faint)));
+    TEST_ASSERT_EQUAL(quality(ChannelQuality::Fair), quality(rateChannelQuality(moderate)));
+    TEST_ASSERT_EQUAL(quality(ChannelQuality::Fair), quality(rateChannelQuality(strong - 1)));
+    TEST_ASSERT_EQUAL(quality(ChannelQuality::Poor), quality(rateChannelQuality(strong)));
+}
+
+// The case the summed score got wrong: many faint networks nearby read as "Poor".
+void test_a_strong_network_two_channels_away_rates_like_a_weaker_one_on_channel() {
+    const int strongNeighbour = overlapWeightedScore(congestionScoreForRssi(-50), 2);
+    TEST_ASSERT_EQUAL(quality(ChannelQuality::Fair), quality(rateChannelQuality(strongNeighbour)));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_a_network_counts_fully_on_its_own_channel);
@@ -38,5 +68,9 @@ int main() {
     RUN_TEST(test_channels_a_full_span_apart_do_not_disturb_each_other);
     RUN_TEST(test_distance_is_symmetric);
     RUN_TEST(test_a_channel_between_two_busy_ones_is_not_scored_as_clear);
+    RUN_TEST(test_stronger_networks_score_higher_and_inaudible_ones_score_nothing);
+    RUN_TEST(test_an_undisturbed_channel_is_excellent);
+    RUN_TEST(test_quality_follows_the_strongest_disturbing_network);
+    RUN_TEST(test_a_strong_network_two_channels_away_rates_like_a_weaker_one_on_channel);
     return UNITY_END();
 }

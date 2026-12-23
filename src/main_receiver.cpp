@@ -92,6 +92,7 @@ void loop() {
     vehicleCommandReceiver.waitForPacketOrTick();
     updateBatteryMonitor();
     vehicleCommandReceiver.update();
+    updateEsc();
     if (vehicleCommandReceiver.firmwareUpdateRequested()) runCarFirmwareUpdateUntilRestart();
 
     blinkStatusLedOnChange(linkStatusColor(), STATUS_BLINK_PERIOD_MS);
