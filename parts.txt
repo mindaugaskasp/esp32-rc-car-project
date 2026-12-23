@@ -1,0 +1,34 @@
+PARTS LIST (EUR, * = estimate, pack price where sold in packs)
+
+REMOTE
+Waveshare ESP32-S3-DevKitC-1 board               14.00 *
+Analog joystick modules, pack of 5 (2 used)       8.00 *
+OLED 2.42" 128x64 I2C SSD1309                    18.00 *
+Toggle switches, pack of 5 (1 used)               7.00 *
+1S Li-ion cells, pack of 2 (1 used)              12.00 *
+Subtotal                                         59.00
+
+CAR
+ESP32-S3-DevKitC-1 board (WROOM-1U)              14.00 *
+2.4 GHz u.FL antennas, pack of 2 (1 used)         7.00 *
+3650 3900KV brushless motor + 60A ESC set        69.99
+ESC programming card                             10.00 *
+Steering servo                                   10.00 *
+2S LiPo battery                                  25.00 *
+Differentials, front and rear (2)                24.00 *
+Spur and pinion gears                             8.00 *
+Wheel drive shafts, set of 4                     16.00 *
+Carbon rod 5 mm (centre shaft)                    5.00 *
+Wheels and rims, set of 4                        20.00 *
+Shaft couplers 5 mm, pack                         6.00 *
+Shock absorbers, front and rear, set of 4        18.00 *
+Subtotal                                        232.99
+
+SHARED
+Voltage sensor modules 30k/7.5k, pack of 5 (2 used)  7.00 *
+Resistor assortment kit                           8.00 *
+Subtotal                                         15.00
+
+Miscellaneous and shipping                       50.00 *
+
+TOTAL                                           356.99
