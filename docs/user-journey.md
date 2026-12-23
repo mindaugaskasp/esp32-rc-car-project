@@ -38,7 +38,6 @@ Dashboard  (root — left stick is live throttle, no menu gesture)
   └─ Rtap ─→ SELECT MODE  (left stick Y taps move the cursor)
                │
                ├─ Rtap ─→ Drive Mode        (speed limit)
-               ├─ Rtap ─→ Session Data ──── Rtap ─→ Speed graph
                ├─ Rtap ─→ Safety Stop
                ├─ Rtap ─→ Debug Info        (3 pages)
                ├─ Rtap ─→ Calibration ───── Rtap ─→ wizard ──→ result
@@ -61,8 +60,6 @@ string may not exceed **32 characters**.
 | Dashboard | root | open menu | — | — | live throttle | `Rtap:menu` |
 | Select Mode | menu | select row | — | → Dashboard | Y: move cursor | `Y:nav Rtap:select Rhold:exit` |
 | Drive Mode | mode | apply highlighted row² | — | → menu | Y: move cursor | `Y:nav Rtap:set Rhold:exit` |
-| Session Data | mode | speed graph | reset session | → menu | — | `Rtap:graph R2x:reset Rhold:exit` |
-| Speed graph | page | — | — | → stats | — | `Rhold:back` |
 | Safety Stop | mode | — | — | → menu | ignored | `Rhold:exit  sticks ignored` |
 | Long Range | mode | toggle PHY | — | → menu | — | `Rtap:toggle  Rhold:exit` |
 | WiFi Ping | mode | reset stats | — | → menu | — | `Rtap:reset  Rhold:exit` |

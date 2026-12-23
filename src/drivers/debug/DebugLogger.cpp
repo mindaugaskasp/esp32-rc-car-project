@@ -54,23 +54,6 @@ void DebugLogger::logEsc(int speed) {
     logSerial(buffer);
 }
 
-void DebugLogger::logHallRpm(int rpm) {
-    if (!DEBUG_HALL_TO_SERIAL) {
-        return;
-    }
-#if DEBUG_LOG_MIN_INTERVAL_MS > 0
-    static unsigned long lastLogTime = 0;
-    unsigned long now = millis();
-    if (now - lastLogTime < DEBUG_LOG_MIN_INTERVAL_MS) {
-        return;
-    }
-    lastLogTime = now;
-#endif
-    char buffer[128];
-    snprintf(buffer, sizeof(buffer), "[HALL]: rpm=%d", rpm);
-    logSerial(buffer);
-}
-
 void DebugLogger::logRemoteBatteryVoltage(float volts) {
     if (!DEBUG_BATTERY_TO_SERIAL) {
         return;

@@ -121,23 +121,20 @@ static void drawLinkStatRow(ScreenDriver* driver, const DashboardData& dashboard
     driver->text(ScreenDriver::W - driver->textW("Rtap:menu"), statBaseline, "Rtap:menu");
 }
 
-static void drawSpeedBlock(ScreenDriver* driver, const DashboardData& dashboard) {
-    char buffer[32];
+static constexpr int DRIVE_MODE_LABEL_BASELINE = 33;
+static constexpr int DRIVE_MODE_NAME_BASELINE = 50;
+
+static void drawDriveModeBlock(ScreenDriver* driver, const DashboardData& dashboard) {
+    driver->font(ScreenFont::Small);
+    const char* label = "DRIVE MODE";
+    driver->text((ScreenDriver::W - driver->textW(label)) / 2, DRIVE_MODE_LABEL_BASELINE, label);
 
     driver->font(ScreenFont::Large);
-    snprintf(buffer, sizeof(buffer), "%.1f km/h", dashboard.speedKmh);
-    driver->text((ScreenDriver::W - driver->textW(buffer)) / 2, 34, buffer);
-
-    driver->font(ScreenFont::Small);
-    snprintf(buffer, sizeof(buffer), "MAX %.1f", dashboard.maxSpeedKmh);
-    driver->text((ScreenDriver::W - driver->textW(buffer)) / 2, 44, buffer);
-
-    driver->font(ScreenFont::Medium);
-    snprintf(buffer, sizeof(buffer), "%d RPM", dashboard.speedRpm);
-    driver->text((ScreenDriver::W - driver->textW(buffer)) / 2, 57, buffer);
+    driver->text((ScreenDriver::W - driver->textW(dashboard.driveModeName)) / 2,
+                 DRIVE_MODE_NAME_BASELINE, dashboard.driveModeName);
 }
 
-// Both badges share the 6px band below the RPM row — debug left, low battery
+// Both badges share the 6px band below the drive mode — debug left, low battery
 // right. The low-battery label is kept short so it clears the DEBUG MODE badge
 // (both are Tiny; the long form spanned 68 of the 128px width).
 static void drawStatusBadges(ScreenDriver* driver, const DashboardData& dashboard) {
@@ -162,27 +159,7 @@ void Screen::showDashboard(const DashboardData& dashboard) {
     driver->clear();
     drawBatteryRow(driver, dashboard);
     drawLinkStatRow(driver, dashboard);
-    drawSpeedBlock(driver, dashboard);
+    drawDriveModeBlock(driver, dashboard);
     drawStatusBadges(driver, dashboard);
-    driver->flush();
-}
-
-void Screen::showTelemetry(float batteryVoltage, int speedRpm) {
-    ScreenDriver* driver = getScreenDriver();
-    if (!driver) return;
-
-    char buffer[32];
-    driver->clear();
-
-    driver->font(ScreenFont::Medium);
-    driver->text(0, 10, "RC Car Telemetry");
-
-    driver->font(ScreenFont::Small);
-    snprintf(buffer, sizeof(buffer), "Battery: %.2fV", batteryVoltage);
-    driver->text(0, 30, buffer);
-
-    snprintf(buffer, sizeof(buffer), "Speed: %d RPM", speedRpm);
-    driver->text(0, 45, buffer);
-
     driver->flush();
 }

@@ -1,5 +1,5 @@
 #include "DashboardMode.h"
-#include "app/SessionTracker.h"
+#include "app/persistence/SettingsStore.h"
 #include "comm/TelemetryLink.h"
 #include "comm/JoystickSender.h"
 #include "drivers/controls/DebugModeSwitch.h"
@@ -10,7 +10,6 @@
 #include "drivers/display/ScreenDriver.h"
 #include "drivers/battery/BatteryLogic.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
-#include "drivers/hall/SpeedLogic.h"
 #include <Arduino.h>
 #include <cmath>
 
@@ -52,8 +51,8 @@ void DashboardMode::showLinkLost() {
 }
 
 // Link freshness comes from the packet COUNT, never from process(): process()
-// dedups on (voltage, RPM), so a car standing still with a steady battery yields
-// false for every packet while the link is perfectly alive. The status LED already
+// dedups on the pack voltage, so a car with a steady battery yields false for every
+// packet while the link is perfectly alive. The status LED already
 // counts packets, so keying off the same source makes the light and this screen
 // agree by construction rather than by coincidence.
 void DashboardMode::refreshLinkFreshness(unsigned long now) {
@@ -126,9 +125,7 @@ void DashboardMode::show() {
     dashboard.remoteBatteryVoltage = remoteBatteryVoltage;
     dashboard.carBatteryLow = _carBatteryLow;
     dashboard.remoteBatteryLow = _remoteBatteryLow;
-    dashboard.speedRpm = latest.speedRpm;
-    dashboard.speedKmh = motorRpmToKmh(latest.speedRpm);
-    dashboard.maxSpeedKmh = sessionTracker.stats().maxSpeedKmh;
+    dashboard.driveModeName = driveModeName(activeSettings().driveMode);
     dashboard.latencyMs = telemetryLink.getLatencyMs();
     dashboard.lossPercent = _lossPercent;
     dashboard.jitterMs = _jitterMs;
@@ -152,7 +149,6 @@ bool DashboardMode::awaitingFirstContact(unsigned long now) {
 // itself takes over, so the transition is readable rather than a flicker.
 void DashboardMode::advanceConnectionScreens(bool newTelemetry, unsigned long now) {
     if (newTelemetry) {
-        sessionTracker.recordSpeed(telemetryLink.getLatest().speedRpm);
         if (!_connectionEstablished) {
             _connectionEstablished = true;
             _connectionEstablishedAt = now;

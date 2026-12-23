@@ -36,8 +36,7 @@ inline VehicleData makeNeutralCommand(uint32_t txTimestampMs) {
 
 struct TelemetryData {
     float batteryVoltage;
-    int speedRpm;
     uint32_t echoTimestampMs; // echoed from VehicleData.txTimestampMs for latency calc
     uint8_t linkMode; // receiver's APPLIED PHY (LinkPhyMode); echoed so the transmitter learns of a switch
 };
-static_assert(sizeof(TelemetryData) == 16, "TelemetryData wire size changed");
+static_assert(sizeof(TelemetryData) == 12, "TelemetryData wire size changed");
