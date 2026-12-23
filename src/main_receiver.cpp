@@ -11,6 +11,7 @@
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/radio/EspNowDriver.h"
 #include "drivers/radio/RadioLinkMonitor.h"
+#include "drivers/update/FirmwareRollback.h"
 #include "drivers/watchdog/LoopWatchdog.h"
 #include "comm/ChannelScanner.h"
 #include "comm/ChannelAdvertiser.h"
@@ -35,6 +36,7 @@ static void holdActuatorsSafe() {
 }
 
 static void initCarHardware() {
+    Serial.setTxBufferSize(SERIAL_TRANSMIT_BUFFER_BYTES);
     Serial.begin(BAUD_RATE);
     delay(500); // Wait for serial monitor to connect
 
@@ -69,6 +71,7 @@ static void joinTransmitterChannel() {
 
 void setup() {
     holdActuatorsSafe();
+    startFirmwareProbation();
     initCarHardware();
     joinTransmitterChannel();
     initLoopWatchdog(); // last: waiting for the transmitter above may block for minutes

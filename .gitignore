@@ -41,3 +41,6 @@ src/esp32-rc-car-project.code-workspace
 
 # macOS
 .DS_Store
+
+# Per-user secrets (see src/config/LinkSecretsConfig.h)
+src/config/LocalSecrets.h

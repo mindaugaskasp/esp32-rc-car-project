@@ -1,7 +1,6 @@
 #include "VehicleCommandReceiver.h"
 #include "comm/ArmingLogic.h"
 #include "comm/ChannelScanner.h"
-#include "comm/FirmwareUpdateRequestLogic.h"
 #include "config/LinkHealthConfig.h"
 #include "config/WifiConfig.h"
 #include "drivers/debug/DebugLogger.h"
@@ -71,7 +70,7 @@ CarLinkStatus VehicleCommandReceiver::linkStatus(LinkPhyMode reportedLinkMode,
     if (heldMs > LONGEST_REPORTABLE_HOLD_MS) heldMs = LONGEST_REPORTABLE_HOLD_MS;
     return CarLinkStatus{reportedLinkMode, isArmed(_armingCount), _failsafeTripCount,
                          _mailbox.status().lostCommandCount, _echoTimestampMs,
-                         static_cast<uint16_t>(heldMs)};
+                         static_cast<uint16_t>(heldMs), _longestLoopMs};
 }
 
 void VehicleCommandReceiver::sendTelemetry(LinkPhyMode reportedLinkMode, unsigned long now) {
@@ -84,9 +83,11 @@ void VehicleCommandReceiver::dispatch(const VehicleData& command) {
                                          command.servoRightTravelMicros,
                                          command.servoDirectionReversed != 0});
     applyControlOutputs(command);
-    if (isFirmwareUpdateRequest(command)) _firmwareUpdateRequested = true;
     _echoTimestampMs = command.txTimestampMs;
     _echoReceivedAtMs = millis();
+    if (isFirmwareUpdateRequestHeld(_updateRequestRun, command, _echoReceivedAtMs)) {
+        _firmwareUpdateRequested = true;
+    }
 
     // Link-mode handshake: the command carries the transmitter's desired PHY. To adopt
     // it, report the new mode FIRST, while both boards are still on the shared PHY, and
@@ -163,5 +164,5 @@ void VehicleCommandReceiver::update() {
         sendTelemetry(_recovery.appliedMode(), now);
     }
     logProtocolMismatch();
-    logCarHealthIfDue(linkStatus(_recovery.appliedMode(), now), _longestLoopMs);
+    if (logCarHealthIfDue(linkStatus(_recovery.appliedMode(), now))) _longestLoopMs = 0;
 }

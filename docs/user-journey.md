@@ -44,8 +44,8 @@ Dashboard  (root — left stick is live throttle, no menu gesture)
                ├─ Rtap ─→ WiFi Ping
                ├─ Rtap ─→ Long Range
                ├─ Rtap ─→ Reset Settings ── R2x ─→ erase saved settings
-               ├─ Rtap ─→ Firmware Update ─ Rtap ─→ car opens its update hotspot
-               │                            R2x ──→ remote opens its own, until restart
+               ├─ Rtap ─→ Firmware Update ─ Rtap ─→ switch between car and remote
+               │                            R2x ──→ chosen board opens its update hotspot
                └─ Rtap ─→ Reboot            (counts down, restarts)
 
 Rhold  ←──  back one level, from every screen.
@@ -73,7 +73,7 @@ string may not exceed **32 characters**.
 | Throttle/Steering Feel | wizard | cycle parameter | confirm + print | cancel | drive + adjust axes | `… X:adj R2x:save` |
 | Calibration result | pause | → cal menu | — | → cal menu | — | `Saved.  Rhold:back` |
 | Reset Settings | mode | — | erase saved settings | → menu | — | `R2x:erase  Rhold:cancel` |
-| Firmware Update | mode | car → update mode | remote → update mode | → menu (reboot once the remote is updating) | — | `Rtap:car R2x:remote Rhold:exit` |
+| Firmware Update | mode | switch car / remote | chosen board → update mode | → menu (reboot once the remote is updating) | — | `Rtap:switch R2x:start Rhold:exit` |
 
 ¹ Offered only on the page or step that shows its state: the Packet Trace page, and
 Servo Alignment's Direction step.
@@ -133,12 +133,21 @@ the reason Throttle/Steering Feel could drop its old hold-to-confirm: confirm mo
 ## Firmware Update
 
 Flashes either board over WiFi instead of USB. A board in update mode stops driving, blinks
-blue and opens its own hotspot (password: `FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD` in
-[`src/config/FirmwareUpdateConfig.h`](../src/config/FirmwareUpdateConfig.h)).
+blue and opens its own hotspot. `Rtap` picks the board, `R2x` starts — a double tap, because
+neither can be undone from the remote.
 
-1. **Car** — `Rtap`, join `RC-Car-Update` on the computer, run `make ota-rx`. The car restarts
-   into the new firmware, or back into the old one if nothing is uploaded within five minutes.
-2. **Remote** — `R2x`, join `RC-Remote-Update`, run `make ota-tx`. `Rhold` cancels by rebooting.
+1. **Car** — join `RC-Car-Update` on the computer, run `make ota-rx`. The car restarts into
+   the new firmware, or back into the old one if nothing is uploaded within two minutes.
+2. **Remote** — join `RC-Remote-Update`, run `make ota-tx`. `Rhold` cancels by rebooting.
 
 Do the car first: it is put into update mode over the control link, which a remote already on
 newer firmware may no longer be able to speak. USB flashing (`make upload-*`) always still works.
+
+**Rollback.** An uploaded firmware is on probation for `FIRMWARE_PROBATION_MS` (30 s). If the
+board resets in that time — a crash, a watchdog trip — it returns to the previous firmware, so
+do not power-cycle a board straight after an upload.
+
+**Secrets.** The hotspot password defaults to a value that is in this repository. Copy
+[`src/config/LocalSecrets.example.h`](../src/config/LocalSecrets.example.h) to `LocalSecrets.h`
+(git-ignored) to set your own, and to give the control link an encryption key. Build both
+boards from the same file.

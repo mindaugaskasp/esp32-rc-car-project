@@ -6,7 +6,8 @@
 // screens send their frame immediately.
 class FirmwareUpdateScreen {
 public:
-    void showChoice();
+    // remoteSelected marks which board a double tap would put into update mode.
+    void showChoice(bool remoteSelected);
     void showCarRequested();
     void showRemoteWaiting();
     void showRemoteReceiving(uint8_t percentComplete);

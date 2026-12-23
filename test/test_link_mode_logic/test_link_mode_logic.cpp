@@ -41,20 +41,18 @@ void test_tx_adopts_only_after_rx_confirms() {
 }
 
 void test_no_revert_from_standard() {
-    TEST_ASSERT_FALSE(shouldRevertToStandard(LinkPhyMode::Standard, false, 100000, 800, 4000));
-    TEST_ASSERT_FALSE(shouldRevertToStandard(LinkPhyMode::Standard, true, 100000, 800, 4000));
+    TEST_ASSERT_FALSE(shouldRevertToStandard(LinkPhyMode::Standard, false, 100000, 800));
+    TEST_ASSERT_FALSE(shouldRevertToStandard(LinkPhyMode::Standard, true, 100000, 800));
 }
 
-void test_revert_unconfirmed_uses_short_timeout() {
-    // Unconfirmed switch: reverts at the short timeout, not before.
-    TEST_ASSERT_FALSE(shouldRevertToStandard(LinkPhyMode::LongRange, false, 799, 800, 4000));
-    TEST_ASSERT_TRUE(shouldRevertToStandard(LinkPhyMode::LongRange, false, 800, 800, 4000));
+void test_unconfirmed_long_range_reverts_after_the_timeout() {
+    TEST_ASSERT_FALSE(shouldRevertToStandard(LinkPhyMode::LongRange, false, 799, 800));
+    TEST_ASSERT_TRUE(shouldRevertToStandard(LinkPhyMode::LongRange, false, 800, 800));
 }
 
-void test_revert_confirmed_uses_long_timeout() {
-    // Confirmed LR link tolerates ordinary gaps up to the long timeout.
-    TEST_ASSERT_FALSE(shouldRevertToStandard(LinkPhyMode::LongRange, true, 3999, 800, 4000));
-    TEST_ASSERT_TRUE(shouldRevertToStandard(LinkPhyMode::LongRange, true, 4000, 800, 4000));
+// A dropout on a working Long Range link means range, so the mode is kept.
+void test_confirmed_long_range_survives_any_silence() {
+    TEST_ASSERT_FALSE(shouldRevertToStandard(LinkPhyMode::LongRange, true, 100000, 800));
 }
 
 void test_give_up_only_while_link_alive_and_mismatched() {
@@ -76,8 +74,8 @@ int main() {
     RUN_TEST(test_rx_adopts_only_on_difference);
     RUN_TEST(test_tx_adopts_only_after_rx_confirms);
     RUN_TEST(test_no_revert_from_standard);
-    RUN_TEST(test_revert_unconfirmed_uses_short_timeout);
-    RUN_TEST(test_revert_confirmed_uses_long_timeout);
+    RUN_TEST(test_unconfirmed_long_range_reverts_after_the_timeout);
+    RUN_TEST(test_confirmed_long_range_survives_any_silence);
     RUN_TEST(test_give_up_only_while_link_alive_and_mismatched);
     return UNITY_END();
 }

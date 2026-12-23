@@ -12,10 +12,13 @@ RTC_NOINIT_ATTR static uint32_t retainedMagic;
 RTC_NOINIT_ATTR static SessionLogIndex retainedIndex;
 RTC_NOINIT_ATTR static char retainedLines[SESSION_LOG_LINE_COUNT][SESSION_LOG_LINE_LENGTH];
 
+RTC_NOINIT_ATTR static char retainedStatusLine[SESSION_LOG_STATUS_LINE_LENGTH];
+
 static bool retainedFromPreviousSession = false;
 
 static void clearSessionLog() {
     retainedIndex = SessionLogIndex{0, 0};
+    retainedStatusLine[0] = '\0';
     retainedMagic = SESSION_LOG_MAGIC;
 }
 
@@ -30,6 +33,12 @@ void appendSessionLog(const char* line) {
     strncpy(retainedLines[retainedIndex.nextSlot], line, SESSION_LOG_LINE_LENGTH - 1);
     retainedLines[retainedIndex.nextSlot][SESSION_LOG_LINE_LENGTH - 1] = '\0';
     retainedIndex = afterSessionLogAppend(retainedIndex);
+}
+
+void retainLatestStatusLine(const char* line) {
+    if (!line) return;
+    strncpy(retainedStatusLine, line, SESSION_LOG_STATUS_LINE_LENGTH - 1);
+    retainedStatusLine[SESSION_LOG_STATUS_LINE_LENGTH - 1] = '\0';
 }
 
 static const char* resetReasonName() {
@@ -49,6 +58,10 @@ static const char* resetReasonName() {
 
 void dumpRetainedSessionLog() {
     Serial.printf("[SESSIONLOG] Reset reason: %s\n", resetReasonName());
+    if (retainedFromPreviousSession && retainedStatusLine[0] != '\0') {
+        retainedStatusLine[SESSION_LOG_STATUS_LINE_LENGTH - 1] = '\0';
+        Serial.printf("[SESSIONLOG] Last status: %s\n", retainedStatusLine);
+    }
     if (!retainedFromPreviousSession || retainedIndex.lineCount == 0) {
         Serial.println("[SESSIONLOG] No retained lines from a previous session.");
         clearSessionLog();

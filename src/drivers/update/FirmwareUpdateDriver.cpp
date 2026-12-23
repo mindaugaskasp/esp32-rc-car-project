@@ -1,5 +1,6 @@
 #include "FirmwareUpdateDriver.h"
 #include "config/FirmwareUpdateConfig.h"
+#include "config/LinkSecretsConfig.h"
 #include "drivers/debug/DebugLogger.h"
 #include <ArduinoOTA.h>
 #include <WiFi.h>

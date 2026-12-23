@@ -8,17 +8,25 @@
 #define FIRMWARE_UPDATE_REMOTE_ACCESS_POINT "RC-Remote-Update"
 #define FIRMWARE_UPDATE_CAR_ACCESS_POINT "RC-Car-Update"
 
-// WPA2 needs at least 8 characters. This file is in version control, so the password
-// only keeps out casual passers-by during the minutes a board spends in update mode;
-// change it here if that is not enough.
-#define FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD "rc-car-update"
+// The access point password is FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD in
+// config/LinkSecretsConfig.h.
 
 // The car has no button to leave update mode with, so it reboots into normal
 // driving firmware when no upload has started within this time.
-#define FIRMWARE_UPDATE_IDLE_TIMEOUT_MS 300000
+#define FIRMWARE_UPDATE_IDLE_TIMEOUT_MS 120000
 
 // How long the remote keeps repeating the request, so one lost frame cannot leave
 // the car driving while the remote says it is updating.
 #define FIRMWARE_UPDATE_REQUEST_BURST_MS 1000
 
+// How long the car must keep receiving the request, with no ordinary command in
+// between, before it obeys. One stray or forged frame is never enough.
+#define FIRMWARE_UPDATE_REQUEST_HOLD_MS 400
+
 #define FIRMWARE_UPDATE_SERVICE_INTERVAL_MS 20
+
+// How long a wirelessly uploaded firmware must run without a reset before it is kept
+// (drivers/update/FirmwareRollback.h). Long enough to get through setup and into the
+// loop; do not power-cycle a board within this time after an upload, or it returns to
+// the previous firmware.
+#define FIRMWARE_PROBATION_MS 30000ULL

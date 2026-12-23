@@ -64,3 +64,8 @@
 // the battery row while the transmitter's physical DEBUG switch is ON (see
 // DEBUG_MODE_SWITCH_PIN in config/controller/Esp32PinsTransmitter.h).
 #define DASHBOARD_STAT_DWELL_MS 2500
+
+// Without a transmit buffer a print blocks until its bytes fit in the UART's
+// 128-byte FIFO — about 10 ms for a long line at 115200 baud, inside the control
+// loop. Must be set before Serial.begin().
+#define SERIAL_TRANSMIT_BUFFER_BYTES 2048

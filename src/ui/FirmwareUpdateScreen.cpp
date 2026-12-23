@@ -31,9 +31,11 @@ static void drawPageAndSendNow(const char* const bodyLines[BODY_LINE_COUNT], con
     if (drawPage(bodyLines, footer)) getScreenDriver()->sendFrameNow();
 }
 
-void FirmwareUpdateScreen::showChoice() {
-    const char* const lines[BODY_LINE_COUNT] = {"Flash over WiFi.", "Update the car first,", "then the remote."};
-    if (drawPage(lines, "Rtap:car R2x:remote Rhold:exit")) getScreenDriver()->queueFrame();
+void FirmwareUpdateScreen::showChoice(bool remoteSelected) {
+    const char* const lines[BODY_LINE_COUNT] = {remoteSelected ? "  Car" : "> Car",
+                                                remoteSelected ? "> Remote" : "  Remote",
+                                                "Update the car first."};
+    if (drawPage(lines, "Rtap:switch R2x:start Rhold:exit")) getScreenDriver()->queueFrame();
 }
 
 void FirmwareUpdateScreen::showCarRequested() {

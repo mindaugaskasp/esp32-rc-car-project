@@ -9,6 +9,7 @@ static ServoCalibration activeCalibration = defaultServoCalibration();
 static int currentServoMicros = computeServoCenterMicros(SERVO_DEFAULT_TRIM_MICROS);
 
 void initServo() {
+    servo.setPeriodHertz(SERVO_PWM_FREQUENCY_HZ);
     servo.attach(SERVO_PIN, SERVO_PULSE_MIN_MICROS, SERVO_PULSE_MAX_MICROS);
     servo.writeMicroseconds(currentServoMicros);
 }

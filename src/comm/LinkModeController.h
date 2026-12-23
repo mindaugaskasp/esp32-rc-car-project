@@ -9,10 +9,10 @@
 //   request -> receiver adopts and acks the new mode in telemetry (on the still-
 //   shared PHY) -> this controller switches its own PHY once it sees that ack.
 //
-// Failure handling converges on Standard, the PHY both boards can always reach:
+// Failure handling:
 //   * a fresh switch that isn't confirmed by returning telemetry reverts quickly;
-//   * a confirmed Long Range link that then goes silent for longer (peer reboot to
-//     Standard, sustained loss) also reverts, more patiently;
+//   * a confirmed Long Range link is kept through dropouts — the car hears both
+//     rates, so it re-adopts Long Range from the first command it receives;
 //   * a request the receiver never acks while the link is otherwise alive is given
 //     up, settling both boards where they already are.
 //
@@ -37,10 +37,8 @@ public:
     bool confirmed() const { return _confirmed; }
 
 private:
-    // Revert an unconfirmed fresh switch this fast (a lost ack); tolerate this much
-    // silence on a confirmed Long Range link before falling back to Standard.
+    // Revert a fresh switch that no telemetry confirms within this time.
     static constexpr unsigned long CONFIRM_TIMEOUT_MS = 1000;
-    static constexpr unsigned long LINK_DEAD_REVERT_MS = 4000;
     // Give up a request the receiver never acked while the link is still alive.
     static constexpr unsigned long REQUEST_GIVE_UP_MS = 3000;
     // No telemetry for this long counts as "link not alive" for the give-up rule.

@@ -62,7 +62,13 @@ void updateChannelReadvertise(unsigned long now, uint8_t operationalChannel, boo
         }
     }
 
-    // Advertise on every tick we are on the discovery channel, including the whole
-    // camped phase — the receiver may start listening at any moment.
-    if (phase == LinkChannelPhase::Discovery) sendChannelAdvertisement(operationalChannel);
+    // Advertise for as long as we are on the discovery channel, including the whole
+    // camped phase — the receiver may start listening at any moment. Paced rather than
+    // every tick: the discovery channel is shared with ordinary WiFi, and flooding it
+    // only raises the odds of colliding with the one advertisement the car needs.
+    static unsigned long lastAdvertisedMs = 0;
+    if (phase != LinkChannelPhase::Discovery) return;
+    if (now - lastAdvertisedMs < CHANNEL_BROADCAST_INTERVAL_MS) return;
+    lastAdvertisedMs = now;
+    sendChannelAdvertisement(operationalChannel);
 }

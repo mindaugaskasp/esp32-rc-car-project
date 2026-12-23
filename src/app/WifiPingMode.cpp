@@ -68,7 +68,6 @@ void WifiPingMode::update(NavigationGesture gesture) {
     const unsigned long now = millis();
 
     sendPingIfDue(now);
-    telemetryLink.process(); // drain the pending buffer to prevent buildup
     accumulateRttStats();
     refreshScreenIfDue(now);
 

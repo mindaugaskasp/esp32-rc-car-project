@@ -13,8 +13,8 @@ bool sendFrame(const uint8_t* mac, const uint8_t* payload, size_t payloadLength)
 // Frames the radio refused to queue since boot.
 uint32_t getRejectedSendCount();
 
-// Switch the WiFi PHY between Standard (802.11 b/g/n) and Long Range (LR). Both
-// boards call this; the coordination that keeps them in step lives in
+// Switch this board's ESP-NOW transmit rate between Standard and Long Range (LR).
+// Reception of both is always on. Both boards call this; the coordination that keeps them in step lives in
 // comm/LinkModeController (transmitter) and VehicleCommandReceiver (receiver).
 void applyLinkPhyMode(bool longRange);
 

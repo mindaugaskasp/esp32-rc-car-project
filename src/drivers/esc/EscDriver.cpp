@@ -10,6 +10,7 @@ static Servo esc;
 static int currentEscMicros = ESC_NEUTRAL_MICROS;
 
 void initEsc() {
+    esc.setPeriodHertz(ESC_PWM_FREQUENCY_HZ);
     esc.attach(ESC_PIN, ESC_ATTACH_MIN_MICROS, ESC_ATTACH_MAX_MICROS);
     esc.writeMicroseconds(currentEscMicros);
 }

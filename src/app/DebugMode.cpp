@@ -1,4 +1,5 @@
 #include "DebugMode.h"
+#include "drivers/radio/RadioLinkMonitor.h"
 #include "comm/TelemetryLink.h"
 #include "comm/JoystickSender.h"
 #include "config/ControlConfig.h"
@@ -14,8 +15,6 @@ void DebugMode::begin() {
 }
 
 bool DebugMode::update(int joystickX, int joystickY, NavigationGesture gesture) {
-    telemetryLink.process(); // keep the telemetry cache fresh for the telemetry page
-
     if (gesture == NavigationGesture::Tap) {
         _page = static_cast<Page>((static_cast<uint8_t>(_page) + 1) % PAGE_COUNT);
     }
@@ -42,7 +41,8 @@ void DebugMode::draw(int joystickX, int joystickY) {
             debugScreen.showJoystickData(joystickX, joystickY, pageTag);
             break;
         case Page::Telemetry:
-            debugScreen.showTelemetry(telemetryLink.getLatest(), pageTag);
+            debugScreen.showTelemetry(telemetryLink.getLatest(), getPeerSignalStrengthDbm(),
+                                      telemetryLink.getLostReportCount(), pageTag);
             break;
         case Page::PacketTrace:
             debugScreen.showPacketTrace(isPacketTraceEnabled(), pageTag);

@@ -5,25 +5,25 @@ void setUp() {}
 void tearDown() {}
 
 void test_consecutive_commands_lose_nothing() {
-    TEST_ASSERT_EQUAL_UINT16(0, countLostCommands(10, 11));
+    TEST_ASSERT_EQUAL_UINT16(0, countLostFrames(10, 11));
 }
 
 void test_a_gap_counts_the_missing_commands() {
-    TEST_ASSERT_EQUAL_UINT16(3, countLostCommands(10, 14));
+    TEST_ASSERT_EQUAL_UINT16(3, countLostFrames(10, 14));
 }
 
 void test_sequence_wraps_without_counting_a_loss() {
-    TEST_ASSERT_EQUAL_UINT16(0, countLostCommands(65535, 0));
-    TEST_ASSERT_EQUAL_UINT16(1, countLostCommands(65535, 1));
+    TEST_ASSERT_EQUAL_UINT16(0, countLostFrames(65535, 0));
+    TEST_ASSERT_EQUAL_UINT16(1, countLostFrames(65535, 1));
 }
 
 void test_a_repeated_sequence_number_loses_nothing() {
-    TEST_ASSERT_EQUAL_UINT16(0, countLostCommands(10, 10));
+    TEST_ASSERT_EQUAL_UINT16(0, countLostFrames(10, 10));
 }
 
 void test_transmitter_restart_is_not_counted_as_loss() {
-    TEST_ASSERT_EQUAL_UINT16(0, countLostCommands(40000, 3));
-    TEST_ASSERT_EQUAL_UINT16(0, countLostCommands(10, static_cast<uint16_t>(11 + COMMAND_SEQUENCE_RESYNC_GAP)));
+    TEST_ASSERT_EQUAL_UINT16(0, countLostFrames(40000, 3));
+    TEST_ASSERT_EQUAL_UINT16(0, countLostFrames(10, static_cast<uint16_t>(11 + FRAME_SEQUENCE_RESYNC_GAP)));
 }
 
 void test_loss_percent_is_the_undelivered_share() {

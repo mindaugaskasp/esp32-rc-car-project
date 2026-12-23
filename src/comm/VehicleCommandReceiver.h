@@ -3,6 +3,7 @@
 #include "comm/CarTelemetry.h"
 #include "comm/CommandMailbox.h"
 #include "comm/DataTypes.h"
+#include "comm/FirmwareUpdateRequestLogic.h"
 #include "comm/LinkModeLogic.h"
 #include "comm/ReceiverLinkRecovery.h"
 
@@ -20,7 +21,7 @@ public:
     // transmitter: the two boards were not flashed from the same source.
     bool hasProtocolMismatch() const;
 
-    // True once the remote has asked the car to take a wireless firmware update.
+    // True once the remote has held its request for a wireless firmware update.
     bool firmwareUpdateRequested() const { return _firmwareUpdateRequested; }
 
     // ESP-NOW callback entry point. Public only because the C callback API can't
@@ -45,6 +46,7 @@ private:
     // flag the callback would have to clear.
     unsigned long _failsafeAppliedAfter = 0;
     uint16_t _failsafeTripCount = 0;
+    FirmwareUpdateRequestRun _updateRequestRun = {};
     bool _firmwareUpdateRequested = false;
 
     uint32_t _echoTimestampMs = 0;

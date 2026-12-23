@@ -4,14 +4,14 @@
 // Arithmetic behind the link-quality figures. Pure and header-only so the wrap-around
 // and reboot cases are unit-tested.
 
-// A jump this large is the transmitter restarting its counter, not that many frames
-// lost in a row: at the command rate it would be several seconds of total silence.
-static constexpr uint16_t COMMAND_SEQUENCE_RESYNC_GAP = 500;
+// A jump this large is the sender restarting its counter, not that many frames lost
+// in a row: at either board's send rate it would be many seconds of total silence.
+static constexpr uint16_t FRAME_SEQUENCE_RESYNC_GAP = 500;
 
 // Frames missing between two consecutively received sequence numbers.
-inline uint16_t countLostCommands(uint16_t previousSequence, uint16_t receivedSequence) {
+inline uint16_t countLostFrames(uint16_t previousSequence, uint16_t receivedSequence) {
     const uint16_t advance = static_cast<uint16_t>(receivedSequence - previousSequence);
-    if (advance == 0 || advance > COMMAND_SEQUENCE_RESYNC_GAP) return 0;
+    if (advance == 0 || advance > FRAME_SEQUENCE_RESYNC_GAP) return 0;
     return static_cast<uint16_t>(advance - 1);
 }
 

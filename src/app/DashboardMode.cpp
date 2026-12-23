@@ -51,9 +51,8 @@ void DashboardMode::showLinkLost() {
     driver->queueFrame();
 }
 
-// Link freshness comes from the packet COUNT: process() is only called while this
-// mode is active, so it would miss reports taken by another mode. The status LED
-// counts packets too, so the light and this screen agree by construction.
+// Link freshness comes from the packet COUNT, the same source the status LED uses,
+// so the light and this screen agree by construction.
 void DashboardMode::refreshLinkFreshness(unsigned long now) {
     const uint32_t telemetryCount = telemetryLink.getReceivedCount();
     if (telemetryCount == _lastTelemetryCount) return;
@@ -96,6 +95,7 @@ void DashboardMode::show() {
     // from the menu) must not leave a stale LINK LOST latched, nor hide a link that
     // is still down — the next tick re-evaluates either way.
     _linkLostShown = false;
+    _lastRepaintAt = millis();
 
     TelemetryData latest = telemetryLink.getLatest();
     float remoteBatteryVoltage = getBatteryVoltage();
@@ -144,7 +144,7 @@ void DashboardMode::advanceConnectionScreens(bool newTelemetry, unsigned long no
         }
         if (!_dashboardShown) {
             screen.showConnectionEstablished();
-        } else {
+        } else if (now - _lastRepaintAt >= DASHBOARD_REPAINT_INTERVAL_MS) {
             show();
         }
     }
@@ -167,7 +167,7 @@ bool DashboardMode::update(int joystickX, int joystickY, NavigationGesture gestu
     if (!opensMenu) joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
     if (awaitingContact) return false;
 
-    const bool newTelemetry = telemetryLink.process();
+    const bool newTelemetry = telemetryLink.hasFreshReport();
     advanceConnectionScreens(newTelemetry, now);
 
     updateLinkStats(newTelemetry);

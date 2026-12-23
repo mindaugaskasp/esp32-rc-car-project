@@ -1,4 +1,5 @@
 #include "ChannelScanner.h"
+#include "comm/ChannelScoreLogic.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include <drivers/debug/DebugLogger.h>
@@ -70,7 +71,9 @@ static ChannelScores accumulateChannelScores(void (*progressCallback)()) {
             // Stronger signals count more: -30dBm → 70pts, -80dBm → 20pts, -100dBm → 0pts
             int contribution = RSSI_SCORE_BASE + WiFi.RSSI(apIndex);
             if (contribution < 0) contribution = 0;
-            scores.score[channel] += contribution;
+            for (int disturbed = 1; disturbed <= WIFI_2GHZ_CHANNEL_COUNT; disturbed++) {
+                scores.score[disturbed] += overlapWeightedScore(contribution, disturbed - channel);
+            }
             scores.apCount[channel]++;
         }
         scores.totalApCount += numAPs;
