@@ -3,14 +3,10 @@
 // Serial logging gates — set to false to silence subsystem logs over USB. These
 // stay compile-time flags, independent of the transmitter's runtime DEBUG switch:
 // DEBUG_JOYSTICK_TO_SERIAL logs raw stick reads on the transmitter, and
-// DEBUG_ESC_TO_SERIAL / DEBUG_HALL_TO_SERIAL log ESC output micros and hall RPM on
-// the headless receiver — which has neither a screen nor a physical switch, so a
-// compile-time gate is all it needs. DEBUG_HALL_TO_SERIAL is a bench aid for
-// verifying the hall sensor by spinning the wheel by hand (rate-limited well below
-// the packet trace, so it never stalls the loop).
+// DEBUG_ESC_TO_SERIAL logs ESC output micros on the headless receiver — which has
+// neither a screen nor a physical switch, so a compile-time gate is all it needs.
 #define DEBUG_JOYSTICK_TO_SERIAL true
 #define DEBUG_ESC_TO_SERIAL true
-#define DEBUG_HALL_TO_SERIAL false
 
 // Periodic readout of the remote's OWN pack voltage on the transmitter console —
 // the same value the dashboard shows. Its purpose is trimming

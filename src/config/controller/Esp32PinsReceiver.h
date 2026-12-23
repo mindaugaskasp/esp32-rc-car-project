@@ -11,10 +11,6 @@ constexpr int SERVO_PIN = 5;
 // ESC PWM output
 constexpr int ESC_PIN = 6;
 
-// Hall effect sensor — connect sensor OUT pin here. Driven INPUT_PULLUP so a
-// disconnected sensor idles HIGH instead of floating into phantom falling edges.
-constexpr int HALL_SENSOR_PIN = 4;
-
 // Battery voltage sense — battery + through a resistor divider (values in
 // BatteryConfig.h), never directly. GPIO1 is on ADC1, which stays usable while
 // WiFi/ESP-NOW is active (ADC2 does not).

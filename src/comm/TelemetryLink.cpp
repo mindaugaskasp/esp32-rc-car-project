@@ -7,8 +7,7 @@
 TelemetryLink telemetryLink;
 
 static uint32_t hashTelemetry(const TelemetryData& telemetry) {
-    uint32_t voltagePart = static_cast<uint32_t>(telemetry.batteryVoltage * 100.0f + 0.5f);
-    return (voltagePart << 16) | static_cast<uint32_t>(telemetry.speedRpm & 0xFFFF);
+    return static_cast<uint32_t>(telemetry.batteryVoltage * 100.0f + 0.5f);
 }
 
 static void onTelemetryReceiveTrampoline(const uint8_t* mac, const uint8_t* incomingData, int len) {
@@ -66,8 +65,8 @@ bool TelemetryLink::process() {
     _lastHash = hash;
 
     if (isPacketTraceEnabled()) {
-        debugLogger.logf("[TRACE] RX telem %.2fV %d RPM echo=%lu",
-                         received.batteryVoltage, received.speedRpm,
+        debugLogger.logf("[TRACE] RX telem %.2fV echo=%lu",
+                         received.batteryVoltage,
                          static_cast<unsigned long>(received.echoTimestampMs));
     }
 
@@ -78,7 +77,7 @@ bool TelemetryLink::process() {
     }
     _lastLogTime = now;
 #endif
-    debugLogger.logf("Telemetry: %.2fV %d RPM", received.batteryVoltage, received.speedRpm);
+    debugLogger.logf("Telemetry: %.2fV", received.batteryVoltage);
     return true;
 }
 

@@ -44,7 +44,7 @@ void DebugMode::draw(int joystickX, int joystickY) {
             break;
         case Page::Telemetry: {
             TelemetryData latest = telemetryLink.getLatest();
-            debugScreen.showTelemetry(latest.batteryVoltage, latest.speedRpm, pageTag);
+            debugScreen.showTelemetry(latest.batteryVoltage, pageTag);
             break;
         }
         case Page::PacketTrace:

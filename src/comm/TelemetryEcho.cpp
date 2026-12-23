@@ -2,13 +2,11 @@
 #include "config/DebugConfig.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/debug/DebugLogger.h"
-#include "drivers/hall/HallSensorDriver.h"
 #include <esp_now.h>
 
 void sendTelemetryEcho(const uint8_t* mac, const VehicleData& command, LinkPhyMode ackLinkMode) {
     TelemetryData telemetry;
     telemetry.batteryVoltage = getBatteryVoltage();
-    telemetry.speedRpm = getMotorRpm();
     telemetry.echoTimestampMs = command.txTimestampMs;
     telemetry.linkMode = linkModeToWire(ackLinkMode);
 

@@ -4,7 +4,6 @@
 #include "app/DriveModeSelector.h"
 #include "app/LinkMode.h"
 #include "app/SafetyMode.h"
-#include "app/SessionMode.h"
 #include "app/SettingsResetMode.h"
 #include "app/WifiPingMode.h"
 #include "comm/DataTypes.h"
@@ -24,7 +23,7 @@
 
 enum class TransmitterOperatingMode : uint8_t {
     Dashboard, Debug, ModeSelect, Calibration, WifiPing,
-    Safety, Session, LinkMode, DriveModeSelect, SettingsReset, Reboot
+    Safety, LinkMode, DriveModeSelect, SettingsReset, Reboot
 };
 
 // Seconds shown on the "Rebooting in N..." countdown before ESP.restart().
@@ -38,7 +37,6 @@ struct MenuEntry { const char* name; TransmitterOperatingMode mode; bool debugOn
 static constexpr MenuEntry MENU[] = {
     {"Dashboard", TransmitterOperatingMode::Dashboard, false},
     {"Drive Mode", TransmitterOperatingMode::DriveModeSelect, false},
-    {"Session Data", TransmitterOperatingMode::Session, false},
     {"Safety Stop", TransmitterOperatingMode::Safety, false},
     {"Debug Info", TransmitterOperatingMode::Debug, true},
     {"Calibration", TransmitterOperatingMode::Calibration, false},
@@ -109,7 +107,6 @@ static void beginMode(TransmitterOperatingMode mode) {
         case TransmitterOperatingMode::Calibration: calibrationFlow.begin(); break;
         case TransmitterOperatingMode::WifiPing: wifiPingMode.begin(); break;
         case TransmitterOperatingMode::Safety: safetyMode.begin(); break;
-        case TransmitterOperatingMode::Session: sessionMode.begin(); break;
         case TransmitterOperatingMode::LinkMode: linkMode.begin(); break;
         case TransmitterOperatingMode::DriveModeSelect: driveModeSelector.begin(); break;
         case TransmitterOperatingMode::SettingsReset: settingsResetMode.begin(); break;
@@ -144,8 +141,6 @@ static bool updateSettingScreen(TransmitterOperatingMode mode, NavigationGesture
             wifiPingMode.update(gesture); return wifiPingMode.wantsExit();
         case TransmitterOperatingMode::Safety:
             safetyMode.update(gesture); return safetyMode.wantsExit();
-        case TransmitterOperatingMode::Session:
-            sessionMode.update(gesture); return sessionMode.wantsExit();
         case TransmitterOperatingMode::LinkMode:
             linkMode.update(gesture); return linkMode.wantsExit();
         case TransmitterOperatingMode::SettingsReset:

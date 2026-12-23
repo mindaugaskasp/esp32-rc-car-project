@@ -7,7 +7,6 @@
 #include "config/WifiConfig.h"
 #include "drivers/servo/ServoDriver.h"
 #include "drivers/esc/EscDriver.h"
-#include "drivers/hall/HallSensorDriver.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/debug/DebugLogger.h"
 #include <esp_now.h>

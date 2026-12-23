@@ -1,6 +1,5 @@
 #include <Arduino.h>
 #include "app/DashboardMode.h"
-#include "app/SessionTracker.h"
 #include "app/TransmitterModeMachine.h"
 #include "comm/ChannelScanner.h"
 #include "comm/ChannelSync.h"
@@ -89,7 +88,6 @@ static void joinCarOnBestChannel() {
 static void startLinkServices() {
     telemetryLink.begin();
     linkModeController.begin(ESP_NOW_LONG_RANGE);
-    sessionTracker.begin();
     debugLogger.log("RC Remote ready");
     screen.showStartup("Waiting for car...");
     dashboardMode.markSetupComplete();

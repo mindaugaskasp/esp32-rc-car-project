@@ -10,8 +10,6 @@
 //   ServoConfig.h      — steering-servo PWM range, smoothing, jitter deadband
 //   EscConfig.h        — ESC output deadband, throttle-invert
 //   DriveModeConfig.h  — selectable speed caps (Slow / Average / Full Power)
-//   HallConfig.h       — hall speed-sensor pulses/rev, RPM window, debounce
-//   VehicleConfig.h    — drivetrain geometry (wheel diameter, gear ratio) for km/h
 //   BatteryConfig.h    — battery-sense divider values, sampling, smoothing
 //   NavigationConfig.h — navigation-button tap / double-tap / long-press timing
 //
@@ -21,7 +19,5 @@
 #include "config/ServoConfig.h"
 #include "config/EscConfig.h"
 #include "config/DriveModeConfig.h"
-#include "config/HallConfig.h"
-#include "config/VehicleConfig.h"
 #include "config/BatteryConfig.h"
 #include "config/NavigationConfig.h"

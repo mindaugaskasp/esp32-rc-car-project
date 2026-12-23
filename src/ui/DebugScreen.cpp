@@ -52,7 +52,7 @@ void DebugScreen::showJoystickData(int joystickX, int joystickY, const char* pag
     driver->flush();
 }
 
-void DebugScreen::showTelemetry(float batteryVoltage, int speedRpm, const char* pageTag) {
+void DebugScreen::showTelemetry(float batteryVoltage, const char* pageTag) {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
 
@@ -65,11 +65,8 @@ void DebugScreen::showTelemetry(float batteryVoltage, int speedRpm, const char* 
     snprintf(buffer, sizeof(buffer), "Battery: %.2fV", batteryVoltage);
     driver->text(0, 17, buffer);
 
-    snprintf(buffer, sizeof(buffer), "Speed: %d RPM", speedRpm);
-    driver->text(0, 26, buffer);
-
     snprintf(buffer, sizeof(buffer), "RX: %lu ms", millis());
-    driver->text(0, 36, buffer);
+    driver->text(0, 26, buffer);
 
     drawDebugFooter(*driver, "Rtap:next page  Rhold:menu");
     driver->flush();

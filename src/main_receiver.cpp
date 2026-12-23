@@ -6,7 +6,6 @@
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/servo/ServoDriver.h"
 #include "drivers/esc/EscDriver.h"
-#include "drivers/hall/HallSensorDriver.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/radio/EspNowDriver.h"
 #include "comm/ChannelScanner.h"
@@ -42,9 +41,8 @@ static void initCarHardware() {
     debugLogger.log("RC Car Starting...");
     printMacAddress();
 
-    initHallSensor();
     initBatteryMonitor();
-    debugLogger.log("Servo, ESC, Hall sensor, and battery monitor initialized");
+    debugLogger.log("Servo, ESC, and battery monitor initialized");
 }
 
 // Camps on the rendezvous channel until the transmitter announces its own. Blocks
@@ -69,7 +67,6 @@ void setup() {
 }
 
 void loop() {
-    updateHallSensor();
     updateBatteryMonitor();
     vehicleCommandReceiver.update();
 
@@ -82,8 +79,4 @@ void loop() {
         blinkStatusLed(linkAlive ? StatusColor::Green : StatusColor::Red, STATUS_BLINK_PERIOD_MS);
     }
     updateStatusLed();
-
-    // Bench aid, off by default; enable DEBUG_HALL_TO_SERIAL to verify the sensor
-    // by spinning the wheel by hand. Self-gated and rate-limited inside the logger.
-    debugLogger.logHallRpm(getMotorRpm());
 }
