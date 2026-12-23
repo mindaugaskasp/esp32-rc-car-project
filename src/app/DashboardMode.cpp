@@ -1,4 +1,5 @@
 #include "DashboardMode.h"
+#include "comm/LinkQualityLogic.h"
 #include "app/persistence/SettingsStore.h"
 #include "comm/TelemetryLink.h"
 #include "comm/JoystickSender.h"
@@ -31,7 +32,7 @@ void DashboardMode::showSyncWarning() {
     driver->text(0, 35, "on discovery channel.");
     driver->text(0, 45, "Power the car on -");
     driver->text(0, 55, "it will be found.");
-    driver->flush();
+    driver->queueFrame();
 }
 
 void DashboardMode::showLinkLost() {
@@ -47,14 +48,12 @@ void DashboardMode::showLinkLost() {
     driver->text(0, 47, "Reconnecting...");
     driver->font(ScreenFont::Tiny);
     driver->text(0, 62, "Rtap:menu");
-    driver->flush();
+    driver->queueFrame();
 }
 
-// Link freshness comes from the packet COUNT, never from process(): process()
-// dedups on the pack voltage, so a car with a steady battery yields false for every
-// packet while the link is perfectly alive. The status LED already
-// counts packets, so keying off the same source makes the light and this screen
-// agree by construction rather than by coincidence.
+// Link freshness comes from the packet COUNT: process() is only called while this
+// mode is active, so it would miss reports taken by another mode. The status LED
+// counts packets too, so the light and this screen agree by construction.
 void DashboardMode::refreshLinkFreshness(unsigned long now) {
     const uint32_t telemetryCount = telemetryLink.getReceivedCount();
     if (telemetryCount == _lastTelemetryCount) return;
@@ -79,31 +78,17 @@ void DashboardMode::updateLinkStats(bool newTelemetry) {
         }
     }
 
-    unsigned long now = millis();
-    uint32_t sentCount = joystickSender.getSentCount();
-    uint32_t receivedCount = telemetryLink.getReceivedCount();
-
-    if (_lossWindowStart == 0) {
-        _lossWindowStart = now;
-        _lossWindowSentBase = sentCount;
-        _lossWindowReceivedBase = receivedCount;
-        return;
+    // Loss is what the radio could not deliver, judged by its own acknowledgements,
+    // so it covers every frame sent, heartbeats included.
+    const unsigned long now = millis();
+    if (_lossWindowStart != 0 && now - _lossWindowStart < LOSS_WINDOW_MS) return;
+    const RadioDeliveryStats delivery = getRadioDeliveryStats();
+    if (_lossWindowStart != 0) {
+        _lossPercent = computeLossPercent(delivery.deliveredCount - _lossWindowBase.deliveredCount,
+                                          delivery.undeliveredCount - _lossWindowBase.undeliveredCount);
     }
-    if (now - _lossWindowStart >= LOSS_WINDOW_MS) {
-        uint32_t sentInWindow = sentCount - _lossWindowSentBase;
-        uint32_t receivedInWindow = receivedCount - _lossWindowReceivedBase;
-        if (sentInWindow > 0) {
-            uint32_t lostInWindow = (receivedInWindow < sentInWindow) ? (sentInWindow - receivedInWindow) : 0;
-            _lossPercent = static_cast<int>(lostInWindow * 100 / sentInWindow);
-        }
-        _lossWindowStart = now;
-        _lossWindowSentBase = sentCount;
-        _lossWindowReceivedBase = receivedCount;
-    }
-}
-
-static int millivoltsFromVolts(float volts) {
-    return static_cast<int>(volts * 1000.0f + 0.5f);
+    _lossWindowStart = now;
+    _lossWindowBase = delivery;
 }
 
 void DashboardMode::show() {
@@ -115,13 +100,15 @@ void DashboardMode::show() {
     TelemetryData latest = telemetryLink.getLatest();
     float remoteBatteryVoltage = getBatteryVoltage();
 
-    _carBatteryLow = updateLowVoltageWarning(_carBatteryLow, millivoltsFromVolts(latest.batteryVoltage),
+    _carBatteryLow = updateLowVoltageWarning(_carBatteryLow, latest.batteryMillivolts,
                                              BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS);
-    _remoteBatteryLow = updateLowVoltageWarning(_remoteBatteryLow, millivoltsFromVolts(remoteBatteryVoltage),
+    _remoteBatteryLow = updateLowVoltageWarning(_remoteBatteryLow, getBatteryMillivolts(),
                                                 BATTERY_REMOTE_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS);
 
     DashboardData dashboard;
-    dashboard.carBatteryVoltage = latest.batteryVoltage;
+    dashboard.carBatteryVoltage = static_cast<float>(latest.batteryMillivolts) / 1000.0f;
+    dashboard.carSignalStrengthDbm = latest.commandRssiDbm;
+    dashboard.carArmed = latest.isArmed != 0;
     dashboard.remoteBatteryVoltage = remoteBatteryVoltage;
     dashboard.carBatteryLow = _carBatteryLow;
     dashboard.remoteBatteryLow = _remoteBatteryLow;
@@ -137,6 +124,8 @@ void DashboardMode::show() {
 // draw, only the warning that the car has not been heard from.
 bool DashboardMode::awaitingFirstContact(unsigned long now) {
     if (_connectionEstablished || _setupCompletedAt == 0) return false;
+    // A car switched on after the warning went up still has to end the wait.
+    if (telemetryLink.getReceivedCount() > 0) return false;
     if (now - _setupCompletedAt <= NO_CONNECTION_TIMEOUT_MS) return false;
     if (!_syncWarningShown) {
         showSyncWarning();
@@ -169,10 +158,14 @@ void DashboardMode::advanceConnectionScreens(bool newTelemetry, unsigned long no
 bool DashboardMode::update(int joystickX, int joystickY, NavigationGesture gesture) {
     const unsigned long now = millis();
 
-    if (awaitingFirstContact(now)) {
-        joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
-        return false;
-    }
+    // Dashboard is the root screen, so there is nothing to back out to: only a tap is
+    // meaningful here, and it opens the mode menu instead of sending this tick.
+    const bool awaitingContact = awaitingFirstContact(now);
+    const bool opensMenu = !awaitingContact && gesture == NavigationGesture::Tap;
+
+    // The command goes out before anything is drawn, so a repaint never delays it.
+    if (!opensMenu) joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
+    if (awaitingContact) return false;
 
     const bool newTelemetry = telemetryLink.process();
     advanceConnectionScreens(newTelemetry, now);
@@ -180,11 +173,5 @@ bool DashboardMode::update(int joystickX, int joystickY, NavigationGesture gestu
     updateLinkStats(newTelemetry);
     refreshLinkFreshness(now);
     showLinkLostIfSilent(now);
-
-    // Dashboard is the root screen, so there is nothing to back out to: only a
-    // tap is meaningful here, and it opens the mode menu.
-    if (gesture == NavigationGesture::Tap) return true;
-
-    joystickSender.send(joystickX, joystickY, RECEIVER_MAC);
-    return false;
+    return opensMenu;
 }

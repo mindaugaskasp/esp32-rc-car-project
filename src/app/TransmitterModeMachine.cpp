@@ -2,6 +2,7 @@
 #include "app/DashboardMode.h"
 #include "app/DebugMode.h"
 #include "app/DriveModeSelector.h"
+#include "app/FirmwareUpdateMode.h"
 #include "app/LinkMode.h"
 #include "app/SafetyMode.h"
 #include "app/SettingsResetMode.h"
@@ -23,7 +24,7 @@
 
 enum class TransmitterOperatingMode : uint8_t {
     Dashboard, Debug, ModeSelect, Calibration, WifiPing,
-    Safety, LinkMode, DriveModeSelect, SettingsReset, Reboot
+    Safety, LinkMode, DriveModeSelect, SettingsReset, FirmwareUpdate, Reboot
 };
 
 // Seconds shown on the "Rebooting in N..." countdown before ESP.restart().
@@ -43,6 +44,7 @@ static constexpr MenuEntry MENU[] = {
     {"WiFi Ping", TransmitterOperatingMode::WifiPing, false},
     {"Long Range", TransmitterOperatingMode::LinkMode, false},
     {"Reset Settings", TransmitterOperatingMode::SettingsReset, false},
+    {"Firmware Update", TransmitterOperatingMode::FirmwareUpdate, false},
     {"Reboot", TransmitterOperatingMode::Reboot, false},
 };
 static constexpr int8_t MENU_COUNT = sizeof(MENU) / sizeof(MENU[0]);
@@ -110,6 +112,7 @@ static void beginMode(TransmitterOperatingMode mode) {
         case TransmitterOperatingMode::LinkMode: linkMode.begin(); break;
         case TransmitterOperatingMode::DriveModeSelect: driveModeSelector.begin(); break;
         case TransmitterOperatingMode::SettingsReset: settingsResetMode.begin(); break;
+        case TransmitterOperatingMode::FirmwareUpdate: firmwareUpdateMode.begin(); break;
         case TransmitterOperatingMode::Reboot: rebootAfterCountdown(); break;
         default: break;  // ModeSelect is entered via enterModeSelect(), not here
     }
@@ -145,6 +148,8 @@ static bool updateSettingScreen(TransmitterOperatingMode mode, NavigationGesture
             linkMode.update(gesture); return linkMode.wantsExit();
         case TransmitterOperatingMode::SettingsReset:
             settingsResetMode.update(gesture); return settingsResetMode.wantsExit();
+        case TransmitterOperatingMode::FirmwareUpdate:
+            firmwareUpdateMode.update(gesture); return firmwareUpdateMode.wantsExit();
         case TransmitterOperatingMode::DriveModeSelect:
             driveModeSelector.update(readJoystickY(), gesture); return driveModeSelector.wantsExit();
         default:

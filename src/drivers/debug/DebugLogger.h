@@ -6,6 +6,9 @@ class DebugLogger {
 public:
     void log(const char* message);
     void logf(const char* format, ...);
+    // Rate limit for a line that can repeat: true at most once per interval, keeping
+    // the caller's own timestamp. Guard the log call with it.
+    static bool isDue(unsigned long& lastLoggedAtMs, unsigned long minimumIntervalMs);
     void logJoystick(int joystickX, int joystickY);
     void logEsc(int speed);
     // Rate-limited to DEBUG_BATTERY_LOG_INTERVAL_MS; safe to call every loop tick.

@@ -19,16 +19,14 @@ VehicleData JoystickSender::buildCommand(int joystickX, int joystickY,
     const AxisTuning& throttle = settings.throttle;
     const ThrottleLimit limit = throttleLimitForDriveMode(settings.driveMode,
                                                           throttle.ratePerMille);
-    return VehicleData{
+    return makeCommand(
         conditionAxis(joystickX, steering.centerRaw, steering.minRaw, steering.maxRaw,
                       steering.deadzoneRaw, steering.expoPerMille, steering.ratePerMille,
                       RESPONSE_NO_FLOOR),
         conditionAxis(joystickY, throttle.centerRaw, throttle.minRaw, throttle.maxRaw,
                       throttle.deadzoneRaw, throttle.expoPerMille, limit.ratePerMille,
                       limit.floorPerMille),
-        static_cast<uint32_t>(now),
-        0,
-    };
+        static_cast<uint32_t>(now));
 }
 
 void JoystickSender::send(int joystickX, int joystickY, const uint8_t* mac) {
@@ -48,6 +46,5 @@ void JoystickSender::send(int joystickX, int joystickY, const uint8_t* mac) {
                          joystickX, joystickY, static_cast<unsigned long>(data.txTimestampMs));
     }
 
-    _sentCount++;
     _sendState = afterJoystickSend(_sendState, joystickX, joystickY, now, rest);
 }

@@ -12,8 +12,8 @@ Screen screen;
 // blink is approximate — that's fine for an attention cue.
 static constexpr unsigned long LOW_BATTERY_BLINK_MS = 500;
 
-// Latency / loss / jitter share one slot, cycling every DASHBOARD_STAT_DWELL_MS.
-static constexpr int DASHBOARD_STAT_SLOT_COUNT = 3;
+// Latency / loss / jitter / signal strength share one slot, cycling every DASHBOARD_STAT_DWELL_MS.
+static constexpr int DASHBOARD_STAT_SLOT_COUNT = 4;
 // Distance the Wi-Fi icon's top sits above the stat text baseline.
 static constexpr int WIFI_ICON_BASELINE_OFFSET = 6;
 
@@ -47,7 +47,12 @@ void Screen::showStartup(const char* message) {
     driver->font(ScreenFont::Small);
     driver->text(0, 25, message);
 
-    driver->flush();
+    driver->sendFrameNow();
+}
+
+void Screen::sendQueuedFrameIfDue() {
+    ScreenDriver* driver = getScreenDriver();
+    if (driver) driver->sendQueuedFrameIfDue();
 }
 
 void Screen::showConnectionEstablished() {
@@ -61,7 +66,7 @@ void Screen::showConnectionEstablished() {
     driver->text(0, 25, "Car connected!");
     driver->text(0, 35, "Loading dashboard...");
 
-    driver->flush();
+    driver->queueFrame();
 }
 
 // Car voltage left, remote voltage right; a low pack blinks its own reading out.
@@ -86,8 +91,8 @@ static void drawBatteryRow(ScreenDriver* driver, const DashboardData& dashboard)
 // Link stat and menu hint share the row below the divider. The stat sits here
 // rather than between the two voltages: at Small font the battery row already
 // spans ~119 of 128px, leaving nothing to centre into without colliding with a
-// 2-digit voltage. In debug mode the one slot rotates latency / loss / jitter so
-// all three fit; the Wi-Fi icon only fronts latency, the others are labelled.
+// 2-digit voltage. In debug mode the one slot rotates latency / loss / jitter /
+// signal strength so all four fit; the Wi-Fi icon only fronts latency, the others are labelled.
 static void drawLinkStatRow(ScreenDriver* driver, const DashboardData& dashboard) {
     char buffer[32];
     driver->font(ScreenFont::Tiny);
@@ -101,6 +106,9 @@ static void drawLinkStatRow(ScreenDriver* driver, const DashboardData& dashboard
         showWifiIcon = false;
     } else if (statSlot == 2 && dashboard.jitterMs >= 0) {
         snprintf(buffer, sizeof(buffer), "J:%dms", dashboard.jitterMs);
+        showWifiIcon = false;
+    } else if (statSlot == 3 && dashboard.carSignalStrengthDbm != 0) {
+        snprintf(buffer, sizeof(buffer), "%ddBm", dashboard.carSignalStrengthDbm);
         showWifiIcon = false;
     } else if (dashboard.latencyMs >= 0) {
         snprintf(buffer, sizeof(buffer), "%dms", dashboard.latencyMs);
@@ -126,7 +134,9 @@ static constexpr int DRIVE_MODE_NAME_BASELINE = 50;
 
 static void drawDriveModeBlock(ScreenDriver* driver, const DashboardData& dashboard) {
     driver->font(ScreenFont::Small);
-    const char* label = "DRIVE MODE";
+    // A disarmed car ignores the throttle until the stick is centred; saying so here
+    // is what tells that lockout from a fault.
+    const char* label = dashboard.carArmed ? "DRIVE MODE" : "CENTRE STICK TO ARM";
     driver->text((ScreenDriver::W - driver->textW(label)) / 2, DRIVE_MODE_LABEL_BASELINE, label);
 
     driver->font(ScreenFont::Large);
@@ -161,5 +171,5 @@ void Screen::showDashboard(const DashboardData& dashboard) {
     drawLinkStatRow(driver, dashboard);
     drawDriveModeBlock(driver, dashboard);
     drawStatusBadges(driver, dashboard);
-    driver->flush();
+    driver->queueFrame();
 }

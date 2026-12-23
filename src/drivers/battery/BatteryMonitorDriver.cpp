@@ -35,7 +35,11 @@ void updateBatteryMonitor() {
                                                  BATTERY_SMOOTHING_NUM, BATTERY_SMOOTHING_DEN);
 }
 
+uint16_t getBatteryMillivolts() {
+    if (smoothedMillivolts < 0) return 0;
+    return static_cast<uint16_t>(smoothedMillivolts);
+}
+
 float getBatteryVoltage() {
-    if (smoothedMillivolts < 0) return 0.0f;
-    return static_cast<float>(smoothedMillivolts) / 1000.0f;
+    return static_cast<float>(getBatteryMillivolts()) / 1000.0f;
 }

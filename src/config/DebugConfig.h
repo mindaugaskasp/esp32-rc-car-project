@@ -5,8 +5,9 @@
 // DEBUG_JOYSTICK_TO_SERIAL logs raw stick reads on the transmitter, and
 // DEBUG_ESC_TO_SERIAL logs ESC output micros on the headless receiver — which has
 // neither a screen nor a physical switch, so a compile-time gate is all it needs.
-#define DEBUG_JOYSTICK_TO_SERIAL true
-#define DEBUG_ESC_TO_SERIAL true
+// Both print on every command, so they are bench aids: leave them off for driving.
+#define DEBUG_JOYSTICK_TO_SERIAL false
+#define DEBUG_ESC_TO_SERIAL false
 
 // Periodic readout of the remote's OWN pack voltage on the transmitter console —
 // the same value the dashboard shows. Its purpose is trimming
@@ -23,7 +24,7 @@
 // sent-only log cannot see — an intermittent wire shows as an excursion here while
 // the gate stays quiet. Costs an extra ADC burst per tick and a busy UART, so it is
 // for diagnosis, not for flying.
-#define DEBUG_RAW_STICKS_EVERY_TICK true
+#define DEBUG_RAW_STICKS_EVERY_TICK false
 
 #define DEBUG_NAVIGATION_TO_SERIAL true
 
@@ -43,7 +44,12 @@
 // for a short bench window); on the headless receiver it is the compile-time gate.
 #define DEBUG_PACKET_TRACE false
 
-// Minimum time between repeated [JOY] / Telemetry log lines, so the serial
+// Time between the one-line link health summaries each board prints: delivery
+// counts, signal strength, failsafe trips. This is the routine record of how the
+// link is doing; per-packet lines are for the bench.
+#define HEALTH_LOG_INTERVAL_MS 5000
+
+// Minimum time between repeated [JOY] log lines, so the serial
 // monitor stays readable instead of scrolling by every ~20-100ms. Raise this
 // for an even slower feed while eyeballing wiring/calibration values.
 #define DEBUG_LOG_MIN_INTERVAL_MS 0

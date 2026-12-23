@@ -14,9 +14,9 @@
 //
 // Declared slowest first — the enum order is the order the Drive Mode screen
 // lists them in.
-enum class DriveMode : uint8_t { Slow, Average, FullPower };
+enum class DriveMode : uint8_t { Turtle, SuperSlow, Slow, Average, FullPower };
 
-static constexpr int8_t DRIVE_MODE_COUNT = 3;
+static constexpr int8_t DRIVE_MODE_COUNT = 5;
 static_assert(static_cast<int8_t>(DriveMode::FullPower) + 1 == DRIVE_MODE_COUNT,
               "DRIVE_MODE_COUNT must match the DriveMode enum");
 
@@ -31,6 +31,8 @@ struct ThrottleLimit {
 // so it is the one mode that adds nothing to the tuned configuration.
 inline int throttleCapForDriveMode(DriveMode mode) {
     switch (mode) {
+        case DriveMode::Turtle: return DRIVE_MODE_TURTLE_RATE;
+        case DriveMode::SuperSlow: return DRIVE_MODE_SUPER_SLOW_RATE;
         case DriveMode::Slow: return DRIVE_MODE_SLOW_RATE;
         case DriveMode::Average: return DRIVE_MODE_AVERAGE_RATE;
         case DriveMode::FullPower: return RESPONSE_FULL_SCALE;
@@ -58,6 +60,8 @@ inline int driveModeMaxThrottlePercent(DriveMode mode) {
 
 inline const char* driveModeName(DriveMode mode) {
     switch (mode) {
+        case DriveMode::Turtle: return "Turtle";
+        case DriveMode::SuperSlow: return "Super Slow";
         case DriveMode::Slow: return "Slow";
         case DriveMode::Average: return "Average";
         case DriveMode::FullPower: return "Full Power";
@@ -68,7 +72,7 @@ inline const char* driveModeName(DriveMode mode) {
 // Row index <-> mode, for the Drive Mode screen. An index outside the list falls
 // back to the slowest mode, which is index 0.
 inline DriveMode driveModeAtIndex(int8_t index) {
-    if (index < 0 || index >= DRIVE_MODE_COUNT) return DriveMode::Slow;
+    if (index < 0 || index >= DRIVE_MODE_COUNT) return DriveMode::Turtle;
     return static_cast<DriveMode>(index);
 }
 

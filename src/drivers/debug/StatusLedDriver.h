@@ -11,4 +11,7 @@ enum class StatusColor : uint8_t { Off, Red, Green, Blue, Yellow, Cyan, Magenta,
 void initStatusLed();
 void setStatusLed(StatusColor color);                       // solid colour (cancels any blink)
 void blinkStatusLed(StatusColor color, uint16_t periodMs);  // start a non-blocking blink
+// Same, but leaves a blink of this colour running, so it can be called every tick
+// without resetting the phase (which would hold the LED on).
+void blinkStatusLedOnChange(StatusColor color, uint16_t periodMs);
 void updateStatusLed();                                     // call every loop() tick to advance the blink

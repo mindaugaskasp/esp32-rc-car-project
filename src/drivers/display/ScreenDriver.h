@@ -19,9 +19,14 @@ public:
     // Hardware init (called once from Screen::begin).
     virtual void init() = 0;
 
-    // Buffer control.
+    // Buffer control. A full frame takes longer to send than one control tick, so a
+    // screen drawn from loop() only queues its frame; the loop sends it after the
+    // tick's command has gone out, no faster than SCREEN_MIN_FRAME_INTERVAL_MS.
     virtual void clear() = 0;
-    virtual void flush() = 0;
+    virtual void queueFrame() = 0;
+    virtual void sendQueuedFrameIfDue() = 0;
+    // For code that blocks (setup, countdowns) and so never reaches the loop's send.
+    virtual void sendFrameNow() = 0;
 
     // Text — set font before calling textW() for accurate measurement.
     virtual void font(ScreenFont fontChoice) = 0;

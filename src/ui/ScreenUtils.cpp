@@ -79,7 +79,7 @@ void drawCalibrationStep(ScreenDriver& driver, const char* title, uint8_t step,
     }
     drawCalibrationBar(driver, barValue);
 
-    driver.flush();
+    driver.queueFrame();
 }
 
 void drawCalibrationResult(ScreenDriver& driver, const char* title,
@@ -94,7 +94,7 @@ void drawCalibrationResult(ScreenDriver& driver, const char* title,
     if (line2) driver.scrollText(38, line2);
     if (line3) driver.scrollText(50, line3);
 
-    driver.flush();
+    driver.queueFrame();
 }
 
 void drawCalibrationMenu(ScreenDriver& driver, const char* above,
@@ -116,7 +116,7 @@ void drawCalibrationMenu(ScreenDriver& driver, const char* above,
     driver.font(ScreenFont::Tiny);
     driver.text(0, 58, "Y:nav Rtap:enter Rhold:exit");
 
-    driver.flush();
+    driver.queueFrame();
 }
 
 void drawSysInfoFooter(ScreenDriver& driver, int y) {

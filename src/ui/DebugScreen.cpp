@@ -49,10 +49,10 @@ void DebugScreen::showJoystickData(int joystickX, int joystickY, const char* pag
     driver->text(0, 44, buffer);
 
     drawDebugFooter(*driver, "Rtap:next page  Rhold:menu");
-    driver->flush();
+    driver->queueFrame();
 }
 
-void DebugScreen::showTelemetry(float batteryVoltage, const char* pageTag) {
+void DebugScreen::showTelemetry(const TelemetryData& telemetry, const char* pageTag) {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
 
@@ -62,14 +62,20 @@ void DebugScreen::showTelemetry(float batteryVoltage, const char* pageTag) {
     drawDebugHeader(*driver, "DEBUG TELEMETRY RX", pageTag);
 
     driver->font(ScreenFont::Small);
-    snprintf(buffer, sizeof(buffer), "Battery: %.2fV", batteryVoltage);
+    snprintf(buffer, sizeof(buffer), "%umV %s", static_cast<unsigned>(telemetry.batteryMillivolts),
+             telemetry.isArmed ? "ARMED" : "DISARMED");
     driver->text(0, 17, buffer);
 
-    snprintf(buffer, sizeof(buffer), "RX: %lu ms", millis());
+    snprintf(buffer, sizeof(buffer), "RSSI %ddBm reset %u", static_cast<int>(telemetry.commandRssiDbm),
+             static_cast<unsigned>(telemetry.resetReason));
     driver->text(0, 26, buffer);
 
+    snprintf(buffer, sizeof(buffer), "Lost %u Failsafe %u", static_cast<unsigned>(telemetry.lostCommandCount),
+             static_cast<unsigned>(telemetry.failsafeTripCount));
+    driver->text(0, 35, buffer);
+
     drawDebugFooter(*driver, "Rtap:next page  Rhold:menu");
-    driver->flush();
+    driver->queueFrame();
 }
 
 void DebugScreen::showPacketTrace(bool enabled, const char* pageTag) {
@@ -88,5 +94,5 @@ void DebugScreen::showPacketTrace(bool enabled, const char* pageTag) {
     driver->text(0, 44, "Heavy UART load - off");
 
     drawDebugFooter(*driver, "Rtap:page R2x:toggle Rhold:menu");
-    driver->flush();
+    driver->queueFrame();
 }

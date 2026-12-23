@@ -5,38 +5,66 @@
 #include "config/ControlConfig.h"
 #include "comm/LinkModeLogic.h"
 
+// protocolVersion is the first byte of both structs so a receiver can check it
+// before trusting any other field.
+
+// A one-off instruction riding on an otherwise ordinary command.
+enum class CommandRequest : uint8_t { None = 0, EnterFirmwareUpdate = 1 };
+
 struct VehicleData {
-    // Both axes carry a transmitter-conditioned command in raw ADC units (deadzone
-    // removed, expo/rate curve applied — see InputConditioningLogic.h), still centered
-    // on STEERING_CENTER_RAW / THROTTLE_CENTER_RAW. The receiver applies only a linear
-    // command -> PWM endpoint map (ServoLogic.h / EscLogic.h).
-    int servoPosition; // X axis (steering command)
-    int escSpeed; // Y axis (throttle command)
-    uint32_t txTimestampMs; // transmitter millis() at send time, echoed back for RTT
-    uint8_t linkMode; // transmitter's DESIRED PHY (LinkPhyMode); stamped on every frame by sendData()
-    // The remote's stored servo calibration (drivers/servo/ServoLogic.h); stamped on
-    // every frame by sendData().
-    uint8_t servoDirectionReversed; // 0 or 1; fills the padding after linkMode
+    uint8_t protocolVersion; // LINK_PROTOCOL_VERSION
+    uint8_t linkMode; // transmitter's DESIRED PHY (LinkPhyMode)
+    uint8_t servoDirectionReversed; // 0 or 1
+    uint8_t request; // CommandRequest
+    uint16_t sequenceNumber; // +1 per frame; the car counts the gaps as lost commands
+    // Both axes carry a transmitter-conditioned command on the fixed wire scale
+    // (config/CommandProtocolConfig.h): deadzone removed, expo/rate curve applied. The
+    // receiver applies only a linear command -> PWM endpoint map.
+    uint16_t servoPosition; // steering command
+    uint16_t escSpeed; // throttle command
+    // The remote's stored servo calibration (drivers/servo/ServoLogic.h).
     int16_t servoTrimMicros;
     int16_t servoLeftTravelMicros;
     int16_t servoRightTravelMicros;
+    uint32_t txTimestampMs; // transmitter millis() at send time, echoed back for RTT
 };
 static_assert(sizeof(VehicleData) == 20, "VehicleData wire size changed");
 
-// The one definition of a "hold still" command: steering and throttle each at their
-// measured rest point so the receiver's center-based maps read neutral. Every
-// keep-alive / probe / ping must build its safe-neutral frame here — hand-writing
-// {STEERING_CENTER_RAW, STEERING_CENTER_RAW, …} is what made the motor creep, since
-// the ESC neutral is THROTTLE_CENTER_RAW, not STEERING_CENTER_RAW.
+// Every command is built here. The version, sequence number, link mode and servo
+// calibration are left zero: sendData() stamps them with the transmitter's current
+// values before the frame goes out.
+inline VehicleData makeCommand(int steeringCommand, int throttleCommand, uint32_t txTimestampMs) {
+    VehicleData command{};
+    command.servoPosition = static_cast<uint16_t>(steeringCommand);
+    command.escSpeed = static_cast<uint16_t>(throttleCommand);
+    command.txTimestampMs = txTimestampMs;
+    return command;
+}
+
+// The one definition of a "hold still" command. Every keep-alive / probe / ping must
+// build its safe-neutral frame here.
 inline VehicleData makeNeutralCommand(uint32_t txTimestampMs) {
-    // linkMode and the servo calibration are left zero — sendData() overwrites them
-    // with the transmitter's current values before the frame goes out.
-    return VehicleData{COMMAND_CENTER, COMMAND_CENTER, txTimestampMs, 0};
+    return makeCommand(COMMAND_CENTER, COMMAND_CENTER, txTimestampMs);
+}
+
+inline VehicleData makeFirmwareUpdateRequest(uint32_t txTimestampMs) {
+    VehicleData command = makeNeutralCommand(txTimestampMs);
+    command.request = static_cast<uint8_t>(CommandRequest::EnterFirmwareUpdate);
+    return command;
 }
 
 struct TelemetryData {
-    float batteryVoltage;
-    uint32_t echoTimestampMs; // echoed from VehicleData.txTimestampMs for latency calc
-    uint8_t linkMode; // receiver's APPLIED PHY (LinkPhyMode); echoed so the transmitter learns of a switch
+    uint8_t protocolVersion; // LINK_PROTOCOL_VERSION
+    uint8_t linkMode; // receiver's APPLIED PHY (LinkPhyMode)
+    uint8_t resetReason; // esp_reset_reason() of the car's current boot
+    uint8_t isArmed; // 0 while the ESC is held at neutral awaiting a centred throttle
+    uint16_t batteryMillivolts;
+    // How long the car held the echoed command before sending this frame; subtracted
+    // on the remote so RTT measures the radio, not the telemetry interval.
+    uint16_t echoHeldMs;
+    uint32_t echoTimestampMs; // VehicleData.txTimestampMs of the newest command
+    uint16_t failsafeTripCount; // command-loss failsafes since the car booted
+    uint16_t lostCommandCount; // sequence-number gaps since the car booted
+    int8_t commandRssiDbm; // signal strength of the transmitter at the car; 0 = unknown
 };
-static_assert(sizeof(TelemetryData) == 12, "TelemetryData wire size changed");
+static_assert(sizeof(TelemetryData) == 20, "TelemetryData wire size changed");

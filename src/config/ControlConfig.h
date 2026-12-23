@@ -9,7 +9,7 @@
 //   JoystickConfig.h   — stick centers, deadzones, inversion, travel endpoints (X & Y)
 //   ServoConfig.h      — steering-servo PWM range, smoothing, jitter deadband
 //   EscConfig.h        — ESC output deadband, throttle-invert
-//   DriveModeConfig.h  — selectable speed caps (Slow / Average / Full Power)
+//   DriveModeConfig.h  — selectable speed caps (Turtle ... Full Power)
 //   BatteryConfig.h    — battery-sense divider values, sampling, smoothing
 //   NavigationConfig.h — navigation-button tap / double-tap / long-press timing
 //

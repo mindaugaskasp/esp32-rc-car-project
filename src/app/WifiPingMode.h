@@ -1,4 +1,5 @@
 #pragma once
+#include "drivers/radio/RadioLinkMonitor.h"
 #include <stdint.h>
 #include "ui/WifiPingScreen.h"
 #include "drivers/controls/NavigationGestureLogic.h"
@@ -27,7 +28,7 @@ private:
     long _rttSum = 0;
     uint32_t _rttSampleTotal = 0; // valid-RTT samples folded into _rttSum so far
     int _prevRtt = -1;
-    uint32_t _lastReceivedCount = 0;
+    RadioDeliveryStats _deliveryAtBegin{};
     unsigned long _lastSendTime = 0;
     unsigned long _lastScreenUpdate = 0;
     bool _wantsExit = false;

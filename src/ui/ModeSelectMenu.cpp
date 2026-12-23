@@ -28,7 +28,7 @@ void ModeSelectMenu::show() {
     driver->hline(0, 52, ScreenDriver::W);
     driver->font(ScreenFont::Tiny);
     driver->text(0, 60, "Y:nav Rtap:select Rhold:exit");
-    driver->flush();
+    driver->queueFrame();
 }
 
 ModeSelectMenu::Result ModeSelectMenu::update(int joystickY, NavigationGesture gesture) {

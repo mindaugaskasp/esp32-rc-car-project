@@ -87,14 +87,6 @@ void test_sanitising_bounds_trim_and_travel() {
     TEST_ASSERT_EQUAL(SERVO_TRAVEL_MAX_MICROS, cleaned.rightTravelMicros);
 }
 
-void test_twitch_stays_inside_the_narrower_side() {
-    const int narrow = SERVO_TRAVEL_MIN_MICROS;
-    TEST_ASSERT_EQUAL(narrow, computeServoTwitchOffsetMicros(ServoCalibration{0, narrow, SERVO_TRAVEL_MAX_MICROS, false}));
-    TEST_ASSERT_EQUAL(narrow, computeServoTwitchOffsetMicros(ServoCalibration{0, SERVO_TRAVEL_MAX_MICROS, narrow, false}));
-    TEST_ASSERT_EQUAL(SERVO_TWITCH_OFFSET_MICROS, computeServoTwitchOffsetMicros(
-        ServoCalibration{0, SERVO_TRAVEL_MAX_MICROS, SERVO_TRAVEL_MAX_MICROS, false}));
-}
-
 void test_output_monotonically_non_decreasing() {
     int previous = computeServoMicros(COMMAND_MIN, NO_TRIM);
     for (int command = COMMAND_MIN + 1; command <= COMMAND_MAX; command++) {
@@ -118,7 +110,6 @@ int main() {
     RUN_TEST(test_reversed_direction_mirrors_the_pulse_and_keeps_each_sides_travel);
     RUN_TEST(test_default_calibration_uses_the_configured_travel);
     RUN_TEST(test_sanitising_bounds_trim_and_travel);
-    RUN_TEST(test_twitch_stays_inside_the_narrower_side);
     RUN_TEST(test_output_monotonically_non_decreasing);
     return UNITY_END();
 }

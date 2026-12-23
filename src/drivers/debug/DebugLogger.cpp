@@ -5,14 +5,17 @@
 
 DebugLogger debugLogger;
 
-// Every line goes to the retained ring as well as the wire, so a line printed while
-// nobody was connected is still there after the next reset (see SessionLog.h).
-static void logSerial(const char* message) {
+// An event is worth finding after the next reset; a stream sample is not. Stream
+// lines (stick readings, ESC output) arrive tens of times a second and would push
+// every event out of the 40-line retained ring within a second (see SessionLog.h).
+enum class LogLine : uint8_t { Event, StreamSample };
+
+static void logSerial(const char* message, LogLine kind = LogLine::Event) {
     unsigned long timestamp = millis();
     char timestamped[192];
     snprintf(timestamped, sizeof(timestamped), "[%lu] %s", timestamp, message);
     Serial.println(timestamped);
-    appendSessionLog(timestamped);
+    if (kind == LogLine::Event) appendSessionLog(timestamped);
 }
 
 void DebugLogger::log(const char* message) {
@@ -26,6 +29,13 @@ void DebugLogger::logf(const char* format, ...) {
     vsnprintf(buffer, sizeof(buffer), format, args);
     va_end(args);
     log(buffer);
+}
+
+bool DebugLogger::isDue(unsigned long& lastLoggedAtMs, unsigned long minimumIntervalMs) {
+    const unsigned long now = millis();
+    if (lastLoggedAtMs != 0 && now - lastLoggedAtMs < minimumIntervalMs) return false;
+    lastLoggedAtMs = now;
+    return true;
 }
 
 void DebugLogger::logJoystick(int joystickX, int joystickY) {
@@ -42,7 +52,7 @@ void DebugLogger::logJoystick(int joystickX, int joystickY) {
 #endif
     char buffer[128];
     snprintf(buffer, sizeof(buffer), "[JOY]: X=%d Y=%d", joystickX, joystickY);
-    logSerial(buffer);
+    logSerial(buffer, LogLine::StreamSample);
 }
 
 void DebugLogger::logEsc(int speed) {
@@ -51,7 +61,7 @@ void DebugLogger::logEsc(int speed) {
     }
     char buffer[128];
     snprintf(buffer, sizeof(buffer), "[ESC]: %d", speed);
-    logSerial(buffer);
+    logSerial(buffer, LogLine::StreamSample);
 }
 
 void DebugLogger::logRemoteBatteryVoltage(float volts) {
@@ -75,5 +85,5 @@ void DebugLogger::logRawSticks(int joystickX, int joystickY) {
     }
     char buffer[48];
     snprintf(buffer, sizeof(buffer), "[RAW] X=%d Y=%d", joystickX, joystickY);
-    logSerial(buffer);
+    logSerial(buffer, LogLine::StreamSample);
 }

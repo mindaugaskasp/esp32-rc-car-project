@@ -28,7 +28,7 @@ void WifiScanScreen::showScanning() {
     driver->font(ScreenFont::Tiny);
     driver->text(0, 63, "Checking all channels");
 
-    driver->flush();
+    driver->sendFrameNow();
 }
 
 // Live spinner: showResult() is called every ~200ms across the broadcast window, so
@@ -80,5 +80,5 @@ void WifiScanScreen::showResult(const ChannelScanResult& result, int countdownSe
 
     drawSyncRow(*driver, result, broadcasting);
     drawScanFooter(*driver, countdownSecs, broadcasting);
-    driver->flush();
+    driver->sendFrameNow();
 }

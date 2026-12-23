@@ -25,5 +25,5 @@ void LinkModeScreen::show(LinkPhyMode applied, bool switching) {
     driver->font(ScreenFont::Tiny);
     driver->text(0, 63, "Rtap:toggle  Rhold:exit");
 
-    driver->flush();
+    driver->queueFrame();
 }

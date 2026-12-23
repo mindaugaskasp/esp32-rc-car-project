@@ -38,8 +38,20 @@ void U8g2ScreenDriver::clear() {
     display.clearBuffer();
 }
 
-void U8g2ScreenDriver::flush() {
+void U8g2ScreenDriver::queueFrame() {
+    frameQueued = true;
+}
+
+void U8g2ScreenDriver::sendQueuedFrameIfDue() {
+    if (!frameQueued) return;
+    if (millis() - lastFrameSentAtMs < SCREEN_MIN_FRAME_INTERVAL_MS) return;
+    sendFrameNow();
+}
+
+void U8g2ScreenDriver::sendFrameNow() {
     display.sendBuffer();
+    frameQueued = false;
+    lastFrameSentAtMs = millis();
 }
 
 void U8g2ScreenDriver::font(ScreenFont fontChoice) {

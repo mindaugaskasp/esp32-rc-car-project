@@ -47,5 +47,5 @@ void WifiPingScreen::show(const PingStats& stats) {
     driver->hline(0, 57, ScreenDriver::W);
     driver->font(ScreenFont::Tiny);
     driver->text(0, 63, "Rtap:reset  Rhold:exit");
-    driver->flush();
+    driver->queueFrame();
 }

@@ -2,7 +2,16 @@
 #include <Arduino.h>
 #include "comm/DataTypes.h"
 
+// Stamps the protocol version, sequence number, link mode and servo calibration onto
+// the command and sends it.
 void sendData(VehicleData data, const uint8_t* mac);
+
+// Queues one frame for the peer. Returns false when the radio refused to queue it;
+// whether a queued frame was then acknowledged is reported by RadioLinkMonitor.
+bool sendFrame(const uint8_t* mac, const uint8_t* payload, size_t payloadLength);
+
+// Frames the radio refused to queue since boot.
+uint32_t getRejectedSendCount();
 
 // Switch the WiFi PHY between Standard (802.11 b/g/n) and Long Range (LR). Both
 // boards call this; the coordination that keeps them in step lives in

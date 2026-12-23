@@ -44,6 +44,8 @@ Dashboard  (root — left stick is live throttle, no menu gesture)
                ├─ Rtap ─→ WiFi Ping
                ├─ Rtap ─→ Long Range
                ├─ Rtap ─→ Reset Settings ── R2x ─→ erase saved settings
+               ├─ Rtap ─→ Firmware Update ─ Rtap ─→ car opens its update hotspot
+               │                            R2x ──→ remote opens its own, until restart
                └─ Rtap ─→ Reboot            (counts down, restarts)
 
 Rhold  ←──  back one level, from every screen.
@@ -71,6 +73,7 @@ string may not exceed **32 characters**.
 | Throttle/Steering Feel | wizard | cycle parameter | confirm + print | cancel | drive + adjust axes | `… X:adj R2x:save` |
 | Calibration result | pause | → cal menu | — | → cal menu | — | `Saved.  Rhold:back` |
 | Reset Settings | mode | — | erase saved settings | → menu | — | `R2x:erase  Rhold:cancel` |
+| Firmware Update | mode | car → update mode | remote → update mode | → menu (reboot once the remote is updating) | — | `Rtap:car R2x:remote Rhold:exit` |
 
 ¹ Offered only on the page or step that shows its state: the Packet Trace page, and
 Servo Alignment's Direction step.
@@ -126,3 +129,16 @@ the reason Throttle/Steering Feel could drop its old hold-to-confirm: confirm mo
 3. `Rtap` is the one obvious forward action. If a screen needs a second, it is `R2x`, and
    its state must be visible on that screen.
 4. Keep the footer ≤ 32 characters and prefix every button gesture with `R`.
+
+## Firmware Update
+
+Flashes either board over WiFi instead of USB. A board in update mode stops driving, blinks
+blue and opens its own hotspot (password: `FIRMWARE_UPDATE_ACCESS_POINT_PASSWORD` in
+[`src/config/FirmwareUpdateConfig.h`](../src/config/FirmwareUpdateConfig.h)).
+
+1. **Car** — `Rtap`, join `RC-Car-Update` on the computer, run `make ota-rx`. The car restarts
+   into the new firmware, or back into the old one if nothing is uploaded within five minutes.
+2. **Remote** — `R2x`, join `RC-Remote-Update`, run `make ota-tx`. `Rhold` cancels by rebooting.
+
+Do the car first: it is put into update mode over the control link, which a remote already on
+newer firmware may no longer be able to speak. USB flashing (`make upload-*`) always still works.

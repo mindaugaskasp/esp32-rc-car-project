@@ -42,7 +42,9 @@ struct SettingsField {
      [](RuntimeSettings& settings, int value) { settings.group.member = value; }}
 
 static const SettingsField SETTINGS_SCHEMA[] = {
-    {"drive",
+    // Was "drive" while the list had three modes; renamed when modes were added in
+    // front, so an old record's index is not read as a different mode.
+    {"drivemode",
      [](const RuntimeSettings& settings) { return static_cast<int>(settings.driveMode); },
      [](RuntimeSettings& settings, int value) {
          settings.driveMode = isValidDriveMode(value)

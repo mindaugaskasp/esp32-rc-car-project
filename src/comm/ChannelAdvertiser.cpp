@@ -35,8 +35,8 @@ void initChannelBroadcast() {
 }
 
 void sendChannelAdvertisement(uint8_t channel) {
-    ChannelAdvertisementPacket pkt = {ADVERTISEMENT_MAGIC, channel};
-    esp_now_send(BROADCAST_MAC, reinterpret_cast<const uint8_t*>(&pkt), sizeof(pkt));
+    ChannelAdvertisementPacket advertisement = {ADVERTISEMENT_MAGIC, channel};
+    esp_now_send(BROADCAST_MAC, reinterpret_cast<const uint8_t*>(&advertisement), sizeof(advertisement));
 }
 
 void stopChannelBroadcast() {
@@ -55,9 +55,9 @@ bool tryParseChannelAdvertisement(const uint8_t* mac, const uint8_t* data, int l
                                   const uint8_t* expectedMac, uint8_t* outChannel) {
     if (len < static_cast<int>(sizeof(ChannelAdvertisementPacket))) return false;
     if (expectedMac && memcmp(mac, expectedMac, MAC_ADDRESS_LENGTH) != 0) return false;
-    const ChannelAdvertisementPacket* pkt = reinterpret_cast<const ChannelAdvertisementPacket*>(data);
-    if (pkt->magic != ADVERTISEMENT_MAGIC) return false;
-    if (outChannel) *outChannel = pkt->channel;
+    const ChannelAdvertisementPacket* advertisement = reinterpret_cast<const ChannelAdvertisementPacket*>(data);
+    if (advertisement->magic != ADVERTISEMENT_MAGIC) return false;
+    if (outChannel) *outChannel = advertisement->channel;
     return true;
 }
 

@@ -1,5 +1,7 @@
 #include <Arduino.h>
 #include "config/DebugConfig.h"
+#include "comm/CarFirmwareUpdate.h"
+#include "config/LinkHealthConfig.h"
 #include "config/WifiConfig.h"
 #include "drivers/debug/DebugLogger.h"
 #include "drivers/debug/SessionLog.h"
@@ -8,13 +10,19 @@
 #include "drivers/esc/EscDriver.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/radio/EspNowDriver.h"
+#include "drivers/radio/RadioLinkMonitor.h"
+#include "drivers/watchdog/LoopWatchdog.h"
 #include "comm/ChannelScanner.h"
 #include "comm/ChannelAdvertiser.h"
 #include "comm/VehicleCommandReceiver.h"
 
 // Status LED: white while booting, red blink once running but with no transmitter
-// linked, green blink once commands are flowing. See docs/status-led.md.
-static constexpr uint16_t STATUS_BLINK_PERIOD_MS = 250;
+// linked, green blink once commands are flowing, magenta blink when the transmitter
+// speaks another protocol version. See docs/status-led.md.
+static StatusColor linkStatusColor() {
+    if (vehicleCommandReceiver.hasProtocolMismatch()) return StatusColor::Magenta;
+    return vehicleCommandReceiver.isLinkAlive() ? StatusColor::Green : StatusColor::Red;
+}
 
 // The ESC and servo pins are undriven inputs until these run, and a powered ESC
 // reads a floating signal line as an undefined pulse width — next to a motor's
@@ -54,9 +62,8 @@ static void joinTransmitterChannel() {
 
     applyWifiChannel(waitForChannelAdvertisement(TRANSMITTER_MAC));
     addPeer(TRANSMITTER_MAC);
+    capturePeerSignalStrength(TRANSMITTER_MAC);
     vehicleCommandReceiver.begin();
-    // The "link established" servo twitch fires on the first real command in
-    // VehicleCommandReceiver, not here — channel sync alone isn't a confirmed link.
     debugLogger.log("Receiver ready and waiting for ESP-NOW packets");
 }
 
@@ -64,19 +71,15 @@ void setup() {
     holdActuatorsSafe();
     initCarHardware();
     joinTransmitterChannel();
+    initLoopWatchdog(); // last: waiting for the transmitter above may block for minutes
 }
 
 void loop() {
+    feedLoopWatchdog();
     updateBatteryMonitor();
     vehicleCommandReceiver.update();
+    if (vehicleCommandReceiver.firmwareUpdateRequested()) runCarFirmwareUpdateUntilRestart();
 
-    // Re-arm the blink only when the link state flips, so the phase isn't reset
-    // every tick (which would hold the LED on a single colour).
-    static bool lastLinkAlive = false;
-    const bool linkAlive = vehicleCommandReceiver.isLinkAlive();
-    if (linkAlive != lastLinkAlive) {
-        lastLinkAlive = linkAlive;
-        blinkStatusLed(linkAlive ? StatusColor::Green : StatusColor::Red, STATUS_BLINK_PERIOD_MS);
-    }
+    blinkStatusLedOnChange(linkStatusColor(), STATUS_BLINK_PERIOD_MS);
     updateStatusLed();
 }

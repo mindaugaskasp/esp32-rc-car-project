@@ -1,14 +1,15 @@
 #include "TelemetryLink.h"
+#include "comm/LinkQualityLogic.h"
 #include "config/DebugConfig.h"
+#include "config/LinkHealthConfig.h"
+#include "config/WifiConfig.h"
 #include "drivers/debug/DebugLogger.h"
 #include "drivers/debug/PacketTrace.h"
+#include "drivers/radio/EspNowDriver.h"
+#include "drivers/radio/RadioLinkMonitor.h"
 #include <esp_now.h>
 
 TelemetryLink telemetryLink;
-
-static uint32_t hashTelemetry(const TelemetryData& telemetry) {
-    return static_cast<uint32_t>(telemetry.batteryVoltage * 100.0f + 0.5f);
-}
 
 static void onTelemetryReceiveTrampoline(const uint8_t* mac, const uint8_t* incomingData, int len) {
     telemetryLink.handleReceive(mac, incomingData, len);
@@ -18,74 +19,95 @@ void TelemetryLink::begin() {
     esp_now_register_recv_cb(onTelemetryReceiveTrampoline);
 }
 
-void TelemetryLink::handleReceive(const uint8_t* mac, const uint8_t* incomingData, int len) {
-    (void)mac;
-    if (len != sizeof(TelemetryData)) return;
-
-    TelemetryData t;
-    memcpy(&t, incomingData, sizeof(t));
-
-    uint32_t now = millis();
-    int rtt = (t.echoTimestampMs > 0 && now >= t.echoTimestampMs)
-              ? static_cast<int>(now - t.echoTimestampMs)
-              : -1;
-
-    portENTER_CRITICAL(&_mux);
-    _pending = t;
+void TelemetryLink::noteReportArrivedLocked(const TelemetryData& report, int roundTripMs) {
+    _pending = report;
     _pendingAvailable = true;
     _receivedCount++;
-    _remoteLinkModeRaw = t.linkMode;
-    if (rtt >= 0) {
-        _latestLatencyMs = rtt;
-        _rttSampleCount++;
-        _rttSumMs += rtt;
-        if (rtt < _rttMinMs) _rttMinMs = rtt;
-        if (rtt > _rttMaxMs) _rttMaxMs = rtt;
+    _remoteLinkModeRaw = report.linkMode;
+    if (roundTripMs < 0) return;
+    _latestLatencyMs = roundTripMs;
+    _rttSampleCount++;
+    _rttSumMs += roundTripMs;
+    if (roundTripMs < _rttMinMs) _rttMinMs = roundTripMs;
+    if (roundTripMs > _rttMaxMs) _rttMaxMs = roundTripMs;
+}
+
+void TelemetryLink::handleReceive(const uint8_t* mac, const uint8_t* incomingData, int len) {
+    // Only the paired car: a stranger's ESP-NOW traffic is neither telemetry nor a
+    // protocol mismatch.
+    if (memcmp(mac, RECEIVER_MAC, MAC_ADDRESS_LENGTH) != 0) return;
+
+    const uint32_t now = millis();
+    const bool isCurrentProtocolReport = len == static_cast<int>(sizeof(TelemetryData))
+        && incomingData[0] == LINK_PROTOCOL_VERSION;
+    if (!isCurrentProtocolReport) {
+        portENTER_CRITICAL(&_mux);
+        _rejectedPacketCount++;
+        _lastRejectedAtMs = now;
+        portEXIT_CRITICAL(&_mux);
+        return;
     }
+
+    TelemetryData report;
+    memcpy(&report, incomingData, sizeof(report));
+    const int roundTripMs = computeRoundTripMs(now, report.echoTimestampMs, report.echoHeldMs);
+
+    portENTER_CRITICAL(&_mux);
+    noteReportArrivedLocked(report, roundTripMs);
     portEXIT_CRITICAL(&_mux);
 }
 
 bool TelemetryLink::process() {
-    TelemetryData received;
-    bool available;
     portENTER_CRITICAL(&_mux);
-    available = _pendingAvailable;
+    const bool available = _pendingAvailable;
     if (available) {
-        received = _pending;
+        _latest = _pending;
         _pendingAvailable = false;
     }
     portEXIT_CRITICAL(&_mux);
 
-    if (!available) return false;
-
-    uint32_t hash = hashTelemetry(received);
-    if (hash == _lastHash) return false;
-
-    _latest = received;
-    _lastHash = hash;
-
-    if (isPacketTraceEnabled()) {
-        debugLogger.logf("[TRACE] RX telem %.2fV echo=%lu",
-                         received.batteryVoltage,
-                         static_cast<unsigned long>(received.echoTimestampMs));
+    if (available && isPacketTraceEnabled()) {
+        debugLogger.logf("[TRACE] RX telem %umV echo=%lu",
+                         static_cast<unsigned>(_latest.batteryMillivolts),
+                         static_cast<unsigned long>(_latest.echoTimestampMs));
     }
-
-#if DEBUG_LOG_MIN_INTERVAL_MS > 0
-    unsigned long now = millis();
-    if (now - _lastLogTime < DEBUG_LOG_MIN_INTERVAL_MS) {
-        return true;
-    }
-    _lastLogTime = now;
-#endif
-    debugLogger.logf("Telemetry: %.2fV", received.batteryVoltage);
-    return true;
+    return available;
 }
 
 uint8_t TelemetryLink::getRemoteLinkModeRaw() const {
-    portENTER_CRITICAL(const_cast<portMUX_TYPE*>(&_mux));
-    uint8_t mode = _remoteLinkModeRaw;
-    portEXIT_CRITICAL(const_cast<portMUX_TYPE*>(&_mux));
+    portENTER_CRITICAL(&_mux);
+    const uint8_t mode = _remoteLinkModeRaw;
+    portEXIT_CRITICAL(&_mux);
     return mode;
+}
+
+bool TelemetryLink::hasProtocolMismatch() const {
+    portENTER_CRITICAL(&_mux);
+    const bool everRejected = _rejectedPacketCount > 0;
+    const unsigned long lastRejectedAtMs = _lastRejectedAtMs;
+    portEXIT_CRITICAL(&_mux);
+    return everRejected && (millis() - lastRejectedAtMs) <= PROTOCOL_MISMATCH_HOLD_MS;
+}
+
+void TelemetryLink::logHealthIfDue() {
+    if (hasProtocolMismatch() && DebugLogger::isDue(_mismatchLoggedAtMs, PROTOCOL_MISMATCH_HOLD_MS)) {
+        debugLogger.logf("[PROTO] Car is sending packets of the wrong size or version (this "
+                         "board speaks v%d) - flash both boards from the same source",
+                         LINK_PROTOCOL_VERSION);
+    }
+    if (!DebugLogger::isDue(_healthLoggedAtMs, HEALTH_LOG_INTERVAL_MS)) return;
+    const RadioDeliveryStats delivery = getRadioDeliveryStats();
+    debugLogger.logf("[HEALTH] cmds ok=%lu fail=%lu refused=%lu rtt=%dms | car rssi=%ddBm "
+                     "lostCmds=%u failsafes=%u %s batt=%umV reset=%u",
+                     static_cast<unsigned long>(delivery.deliveredCount),
+                     static_cast<unsigned long>(delivery.undeliveredCount),
+                     static_cast<unsigned long>(getRejectedSendCount()), _latestLatencyMs,
+                     static_cast<int>(_latest.commandRssiDbm),
+                     static_cast<unsigned>(_latest.lostCommandCount),
+                     static_cast<unsigned>(_latest.failsafeTripCount),
+                     _latest.isArmed ? "armed" : "disarmed",
+                     static_cast<unsigned>(_latest.batteryMillivolts),
+                     static_cast<unsigned>(_latest.resetReason));
 }
 
 TelemetryLink::RttDrainResult TelemetryLink::drainRttStats() {

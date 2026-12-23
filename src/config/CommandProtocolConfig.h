@@ -9,6 +9,11 @@
 // Changing any of these changes the meaning of the wire format — reflash BOTH
 // boards together. Kept as #define for native-test / Arduino parity.
 
+// Bump whenever VehicleData or TelemetryData (comm/DataTypes.h) changes layout or
+// meaning. A board that receives another version ignores the packet and says so,
+// instead of failing silently when only one board was reflashed.
+#define LINK_PROTOCOL_VERSION 3
+
 #define COMMAND_MIN 0
 #define COMMAND_CENTER 2048
 #define COMMAND_MAX 4095

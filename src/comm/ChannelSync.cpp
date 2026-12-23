@@ -8,10 +8,10 @@
 #include <Arduino.h>
 
 // Boot handshake window: how long the transmitter advertises before dropping to its
-// operational channel. Long enough to cover a receiver that is still booting, and no
-// longer — a receiver that misses it is picked up by updateChannelReadvertise() below,
-// which camps on the discovery channel once the link is clearly down.
-static constexpr unsigned long CHANNEL_BROADCAST_MS = 12000;
+// operational channel. Short, because the remote is unusable while it lasts — a
+// receiver that misses it is picked up by updateChannelReadvertise() below, which
+// returns to the discovery channel once the link is clearly down.
+static constexpr unsigned long CHANNEL_BROADCAST_MS = 3000;
 static constexpr unsigned long CHANNEL_BROADCAST_INTERVAL_MS = 200;
 
 ChannelScanResult scanChannel() {
@@ -41,14 +41,14 @@ void broadcastChannelToReceiver(const ChannelScanResult& scanResult) {
 // discovery channel once it is clearly gone. Camping is what lets a receiver powered
 // on long after the transmitter still find it — the transmitter is sitting on the
 // rendezvous channel advertising, not cycling away from it.
-void updateChannelReadvertise(unsigned long now, uint8_t operationalChannel, bool telemetryReceived) {
-    static unsigned long lastTelemetryMs = 0;
+void updateChannelReadvertise(unsigned long now, uint8_t operationalChannel, bool carHeard) {
+    static unsigned long lastHeardMs = 0;
     static unsigned long phaseStartedMs = 0;
     static LinkChannelPhase phase = LinkChannelPhase::Operational;
 
-    if (lastTelemetryMs == 0 || telemetryReceived) lastTelemetryMs = now;
+    if (lastHeardMs == 0 || carHeard) lastHeardMs = now;
 
-    const LinkChannelPhase wanted = nextLinkChannelPhase(phase, now - lastTelemetryMs,
+    const LinkChannelPhase wanted = nextLinkChannelPhase(phase, now - lastHeardMs,
                                                          now - phaseStartedMs,
                                                          TRANSMITTER_DISCOVERY_WINDOWS);
     if (wanted != phase) {

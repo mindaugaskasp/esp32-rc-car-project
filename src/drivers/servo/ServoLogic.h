@@ -71,12 +71,3 @@ inline int computeServoMicros(int command, const ServoCalibration& calibration) 
     }
     return clampServoPulseMicros(center + rightwardPulseSign * offsetMicros);
 }
-
-// The link-up wiggle must never drive the linkage into its stops, so it is held
-// inside the narrower of the two calibrated sides.
-inline int computeServoTwitchOffsetMicros(const ServoCalibration& calibration) {
-    int offsetMicros = SERVO_TWITCH_OFFSET_MICROS;
-    if (calibration.leftTravelMicros < offsetMicros) offsetMicros = calibration.leftTravelMicros;
-    if (calibration.rightTravelMicros < offsetMicros) offsetMicros = calibration.rightTravelMicros;
-    return offsetMicros;
-}

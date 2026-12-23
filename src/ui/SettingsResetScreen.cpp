@@ -16,7 +16,7 @@ void SettingsResetScreen::showConfirm() {
     driver->hline(0, 52, ScreenDriver::W);
     driver->font(ScreenFont::Tiny);
     driver->text(0, 61, "R2x:erase  Rhold:cancel");
-    driver->flush();
+    driver->queueFrame();
 }
 
 void SettingsResetScreen::showDone() {
@@ -30,5 +30,5 @@ void SettingsResetScreen::showDone() {
     driver->hline(0, 52, ScreenDriver::W);
     driver->font(ScreenFont::Tiny);
     driver->text(0, 61, "Rhold:back");
-    driver->flush();
+    driver->queueFrame();
 }

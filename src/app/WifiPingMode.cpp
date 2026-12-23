@@ -3,6 +3,7 @@
 #include "config/ControlConfig.h"
 #include "config/WifiConfig.h"
 #include "drivers/radio/EspNowDriver.h"
+#include "drivers/radio/RadioLinkMonitor.h"
 #include <Arduino.h>
 
 WifiPingMode wifiPingMode;
@@ -20,7 +21,7 @@ void WifiPingMode::begin() {
     _wantsExit = false;
 
     telemetryLink.drainRttStats(); // discard anything accumulated before entering this mode
-    _lastReceivedCount = telemetryLink.getReceivedCount();
+    _deliveryAtBegin = getRadioDeliveryStats();
 }
 
 void WifiPingMode::sendPingIfDue(unsigned long now) {
@@ -28,23 +29,19 @@ void WifiPingMode::sendPingIfDue(unsigned long now) {
 
     VehicleData ping = makeNeutralCommand(static_cast<uint32_t>(now));
     sendData(ping, RECEIVER_MAC);
-    _stats.sent++;
     _lastSendTime = now;
 }
 
-// Snapshot and drain the ISR-side RTT accumulators. These count every incoming
-// packet (bypassing the hash dedup in process()) and, critically, never lose a
-// sample even if several replies arrive between two loop() iterations — reading
-// only the single latest RTT here would silently undercount and skew avg/min/max
-// whenever replies coalesce like that.
+// Sent and received come from the radio's own acknowledgement of each ping, since
+// the car reports telemetry on a timer rather than once per ping. RTT samples are
+// drained from the callback-side accumulators, which never lose a sample even if
+// several reports arrive between two loop() iterations.
 void WifiPingMode::accumulateRttStats() {
-    const TelemetryLink::RttDrainResult drained = telemetryLink.drainRttStats();
-    const uint32_t currentReceivedCount = telemetryLink.getReceivedCount();
+    const RadioDeliveryStats delivery = getRadioDeliveryStats();
+    _stats.received = delivery.deliveredCount - _deliveryAtBegin.deliveredCount;
+    _stats.sent = _stats.received + delivery.undeliveredCount - _deliveryAtBegin.undeliveredCount;
 
-    if (currentReceivedCount != _lastReceivedCount) {
-        _stats.received += (currentReceivedCount - _lastReceivedCount);
-        _lastReceivedCount = currentReceivedCount;
-    }
+    const TelemetryLink::RttDrainResult drained = telemetryLink.drainRttStats();
 
     if (drained.sampleCount == 0) return;
 

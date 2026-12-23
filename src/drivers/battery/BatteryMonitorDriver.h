@@ -1,5 +1,7 @@
 #pragma once
+#include <stdint.h>
 
 void initBatteryMonitor();
 void updateBatteryMonitor(); // call every loop(): non-blocking, samples on an interval
-float getBatteryVoltage();   // smoothed pack voltage in volts; 0.0 until first sample
+uint16_t getBatteryMillivolts(); // smoothed pack voltage; 0 until the first sample
+float getBatteryVoltage();

@@ -4,6 +4,8 @@ Serial-independent boot/health indicator on both boards. Read it first when a bo
 
 Onboard WS2812 on `STATUS_LED_PIN` (GPIO38 on both boards — the Waveshare ESP32-S3-DevKitC-1 moves it off the stock GPIO48). Driver: `src/drivers/debug/StatusLedDriver.{h,cpp}`.
 
+![Status LED colours on the remote and the car](status-led.svg)
+
 Both boards use the same scheme, so a glance at the pair tells you which side is unhappy.
 
 | LED state | Meaning | Likely action |
@@ -13,6 +15,8 @@ Both boards use the same scheme, so a glance at the pair tells you which side is
 | **Red blink** | Running, but no ESP-NOW link — no telemetry (TX) / no commands (RX) | Power on the other board; check `TRANSMITTER_MAC` / `RECEIVER_MAC` and antennas |
 | **Green blink** | Link active — packets flowing both ways | None — healthy |
 | **Green → red** | Link lost mid-drive (RX watchdog trips, ESC forced neutral) | Check range / interference / battery |
+| **Magenta blink** | The other board is sending packets of a different size or protocol version — only one board was reflashed | Flash both boards from the same source |
+| **Blue blink** | Firmware update mode: the board's WiFi hotspot is open and the control link is shut down | Join the hotspot and run `make ota-tx` / `make ota-rx`, or wait — the car reboots after 5 minutes |
 | **Off / no light** | Not powered, firmware not running, or wrong `STATUS_LED_PIN` | Check power/flash; if firmware runs but dark, fix the pin (38 on these boards; try 48 or 21) |
 
 Both blinking green = healthy link. Both red = they can't hear each other. One green and one red is

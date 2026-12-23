@@ -4,11 +4,11 @@
 #include <stdint.h>
 
 // Shared rendering helpers for the transmitter's screens.
-// The drawCalibration* functions clear the buffer, draw, and flush.
+// The drawCalibration* functions clear the buffer, draw, and queue the frame.
 
 // Standard screen header: title in Medium font over a full-width rule. Does NOT
-// clear or flush, and leaves the font at Medium — call inside an existing
-// clear/flush pair and set the body font afterwards.
+// clear or queue the frame, and leaves the font at Medium — call inside an existing
+// clear/queueFrame pair and set the body font afterwards.
 void drawScreenHeader(ScreenDriver& driver, const char* title);
 
 // barValue fills the bar on the ADC scale (0..ADC_MAX_RAW); negative draws no bar.
@@ -24,5 +24,5 @@ void drawCalibrationMenu(ScreenDriver& driver, const char* above,
                    const char* selected, const char* below);
 
 // Draws a one-line "RAM:XX%  FSH:XX%  YYkB" footer at baseline y using Tiny font.
-// Does NOT clear or flush — call inside an existing clear/flush pair.
+// Does NOT clear or queue the frame — call inside an existing clear/queueFrame pair.
 void drawSysInfoFooter(ScreenDriver& driver, int y);
