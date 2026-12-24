@@ -9,7 +9,6 @@ LinkMode linkMode;
 
 void LinkMode::begin() {
     _lastSendTime = 0;
-    _wantsExit = false;
     redrawIfChanged(/*force=*/true);
 }
 
@@ -23,7 +22,7 @@ void LinkMode::redrawIfChanged(bool force) {
     }
 }
 
-void LinkMode::update(NavigationGesture gesture) {
+void LinkMode::update(int, NavigationGesture gesture) {
     unsigned long now = millis();
 
     // Send neutral continuously (not just on the loop heartbeat) so the handshake
@@ -36,13 +35,7 @@ void LinkMode::update(NavigationGesture gesture) {
     }
 
     if (gesture == NavigationGesture::Tap) linkModeController.requestToggle();
-    if (gesture == NavigationGesture::LongPress) _wantsExit = true;
+    if (gesture == NavigationGesture::LongPress) requestExit();
 
     redrawIfChanged(/*force=*/false);
-}
-
-bool LinkMode::wantsExit() {
-    bool result = _wantsExit;
-    _wantsExit = false;
-    return result;
 }

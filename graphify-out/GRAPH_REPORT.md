@@ -1,17 +1,17 @@
 # Graph Report - esp32-rc-car-project  (2026-12-24)
 
 ## Corpus Check
-- 227 files · ~64,823 words
+- 228 files · ~64,670 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 19 file(s) not represented in the graph (top: (none) 8, .csv 5, .kicad_mod 1)
 
 ## Summary
-- 2115 nodes · 4645 edges · 99 communities (91 shown, 8 thin omitted)
-- Extraction: 76% EXTRACTED · 24% INFERRED · 0% AMBIGUOUS · INFERRED: 1108 edges (avg confidence: 0.86)
+- 2124 nodes · 4671 edges · 107 communities (98 shown, 9 thin omitted)
+- Extraction: 76% EXTRACTED · 24% INFERRED · 0% AMBIGUOUS · INFERRED: 1119 edges (avg confidence: 0.86)
 - Token cost: 246,232 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `db90b646`
+- Built from commit: `f0619d6b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,14 +20,15 @@
 - Joystick Calibration Wizard
 - U8g2 Screen Driver
 - Receiver Link Recovery
-- ESC Output Logic
+- test_esc_logic.cpp
 - Remote And Car Diagrams
 - DebugLogger.cpp
 - Response Tuning Screen
 - Servo Mapping And Calibration
+- Firmware Entry Points
 - Channel Scan Scoring
 - ESP-NOW Radio Driver
-- Dashboard Home State
+- DashboardMode
 - Board Charger And Assembly
 - Board MCU And Controls
 - Home Screen Drawing
@@ -36,7 +37,7 @@
 - Shared Types And Mode Machine
 - Screen Drawing Utilities
 - Control Config And Debug Mode
-- Link PHY Mode Controller
+- ActuatorPwmOutput
 - Telemetry Link State
 - Screen Driver Calls
 - Channel Advertise And Sync
@@ -60,58 +61,63 @@
 - Radio Signal Monitor
 - Link Quality Statistics
 - Reboot Countdown
-- Menu Cursor Stepping
+- TransmitterOperatingMode
 - Standstill Estimate
-- Throttle Shaping State
+- ThrottleShapingLogic.h
 - Servo Calibration Screen
 - TransmitterMenu.cpp
 - ReceiverLinkRecovery
 - Held Axis Repeat
 - test_session_log_logic.cpp
 - Board 3V3 And Screen
-- Firmware Update Mode State
+- FirmwareUpdateMode.cpp
 - Arming Logic
 - Command Mailbox
 - Firmware Update Request Logic
 - Drive Mode Limits
 - Boot Screen
-- Menu Page Widget
+- test_menu_cursor_logic.cpp
 - Navigation Gesture Tests
 - Car Parts And Receiver
 - User Journey And Navigation
-- Navigation Gesture Recogniser
+- NavigationGestureState
 - Loop Gap Monitor
 - Board Power Path
-- ThrottleShapingLogic.h
+- VersionMode
 - Throttle Test Logic
-- Status
+- EscDriver.cpp
 - Build And Check Scripts
-- SettingsStore.h
+- test_servo_calibration_logic.cpp
 - Telemetry Receive Handling
 - WiFi Ping Screen
 - State
 - Firmware Update Screen
-- Drive And Throttle Screens
+- .show
 - LinkPhyMode
-- Menu Cursor Wrapping
+- formatFirmwareVersion
 - LED States And OTA Docs
 - Remote Parts And Controls
 - Board USB Input
 - Link Mode Screen
 - Auto Reverse Sequence
 - Status LED Documentation
-- .show
-- CarUpdateStage
-- Drive Mode Selector
-- sendVehicleCommand
+- SettingScreen
+- test_home_state_logic.cpp
+- SettingsStore.h
+- Esp32Pins.h
 - Telemetry Report Window
 - Testing And Driver Conventions
 - Build Workflow And Releases
-- ResetReason.cpp
+- FirmwareRollback.cpp
 - Round Trip Stats Drain
-- ESC Ramp Tests
-- MenuCursorState
-- Menu Scroll Window
+- ThrottleTestScreen.cpp
+- SafetyMode.cpp
+- HomeState
+- .buildCommand
+- TransmitterMenuResult
+- State
+- ShapingRun
+- CommandRequest
 
 ## God Nodes (most connected - your core abstractions)
 1. `Remote main board assembly drawing (component placement)` - 88 edges
@@ -151,11 +157,11 @@
 - **Battery monitoring: voltage divider and NTC temperature sense into ADC pins** — hardware_remote_mainboard_fab_remote_mainboard_schematic_r7, hardware_remote_mainboard_fab_remote_mainboard_schematic_r8, hardware_remote_mainboard_fab_remote_mainboard_schematic_c6, hardware_remote_mainboard_fab_remote_mainboard_schematic_r6, hardware_remote_mainboard_fab_remote_mainboard_schematic_th1, hardware_remote_mainboard_fab_remote_mainboard_schematic_jp3, hardware_remote_mainboard_fab_remote_mainboard_schematic_j6, hardware_remote_mainboard_fab_remote_mainboard_schematic_u1 [INFERRED 0.85]
 - **USB/battery power path: charge, source select, power switch, 3V3 and 5V rails** — hardware_remote_mainboard_fab_remote_mainboard_schematic_j1, hardware_remote_mainboard_fab_remote_mainboard_schematic_f1, hardware_remote_mainboard_fab_remote_mainboard_schematic_u3, hardware_remote_mainboard_fab_remote_mainboard_schematic_j2, hardware_remote_mainboard_fab_remote_mainboard_schematic_f2, hardware_remote_mainboard_fab_remote_mainboard_schematic_q2, hardware_remote_mainboard_fab_remote_mainboard_schematic_d1, hardware_remote_mainboard_fab_remote_mainboard_schematic_q1, hardware_remote_mainboard_fab_remote_mainboard_schematic_sw1, hardware_remote_mainboard_fab_remote_mainboard_schematic_q3, hardware_remote_mainboard_fab_remote_mainboard_schematic_u4, hardware_remote_mainboard_fab_remote_mainboard_schematic_u5 [INFERRED 0.85]
 
-## Communities (99 total, 8 thin omitted)
+## Communities (107 total, 9 thin omitted)
 
 ### Community 0 - "Runtime Settings Storage"
 Cohesion: 0.07
-Nodes (48): settingsFieldCount(), dumpSettings(), endServoCalibrationPreview(), initSettingsStore(), loadStoredSettings(), previewServoCalibration(), readAllFields(), resetSettingsToDefaults() (+40 more)
+Nodes (47): settingsFieldCount(), dumpSettings(), endServoCalibrationPreview(), initSettingsStore(), loadStoredSettings(), previewServoCalibration(), readAllFields(), resetSettingsToDefaults() (+39 more)
 
 ### Community 1 - "Joystick Calibration Wizard"
 Cohesion: 0.06
@@ -169,37 +175,37 @@ Nodes (28): Sh1106ScreenDriver, Ssd1306ScreenDriver, Ssd1309ScreenDriver, U8g2Sc
 Cohesion: 0.12
 Nodes (31): LinkChannelPhase, Discovery, Operational, LinkDiscoveryWindows, discoveryMs, operationalMs, nextLinkChannelPhase(), shouldHeedAdvertisement() (+23 more)
 
-### Community 4 - "ESC Output Logic"
-Cohesion: 0.08
-Nodes (36): initEsc(), setEscNeutral(), setThrottleCommand(), updateEsc(), writeEscMicros(), computeEscMicros(), isEscRequestChangeSignificant(), ActuatorPwmChannel (+28 more)
+### Community 4 - "test_esc_logic.cpp"
+Cohesion: 0.17
+Nodes (18): computeEscMicros(), isEscRequestChangeSignificant(), canonical(), expectedAboveCenter(), expectedBelowCenter(), test_a_change_of_the_deadband_or_more_is_acted_on(), test_a_change_smaller_than_the_deadband_is_ignored(), test_a_return_to_neutral_is_never_ignored() (+10 more)
 
 ### Community 5 - "Remote And Car Diagrams"
 Cohesion: 0.07
 Nodes (51): Remote screens and menu diagram, Boot screen, DEBUG switch on the handset, Drive Mode screen, Firmware Update screen, Remote handset layout, Home screen, car linked (NOT ARMED), Home screen, no car yet (SEARCHING) (+43 more)
 
 ### Community 6 - "DebugLogger.cpp"
-Cohesion: 0.06
-Nodes (29): currentCarVersionStatus(), VersionMode, _shownCarStatus, _shownCarVersion, builtFirmwareVersion(), formatFirmwareVersion(), isReleaseBuild(), isSameFirmwareVersion() (+21 more)
+Cohesion: 0.16
+Nodes (12): DebugLogger, LogLine, Event, OwnHealthStatus, PeerHealthStatus, StreamSample, logSerial(), statusLineKind() (+4 more)
 
 ### Community 7 - "Response Tuning Screen"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (26): activeSettings(), nextTuningParameter(), TuningAxis, Steering, Throttle, tuningAxisTitle(), TuningParameter, Deadzone (+18 more)
 
 ### Community 8 - "Servo Mapping And Calibration"
-Cohesion: 0.07
-Nodes (28): clampServoPulseMicros(), clampServoTravelMicros(), clampServoTrimMicros(), computeServoCenterMicros(), computeServoMicros(), stepServoTravelMicros(), stepServoTrimMicros(), withSteeringDirectionSwapped() (+20 more)
+Cohesion: 0.13
+Nodes (17): clampServoPulseMicros(), clampServoTravelMicros(), clampServoTrimMicros(), computeServoCenterMicros(), computeServoMicros(), test_center_command_returns_neutral_without_trim(), test_each_side_scales_to_its_own_travel(), test_extreme_trim_saturates_at_pulse_range() (+9 more)
 
 ### Community 10 - "Channel Scan Scoring"
 Cohesion: 0.10
 Nodes (31): accumulateChannelScores(), addNetworkToScores(), channelQualityName(), ChannelScores, apCount, score, strongestDisturbance, totalApCount (+23 more)
 
 ### Community 11 - "ESP-NOW Radio Driver"
-Cohesion: 0.08
-Nodes (19): addPeer(), applyLinkPhyMode(), applyTransmitPowerLimit(), enableStandardAndLongRangeReception(), espNowErrorToString(), formatMac(), initEspNow(), printMacAddress() (+11 more)
+Cohesion: 0.10
+Nodes (19): sendChannelAdvertisement(), sendVehicleCommand(), addPeer(), applyLinkPhyMode(), applyTransmitPowerLimit(), enableStandardAndLongRangeReception(), espNowErrorToString(), formatMac() (+11 more)
 
-### Community 12 - "Dashboard Home State"
-Cohesion: 0.06
-Nodes (31): DashboardMode, _carBatteryLow, _jitterMs, _lastRepaintAt, LINKED_REPAINT_INTERVAL_MS, LOSS_WINDOW_MS, _lossPercent, _lossWindowBase (+23 more)
+### Community 12 - "DashboardMode"
+Cohesion: 0.14
+Nodes (13): DashboardMode, _carBatteryLow, _jitterMs, _lastRepaintAt, LINKED_REPAINT_INTERVAL_MS, LOSS_WINDOW_MS, _lossPercent, _lossWindowBase (+5 more)
 
 ### Community 13 - "Board Charger And Assembly"
 Cohesion: 0.10
@@ -214,43 +220,39 @@ Cohesion: 0.10
 Nodes (24): isCarLinkedIn(), DashboardData, carBatteryLow, carBatteryVoltage, carSignalStrengthDbm, debugMode, jitterMs, latencyMs (+16 more)
 
 ### Community 16 - "Firmware Update Flow"
-Cohesion: 0.08
-Nodes (34): runRemoteFirmwareUpdateUntilRestart(), showRemoteUpdateState(), showUploadProgress(), keepAliveDuringUpload(), runCarFirmwareUpdateUntilRestart(), blinkStatusLed(), blinkStatusLedOnChange(), initStatusLed() (+26 more)
+Cohesion: 0.14
+Nodes (24): showUploadProgress(), keepAliveDuringUpload(), runCarFirmwareUpdateUntilRestart(), blinkStatusLed(), blinkStatusLedOnChange(), initStatusLed(), setStatusLed(), StatusColor (+16 more)
 
 ### Community 17 - "Joystick Send Throttling"
-Cohesion: 0.12
-Nodes (23): JoystickSender, _sendState, afterJoystickSend(), isAxisAtRest(), isJoystickAtRest(), shouldSendJoystickSample(), test_crossing_from_forward_to_reverse_sends_immediately(), test_deflected_throttle_keeps_repeating_with_steering_centred() (+15 more)
-
-### Community 18 - "Shared Types And Mode Machine"
-Cohesion: 0.17
-Nodes (3): CommandRequest, EnterFirmwareUpdate, None
+Cohesion: 0.15
+Nodes (21): afterJoystickSend(), isAxisAtRest(), isJoystickAtRest(), shouldSendJoystickSample(), test_crossing_from_forward_to_reverse_sends_immediately(), test_deflected_throttle_keeps_repeating_with_steering_centred(), test_first_sample_always_sends(), test_held_steering_sends_every_tick() (+13 more)
 
 ### Community 19 - "Screen Drawing Utilities"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (16): getFlashUsedPercent(), getFreeHeapBytes(), getRamUsedPercent(), ScreenDriver, H, W, drawCalibrationBar(), drawCalibrationMenu() (+8 more)
 
 ### Community 20 - "Control Config And Debug Mode"
-Cohesion: 0.14
+Cohesion: 0.17
 Nodes (8): DebugMode, Page, PAGE_COUNT, Joystick, PacketTrace, Telemetry, isPacketTraceEnabled(), togglePacketTrace()
 
-### Community 21 - "Link PHY Mode Controller"
-Cohesion: 0.20
-Nodes (8): LinkModeController, CONFIRM_TIMEOUT_MS, _lastSeenTelemetryCount, REQUEST_GIVE_UP_MS, _requestAt, _switchAt, modeName(), setOutgoingLinkMode()
+### Community 21 - "ActuatorPwmOutput"
+Cohesion: 0.16
+Nodes (14): initEsc(), ActuatorPwmChannel, outputSignal, timer, ActuatorPwmOutput, Esc, Servo, channelOf() (+6 more)
 
 ### Community 22 - "Telemetry Link State"
 Cohesion: 0.07
 Nodes (21): TelemetryLink, _freshReport, _lastRejectedAtMs, _lastReportAtMs, _lastSequenceNumber, _latest, _latestLatencyMs, _lostReportCount (+13 more)
 
 ### Community 23 - "Screen Driver Calls"
-Cohesion: 0.30
-Nodes (5): DebugScreen, drawDebugFooter(), drawDebugHeader(), drawScreenHeader(), SettingsResetScreen
+Cohesion: 0.28
+Nodes (6): DebugScreen, drawDebugFooter(), drawDebugHeader(), drawScreenHeader(), SettingsResetScreen, drawCarVersion()
 
 ### Community 24 - "Channel Advertise And Sync"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (20): advertiseChannelAtStartup(), scanForQuietestChannel(), armAdvertisementListener(), ChannelAdvertisementPacket, channel, magic, initChannelBroadcast(), onAdvertisementPacket() (+12 more)
 
 ### Community 25 - "Pins And Navigation Input"
-Cohesion: 0.14
+Cohesion: 0.29
 Nodes (9): initButton(), initDebugModeSwitch(), initNavigationInput(), appendSessionLog(), clearSessionLog(), dumpRetainedSessionLog(), dumpRetainedStatusLines(), initSessionLog() (+1 more)
 
 ### Community 26 - "Vehicle Command Receiver"
@@ -258,24 +260,24 @@ Cohesion: 0.10
 Nodes (14): VehicleCommandReceiver, _armingCount, _echoReceivedAtMicros, _echoTimestampMicros, _failsafeAppliedAfter, _failsafeTripCount, _lastTelemetryAtMs, _loggedRejectedPacketCount (+6 more)
 
 ### Community 27 - "Throttle Test And Commands"
-Cohesion: 0.11
-Nodes (17): makeCommand(), VehicleData, escSpeed, linkMode, protocolVersion, request, sequenceNumber, servoDirectionReversed (+9 more)
+Cohesion: 0.17
+Nodes (12): VehicleData, escSpeed, linkMode, protocolVersion, request, sequenceNumber, servoDirectionReversed, servoLeftTravelMicros (+4 more)
 
 ### Community 28 - "Battery Voltage Logic"
 Cohesion: 0.13
 Nodes (20): applyBatteryCalibration(), batteryMillivoltsFromAdc(), smoothBatteryMillivolts(), updateLowVoltageWarning(), test_calibration_scales_per_mille(), test_degenerate_smoothing_config_passes_sample_through(), test_divider_scales_by_module_ratio(), test_first_sample_primes_filter() (+12 more)
 
 ### Community 29 - "Drive Mode Tests"
-Cohesion: 0.16
-Nodes (18): driveModeAtIndex(), throttleLimitForDriveMode(), deflectionFor(), test_center_stays_neutral_for_the_receivers_arming_check(), test_command_never_falls_as_the_stick_rises(), test_every_limited_mode_keeps_range_above_the_floor(), test_every_mode_is_named(), test_floor_lifts_the_first_command_above_the_unfloored_one() (+10 more)
+Cohesion: 0.15
+Nodes (20): driveModeAtIndex(), throttleCapForDriveMode(), throttleLimitForDriveMode(), deflectionFor(), test_caps_come_from_config(), test_caps_increase_with_the_menu_order(), test_command_never_falls_as_the_stick_rises(), test_every_limited_mode_keeps_range_above_the_floor() (+12 more)
 
 ### Community 30 - "Board Boost And Regulators"
 Cohesion: 0.15
 Nodes (23): F3 footprint placement (250mA resettable fuse (+5V_BOOST to +5V)), L1 footprint placement (10uH boost inductor), U4 footprint placement (AP2112K-3.3 LDO regulator), U5 footprint placement (MT3608 boost converter), C15 10uF (boost input), C16 22uF (boost output), C3 10uF (VSYS_SW bulk), D3 SS14 boost rectifier (+15 more)
 
 ### Community 31 - "Start Kick Throttle Tests"
-Cohesion: 0.15
-Nodes (19): startKickMicros(), holdRequest(), test_a_brake_is_never_kicked(), test_a_brake_on_a_rolling_car_takes_effect_in_one_pass(), test_a_car_still_rolling_is_not_kicked(), test_a_failsafe_neutral_does_not_forget_that_the_car_is_rolling(), test_a_gentle_reverse_start_is_kicked_backwards(), test_a_gentle_start_is_kicked_then_settles_to_the_stick() (+11 more)
+Cohesion: 0.12
+Nodes (25): rampedEscMicros(), startKickMicros(), holdRequest(), test_a_brake_is_never_kicked(), test_a_brake_on_a_rolling_car_takes_effect_in_one_pass(), test_a_car_still_rolling_is_not_kicked(), test_a_failsafe_neutral_does_not_forget_that_the_car_is_rolling(), test_a_gentle_reverse_start_is_kicked_backwards() (+17 more)
 
 ### Community 32 - "Board Battery Protection"
 Cohesion: 0.13
@@ -287,23 +289,23 @@ Nodes (22): J5 footprint placement (UART header (GND, UART_5V, UART_TX_EXT, UART
 
 ### Community 34 - "Battery And Health Telemetry"
 Cohesion: 0.18
-Nodes (15): cappedUptimeSeconds(), logCarHealthIfDue(), sendCarTelemetry(), getSelectedChannel(), takeCounterIncrease(), getBatteryMillivolts(), getBatteryVoltage(), getLowestBatteryMillivolts() (+7 more)
+Nodes (9): cappedUptimeSeconds(), logCarHealthIfDue(), sendCarTelemetry(), getBatteryMillivolts(), getBatteryVoltage(), getLowestBatteryMillivolts(), startLowestBatteryWindow(), currentResetReason() (+1 more)
 
 ### Community 35 - "Calibration Flow"
-Cohesion: 0.15
-Nodes (15): makeNeutralCommand(), CalibrationFlow, _active, _cursor, _cursorState, ITEM_COUNT, ITEM_NAMES, _joystick (+7 more)
+Cohesion: 0.13
+Nodes (16): makeNeutralCommand(), NavigationGesture, DoubleTap, LongPress, None, Tap, CalibrationFlow, _active (+8 more)
 
 ### Community 36 - "Board Expansion Terminal"
 Cohesion: 0.12
 Nodes (21): J9 footprint placement (EXPANSION 9-pin screw terminal), J9 EXPANSION 9-pin screw terminal, Net EXT_IO2 (U1 IO2), Net EXT_IO21 (U1 IO21), Net EXT_IO39 (U1 IO39), Net EXT_IO40 (U1 IO40), Net EXT_IO41 (U1 IO41), Net EXT_IO42 (U1 IO42) (+13 more)
 
 ### Community 37 - "WiFi Ping Mode"
-Cohesion: 0.14
-Nodes (12): WifiPingMode, _deliveryAtBegin, _lastScreenUpdate, _lastSendTime, PING_RTT_UNSET, _prevRtt, _rttSampleTotal, _rttSum (+4 more)
+Cohesion: 0.13
+Nodes (13): WifiPingMode::begin(), WifiPingMode, _deliveryAtBegin, _lastScreenUpdate, _lastSendTime, PING_RTT_UNSET, _prevRtt, _rttSampleTotal (+5 more)
 
 ### Community 38 - "Input Conditioning Tests"
-Cohesion: 0.11
-Nodes (27): conditionAxis(), shapeDeflection(), commandAbove(), commandBelow(), linearAxis(), test_deadzone_edge_returns_center(), test_expo_preserves_full_deflection(), test_expo_softens_near_center() (+19 more)
+Cohesion: 0.10
+Nodes (28): conditionAxis(), shapeDeflection(), commandAbove(), commandBelow(), linearAxis(), test_full_power_matches_the_unlimited_conditioning(), test_deadzone_edge_returns_center(), test_expo_preserves_full_deflection() (+20 more)
 
 ### Community 39 - "Project Coding Guidelines"
 Cohesion: 0.15
@@ -314,47 +316,47 @@ Cohesion: 0.10
 Nodes (18): TelemetryData, batteryMillivolts, commandNoiseFloorDbm, commandRssiDbm, echoHeldMicros, echoTimestampMicros, failsafeTripCount, firmwareVersion (+10 more)
 
 ### Community 41 - "Remote Link Log"
-Cohesion: 0.13
-Nodes (13): RemoteLinkLog, _carUptimeKnown, _carUptimeSeconds, _healthLoggedAtMs, _heavyLossLogged, _linkChangedAtMs, _linkUp, _loggedDeliveredCount (+5 more)
+Cohesion: 0.15
+Nodes (14): getSelectedChannel(), RemoteLinkLog, _carUptimeKnown, _carUptimeSeconds, _healthLoggedAtMs, _heavyLossLogged, _linkChangedAtMs, _linkUp (+6 more)
 
 ### Community 42 - "Radio Signal Monitor"
-Cohesion: 0.15
-Nodes (16): getPeerNoiseFloorDbm(), getPeerSignalStrengthDbm(), isBroadcastAddress(), isPeerSignalCurrent(), notePeerFrame(), onFrameSent(), onPromiscuousFrame(), PeerSignal (+8 more)
+Cohesion: 0.14
+Nodes (17): getPeerNoiseFloorDbm(), getPeerSignalStrengthDbm(), initRadioLinkMonitor(), isBroadcastAddress(), isPeerSignalCurrent(), notePeerFrame(), onFrameSent(), onPromiscuousFrame() (+9 more)
 
 ### Community 43 - "Link Quality Statistics"
-Cohesion: 0.17
-Nodes (13): computeRoundTripMicros(), countLostFrames(), hasCarRebooted(), test_a_gap_counts_the_missing_commands(), test_a_repeated_sequence_number_loses_nothing(), test_consecutive_commands_lose_nothing(), test_round_trip_excludes_the_time_the_car_held_the_command(), test_round_trip_is_unknown_without_a_usable_timestamp() (+5 more)
+Cohesion: 0.14
+Nodes (18): computeLossPercent(), computeRoundTripMicros(), countLostFrames(), hasCarRebooted(), takeCounterIncrease(), test_a_gap_counts_the_missing_commands(), test_a_repeated_sequence_number_loses_nothing(), test_consecutive_commands_lose_nothing() (+10 more)
 
 ### Community 44 - "Reboot Countdown"
-Cohesion: 0.18
-Nodes (8): rebootSecondsRemaining(), RebootMode, _shownSecondsRemaining, _startedAtMs, test_each_second_shows_for_a_whole_second(), test_the_countdown_starts_at_its_full_length(), test_the_last_second_shows_one(), test_the_restart_is_due_when_the_countdown_ends()
+Cohesion: 0.16
+Nodes (9): rebootSecondsRemaining(), RebootMode::begin(), RebootMode, _shownSecondsRemaining, _startedAtMs, test_each_second_shows_for_a_whole_second(), test_the_countdown_starts_at_its_full_length(), test_the_last_second_shows_one() (+1 more)
 
-### Community 45 - "Menu Cursor Stepping"
-Cohesion: 0.30
-Nodes (11): detectMenuCursorStep(), stateWithStickSeenCentred(), stepAfterHolding(), test_a_held_stick_keeps_stepping(), test_a_push_down_steps_to_the_next_row(), test_a_push_up_steps_to_the_previous_row(), test_a_stick_deflected_when_the_list_opens_is_ignored_until_centred(), test_centered_stick_never_steps() (+3 more)
+### Community 45 - "TransmitterOperatingMode"
+Cohesion: 0.12
+Nodes (17): chosenTransmitterMode(), TransmitterOperatingMode, Calibration, Dashboard, Debug, DriveModeSelect, FirmwareUpdate, LinkMode (+9 more)
 
 ### Community 46 - "Standstill Estimate"
 Cohesion: 0.21
 Nodes (16): brakeStoppingFactor(), creditStoppingTime(), escOffsetFromNeutral(), isAtStandstill(), isOutsideEscNeutralBand(), noteBraking(), noteDriving(), shapedEscMicros() (+8 more)
 
-### Community 47 - "Throttle Shaping State"
-Cohesion: 0.14
-Nodes (13): StartKickState, driving, kicking, kickStartedAtMs, ThrottleShapingState, autoReverse, lastShapedAtMs, standstill (+5 more)
+### Community 47 - "ThrottleShapingLogic.h"
+Cohesion: 0.12
+Nodes (17): AutoReversePhase, Braking, Idle, Releasing, AutoReverseState, nextReverseOnlyBrakes, phase, phaseStartedAtMs (+9 more)
 
 ### Community 48 - "Servo Calibration Screen"
 Cohesion: 0.27
 Nodes (4): barValueWithinRange(), ServoCalibrationScreen, _calibration, _stepState
 
 ### Community 49 - "TransmitterMenu.cpp"
-Cohesion: 0.05
-Nodes (54): chosenTransmitterMode(), currentValueText(), entryOpeningPage(), MenuEntry, debugOnly, mode, name, needsCar (+46 more)
+Cohesion: 0.11
+Nodes (25): currentValueText(), entryOpeningPage(), MenuEntry, debugOnly, mode, name, needsCar, opensPage (+17 more)
 
 ### Community 50 - "ReceiverLinkRecovery"
 Cohesion: 0.14
 Nodes (13): ReceiverLinkRecovery, _advertisedChannel, _advertisedChannelPending, _advertisementHeardAt, _appliedLinkMode, _awaitingCommandAfterAdvertisement, _channelPhase, _joinedChannelAt (+5 more)
 
 ### Community 51 - "Held Axis Repeat"
-Cohesion: 0.13
+Cohesion: 0.18
 Nodes (9): detectHeldAxisStep(), heldAxisDirection(), heldAxisStepDueAfterMs(), test_hold_waits_for_delay_then_repeats_at_interval(), test_push_steps_once_held_past_minimum(), test_release_and_push_again_starts_over(), test_rest_never_steps(), test_single_sample_glitch_never_steps() (+1 more)
 
 ### Community 52 - "test_session_log_logic.cpp"
@@ -365,33 +367,29 @@ Nodes (15): afterSessionLogAppend(), isValidSessionLogIndex(), SessionLogIndex, 
 Cohesion: 0.19
 Nodes (17): J3 footprint placement (OLED header (pin order selectable)), J4 footprint placement (SCREEN JST connector), C14 100nF (LED1 decoupling), C4 22uF (3V3 output), C9 100nF (3V3 decoupling), J3 OLED header (pin order selectable), J4 SCREEN JST connector, JP1 PIN1 GND/3V3 solder jumper (+9 more)
 
-### Community 54 - "Firmware Update Mode State"
-Cohesion: 0.23
-Nodes (5): FirmwareUpdateMode, _carRequestStartedAtMs, _carWasLinkedAtRequest, _cursorState, _remoteSelected
+### Community 54 - "FirmwareUpdateMode.cpp"
+Cohesion: 0.11
+Nodes (19): FirmwareUpdateMode::begin(), FirmwareUpdateMode, _carRequestStartedAtMs, CarUpdateStage, NotRequested, Requesting, Unanswered, Underway (+11 more)
 
 ### Community 55 - "Arming Logic"
 Cohesion: 0.18
 Nodes (13): isArmed(), isNeutralThrottleCommand(), nextArmingCount(), test_armed_state_persists_through_any_command(), test_band_edges_are_neutral(), test_exact_center_is_neutral(), test_full_throttle_and_full_brake_are_not_neutral(), test_held_full_throttle_never_arms() (+5 more)
 
 ### Community 56 - "Command Mailbox"
-Cohesion: 0.14
-Nodes (7): CommandMailbox, _gapPending, _lastSequenceNumber, _mux, _pending, _pendingAvailable, isCurrentProtocolPacket()
+Cohesion: 0.11
+Nodes (13): CommandMailbox, _gapPending, _lastSequenceNumber, _mux, _pending, _pendingAvailable, everReceivedCommand, lastCommandAtMs (+5 more)
 
 ### Community 57 - "Firmware Update Request Logic"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (16): makeFirmwareUpdateRequest(), didCarEnterUpdateMode(), FirmwareUpdateRequestRun, isRunning, startedAtMs, isFirmwareUpdateRequest(), isFirmwareUpdateRequestHeld(), test_a_car_still_sending_telemetry_did_not_enter_update_mode() (+8 more)
 
 ### Community 58 - "Drive Mode Limits"
 Cohesion: 0.18
-Nodes (14): DriveMode, Average, FullPower, Slow, SuperSlow, Turtle, driveModeMaxThrottlePercent(), driveModeName() (+6 more)
+Nodes (11): DriveMode, Average, FullPower, Slow, SuperSlow, Turtle, driveModeMaxThrottlePercent(), driveModeName() (+3 more)
 
-### Community 59 - "Boot Screen"
-Cohesion: 0.18
-Nodes (5): BootScreen, clampedPercent(), drawBootScreen(), LinkModeScreen, SafetyScreen
-
-### Community 60 - "Menu Page Widget"
-Cohesion: 0.13
-Nodes (14): MenuRow, available, name, value, ModeSelectMenu, _cursor, _cursorState, Result (+6 more)
+### Community 60 - "test_menu_cursor_logic.cpp"
+Cohesion: 0.07
+Nodes (41): applyMenuCursorStep(), detectMenuCursorStep(), firstVisibleMenuRow(), MenuCursorState, held, seenCentred, MenuCursorStep, Next (+33 more)
 
 ### Community 61 - "Navigation Gesture Tests"
 Cohesion: 0.25
@@ -405,9 +403,9 @@ Nodes (15): Discovery channel fallback and automatic re-link (LinkDiscoveryConfi
 Cohesion: 0.14
 Nodes (18): Status LED (onboard WS2812), CalibrationFlow::updateRunning() swallows Rhold, Drive Mode screen (limit applied on the remote), DriveModeConfig.h (throttle caps and floor), Menu rows that need the car ("no car"), Navigation map (Boot -> Home -> Menu -> Radio/System), Remote user journey, Saved settings (remote flash) and Reset Settings (+10 more)
 
-### Community 64 - "Navigation Gesture Recogniser"
-Cohesion: 0.14
-Nodes (16): NavigationGesture, DoubleTap, LongPress, None, Tap, NavigationGestureState, longPressReported, pressedAtMs (+8 more)
+### Community 64 - "NavigationGestureState"
+Cohesion: 0.25
+Nodes (8): NavigationGestureState, longPressReported, pressedAtMs, secondPressPending, tapAwaitingSecond, tapReleasedAtMs, wasPressed, updateNavigationGesture()
 
 ### Community 65 - "Loop Gap Monitor"
 Cohesion: 0.21
@@ -417,21 +415,29 @@ Nodes (7): LoopGapMonitor, _hasPreviousPass, _previousPassAtMs, test_a_gap_spann
 Cohesion: 0.23
 Nodes (15): Q1 footprint placement (AO3401A P-MOSFET (VBAT to VSYS, gate on VBUS)), Q3 footprint placement (AO3401A P-MOSFET (power switch, VSYS to VSYS_SW)), SW1 footprint placement (POWER slide switch), C17 1uF (VSYS bypass), C18 1uF (VSYS to PWR_GATE, soft start), D1 B5819W Schottky (VBUS to VSYS), Net PWR_GATE, Net PWR_SW (+7 more)
 
-### Community 67 - "ThrottleShapingLogic.h"
-Cohesion: 0.22
-Nodes (8): AutoReversePhase, Braking, Idle, Releasing, AutoReverseState, nextReverseOnlyBrakes, phase, phaseStartedAtMs
+### Community 67 - "VersionMode"
+Cohesion: 0.16
+Nodes (10): VersionMode::begin(), currentCarVersionStatus(), VersionMode, _shownCarStatus, _shownCarVersion, builtFirmwareVersion(), CarVersionStatus, Known (+2 more)
 
 ### Community 68 - "Throttle Test Logic"
 Cohesion: 0.17
 Nodes (11): ThrottleLimit, floorPerMille, ratePerMille, computeThrottleTestCommand(), stepThrottleTestPercent(), test_full_level_in_full_power_reaches_wire_ends(), test_level_clamps_at_both_ends(), test_levels_rise_monotonically() (+3 more)
 
-### Community 69 - "Status"
-Cohesion: 0.22
-Nodes (8): everReceivedCommand, lastCommandAtMs, lastRejectedAtMs, lostCommandCount, rejectedPacketCount, CommandMailbox::status(), Status, setSteeringCommand()
+### Community 69 - "EscDriver.cpp"
+Cohesion: 0.43
+Nodes (5): setEscNeutral(), setThrottleCommand(), updateEsc(), writeEscMicros(), setSteeringCommand()
 
 ### Community 70 - "Build And Check Scripts"
 Cohesion: 0.21
 Nodes (4): code_only(), main(), git_output(), version_defines()
+
+### Community 71 - "test_servo_calibration_logic.cpp"
+Cohesion: 0.16
+Nodes (11): stepServoTravelMicros(), stepServoTrimMicros(), withSteeringDirectionSwapped(), test_step_moves_by_one_step_each_way(), test_swapping_direction_keeps_each_limit_on_its_physical_stop(), test_swapping_direction_twice_restores_the_calibration(), test_travel_can_be_widened_past_the_default(), test_travel_steps_wider_and_narrower() (+3 more)
+
+### Community 72 - "Telemetry Receive Handling"
+Cohesion: 0.18
+Nodes (3): isCurrentProtocolPacket(), roundedMillisFromMicros(), test_microseconds_round_to_the_nearest_millisecond()
 
 ### Community 73 - "WiFi Ping Screen"
 Cohesion: 0.20
@@ -445,13 +451,17 @@ Nodes (7): State, AlignCenter, Complete, Direction, LeftLimit, RightLimit, TrimC
 Cohesion: 0.37
 Nodes (5): getScreenDriver(), FirmwareUpdateScreen::showCarRequested(), drawPage(), drawPageAndSendNow(), FirmwareUpdateScreen
 
+### Community 76 - ".show"
+Cohesion: 0.26
+Nodes (4): BootScreen, clampedPercent(), drawBootScreen(), driveModeName
+
 ### Community 77 - "LinkPhyMode"
 Cohesion: 0.09
-Nodes (20): linkModeFromWire(), linkModeToWire(), LinkPhyMode, LongRange, Standard, rxShouldAdopt(), shouldRevertToStandard(), toggledLinkMode() (+12 more)
+Nodes (27): LinkModeController, CONFIRM_TIMEOUT_MS, _lastSeenTelemetryCount, REQUEST_GIVE_UP_MS, _requestAt, _switchAt, modeName(), linkModeFromWire() (+19 more)
 
-### Community 78 - "Menu Cursor Wrapping"
-Cohesion: 0.20
-Nodes (9): applyMenuCursorStep(), MenuCursorStep, Next, None, Previous, test_cursor_wraps_at_both_ends(), test_no_step_leaves_the_cursor_alone(), test_single_row_list_never_moves() (+1 more)
+### Community 78 - "formatFirmwareVersion"
+Cohesion: 0.21
+Nodes (8): formatFirmwareVersion(), isReleaseBuild(), isSameFirmwareVersion(), test_a_build_past_a_release_shows_how_far_past(), test_a_release_is_shown_as_its_tag(), test_only_an_unchanged_tagged_build_is_a_release(), test_the_longest_version_fits_the_text_buffer(), test_versions_differing_in_any_field_are_different()
 
 ### Community 79 - "LED States And OTA Docs"
 Cohesion: 0.24
@@ -466,8 +476,8 @@ Cohesion: 0.27
 Nodes (10): F1 footprint placement (1.1A resettable fuse (VBUS_CONN to VBUS)), J1 footprint placement (USB-C receptacle), F1 1.1A resettable fuse (VBUS_CONN to VBUS), J1 USB-C receptacle, Net CC1, Net CC2, Net VBUS_CONN, R1 5.1k (CC1 pull-down) (+2 more)
 
 ### Community 82 - "Link Mode Screen"
-Cohesion: 0.27
-Nodes (5): LinkMode, _lastSendTime, SEND_INTERVAL_MS, _shownApplied, _shownSwitching
+Cohesion: 0.29
+Nodes (6): LinkMode::begin(), LinkMode, _lastSendTime, SEND_INTERVAL_MS, _shownApplied, _shownSwitching
 
 ### Community 83 - "Auto Reverse Sequence"
 Cohesion: 0.27
@@ -477,17 +487,21 @@ Nodes (10): autoReverseMicros(), completeReverseSequence(), test_a_forward_pulse
 Cohesion: 0.29
 Nodes (6): L0 drivers layer (drivers/), Reboot countdown in app/TransmitterModeMachine.cpp, STATUS_LED_USES_RGB_ORDER (per-board WS2812 byte order), setStatusLed / blinkStatusLed / updateStatusLed API, StatusLedDriver (src/drivers/debug), Reboot screen (5 s countdown, R2x cancels)
 
-### Community 86 - "CarUpdateStage"
-Cohesion: 0.40
-Nodes (5): CarUpdateStage, NotRequested, Requesting, Unanswered, Underway
+### Community 85 - "SettingScreen"
+Cohesion: 0.22
+Nodes (9): SettingScreen, _exitRequested, enterModeSelect(), readJoystickX(), readJoystickY(), updateSettingScreen(), updateTransmitterMode(), applyAxisInvert() (+1 more)
 
-### Community 87 - "Drive Mode Selector"
-Cohesion: 0.36
-Nodes (3): DriveModeSelector, _cursor, _cursorState
+### Community 86 - "test_home_state_logic.cpp"
+Cohesion: 0.20
+Nodes (9): signalBarCount(), homeStateFor(), test_a_car_never_heard_is_being_searched_for(), test_a_car_on_another_protocol_is_named_whether_or_not_it_was_heard_before(), test_a_car_that_went_quiet_is_a_lost_link(), test_a_linked_car_is_ready_once_armed(), test_bars_follow_the_signal_thresholds(), test_only_ready_and_not_armed_count_as_linked() (+1 more)
 
-### Community 88 - "sendVehicleCommand"
-Cohesion: 0.15
-Nodes (12): SafetyMode, _lastSendTime, SEND_INTERVAL_MS, isCarFirmwareUpdateUnderway(), millisSinceLastVehicleCommand(), sendVehicleCommand(), currentNavigationGesture(), sendFrame() (+4 more)
+### Community 87 - "SettingsStore.h"
+Cohesion: 0.12
+Nodes (9): DriveModeSelector::begin(), DriveModeSelector, _cursor, _cursorState, saveDriveMode(), SettingsResetMode::begin(), SettingsResetMode, _resetDone (+1 more)
+
+### Community 88 - "Esp32Pins.h"
+Cohesion: 0.12
+Nodes (15): isCarFirmwareUpdateUnderway(), millisSinceLastVehicleCommand(), initBatteryMonitor(), readBatteryMillivolts(), updateBatteryMonitor(), readButton(), isDebugModeActive(), currentNavigationGesture() (+7 more)
 
 ### Community 89 - "Telemetry Report Window"
 Cohesion: 0.25
@@ -501,21 +515,41 @@ Nodes (3): Gestures: Tap, Double tap, Hold, NavigationConfig.h (NAV_LONG_PRESS_M
 Cohesion: 0.33
 Nodes (6): Make workflow (test, check, build, upload), TRANSMITTER_MAC / RECEIVER_MAC, Quick start (make targets, PlatformIO Core), Release tagging (vMAJOR.MINOR.PATCH via make release), Version stamping from git release tag, MAC addresses in src/config/WifiConfig.h
 
+### Community 92 - "FirmwareRollback.cpp"
+Cohesion: 0.17
+Nodes (5): startFirmwareProbation(), initLoopWatchdog(), setLoopWatchdogTimeout(), setup(), startLinkServices()
+
 ### Community 93 - "Round Trip Stats Drain"
 Cohesion: 0.29
 Nodes (7): TelemetryLink::drainRttStats(), RttDrainResult, lastRtt, maxMs, minMs, sampleCount, sumMs
 
-### Community 94 - "ESC Ramp Tests"
+### Community 95 - "ThrottleTestScreen.cpp"
+Cohesion: 0.27
+Nodes (5): makeCommand(), ThrottleTestScreen, _levelPercent, _stepState, test_an_ordinary_command_is_not_a_request()
+
+### Community 96 - "SafetyMode.cpp"
 Cohesion: 0.33
-Nodes (6): rampedEscMicros(), test_changing_side_ramps_out_from_neutral(), test_no_time_passing_moves_nothing_away_from_neutral(), test_ramp_limits_movement_away_from_neutral(), test_ramp_stops_at_the_target(), test_releasing_the_throttle_is_never_delayed()
+Nodes (4): SafetyMode::begin(), SafetyMode, _lastSendTime, SEND_INTERVAL_MS
 
-### Community 95 - "MenuCursorState"
-Cohesion: 0.50
-Nodes (3): MenuCursorState, held, seenCentred
+### Community 101 - "HomeState"
+Cohesion: 0.33
+Nodes (6): HomeState, LinkLost, NotArmed, OtherFirmware, Ready, Searching
 
-### Community 96 - "Menu Scroll Window"
+### Community 103 - "TransmitterMenuResult"
 Cohesion: 0.50
-Nodes (4): firstVisibleMenuRow(), test_a_list_that_fits_is_drawn_from_its_first_row(), test_a_long_list_keeps_the_cursor_on_the_middle_row(), test_a_long_list_stops_scrolling_at_both_ends()
+Nodes (4): TransmitterMenuResult, Closed, ModeChosen, StillOpen
+
+### Community 104 - "State"
+Cohesion: 0.50
+Nodes (4): State, Menu, ResultPause, Running
+
+### Community 105 - "ShapingRun"
+Cohesion: 0.50
+Nodes (4): ShapingRun, nowMs, pulseMicros, state
+
+### Community 106 - "CommandRequest"
+Cohesion: 0.67
+Nodes (3): CommandRequest, EnterFirmwareUpdate, None
 
 ## Ambiguous Edges - Review These
 - `Unlabelled large button footprint (left, bottom edge)` → `SW3 BTN_A illuminated button`  [AMBIGUOUS]
@@ -526,23 +560,23 @@ Nodes (4): firstVisibleMenuRow(), test_a_list_that_fits_is_drawn_from_its_first_
   parts.txt · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **420 isolated node(s):** `LINKED_REPAINT_INTERVAL_MS`, `UNLINKED_REPAINT_INTERVAL_MS`, `LOSS_WINDOW_MS`, `_shownState`, `_lastRepaintAt` (+415 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 601 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **421 isolated node(s):** `LINKED_REPAINT_INTERVAL_MS`, `UNLINKED_REPAINT_INTERVAL_MS`, `LOSS_WINDOW_MS`, `_shownState`, `_lastRepaintAt` (+416 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 611 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `NavigationGesture` connect `Navigation Gesture Recogniser` to `Joystick Calibration Wizard`, `DebugLogger.cpp`, `Response Tuning Screen`, `Dashboard Home State`, `Shared Types And Mode Machine`, `Control Config And Debug Mode`, `Throttle Test And Commands`, `Calibration Flow`, `WiFi Ping Mode`, `Reboot Countdown`, `Servo Calibration Screen`, `TransmitterMenu.cpp`, `Firmware Update Mode State`, `Menu Page Widget`, `Navigation Gesture Tests`, `SettingsStore.h`, `Link Mode Screen`, `Drive Mode Selector`, `sendVehicleCommand`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Why does `VehicleData` connect `Throttle Test And Commands` to `Joystick Calibration Wizard`, `Calibration Flow`, `EscDriver.cpp`, `.buildCommand`, `Response Tuning Screen`, `ESP-NOW Radio Driver`, `Servo Calibration Screen`, `Shared Types And Mode Machine`, `Command Mailbox`, `Firmware Update Request Logic`, `VehicleCommandReceiver.cpp`, `ThrottleTestScreen.cpp`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Are the 59 inferred relationships involving `Remote main board assembly drawing (component placement)` (e.g. with `C1 4.7uF (charger input)` and `C10 100nF (LSTICK_X filter)`) actually correct?**
   _`Remote main board assembly drawing (component placement)` has 59 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `LINKED_REPAINT_INTERVAL_MS`, `UNLINKED_REPAINT_INTERVAL_MS`, `LOSS_WINDOW_MS` to the rest of the system?**
-  _420 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _421 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Runtime Settings Storage` be split into smaller, more focused modules?**
-  _Cohesion score 0.06502732240437159 - nodes in this community are weakly interconnected._
-- **Why does `JoystickCalibrationScreen` connect `Joystick Calibration Wizard` to `Shared Types And Mode Machine`, `Calibration Flow`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+  _Cohesion score 0.06779661016949153 - nodes in this community are weakly interconnected._
+- **Why does `ReceiverLinkRecovery` connect `ReceiverLinkRecovery` to `Receiver Link Recovery`, `Firmware Entry Points`, `LinkPhyMode`, `Vehicle Command Receiver`, `VehicleCommandReceiver.cpp`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

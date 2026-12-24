@@ -17,7 +17,6 @@ void WifiPingMode::begin() {
     _prevRtt = -1;
     _lastSendTime = 0;
     _lastScreenUpdate = 0;
-    _wantsExit = false;
 
     telemetryLink.drainRttStats(); // discard anything accumulated before entering this mode
     _deliveryAtBegin = getRadioDeliveryStats();
@@ -63,7 +62,7 @@ void WifiPingMode::refreshScreenIfDue(unsigned long now) {
     _lastScreenUpdate = now;
 }
 
-void WifiPingMode::update(NavigationGesture gesture) {
+void WifiPingMode::update(int, NavigationGesture gesture) {
     const unsigned long now = millis();
 
     sendPingIfDue(now);
@@ -71,11 +70,5 @@ void WifiPingMode::update(NavigationGesture gesture) {
     refreshScreenIfDue(now);
 
     if (gesture == NavigationGesture::Tap) begin(); // reset the running stats
-    if (gesture == NavigationGesture::LongPress) _wantsExit = true;
-}
-
-bool WifiPingMode::wantsExit() {
-    bool result = _wantsExit;
-    _wantsExit = false;
-    return result;
+    if (gesture == NavigationGesture::LongPress) requestExit();
 }

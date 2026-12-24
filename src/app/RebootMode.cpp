@@ -17,22 +17,15 @@ void RebootMode::showSecondsRemaining(int secondsRemaining) {
 
 void RebootMode::begin() {
     _startedAtMs = millis();
-    _wantsExit = false;
     showSecondsRemaining(REBOOT_COUNTDOWN_SECONDS);
 }
 
-void RebootMode::update(NavigationGesture gesture) {
+void RebootMode::update(int, NavigationGesture gesture) {
     if (gesture == NavigationGesture::DoubleTap || gesture == NavigationGesture::LongPress) {
-        _wantsExit = true;
+        requestExit();
         return;
     }
     const int secondsRemaining = rebootSecondsRemaining(millis() - _startedAtMs);
     if (secondsRemaining == 0) ESP.restart();
     if (secondsRemaining != _shownSecondsRemaining) showSecondsRemaining(secondsRemaining);
-}
-
-bool RebootMode::wantsExit() {
-    const bool result = _wantsExit;
-    _wantsExit = false;
-    return result;
 }

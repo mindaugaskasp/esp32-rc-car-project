@@ -8,7 +8,6 @@ DriveModeSelector driveModeSelector;
 void DriveModeSelector::begin() {
     _cursor = indexOfDriveMode(activeSettings().driveMode);
     _cursorState = MenuCursorState{};
-    _wantsExit = false;
     show();
 }
 
@@ -23,13 +22,7 @@ void DriveModeSelector::update(int joystickY, NavigationGesture gesture) {
         saveDriveMode(driveModeAtIndex(_cursor));
         show();
     }
-    if (gesture == NavigationGesture::LongPress) _wantsExit = true;
-}
-
-bool DriveModeSelector::wantsExit() {
-    bool result = _wantsExit;
-    _wantsExit = false;
-    return result;
+    if (gesture == NavigationGesture::LongPress) requestExit();
 }
 
 void DriveModeSelector::show() {

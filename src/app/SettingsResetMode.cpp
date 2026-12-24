@@ -6,13 +6,12 @@ SettingsResetMode settingsResetMode;
 
 void SettingsResetMode::begin() {
     _resetDone = false;
-    _wantsExit = false;
     settingsResetScreen.showConfirm();
 }
 
-void SettingsResetMode::update(NavigationGesture gesture) {
+void SettingsResetMode::update(int, NavigationGesture gesture) {
     if (gesture == NavigationGesture::LongPress) {
-        _wantsExit = true;
+        requestExit();
         return;
     }
     if (gesture != NavigationGesture::DoubleTap || _resetDone) return;
@@ -20,10 +19,4 @@ void SettingsResetMode::update(NavigationGesture gesture) {
     resetSettingsToDefaults();
     _resetDone = true;
     settingsResetScreen.showDone();
-}
-
-bool SettingsResetMode::wantsExit() {
-    bool result = _wantsExit;
-    _wantsExit = false;
-    return result;
 }
