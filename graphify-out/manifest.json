@@ -12,16 +12,16 @@
     "semantic_hash": "415fa1a6e9d35fbb3973a72c71177cc3"
   },
   "src/app/DashboardMode.cpp": {
-    "mtime": 1798116229.7062616,
-    "seen": 1798116296.721895,
-    "ast_hash": "9c34260ab518a7a6c37a6c5e38724beb",
+    "mtime": 1798129148.2334516,
+    "seen": 1798129213.840897,
+    "ast_hash": "abefc472dd8420f86d1dc53f1ce74c13",
     "semantic_hash": ""
   },
   "src/app/DashboardMode.h": {
-    "mtime": 1798111963.7449012,
-    "seen": 1798112737.788613,
-    "ast_hash": "432cba50800a8031a48b9b09546beacd",
-    "semantic_hash": "432cba50800a8031a48b9b09546beacd"
+    "mtime": 1798129148.2331984,
+    "seen": 1798129213.840898,
+    "ast_hash": "b53f3602299c2d58d816c879b13cb589",
+    "semantic_hash": ""
   },
   "src/app/DebugMode.cpp": {
     "mtime": 1798061050.6742022,
@@ -414,9 +414,9 @@
     "semantic_hash": "d11196675b168ae5e4d51a539d3ab660"
   },
   "src/config/BatteryConfig.h": {
-    "mtime": 1798116507.7971435,
-    "seen": 1798116556.051208,
-    "ast_hash": "0096aec28783f9f0b034a0891b98c109",
+    "mtime": 1798129148.232997,
+    "seen": 1798129213.840944,
+    "ast_hash": "d05317e36eddc17bd08d3f93cbf7eac3",
     "semantic_hash": ""
   },
   "src/config/CommandProtocolConfig.h": {
@@ -534,9 +534,9 @@
     "semantic_hash": "8ff9923d0ff219f705fb15f45ac934fc"
   },
   "src/drivers/battery/BatteryLogic.h": {
-    "mtime": 1798116229.7058306,
-    "seen": 1798116296.721953,
-    "ast_hash": "28e680d2559b957259b873bd9aab6ab2",
+    "mtime": 1798129148.232594,
+    "seen": 1798129213.840957,
+    "ast_hash": "024d882068e67d1e0b30e415e2012f74",
     "semantic_hash": ""
   },
   "src/drivers/battery/BatteryMonitorDriver.cpp": {
@@ -1026,14 +1026,14 @@
     "semantic_hash": "0d84ed29a260cf5331289dc5253bca1c"
   },
   "src/ui/Screen.cpp": {
-    "mtime": 1798116229.7063386,
-    "seen": 1798116296.722008,
+    "mtime": 1798116571.2967987,
+    "seen": 1798129213.841014,
     "ast_hash": "f2483ce52d88b9e18ed056dab96273ee",
     "semantic_hash": ""
   },
   "src/ui/Screen.h": {
-    "mtime": 1798116229.7060955,
-    "seen": 1798116296.7220092,
+    "mtime": 1798116571.2969925,
+    "seen": 1798129213.841015,
     "ast_hash": "223f0d3a918b022312bebd16ba1b96f7",
     "semantic_hash": ""
   },
@@ -1182,9 +1182,9 @@
     "semantic_hash": "60c183015cdfe78573238f444ca6040c"
   },
   "test/test_battery_logic/test_battery_logic.cpp": {
-    "mtime": 1798116229.7065275,
-    "seen": 1798116296.7220259,
-    "ast_hash": "70ecc707158dc246e0edd37b5d7c4d28",
+    "mtime": 1798129148.2336595,
+    "seen": 1798129213.841032,
+    "ast_hash": "6f4fbb39c59ece8a6fe6bb872a74ee17",
     "semantic_hash": ""
   },
   "test/test_channel_score_logic/test_channel_score_logic.cpp": {
@@ -1338,8 +1338,8 @@
     "semantic_hash": "375c2bdcee3bb4c9880bb15856748f68"
   },
   "README.md": {
-    "mtime": 1798116243.0907085,
-    "seen": 1798116296.722044,
+    "mtime": 1798116571.289314,
+    "seen": 1798129213.8410509,
     "ast_hash": "9c97811e9908faada0c3813a7b63f453",
     "semantic_hash": ""
   },
@@ -1350,8 +1350,8 @@
     "semantic_hash": "fa5741fe600963f381587dc721320adb"
   },
   "docs/user-journey.md": {
-    "mtime": 1798116243.090948,
-    "seen": 1798116296.722046,
+    "mtime": 1798116571.2895944,
+    "seen": 1798129213.8410518,
     "ast_hash": "b57c4fff2e4f9d2a82fdc837ecb92236",
     "semantic_hash": ""
   },

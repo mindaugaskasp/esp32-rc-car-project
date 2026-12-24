@@ -74,3 +74,15 @@ inline int batteryPercentFromMillivolts(int packMillivolts, int cellCount) {
     return lower.percent + (cellMillivolts - lower.cellMillivolts) * (upper.percent - lower.percent)
                                / (upper.cellMillivolts - lower.cellMillivolts);
 }
+
+// Holds the shown percentage until the estimate has moved a full hysteresis step
+// away, so a reading hovering between two values does not flicker. A negative shown
+// value means nothing is shown yet. Empty and full are always reached.
+inline int steadiedBatteryPercent(int shownPercent, int estimatedPercent, int hysteresisPercent) {
+    if (shownPercent < 0) return estimatedPercent;
+    const int emptyPercent = LITHIUM_CELL_CHARGE_CURVE[0].percent;
+    const int fullPercent = LITHIUM_CELL_CHARGE_CURVE[LITHIUM_CELL_CHARGE_POINT_COUNT - 1].percent;
+    if (estimatedPercent <= emptyPercent || estimatedPercent >= fullPercent) return estimatedPercent;
+    const int change = estimatedPercent > shownPercent ? estimatedPercent - shownPercent : shownPercent - estimatedPercent;
+    return change < hysteresisPercent ? shownPercent : estimatedPercent;
+}

@@ -14,11 +14,9 @@
   "16": "Firmware Update Flow",
   "18": "Shared Types And Mode Machine",
   "19": "Screen Drawing Utilities",
-  "20": "Control Config And Debug Mode",
   "22": "Telemetry Link State",
   "23": "Screen Driver Calls",
   "24": "Channel Advertise And Sync",
-  "25": "Pins And Navigation Input",
   "26": "Vehicle Command Receiver",
   "27": "Throttle Test And Commands",
   "28": "Battery Voltage Logic",
@@ -54,10 +52,8 @@
   "81": "Board USB Input",
   "82": "Link Mode Screen",
   "83": "Auto Reverse Sequence",
-  "84": "Status LED Documentation",
   "89": "Telemetry Report Window",
   "90": "Testing And Driver Conventions",
-  "91": "Build Workflow And Releases",
   "93": "Round Trip Stats Drain",
   "99": "Local Secrets Example"
 }
