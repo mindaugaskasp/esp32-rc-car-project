@@ -1,52 +1,136 @@
 #include "TransmitterMenu.h"
+#include "app/persistence/SettingsStore.h"
+#include "comm/FirmwareVersion.h"
+#include "comm/LinkModeController.h"
+#include "comm/TelemetryLink.h"
 #include "drivers/controls/DebugModeSwitch.h"
 #include "ui/ModeSelectMenu.h"
+#include <algorithm>
+#include <iterator>
 
-// Single source of truth for the mode menu: display label <-> mode. The menu rows,
-// the menu cursor, and the selection dispatch all derive from this table, so
-// adding or reordering a selectable mode is a one-line change here.
-struct MenuEntry { const char* name; TransmitterOperatingMode mode; bool debugOnly; };
+enum class MenuPage : uint8_t { Top, Radio, System };
+enum class MenuValue : uint8_t { None, DriveMode, RadioMode, LongRange, Version };
+
+// Single source of truth for the menu: every row, the page it is on, and what a tap
+// does — enter `mode`, or open `opensPage` when that is not the top page.
+struct MenuEntry {
+    const char* name;
+    MenuPage page;
+    TransmitterOperatingMode mode;
+    MenuPage opensPage;
+    MenuValue value;
+    bool needsCar;
+    bool debugOnly;
+};
+static constexpr TransmitterOperatingMode NO_MODE = TransmitterOperatingMode::ModeSelect;
 static constexpr MenuEntry MENU[] = {
-    {"Dashboard", TransmitterOperatingMode::Dashboard, false},
-    {"Drive Mode", TransmitterOperatingMode::DriveModeSelect, false},
-    {"Safety Stop", TransmitterOperatingMode::Safety, false},
-    {"Debug Info", TransmitterOperatingMode::Debug, true},
-    {"Calibration", TransmitterOperatingMode::Calibration, false},
-    {"WiFi Ping", TransmitterOperatingMode::WifiPing, false},
-    {"Long Range", TransmitterOperatingMode::LinkMode, false},
-    {"Reset Settings", TransmitterOperatingMode::SettingsReset, false},
-    {"Firmware Update", TransmitterOperatingMode::FirmwareUpdate, false},
-    {"Version", TransmitterOperatingMode::Version, false},
-    {"Reboot", TransmitterOperatingMode::Reboot, false},
+    {"Drive Mode", MenuPage::Top, TransmitterOperatingMode::DriveModeSelect, MenuPage::Top, MenuValue::DriveMode, false, false},
+    {"Safety Stop", MenuPage::Top, TransmitterOperatingMode::Safety, MenuPage::Top, MenuValue::None, true, false},
+    {"Calibration", MenuPage::Top, TransmitterOperatingMode::Calibration, MenuPage::Top, MenuValue::None, true, false},
+    {"Debug Info", MenuPage::Top, TransmitterOperatingMode::Debug, MenuPage::Top, MenuValue::None, true, true},
+    {"Radio", MenuPage::Top, NO_MODE, MenuPage::Radio, MenuValue::RadioMode, true, false},
+    {"System", MenuPage::Top, NO_MODE, MenuPage::System, MenuValue::Version, false, false},
+    {"Long Range", MenuPage::Radio, TransmitterOperatingMode::LinkMode, MenuPage::Top, MenuValue::LongRange, true, false},
+    {"WiFi Ping", MenuPage::Radio, TransmitterOperatingMode::WifiPing, MenuPage::Top, MenuValue::None, true, false},
+    {"Firmware Update", MenuPage::System, TransmitterOperatingMode::FirmwareUpdate, MenuPage::Top, MenuValue::None, false, false},
+    {"Version", MenuPage::System, TransmitterOperatingMode::Version, MenuPage::Top, MenuValue::Version, false, false},
+    {"Reset Settings", MenuPage::System, TransmitterOperatingMode::SettingsReset, MenuPage::Top, MenuValue::None, false, false},
+    {"Reboot", MenuPage::System, TransmitterOperatingMode::Reboot, MenuPage::Top, MenuValue::None, false, false},
 };
 static constexpr int8_t MENU_COUNT = sizeof(MENU) / sizeof(MENU[0]);
 
-// ModeSelectMenu retains a pointer to visibleNames, so it must outlive the menu —
+// ModeSelectMenu retains a pointer to pageRows, so it must outlive the page —
 // file-scope static satisfies that.
-static const char* visibleNames[MENU_COUNT];
-static TransmitterOperatingMode visibleModes[MENU_COUNT];
-static int8_t visibleCount = 0;
+static const MenuEntry* pageEntries[MENU_COUNT];
+static MenuRow pageRows[MENU_COUNT];
+static int8_t pageRowCount = 0;
+static MenuPage currentPage = MenuPage::Top;
+static TransmitterOperatingMode chosenMode = TransmitterOperatingMode::Dashboard;
+static char versionText[FIRMWARE_VERSION_TEXT_SIZE];
 
-void rebuildTransmitterMenu() {
+static const char* pageTitle(MenuPage page) {
+    if (page == MenuPage::Radio) return "RADIO";
+    return page == MenuPage::System ? "SYSTEM" : "MENU";
+}
+
+static const char* currentValueText(MenuValue value) {
+    const bool longRange = linkModeController.applied() == LinkPhyMode::LongRange;
+    switch (value) {
+        case MenuValue::DriveMode: return driveModeName(activeSettings().driveMode);
+        case MenuValue::RadioMode: return longRange ? "LONG RANGE" : "STANDARD";
+        case MenuValue::LongRange: return longRange ? "ON" : "OFF";
+        case MenuValue::Version: return versionText;
+        case MenuValue::None: break;
+    }
+    return nullptr;
+}
+
+// Returns true when a row's value or availability changed, so the page needs redrawing.
+static bool refreshPageRows() {
+    const bool carLinked = telemetryLink.isCarLinked();
+    bool anyRowChanged = false;
+    for (int8_t row = 0; row < pageRowCount; row++) {
+        const MenuEntry& entry = *pageEntries[row];
+        const bool available = carLinked || !entry.needsCar;
+        const char* value = available ? currentValueText(entry.value) : "no car";
+        anyRowChanged = anyRowChanged || value != pageRows[row].value || available != pageRows[row].available;
+        pageRows[row] = MenuRow{entry.name, value, available};
+    }
+    return anyRowChanged;
+}
+
+static void openPage(MenuPage page, const MenuEntry* cursorEntry) {
     const bool debugActive = isDebugModeActive();
-    visibleCount = 0;
-    for (int8_t index = 0; index < MENU_COUNT; index++) {
-        if (MENU[index].debugOnly && !debugActive) continue;
-        visibleNames[visibleCount] = MENU[index].name;
-        visibleModes[visibleCount] = MENU[index].mode;
-        visibleCount++;
+    formatFirmwareVersion(builtFirmwareVersion(), versionText, sizeof(versionText));
+    currentPage = page;
+    pageRowCount = 0;
+    int8_t cursor = 0;
+    for (const MenuEntry& entry : MENU) {
+        if (entry.page != page || (entry.debugOnly && !debugActive)) continue;
+        if (&entry == cursorEntry) cursor = pageRowCount;
+        pageEntries[pageRowCount] = &entry;
+        pageRows[pageRowCount] = MenuRow{};
+        pageRowCount++;
     }
-    modeSelectMenu.setEntries(visibleNames, visibleCount);
+    refreshPageRows();
+    modeSelectMenu.openPage(pageTitle(page), pageRows, pageRowCount, cursor);
 }
 
-int8_t transmitterMenuRowOf(TransmitterOperatingMode mode) {
-    for (int8_t index = 0; index < visibleCount; index++) {
-        if (visibleModes[index] == mode) return index;
-    }
-    return 0;
+static const MenuEntry* entryOpeningPage(MenuPage page) {
+    const MenuEntry* entry = std::find_if(std::begin(MENU), std::end(MENU), [page](const MenuEntry& candidate) {
+        return candidate.opensPage == page;
+    });
+    return entry == std::end(MENU) ? nullptr : entry;
 }
 
-TransmitterOperatingMode transmitterModeAtMenuRow(int8_t row) {
-    if (row < 0 || row >= visibleCount) return TransmitterOperatingMode::Dashboard;
-    return visibleModes[row];
+void openTransmitterMenu(TransmitterOperatingMode from) {
+    for (const MenuEntry& entry : MENU) {
+        if (entry.mode != from || entry.mode == NO_MODE) continue;
+        openPage(entry.page, &entry);
+        return;
+    }
+    openPage(MenuPage::Top, nullptr);
+}
+
+TransmitterMenuResult updateTransmitterMenu(int joystickY, NavigationGesture gesture) {
+    if (refreshPageRows()) modeSelectMenu.show();
+    const ModeSelectMenu::Result result = modeSelectMenu.update(joystickY, gesture);
+    if (result == ModeSelectMenu::Result::Exit) {
+        if (currentPage == MenuPage::Top) return TransmitterMenuResult::Closed;
+        openPage(MenuPage::Top, entryOpeningPage(currentPage));
+        return TransmitterMenuResult::StillOpen;
+    }
+    if (result != ModeSelectMenu::Result::Selected) return TransmitterMenuResult::StillOpen;
+
+    const MenuEntry& entry = *pageEntries[modeSelectMenu.getCursor()];
+    if (entry.opensPage != MenuPage::Top) {
+        openPage(entry.opensPage, nullptr);
+        return TransmitterMenuResult::StillOpen;
+    }
+    chosenMode = entry.mode;
+    return TransmitterMenuResult::ModeChosen;
+}
+
+TransmitterOperatingMode chosenTransmitterMode() {
+    return chosenMode;
 }

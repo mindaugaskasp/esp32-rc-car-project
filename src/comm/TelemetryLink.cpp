@@ -105,6 +105,10 @@ uint32_t TelemetryLink::getLostReportCount() const {
     return lostReportCount;
 }
 
+bool TelemetryLink::isCarLinked() const {
+    return millisSinceLastReport() < LINK_SILENCE_TIMEOUT_MS;
+}
+
 bool TelemetryLink::hasProtocolMismatch() const {
     portENTER_CRITICAL(&_mux);
     const bool everRejected = _rejectedPacketCount > 0;

@@ -16,6 +16,24 @@ void drawScreenHeader(ScreenDriver& driver, const char* title) {
     driver.hline(0, SCREEN_HEADER_RULE_Y, ScreenDriver::W);
 }
 
+static constexpr int SCREEN_HEADER_CORNER_BASELINE = 9;
+
+void drawTextRightAligned(ScreenDriver& driver, int baseline, const char* text) {
+    driver.text(ScreenDriver::W - driver.textW(text), baseline, text);
+}
+
+void drawScreenHeaderCorner(ScreenDriver& driver, const char* text) {
+    driver.font(ScreenFont::Tiny);
+    drawTextRightAligned(driver, SCREEN_HEADER_CORNER_BASELINE, text);
+}
+
+void drawScreenFooter(ScreenDriver& driver, const char* leftText, const char* rightText) {
+    driver.hline(0, SCREEN_FOOTER_RULE_Y, ScreenDriver::W);
+    driver.font(ScreenFont::Tiny);
+    if (leftText) driver.text(0, SCREEN_FOOTER_BASELINE, leftText);
+    if (rightText) drawTextRightAligned(driver, SCREEN_FOOTER_BASELINE, rightText);
+}
+
 static constexpr int CALIBRATION_TITLE_BASELINE = 7;
 static constexpr int CALIBRATION_STEP_BASELINE = 20;
 static constexpr int CALIBRATION_INSTRUCTION_BASELINE = 32;
@@ -114,7 +132,7 @@ void drawCalibrationMenu(ScreenDriver& driver, const char* above,
 
     driver.hline(0, 50, ScreenDriver::W);
     driver.font(ScreenFont::Tiny);
-    driver.text(0, 58, "Y:nav Rtap:enter Rhold:exit");
+    driver.text(0, 58, "Y:move Rtap:open Rhold:back");
 
     driver.queueFrame();
 }

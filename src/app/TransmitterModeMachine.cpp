@@ -17,8 +17,7 @@
 #include "drivers/debug/DebugLogger.h"
 #include "comm/VehicleCommandSender.h"
 #include "drivers/watchdog/LoopWatchdog.h"
-#include "ui/ModeSelectMenu.h"
-#include "ui/Screen.h"
+#include "ui/BootScreen.h"
 #include "ui/calibration/CalibrationFlow.h"
 #include <Arduino.h>
 #include <stdio.h>
@@ -26,6 +25,7 @@
 // Seconds shown on the "Rebooting in N..." countdown before ESP.restart().
 static constexpr int REBOOT_COUNTDOWN_SECONDS = 3;
 static constexpr unsigned long MILLIS_PER_SECOND = 1000;
+static constexpr int PERCENT_FULL = 100;
 
 static TransmitterOperatingMode currentMode = TransmitterOperatingMode::Dashboard;
 
@@ -45,7 +45,7 @@ static void rebootAfterCountdown() {
     for (int secondsRemaining = REBOOT_COUNTDOWN_SECONDS; secondsRemaining >= 1; secondsRemaining--) {
         char message[24];
         snprintf(message, sizeof(message), "Rebooting in %d...", secondsRemaining);
-        screen.showStartup(message);
+        bootScreen.show(message, secondsRemaining * PERCENT_FULL / REBOOT_COUNTDOWN_SECONDS);
         feedLoopWatchdog();
         delay(MILLIS_PER_SECOND);
     }
@@ -56,7 +56,6 @@ static void rebootAfterCountdown() {
 static void beginMode(TransmitterOperatingMode mode) {
     currentMode = mode;
     switch (mode) {
-        case TransmitterOperatingMode::Dashboard: dashboardMode.show(); break;
         case TransmitterOperatingMode::Debug: debugMode.begin(); break;
         case TransmitterOperatingMode::Calibration: calibrationFlow.begin(); break;
         case TransmitterOperatingMode::WifiPing: wifiPingMode.begin(); break;
@@ -67,23 +66,21 @@ static void beginMode(TransmitterOperatingMode mode) {
         case TransmitterOperatingMode::FirmwareUpdate: firmwareUpdateMode.begin(); break;
         case TransmitterOperatingMode::Version: versionMode.begin(); break;
         case TransmitterOperatingMode::Reboot: rebootAfterCountdown(); break;
-        default: break;  // ModeSelect is entered via enterModeSelect(), not here
+        default: break;  // Dashboard and ModeSelect are never chosen from the menu
     }
 }
 
 static void enterModeSelect(TransmitterOperatingMode from) {
     currentMode = TransmitterOperatingMode::ModeSelect;
-    rebuildTransmitterMenu();  // re-read the DEBUG switch so the Debug row shows only while it is on
-    modeSelectMenu.setCursor(transmitterMenuRowOf(from));
-    modeSelectMenu.show();
+    openTransmitterMenu(from);
 }
 
 static void updateModeSelect(int joystickY, NavigationGesture gesture) {
-    const ModeSelectMenu::Result result = modeSelectMenu.update(joystickY, gesture);
-    if (result == ModeSelectMenu::Result::Selected) {
-        beginMode(transmitterModeAtMenuRow(modeSelectMenu.getCursor()));
-    } else if (result == ModeSelectMenu::Result::Exit) {
-        currentMode = TransmitterOperatingMode::Dashboard;  // a long press exits home to the dashboard
+    const TransmitterMenuResult result = updateTransmitterMenu(joystickY, gesture);
+    if (result == TransmitterMenuResult::ModeChosen) {
+        beginMode(chosenTransmitterMode());
+    } else if (result == TransmitterMenuResult::Closed) {
+        currentMode = TransmitterOperatingMode::Dashboard;
         dashboardMode.show();
     }
 }

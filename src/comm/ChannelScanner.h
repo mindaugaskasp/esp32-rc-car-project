@@ -15,8 +15,10 @@ struct ChannelScanResult {
 // Scans all 2.4GHz channels and returns the least congested one.
 // Switches WiFi to WIFI_STA mode internally. MUST be called BEFORE initEspNow() —
 // an active ESP-NOW session makes the scan return 0 APs on every channel.
-// progressCallback is invoked once per channel during the scan (drives the
-// scan-screen spinner); the scan is synchronous, one channel at a time.
+// progressCallback is invoked CHANNEL_SCAN_PROGRESS_STEPS times, evenly enough to
+// drive a progress bar; the scan is synchronous, one channel at a time.
+constexpr int SCAN_SETTLE_FRAMES = 4;
+constexpr int CHANNEL_SCAN_PROGRESS_STEPS = SCAN_SETTLE_FRAMES + WIFI_2GHZ_CHANNEL_COUNT;
 ChannelScanResult scanForBestChannel(void (*progressCallback)() = nullptr);
 
 // Tunes the radio; every channel change goes through here. Silent on success, because

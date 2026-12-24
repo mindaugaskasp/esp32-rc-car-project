@@ -25,6 +25,8 @@ public:
     // The one answer to "when was the car last heard": the status LED, the dashboard,
     // the link-mode handshake and the log all ask here. UINT32_MAX before the first report.
     unsigned long millisSinceLastReport() const;
+    // False once the car has been silent for LINK_SILENCE_TIMEOUT_MS, and before its first report.
+    bool isCarLinked() const;
 
     // The receiver's applied PHY (LinkPhyMode) from the most recent telemetry. Read
     // straight from the callback-updated field so the link-mode negotiator sees every

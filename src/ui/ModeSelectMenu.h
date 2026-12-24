@@ -3,29 +3,38 @@
 #include "drivers/controls/MenuCursorLogic.h"
 #include "drivers/controls/NavigationGestureLogic.h"
 
-// The scrollable top-level mode menu (Dashboard / Drive Mode / Safety / Debug /
-// Calibration / WiFi Ping / Long Range / Version / Reboot).
-// Deliberately knows nothing about the other mode classes or TransmitterOperatingMode — it only
-// reports selection/cancellation; the caller owns the actual mode switch.
+// One row of a menu page. value is drawn right-aligned and may be null; a row that
+// is not available cannot be selected, and its value should say why.
+struct MenuRow {
+    const char* name;
+    const char* value;
+    bool available;
+};
+
+// A titled, scrollable list of rows: the mode menu and its sub-menus. Deliberately
+// knows nothing about the modes — it reports selection and exit, and the caller owns
+// what a row means.
 class ModeSelectMenu {
 public:
-    // Supplies the list of row labels to display. Call once during setup before
-    // the menu is first shown. The array must outlive the menu — pass a static/
-    // constexpr table owned by the caller.
-    void setEntries(const char* const* names, int8_t count);
+    // Shows a page with the cursor on the given row. rows must outlive the page — pass
+    // a static table owned by the caller. The caller may change a row's value or
+    // availability at any time and call show() to redraw.
+    void openPage(const char* title, const MenuRow* rows, int8_t rowCount, int8_t cursor);
 
     void show();
 
     enum class Result : uint8_t { None, Selected, Exit };
-    // joystickY drives the up/down tap gesture; tap selects, long press exits to Dashboard.
+    // joystickY moves the cursor; a tap selects an available row, a long press exits.
     Result update(int joystickY, NavigationGesture gesture);
 
     int8_t getCursor() const { return _cursor; }
-    void setCursor(int8_t cursor) { _cursor = cursor; }
 
 private:
-    const char* const* _names = nullptr; // caller-owned row labels
-    int8_t _count = 0;
+    void drawRow(int8_t row, int baseline) const;
+
+    const char* _title = nullptr;
+    const MenuRow* _rows = nullptr;
+    int8_t _rowCount = 0;
     int8_t _cursor = 0;
     MenuCursorState _cursorState{};
 };

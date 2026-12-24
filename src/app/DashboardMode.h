@@ -2,47 +2,33 @@
 #include <stdint.h>
 #include "drivers/controls/NavigationGestureLogic.h"
 #include "drivers/radio/RadioLinkMonitor.h"
+#include "ui/HomeStateLogic.h"
 
-// Drives the primary driving screen: the no-connection safety warning, the rotating latency/loss/jitter indicator,
-// and forwarding joystick input to the car.
+// Drives the home screen and forwards joystick input to the car. The screen is up
+// from the end of setup(), with or without the car.
 class DashboardMode {
 public:
-    // Call once, right after setup() finishes bringing up ESP-NOW, so the
-    // no-connection timeout has a reference point.
-    void markSetupComplete();
-
     // Returns true if the user tapped to open the mode menu (caller should switch
     // to ModeSelect; no joystick data was sent this tick).
     bool update(int joystickX, int joystickY, NavigationGesture gesture);
 
-    // Repaints the dashboard from the latest telemetry. Also used externally
-    // when ModeSelect cancels back into Dashboard.
+    // Repaints the home screen for the car's current state. Also used externally at
+    // the end of setup() and when ModeSelect cancels back into Dashboard.
     void show();
 
 private:
-    void showSyncWarning();
-    void showLinkLost();
-    bool awaitingFirstContact(unsigned long now);
-    void repaintOnTelemetry(bool newTelemetry, unsigned long now);
-    void repaintWhenLinkReturns();
-    void showLinkLostIfSilent();
+    HomeState currentState() const;
+    bool isRepaintDue(bool newTelemetry, unsigned long now) const;
     void updateLinkStats(bool newTelemetry);
 
-    // Telemetry arrives every TELEMETRY_INTERVAL_MS; nothing on the dashboard needs
+    // Telemetry arrives every TELEMETRY_INTERVAL_MS; nothing on the screen needs
     // redrawing that often, and each redraw costs a panel transfer.
-    static constexpr unsigned long DASHBOARD_REPAINT_INTERVAL_MS = 250;
-    static constexpr unsigned long NO_CONNECTION_TIMEOUT_MS = 15000;
+    static constexpr unsigned long LINKED_REPAINT_INTERVAL_MS = 250;
+    // Without the car only the remote's own battery changes.
+    static constexpr unsigned long UNLINKED_REPAINT_INTERVAL_MS = 1000;
     static constexpr unsigned long LOSS_WINDOW_MS = 5000; // recompute loss% over this rolling window
 
-    bool _dashboardShown = false;
-    unsigned long _setupCompletedAt = 0;
-    bool _syncWarningShown = false;
-
-    // The dashboard repaints only when telemetry arrives, so a dropped link would
-    // otherwise leave the last frame up looking live. Latched so the I2C panel is
-    // not rewritten on every tick the link stays down.
-    uint32_t _lastTelemetryCount = 0;
-    bool _linkLostShown = false;
+    HomeState _shownState = HomeState::Searching;
     unsigned long _lastRepaintAt = 0;
 
     unsigned long _lossWindowStart = 0;

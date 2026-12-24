@@ -6,13 +6,12 @@
 
 static uint8_t selectedChannel = 1;
 
-// Pre-scan radio settle, split into frames so the progress spinner animates.
+// Pre-scan radio settle, split into frames so the progress bar keeps moving.
 // SCAN_SETTLE_FRAMES * SCAN_SETTLE_FRAME_MS ≈ the original 100ms settle time.
-static constexpr int SCAN_SETTLE_FRAMES = 4;
 static constexpr int SCAN_SETTLE_FRAME_MS = 25;
 
 // Per-channel active-scan dwell. The scan runs one channel at a time (not one
-// blocking all-channel call) so the spinner can tick between channels; total scan
+// blocking all-channel call) so progress can be shown between channels; total scan
 // time ≈ SCAN_MS_PER_CHANNEL * WIFI_2GHZ_CHANNEL_COUNT, same as a single scan.
 static constexpr uint32_t SCAN_MS_PER_CHANNEL = 250;
 
@@ -38,7 +37,7 @@ struct ChannelScores {
 // Put the radio in station mode, drop any prior association, and let it settle so
 // the first scan after boot isn't empty. Must run BEFORE esp_now_init(): an active
 // ESP-NOW session suppresses scan results. The progress callback is ticked across
-// the settle so the spinner turns instead of freezing on one frame.
+// the settle so the progress bar keeps moving.
 static void settleRadioForScan(void (*progressCallback)()) {
     WiFi.mode(WIFI_STA);
     WiFi.disconnect();
@@ -63,8 +62,8 @@ static void addNetworkToScores(ChannelScores& scores, int networkChannel, int rs
 }
 
 // One short synchronous scan per channel — as reliable as a single all-channel
-// scan without flaky async polling, and ticking the spinner between channels keeps
-// the animation turning across what is otherwise one long blocking call.
+// scan without flaky async polling, and reporting progress between channels keeps
+// the bar moving across what is otherwise one long blocking call.
 static ChannelScores accumulateChannelScores(void (*progressCallback)()) {
     ChannelScores scores;
 

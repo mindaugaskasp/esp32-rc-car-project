@@ -11,6 +11,17 @@
 // clear/queueFrame pair and set the body font afterwards.
 void drawScreenHeader(ScreenDriver& driver, const char* title);
 
+// Tiny text right-aligned on the header's title line. Call after drawScreenHeader();
+// leaves the font at Tiny.
+void drawScreenHeaderCorner(ScreenDriver& driver, const char* text);
+
+// Standard footer: a full-width rule over one Tiny line, left and right aligned.
+// Either text may be null. Leaves the font at Tiny.
+constexpr int SCREEN_FOOTER_RULE_Y = 56;
+constexpr int SCREEN_FOOTER_BASELINE = 63;
+void drawScreenFooter(ScreenDriver& driver, const char* leftText, const char* rightText);
+void drawTextRightAligned(ScreenDriver& driver, int baseline, const char* text);
+
 // barValue fills the bar on the ADC scale (0..ADC_MAX_RAW); negative draws no bar.
 // An instruction containing '\n' is drawn as two lines.
 void drawCalibrationStep(ScreenDriver& driver, const char* title, uint8_t step,
