@@ -54,6 +54,7 @@ make upload-tx                         # flash over USB
 make ota-tx                            # flash over WiFi (menu → Firmware Update first)
 make monitor-tx                        # serial at 115200
 make release VERSION=1.2.0             # tests, checks, then tag v1.2.0
+make hooks                             # once per clone: keep graphify-out/ in step with the code
 ```
 
 The same targets end in `-rx` for the receiver. Every build runs `pio check` first and stops on a medium- or high-severity defect.

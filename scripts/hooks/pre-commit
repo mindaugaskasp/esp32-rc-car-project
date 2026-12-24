@@ -1,0 +1,28 @@
+#!/bin/sh
+# Rebuilds the code graph in graphify-out/ and stages it, so a commit that changes
+# code carries the graph that matches it. Code only: after changing docs, diagrams
+# or board files, run /graphify --update in Claude Code. Never blocks a commit.
+
+GRAPH_FILES="graphify-out/graph.json graphify-out/graph.html graphify-out/GRAPH_REPORT.md graphify-out/manifest.json graphify-out/.graphify_labels.json graphify-out/.graphify_labels.json.sig"
+
+[ -f graphify-out/graph.json ] || exit 0
+git diff --cached --quiet -- src test scripts && exit 0
+
+if command -v graphify >/dev/null 2>&1; then
+    GRAPHIFY="graphify"
+elif command -v uv >/dev/null 2>&1; then
+    GRAPHIFY="uv tool run --from graphifyy graphify"
+else
+    echo "pre-commit: graphify is not installed, the graph was not updated" >&2
+    exit 0
+fi
+
+# Forced, because a commit that deletes code legitimately shrinks the graph.
+if ! GRAPHIFY_FORCE=1 $GRAPHIFY update . >/dev/null 2>&1; then
+    echo "pre-commit: graphify update failed, the graph was not updated" >&2
+    exit 0
+fi
+for graphFile in $GRAPH_FILES; do
+    [ -f "$graphFile" ] && git add -- "$graphFile"
+done
+exit 0
