@@ -51,7 +51,7 @@ Home  (root, shown with or without the car; left stick is live throttle)
                                                    ├─ Firmware Update  (R2x: chosen board opens its hotspot)
                                                    ├─ Version
                                                    ├─ Reset Settings   (R2x: erase)
-                                                   └─ Reboot           (counts down, restarts)
+                                                   └─ Reboot           (5 s countdown; R2x cancels)
 
 ¹ Needs the car. While it is not linked the row reads "no car" and cannot be opened.
 
@@ -89,6 +89,7 @@ string may not exceed **32 characters**.
 | Reset Settings | mode | — | erase saved settings | → menu | — | `R2x:erase  Rhold:cancel` |
 | Firmware Update | mode | switch car / remote | chosen board → update mode | → menu (reboot once the remote is updating) | — | `Y:move R2x:start Rhold:back` |
 | Version | mode | — | — | → menu | — | `Rhold:back` |
+| Reboot | countdown | — | cancel → menu | cancel → menu | — | `R2x:cancel` |
 
 ¹ Offered only on the page or step that shows its state: the Packet Trace page, and
 Servo Alignment's Direction step.

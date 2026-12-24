@@ -16,9 +16,9 @@ static int clampedPercent(int percent) {
     return percent > PERCENT_FULL ? PERCENT_FULL : percent;
 }
 
-void BootScreen::show(const char* activity, int percentComplete, const char* hint) {
+static bool drawBootScreen(const char* activity, int percentComplete, const char* hint) {
     ScreenDriver* driver = getScreenDriver();
-    if (!driver) return;
+    if (!driver) return false;
     char versionText[FIRMWARE_VERSION_TEXT_SIZE];
     formatFirmwareVersion(builtFirmwareVersion(), versionText, sizeof(versionText));
 
@@ -32,5 +32,13 @@ void BootScreen::show(const char* activity, int percentComplete, const char* hin
     driver->box(BAR_INSET, BAR_Y + BAR_INSET, fullWidth * clampedPercent(percentComplete) / PERCENT_FULL,
                 BAR_HEIGHT - 2 * BAR_INSET);
     drawScreenFooter(*driver, nullptr, hint);
-    driver->sendFrameNow();
+    return true;
+}
+
+void BootScreen::show(const char* activity, int percentComplete, const char* hint) {
+    if (drawBootScreen(activity, percentComplete, hint)) getScreenDriver()->sendFrameNow();
+}
+
+void BootScreen::queue(const char* activity, int percentComplete, const char* hint) {
+    if (drawBootScreen(activity, percentComplete, hint)) getScreenDriver()->queueFrame();
 }
