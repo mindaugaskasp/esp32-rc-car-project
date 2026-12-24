@@ -39,6 +39,10 @@
 #define BATTERY_CAR_CELL_COUNT 2
 #define BATTERY_REMOTE_CELL_COUNT 1
 
+// The shown percentage only changes once the estimate is this far from it (see
+// steadiedBatteryPercent in BatteryLogic.h), so measurement noise does not flip it.
+#define BATTERY_PERCENT_HYSTERESIS 2
+
 // Low-voltage warning thresholds (home screen charge reminder, see
 // updateLowVoltageWarning in BatteryLogic.h): 3.5V per cell on both boards. Once
 // tripped the warning clears only HYSTERESIS above the threshold, so a pack sagging

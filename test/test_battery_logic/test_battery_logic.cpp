@@ -1,4 +1,5 @@
 #include <unity.h>
+#include "config/BatteryConfig.h"
 #include "drivers/battery/BatteryLogic.h"
 
 void setUp() {}
@@ -140,6 +141,35 @@ void test_a_pack_with_no_cells_reads_empty() {
     TEST_ASSERT_EQUAL(0, batteryPercentFromMillivolts(fullCell().cellMillivolts, 0));
 }
 
+static const int MID_PERCENT = 50;
+
+void test_the_first_estimate_is_shown_as_it_is() {
+    TEST_ASSERT_EQUAL(MID_PERCENT, steadiedBatteryPercent(-1, MID_PERCENT, BATTERY_PERCENT_HYSTERESIS));
+}
+
+void test_an_estimate_hovering_within_the_hysteresis_does_not_move_the_shown_value() {
+    int shown = MID_PERCENT;
+    for (int pass = 0; pass < 10; pass++) {
+        const int wobble = (pass % 2 == 0) ? BATTERY_PERCENT_HYSTERESIS - 1 : -(BATTERY_PERCENT_HYSTERESIS - 1);
+        shown = steadiedBatteryPercent(shown, MID_PERCENT + wobble, BATTERY_PERCENT_HYSTERESIS);
+    }
+    TEST_ASSERT_EQUAL(MID_PERCENT, shown);
+}
+
+void test_a_full_hysteresis_step_moves_the_shown_value_either_way() {
+    TEST_ASSERT_EQUAL(MID_PERCENT - BATTERY_PERCENT_HYSTERESIS,
+                      steadiedBatteryPercent(MID_PERCENT, MID_PERCENT - BATTERY_PERCENT_HYSTERESIS, BATTERY_PERCENT_HYSTERESIS));
+    TEST_ASSERT_EQUAL(MID_PERCENT + BATTERY_PERCENT_HYSTERESIS,
+                      steadiedBatteryPercent(MID_PERCENT, MID_PERCENT + BATTERY_PERCENT_HYSTERESIS, BATTERY_PERCENT_HYSTERESIS));
+}
+
+void test_empty_and_full_are_always_reached() {
+    TEST_ASSERT_EQUAL(emptyCell().percent,
+                      steadiedBatteryPercent(emptyCell().percent + 1, emptyCell().percent, BATTERY_PERCENT_HYSTERESIS));
+    TEST_ASSERT_EQUAL(fullCell().percent,
+                      steadiedBatteryPercent(fullCell().percent - 1, fullCell().percent, BATTERY_PERCENT_HYSTERESIS));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_divider_scales_by_module_ratio);
@@ -164,5 +194,9 @@ int main() {
     RUN_TEST(test_percent_never_falls_as_voltage_rises);
     RUN_TEST(test_a_pack_reads_as_its_cells_do);
     RUN_TEST(test_a_pack_with_no_cells_reads_empty);
+    RUN_TEST(test_the_first_estimate_is_shown_as_it_is);
+    RUN_TEST(test_an_estimate_hovering_within_the_hysteresis_does_not_move_the_shown_value);
+    RUN_TEST(test_a_full_hysteresis_step_moves_the_shown_value_either_way);
+    RUN_TEST(test_empty_and_full_are_always_reached);
     return UNITY_END();
 }

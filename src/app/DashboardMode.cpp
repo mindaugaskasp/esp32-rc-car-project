@@ -57,8 +57,14 @@ void DashboardMode::show() {
     dashboard.carSignalStrengthDbm = latest.commandRssiDbm;
     dashboard.wifiChannel = getSelectedChannel();
     dashboard.remoteBatteryVoltage = getBatteryVoltage();
-    dashboard.carBatteryPercent = batteryPercentFromMillivolts(latest.batteryMillivolts, BATTERY_CAR_CELL_COUNT);
-    dashboard.remoteBatteryPercent = batteryPercentFromMillivolts(getBatteryMillivolts(), BATTERY_REMOTE_CELL_COUNT);
+    _shownCarBatteryPercent = steadiedBatteryPercent(
+        _shownCarBatteryPercent, batteryPercentFromMillivolts(latest.batteryMillivolts, BATTERY_CAR_CELL_COUNT),
+        BATTERY_PERCENT_HYSTERESIS);
+    _shownRemoteBatteryPercent = steadiedBatteryPercent(
+        _shownRemoteBatteryPercent, batteryPercentFromMillivolts(getBatteryMillivolts(), BATTERY_REMOTE_CELL_COUNT),
+        BATTERY_PERCENT_HYSTERESIS);
+    dashboard.carBatteryPercent = _shownCarBatteryPercent;
+    dashboard.remoteBatteryPercent = _shownRemoteBatteryPercent;
     dashboard.carBatteryLow = _carBatteryLow;
     dashboard.remoteBatteryLow = _remoteBatteryLow;
     dashboard.driveModeName = driveModeName(activeSettings().driveMode);

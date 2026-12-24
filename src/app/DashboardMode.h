@@ -39,6 +39,8 @@ private:
 
     bool _carBatteryLow = false; // hysteresis latches (see BatteryLogic.h)
     bool _remoteBatteryLow = false;
+    int _shownCarBatteryPercent = -1; // -1 until first shown (see steadiedBatteryPercent)
+    int _shownRemoteBatteryPercent = -1;
 };
 
 extern DashboardMode dashboardMode;
