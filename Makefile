@@ -18,7 +18,7 @@ _RX_MON    := $(if $(_RX_PORT),--port $(_RX_PORT),)
 # Override on the command line, e.g. make build-tx FAIL_ON=low
 FAIL_ON ?= medium
 
-.PHONY: help test check check-format check-tx check-rx build-tx build-rx upload-tx upload-rx ota-tx ota-rx monitor-tx monitor-rx ports set-tx set-rx release clean
+.PHONY: help test check check-format check-tx check-rx build-tx build-rx upload-tx upload-rx ota-tx ota-rx monitor-tx monitor-rx ports set-tx set-rx release hooks clean
 
 help:
 	@echo "Usage: make <target> [PORT=/dev/cu.usbserial-xxx]"
@@ -40,6 +40,7 @@ help:
 	@echo "  monitor-tx    Open serial monitor (transmitter baud)"
 	@echo "  monitor-rx    Open serial monitor (receiver baud)"
 	@echo "  release       Test, check, then tag a release  (make release VERSION=1.2.0)"
+	@echo "  hooks         Install the git hook that keeps graphify-out/ in step with the code"
 	@echo "  clean         Remove build artifacts"
 
 ports:
@@ -117,6 +118,11 @@ release:
 	$(MAKE) test check
 	git tag -a v$(VERSION) -m "Release v$(VERSION)"
 	@echo "Tagged v$(VERSION). Publish it with: git push origin v$(VERSION)"
+
+# Once per clone: git does not version .git/hooks, so point it at the tracked ones.
+hooks:
+	git config core.hooksPath scripts/hooks
+	@echo "Hooks installed from scripts/hooks"
 
 clean:
 	$(PIO) run --target clean
