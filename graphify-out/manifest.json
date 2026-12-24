@@ -414,9 +414,9 @@
     "semantic_hash": "d11196675b168ae5e4d51a539d3ab660"
   },
   "src/config/BatteryConfig.h": {
-    "mtime": 1798116229.7060182,
-    "seen": 1798116296.72194,
-    "ast_hash": "9b2b32989ee9b89ff3e7f8ea5070bc64",
+    "mtime": 1798116454.8220875,
+    "seen": 1798116491.785515,
+    "ast_hash": "5c315c1312664ba72814c447f93f2d19",
     "semantic_hash": ""
   },
   "src/config/CommandProtocolConfig.h": {
