@@ -15,7 +15,7 @@ Both boards use the same scheme, so a glance at the pair tells you which side is
 | **Red blink** | Running, but no ESP-NOW link — no telemetry (TX) / no commands (RX) | Power on the other board; check `TRANSMITTER_MAC` / `RECEIVER_MAC` and antennas |
 | **Green blink** | Link active — packets flowing both ways | None — healthy |
 | **Green → red** | Link lost mid-drive (RX watchdog trips, ESC forced neutral) | Check range / interference / battery |
-| **Magenta blink** | The other board is sending packets of a different size or protocol version — only one board was reflashed | Flash both boards from the same source |
+| **Magenta blink** | The boards are not compatible: the other one sends packets of a different size or link protocol version. A different release alone does not cause this | Update the older board |
 | **Blue blink** | Firmware update mode: the board's WiFi hotspot is open and the control link is shut down | Join the hotspot and run `make ota-tx` / `make ota-rx`, or wait — the car reboots after 2 minutes |
 | **Cyan blink** | Firmware update mode: a computer has joined the hotspot, no upload yet | Run `make ota-tx` / `make ota-rx` |
 | **Fast cyan blink** | Firmware is arriving | Wait; the board restarts when it is done. Do not power off |

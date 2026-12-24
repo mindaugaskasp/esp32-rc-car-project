@@ -19,8 +19,8 @@ void test_a_car_that_went_quiet_is_a_lost_link() {
 }
 
 void test_a_car_on_another_protocol_is_named_whether_or_not_it_was_heard_before() {
-    TEST_ASSERT_TRUE(homeStateFor(false, false, true, false) == HomeState::OtherFirmware);
-    TEST_ASSERT_TRUE(homeStateFor(false, false, true, true) == HomeState::OtherFirmware);
+    TEST_ASSERT_TRUE(homeStateFor(false, false, true, false) == HomeState::Incompatible);
+    TEST_ASSERT_TRUE(homeStateFor(false, false, true, true) == HomeState::Incompatible);
 }
 
 void test_only_ready_and_not_armed_count_as_linked() {
@@ -28,7 +28,7 @@ void test_only_ready_and_not_armed_count_as_linked() {
     TEST_ASSERT_TRUE(isCarLinkedIn(HomeState::NotArmed));
     TEST_ASSERT_FALSE(isCarLinkedIn(HomeState::Searching));
     TEST_ASSERT_FALSE(isCarLinkedIn(HomeState::LinkLost));
-    TEST_ASSERT_FALSE(isCarLinkedIn(HomeState::OtherFirmware));
+    TEST_ASSERT_FALSE(isCarLinkedIn(HomeState::Incompatible));
 }
 
 void test_no_low_battery_asks_for_no_charge() {
