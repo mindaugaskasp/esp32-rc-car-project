@@ -4,6 +4,7 @@
 #include "app/DriveModeSelector.h"
 #include "app/FirmwareUpdateMode.h"
 #include "app/LinkMode.h"
+#include "app/RebootMode.h"
 #include "app/SafetyMode.h"
 #include "app/SettingsResetMode.h"
 #include "app/TransmitterMenu.h"
@@ -16,16 +17,8 @@
 #include "drivers/controls/Controls.h"
 #include "drivers/debug/DebugLogger.h"
 #include "comm/VehicleCommandSender.h"
-#include "drivers/watchdog/LoopWatchdog.h"
-#include "ui/BootScreen.h"
 #include "ui/calibration/CalibrationFlow.h"
 #include <Arduino.h>
-#include <stdio.h>
-
-// Seconds shown on the "Rebooting in N..." countdown before ESP.restart().
-static constexpr int REBOOT_COUNTDOWN_SECONDS = 3;
-static constexpr unsigned long MILLIS_PER_SECOND = 1000;
-static constexpr int PERCENT_FULL = 100;
 
 static TransmitterOperatingMode currentMode = TransmitterOperatingMode::Dashboard;
 
@@ -35,21 +28,6 @@ static int readJoystickX() {
 
 static int readJoystickY() {
     return applyAxisInvert(readInput(THROTTLE_Y_PIN), JOY_INVERT_Y, ADC_MAX_RAW);
-}
-
-// Restart the ESP32 in place. The receiver's resync loop re-listens for our channel
-// advertisement on link loss, so the car reconnects without a power cycle. delay()
-// is fine here — this is a terminal action counting down to ESP.restart(), which
-// never returns.
-static void rebootAfterCountdown() {
-    for (int secondsRemaining = REBOOT_COUNTDOWN_SECONDS; secondsRemaining >= 1; secondsRemaining--) {
-        char message[24];
-        snprintf(message, sizeof(message), "Rebooting in %d...", secondsRemaining);
-        bootScreen.show(message, secondsRemaining * PERCENT_FULL / REBOOT_COUNTDOWN_SECONDS);
-        feedLoopWatchdog();
-        delay(MILLIS_PER_SECOND);
-    }
-    ESP.restart();
 }
 
 // Enter a mode from the menu, running its one-time entry hook.
@@ -65,7 +43,7 @@ static void beginMode(TransmitterOperatingMode mode) {
         case TransmitterOperatingMode::SettingsReset: settingsResetMode.begin(); break;
         case TransmitterOperatingMode::FirmwareUpdate: firmwareUpdateMode.begin(); break;
         case TransmitterOperatingMode::Version: versionMode.begin(); break;
-        case TransmitterOperatingMode::Reboot: rebootAfterCountdown(); break;
+        case TransmitterOperatingMode::Reboot: rebootMode.begin(); break;
         default: break;  // Dashboard and ModeSelect are never chosen from the menu
     }
 }
@@ -104,8 +82,10 @@ static bool updateSettingScreen(TransmitterOperatingMode mode, NavigationGesture
             versionMode.update(gesture); return versionMode.wantsExit();
         case TransmitterOperatingMode::DriveModeSelect:
             driveModeSelector.update(readJoystickY(), gesture); return driveModeSelector.wantsExit();
+        case TransmitterOperatingMode::Reboot:
+            rebootMode.update(gesture); return rebootMode.wantsExit();
         default:
-            return false;  // Reboot never resides; beginMode() restarts on selection
+            return false;
     }
 }
 
