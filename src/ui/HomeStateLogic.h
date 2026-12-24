@@ -14,3 +14,13 @@ inline HomeState homeStateFor(bool carLinked, bool carArmed, bool carSpeaksOther
 inline bool isCarLinkedIn(HomeState state) {
     return state == HomeState::Ready || state == HomeState::NotArmed;
 }
+
+enum class BatteryToCharge : uint8_t { None, Car, Remote, Both };
+
+// The car's reading is only current while it is linked, so a stale low is not shown.
+inline BatteryToCharge batteryToCharge(HomeState state, bool carBatteryLow, bool remoteBatteryLow) {
+    const bool carNeedsCharge = isCarLinkedIn(state) && carBatteryLow;
+    if (carNeedsCharge && remoteBatteryLow) return BatteryToCharge::Both;
+    if (carNeedsCharge) return BatteryToCharge::Car;
+    return remoteBatteryLow ? BatteryToCharge::Remote : BatteryToCharge::None;
+}

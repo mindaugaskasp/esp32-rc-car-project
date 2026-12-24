@@ -31,6 +31,25 @@ void test_only_ready_and_not_armed_count_as_linked() {
     TEST_ASSERT_FALSE(isCarLinkedIn(HomeState::OtherFirmware));
 }
 
+void test_no_low_battery_asks_for_no_charge() {
+    TEST_ASSERT_TRUE(BatteryToCharge::None == batteryToCharge(HomeState::Ready, false, false));
+}
+
+void test_a_low_remote_asks_for_a_charge_with_or_without_the_car() {
+    TEST_ASSERT_TRUE(BatteryToCharge::Remote == batteryToCharge(HomeState::Searching, false, true));
+    TEST_ASSERT_TRUE(BatteryToCharge::Remote == batteryToCharge(HomeState::Ready, false, true));
+}
+
+void test_a_low_car_asks_for_a_charge_only_while_linked() {
+    TEST_ASSERT_TRUE(BatteryToCharge::Car == batteryToCharge(HomeState::NotArmed, true, false));
+    TEST_ASSERT_TRUE(BatteryToCharge::None == batteryToCharge(HomeState::LinkLost, true, false));
+    TEST_ASSERT_TRUE(BatteryToCharge::Remote == batteryToCharge(HomeState::LinkLost, true, true));
+}
+
+void test_both_low_asks_for_both() {
+    TEST_ASSERT_TRUE(BatteryToCharge::Both == batteryToCharge(HomeState::Ready, true, true));
+}
+
 void test_unknown_signal_shows_no_bars() {
     TEST_ASSERT_EQUAL(0, signalBarCount(0));
 }
@@ -50,6 +69,10 @@ int main(int, char**) {
     RUN_TEST(test_a_car_that_went_quiet_is_a_lost_link);
     RUN_TEST(test_a_car_on_another_protocol_is_named_whether_or_not_it_was_heard_before);
     RUN_TEST(test_only_ready_and_not_armed_count_as_linked);
+    RUN_TEST(test_no_low_battery_asks_for_no_charge);
+    RUN_TEST(test_a_low_remote_asks_for_a_charge_with_or_without_the_car);
+    RUN_TEST(test_a_low_car_asks_for_a_charge_only_while_linked);
+    RUN_TEST(test_both_low_asks_for_both);
     RUN_TEST(test_unknown_signal_shows_no_bars);
     RUN_TEST(test_bars_follow_the_signal_thresholds);
     return UNITY_END();
