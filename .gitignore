@@ -44,3 +44,6 @@ src/esp32-rc-car-project.code-workspace
 
 # Per-user secrets (see src/config/LinkSecretsConfig.h)
 src/config/LocalSecrets.h
+
+# KiCad per-user window and view state
+*.kicad_prl
