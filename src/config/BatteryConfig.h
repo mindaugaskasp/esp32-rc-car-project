@@ -1,26 +1,26 @@
 #pragma once
 
-// Battery voltage sensing on both boards via the common "Voltage Sensor"
-// divider module (marked VCC<25V): battery + / − on the screw terminals, module
-// S pin → BATTERY_SENSE_PIN, module − pin → ESP32 GND (shared ground required).
+// Battery voltage sensing: a resistor divider from the pack to BATTERY_SENSE_PIN,
+// sharing the ESP32's ground. Vbat = Vpin × (TOP + BOTTOM) / BOTTOM.
 // Kept as #define for native-test / Arduino parity — see CLAUDE.md.
-
-// The module is a fixed 30k/7.5k divider: Vbat = Vpin × (TOP + BOTTOM) / BOTTOM
-// = Vpin × 5. A full 2S car pack (8.4V) puts 1.68V on the pin, a full 1S remote
-// cell (4.2V) puts 0.84V — both inside the ADC's calibrated range at the
-// default 11dB attenuation (accurate up to ~2.5V).
-#define BATTERY_DIVIDER_TOP_OHMS 30000L
-#define BATTERY_DIVIDER_BOTTOM_OHMS 7500L
-
-// Per-board trim (per-mille) applied after the divider math: measure the pack
-// with a multimeter and scale until the displayed voltage matches (1000 = no
-// correction). Each board carries its own divider module, so each build gets
-// its own value — they absorb that module's resistor tolerance and any residual
-// ADC calibration error. (Native tests take the receiver branch; the value is
-// irrelevant to them.)
+//
+// The remote's 1S cell runs through a hand-built 100k/100k divider (Vpin × 2): a
+// full cell (4.2V) puts 2.1V on the pin. The car's 2S pack runs through the common
+// "Voltage Sensor" module (marked VCC<25V), a fixed 30k/7.5k divider (Vpin × 5): a
+// full pack (8.4V) puts 1.68V on the pin. Both are inside the ADC's calibrated
+// range at the default 11dB attenuation (accurate up to ~2.5V).
+//
+// The per-mille trim is applied after the divider math: measure the pack with a
+// multimeter and scale until the displayed voltage matches (1000 = no correction).
+// It absorbs that board's resistor tolerance and any residual ADC calibration
+// error. (Native tests take the receiver branch.)
 #ifdef IS_TRANSMITTER
+#define BATTERY_DIVIDER_TOP_OHMS 100000L
+#define BATTERY_DIVIDER_BOTTOM_OHMS 100000L
 #define BATTERY_CALIBRATION_PER_MILLE 1000
 #else
+#define BATTERY_DIVIDER_TOP_OHMS 30000L
+#define BATTERY_DIVIDER_BOTTOM_OHMS 7500L
 #define BATTERY_CALIBRATION_PER_MILLE 1000
 #endif
 

@@ -55,13 +55,25 @@ static void drawBatteryRow(ScreenDriver& driver, const DashboardData& dashboard)
     } else {
         snprintf(reading, sizeof(reading), "CAR --.--V");
     }
-    drawBatteryReading(driver, reading, /*alignRight=*/false, carLinked && dashboard.carBatteryLow);
+    const BatteryToCharge toCharge = batteryToCharge(dashboard.state, dashboard.carBatteryLow, dashboard.remoteBatteryLow);
+    const bool carIsLow = toCharge == BatteryToCharge::Car || toCharge == BatteryToCharge::Both;
+    drawBatteryReading(driver, reading, /*alignRight=*/false, carIsLow);
     snprintf(reading, sizeof(reading), "%.2fV RMT", dashboard.remoteBatteryVoltage);
     drawBatteryReading(driver, reading, /*alignRight=*/true, dashboard.remoteBatteryLow);
     driver.hline(0, BATTERY_RULE_Y, ScreenDriver::W);
 }
 
 struct HomeStateText { const char* label; const char* state; };
+
+static const char* chargeReminder(BatteryToCharge toCharge) {
+    switch (toCharge) {
+        case BatteryToCharge::Car: return "CHARGE THE CAR";
+        case BatteryToCharge::Remote: return "CHARGE THE REMOTE";
+        case BatteryToCharge::Both: return "CHARGE CAR AND REMOTE";
+        case BatteryToCharge::None: break;
+    }
+    return nullptr;
+}
 
 static HomeStateText homeStateText(const DashboardData& dashboard) {
     switch (dashboard.state) {
@@ -123,10 +135,12 @@ void Screen::showDashboard(const DashboardData& dashboard) {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
     const HomeStateText text = homeStateText(dashboard);
+    const char* const reminder =
+        chargeReminder(batteryToCharge(dashboard.state, dashboard.carBatteryLow, dashboard.remoteBatteryLow));
     driver->clear();
     drawBatteryRow(*driver, dashboard);
     driver->font(ScreenFont::Small);
-    drawCentred(*driver, STATE_LABEL_BASELINE, text.label);
+    drawCentred(*driver, STATE_LABEL_BASELINE, reminder ? reminder : text.label);
     driver->font(ScreenFont::Large);
     drawCentred(*driver, STATE_BASELINE, text.state);
     drawLinkFooter(*driver, dashboard);

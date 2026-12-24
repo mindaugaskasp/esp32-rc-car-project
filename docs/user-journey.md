@@ -62,6 +62,11 @@ Rhold  ←──  back one level, from every screen.
 The home screen's middle names the car's state: `SEARCHING`, `UPDATE` (the car runs
 another protocol version), `NOT ARMED`, the drive mode once ready, or `LINK LOST`.
 
+When a battery runs low its reading is boxed and the line above the state reads
+`CHARGE THE REMOTE`, `CHARGE THE CAR` or `CHARGE CAR AND REMOTE`. The thresholds are
+`BATTERY_REMOTE_LOW_MILLIVOLTS` and `BATTERY_CAR_LOW_MILLIVOLTS` in
+[`src/config/BatteryConfig.h`](../src/config/BatteryConfig.h).
+
 Menu cursors move one row per push of the left stick, repeat while it is held, and wrap
 from the last row to the first. The stick is ignored until it has been centred once, so
 a thumb still on the throttle does not move the cursor.
