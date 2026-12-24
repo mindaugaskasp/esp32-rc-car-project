@@ -25,6 +25,7 @@
 #include "drivers/update/FirmwareRollback.h"
 #include "drivers/watchdog/LoopWatchdog.h"
 #include "app/persistence/SettingsStore.h"
+#include "ui/BootScreen.h"
 #include "ui/Screen.h"
 
 // Transmitter entry point: bring the hardware up, join the car, then run the loop.
@@ -38,6 +39,8 @@ static uint8_t operationalChannel = 0;
 // scheduler tick in between, so the framework's WiFi/ESP-NOW background tasks and
 // any pending telemetry are serviced promptly. Target cycle stays in the 20-50ms window.
 static constexpr unsigned long LOOP_INTERVAL_MS = 20;
+
+static constexpr int BOOT_PERCENT_FULL = 100;
 
 static void initRemoteHardware() {
     Serial.setTxBufferSize(SERIAL_TRANSMIT_BUFFER_BYTES);
@@ -57,7 +60,7 @@ static void initRemoteHardware() {
     initNavigationInput();
     initDebugModeSwitch();
     initBatteryMonitor();
-    screen.begin();  // shows "Initializing..."
+    screen.begin();  // shows the boot screen
 }
 
 // After a crash or brownout the car is still on the channel the link was using, so
@@ -67,14 +70,12 @@ static void initRemoteHardware() {
 static uint8_t chooseOperationalChannel() {
     const uint8_t retainedChannel = linkChannelRetainedAcrossUnplannedReset();
     if (retainedChannel != 0) {
-        screen.showStartup("Rejoining car...");
+        bootScreen.show("Rejoining the car", BOOT_PERCENT_FULL);
         initEspNow();
         return retainedChannel;
     }
 
-    screen.showStartup("Scanning WiFi...");
     const ChannelScanResult scanResult = scanForQuietestChannel();
-    screen.showStartup("Starting WiFi...");
     initEspNow();
     advertiseChannelAtStartup(scanResult);
     return scanResult.bestChannel;
@@ -86,12 +87,10 @@ static void joinCar() {
     retainLinkChannel(operationalChannel);
     debugLogger.logf("[SCAN] Operating on channel %d", operationalChannel);
 
-    screen.showStartup("Registering peer...");
     addPeer(RECEIVER_MAC);
     capturePeerSignalStrength(RECEIVER_MAC);
     printMacAddress();
 
-    screen.showStartup("Sending probe...");
     sendVehicleCommand(makeNeutralCommand());
 }
 
@@ -99,8 +98,7 @@ static void startLinkServices() {
     telemetryLink.begin();
     linkModeController.begin(ESP_NOW_LONG_RANGE);
     debugLogger.log("RC Remote ready");
-    screen.showStartup("Waiting for car...");
-    dashboardMode.markSetupComplete();
+    dashboardMode.show();
     blinkStatusLed(StatusColor::Red, STATUS_BLINK_PERIOD_MS);  // running; no car heard yet
 }
 
@@ -117,9 +115,7 @@ void setup() {
 // silence marking the link down is one fact, shared with the dashboard's LINK LOST
 // screen — see LINK_SILENCE_TIMEOUT_MS. LED reference: docs/status-led.md.
 static void updateLinkStatusLed() {
-    const bool linkAlive = telemetryLink.millisSinceLastReport() < LINK_SILENCE_TIMEOUT_MS;
-
-    StatusColor color = linkAlive ? StatusColor::Green : StatusColor::Red;
+    StatusColor color = telemetryLink.isCarLinked() ? StatusColor::Green : StatusColor::Red;
     if (telemetryLink.hasProtocolMismatch()) color = StatusColor::Magenta;
     blinkStatusLedOnChange(color, STATUS_BLINK_PERIOD_MS);
     updateStatusLed();

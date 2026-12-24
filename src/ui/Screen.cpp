@@ -1,53 +1,36 @@
 #include "Screen.h"
-#include "drivers/display/ScreenDriver.h"
+#include "comm/LinkQualityLogic.h"
 #include "config/DebugConfig.h"
+#include "drivers/display/ScreenDriver.h"
+#include "ui/BootScreen.h"
+#include "ui/ScreenUtils.h"
 #include <Arduino.h>
 #include <stdio.h>
-#include "ui/ScreenUtils.h"
 
 Screen screen;
 
-// Low-battery blink: the affected voltage is hidden every other phase. Repaints
-// ride on DASHBOARD_REPAINT_INTERVAL_MS, so the effective blink is approximate —
-// that's fine for an attention cue.
-static constexpr unsigned long LOW_BATTERY_BLINK_MS = 500;
+static constexpr int BATTERY_BASELINE = 10;
+static constexpr int BATTERY_RULE_Y = 14;
+static constexpr int BATTERY_TEXT_INSET = 2;
+static constexpr int LOW_BATTERY_BOX_Y = 1;
+static constexpr int LOW_BATTERY_BOX_HEIGHT = 12;
+static constexpr int STATE_LABEL_BASELINE = 27;
+static constexpr int STATE_BASELINE = 45;
 
-// Latency / loss / jitter / signal strength share one slot, cycling every DASHBOARD_STAT_DWELL_MS.
-static constexpr int DASHBOARD_STAT_SLOT_COUNT = 4;
-// Distance the Wi-Fi icon's top sits above the stat text baseline.
-static constexpr int WIFI_ICON_BASELINE_OFFSET = 6;
+static constexpr int SIGNAL_BAR_WIDTH = 2;
+static constexpr int SIGNAL_BAR_PITCH = 3;
+static constexpr int SIGNAL_BAR_HEIGHTS[SIGNAL_BAR_COUNT] = {2, 3, 5, 6};
+static constexpr int LINK_STAT_X = SIGNAL_BAR_COUNT * SIGNAL_BAR_PITCH + 3;
 
-// Nested-arcs Wi-Fi glyph, 7px wide x 6px tall, built from rectangle primitives
-// (the display driver exposes no per-pixel call, so 1x1 boxes stand in for pixels).
-// yTop is the top row; the icon sits inside the battery row's baseline band.
-static void drawWifiIcon(ScreenDriver* driver, int x, int yTop) {
-    driver->hline(x + 1, yTop, 5);          // outer arc top
-    driver->box(x, yTop + 1, 1, 1);         // outer arc left
-    driver->box(x + 6, yTop + 1, 1, 1);     // outer arc right
-    driver->hline(x + 2, yTop + 2, 3);      // inner arc top
-    driver->box(x + 1, yTop + 3, 1, 1);     // inner arc left
-    driver->box(x + 5, yTop + 3, 1, 1);     // inner arc right
-    driver->box(x + 3, yTop + 5, 1, 1);     // signal dot
-}
+// In debug mode latency / loss / jitter / signal share the stat slot, cycling every
+// DASHBOARD_STAT_DWELL_MS.
+static constexpr int DEBUG_STAT_SLOT_COUNT = 4;
 
 void Screen::begin() {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
     driver->init();
-    showStartup("Initializing...");
-}
-
-void Screen::showStartup(const char* message) {
-    ScreenDriver* driver = getScreenDriver();
-    if (!driver) return;
-    driver->clear();
-
-    drawScreenHeader(*driver, "RC Remote");
-
-    driver->font(ScreenFont::Small);
-    driver->text(0, 25, message);
-
-    driver->sendFrameNow();
+    bootScreen.show("Starting up", 0);
 }
 
 void Screen::sendQueuedFrameIfDue() {
@@ -55,107 +38,97 @@ void Screen::sendQueuedFrameIfDue() {
     if (driver) driver->sendQueuedFrameIfDue();
 }
 
-// Car voltage left, remote voltage right; a low pack blinks its own reading out.
-static void drawBatteryRow(ScreenDriver* driver, const DashboardData& dashboard) {
-    char buffer[32];
-    const bool blinkVisible = (millis() / LOW_BATTERY_BLINK_MS) % 2 == 0;
-
-    driver->font(ScreenFont::Small);
-    snprintf(buffer, sizeof(buffer), "CAR %.2fV", dashboard.carBatteryVoltage);
-    if (!dashboard.carBatteryLow || blinkVisible) {
-        driver->text(0, 10, buffer);
-    }
-
-    snprintf(buffer, sizeof(buffer), "%.2fV RMT", dashboard.remoteBatteryVoltage);
-    if (!dashboard.remoteBatteryLow || blinkVisible) {
-        driver->text(ScreenDriver::W - driver->textW(buffer), 10, buffer);
-    }
-
-    driver->hline(0, 14, ScreenDriver::W);
+// A low reading stays readable and is boxed, so a glance always finds the number.
+static void drawBatteryReading(ScreenDriver& driver, const char* reading, bool alignRight, bool isLow) {
+    const int width = driver.textW(reading);
+    const int x = alignRight ? ScreenDriver::W - width - BATTERY_TEXT_INSET : BATTERY_TEXT_INSET;
+    driver.text(x, BATTERY_BASELINE, reading);
+    if (isLow) driver.frame(x - BATTERY_TEXT_INSET, LOW_BATTERY_BOX_Y, width + 2 * BATTERY_TEXT_INSET, LOW_BATTERY_BOX_HEIGHT);
 }
 
-// Link stat and menu hint share the row below the divider. The stat sits here
-// rather than between the two voltages: at Small font the battery row already
-// spans ~119 of 128px, leaving nothing to centre into without colliding with a
-// 2-digit voltage. In debug mode the one slot rotates latency / loss / jitter /
-// signal strength so all four fit; the Wi-Fi icon only fronts latency, the others are labelled.
-static void drawLinkStatRow(ScreenDriver* driver, const DashboardData& dashboard) {
-    char buffer[32];
-    driver->font(ScreenFont::Tiny);
+static void drawBatteryRow(ScreenDriver& driver, const DashboardData& dashboard) {
+    const bool carLinked = isCarLinkedIn(dashboard.state);
+    char reading[16];
+    driver.font(ScreenFont::Small);
+    if (carLinked) {
+        snprintf(reading, sizeof(reading), "CAR %.2fV", dashboard.carBatteryVoltage);
+    } else {
+        snprintf(reading, sizeof(reading), "CAR --.--V");
+    }
+    drawBatteryReading(driver, reading, /*alignRight=*/false, carLinked && dashboard.carBatteryLow);
+    snprintf(reading, sizeof(reading), "%.2fV RMT", dashboard.remoteBatteryVoltage);
+    drawBatteryReading(driver, reading, /*alignRight=*/true, dashboard.remoteBatteryLow);
+    driver.hline(0, BATTERY_RULE_Y, ScreenDriver::W);
+}
 
-    bool showWifiIcon = true;
-    const int statSlot = dashboard.debugMode
-        ? static_cast<int>((millis() / DASHBOARD_STAT_DWELL_MS) % DASHBOARD_STAT_SLOT_COUNT)
+struct HomeStateText { const char* label; const char* state; };
+
+static HomeStateText homeStateText(const DashboardData& dashboard) {
+    switch (dashboard.state) {
+        case HomeState::Searching: return {"SWITCH THE CAR ON", "SEARCHING"};
+        case HomeState::OtherFirmware: return {"CAR RUNS OTHER FIRMWARE", "UPDATE"};
+        case HomeState::NotArmed: return {"CENTRE THE THROTTLE", "NOT ARMED"};
+        case HomeState::LinkLost: return {"MOTOR HELD NEUTRAL", "LINK LOST"};
+        case HomeState::Ready: break;
+    }
+    return {"DRIVE MODE", dashboard.driveModeName};
+}
+
+static void drawCentred(ScreenDriver& driver, int baseline, const char* text) {
+    driver.text((ScreenDriver::W - driver.textW(text)) / 2, baseline, text);
+}
+
+static void drawSignalBars(ScreenDriver& driver, int litBarCount) {
+    for (int bar = 0; bar < SIGNAL_BAR_COUNT; bar++) {
+        const int x = bar * SIGNAL_BAR_PITCH;
+        if (bar < litBarCount) {
+            driver.box(x, SCREEN_FOOTER_BASELINE - SIGNAL_BAR_HEIGHTS[bar], SIGNAL_BAR_WIDTH, SIGNAL_BAR_HEIGHTS[bar]);
+        } else {
+            driver.hline(x, SCREEN_FOOTER_BASELINE - 1, SIGNAL_BAR_WIDTH);
+        }
+    }
+}
+
+static void formatLinkStat(const DashboardData& dashboard, char* text, size_t textSize) {
+    if (!isCarLinkedIn(dashboard.state)) {
+        snprintf(text, textSize, "ch %u", static_cast<unsigned>(dashboard.wifiChannel));
+        return;
+    }
+    const int slot = dashboard.debugMode
+        ? static_cast<int>((millis() / DASHBOARD_STAT_DWELL_MS) % DEBUG_STAT_SLOT_COUNT)
         : 0;
-    if (statSlot == 1 && dashboard.lossPercent >= 0) {
-        snprintf(buffer, sizeof(buffer), "L:%d%%", dashboard.lossPercent);
-        showWifiIcon = false;
-    } else if (statSlot == 2 && dashboard.jitterMs >= 0) {
-        snprintf(buffer, sizeof(buffer), "J:%dms", dashboard.jitterMs);
-        showWifiIcon = false;
-    } else if (statSlot == 3 && dashboard.carSignalStrengthDbm != 0) {
-        snprintf(buffer, sizeof(buffer), "%ddBm", dashboard.carSignalStrengthDbm);
-        showWifiIcon = false;
+    if (slot == 1 && dashboard.lossPercent >= 0) {
+        snprintf(text, textSize, "L:%d%%", dashboard.lossPercent);
+    } else if (slot == 2 && dashboard.jitterMs >= 0) {
+        snprintf(text, textSize, "J:%dms", dashboard.jitterMs);
+    } else if (slot == 3 && dashboard.carSignalStrengthDbm != 0) {
+        snprintf(text, textSize, "%ddBm", dashboard.carSignalStrengthDbm);
     } else if (dashboard.latencyMs >= 0) {
-        snprintf(buffer, sizeof(buffer), "%dms", dashboard.latencyMs);
+        snprintf(text, textSize, "%dms", dashboard.latencyMs);
     } else {
-        snprintf(buffer, sizeof(buffer), "--");
+        snprintf(text, textSize, "--");
     }
-
-    const int statBaseline = 20;
-    if (showWifiIcon) {
-        const int iconWidth = 7;
-        const int iconGap = 2;
-        drawWifiIcon(driver, 0, statBaseline - WIFI_ICON_BASELINE_OFFSET);
-        driver->text(iconWidth + iconGap, statBaseline, buffer);
-    } else {
-        driver->text(0, statBaseline, buffer);
-    }
-
-    driver->text(ScreenDriver::W - driver->textW("Rtap:menu"), statBaseline, "Rtap:menu");
 }
 
-static constexpr int DRIVE_MODE_LABEL_BASELINE = 33;
-static constexpr int DRIVE_MODE_NAME_BASELINE = 50;
-
-static void drawDriveModeBlock(ScreenDriver* driver, const DashboardData& dashboard) {
-    driver->font(ScreenFont::Small);
-    // A disarmed car ignores the throttle until the stick is centred; saying so here
-    // is what tells that lockout from a fault.
-    const char* label = dashboard.carArmed ? "DRIVE MODE" : "CENTRE STICK TO ARM";
-    driver->text((ScreenDriver::W - driver->textW(label)) / 2, DRIVE_MODE_LABEL_BASELINE, label);
-
-    driver->font(ScreenFont::Large);
-    driver->text((ScreenDriver::W - driver->textW(dashboard.driveModeName)) / 2,
-                 DRIVE_MODE_NAME_BASELINE, dashboard.driveModeName);
-}
-
-// Both badges share the 6px band below the drive mode — debug left, low battery
-// right. The low-battery label is kept short so it clears the DEBUG MODE badge
-// (both are Tiny; the long form spanned 68 of the 128px width).
-static void drawStatusBadges(ScreenDriver* driver, const DashboardData& dashboard) {
-    if (dashboard.debugMode) {
-        driver->font(ScreenFont::Tiny);
-        driver->text(0, ScreenDriver::H - 1, "DEBUG MODE");
-    }
-
-    if (dashboard.carBatteryLow || dashboard.remoteBatteryLow) {
-        driver->font(ScreenFont::Tiny);
-        const char* lowBatteryLabel = dashboard.carBatteryLow && dashboard.remoteBatteryLow
-            ? "LOW:CAR+RMT"
-            : (dashboard.carBatteryLow ? "LOW:CAR" : "LOW:RMT");
-        driver->text(ScreenDriver::W - driver->textW(lowBatteryLabel), ScreenDriver::H - 1, lowBatteryLabel);
-    }
+static void drawLinkFooter(ScreenDriver& driver, const DashboardData& dashboard) {
+    char stat[16];
+    formatLinkStat(dashboard, stat, sizeof(stat));
+    drawScreenFooter(driver, nullptr, "Rtap:menu");
+    drawSignalBars(driver, isCarLinkedIn(dashboard.state) ? signalBarCount(dashboard.carSignalStrengthDbm) : 0);
+    driver.text(LINK_STAT_X, SCREEN_FOOTER_BASELINE, stat);
+    if (dashboard.debugMode) drawCentred(driver, SCREEN_FOOTER_BASELINE, "DEBUG");
 }
 
 void Screen::showDashboard(const DashboardData& dashboard) {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
-
+    const HomeStateText text = homeStateText(dashboard);
     driver->clear();
-    drawBatteryRow(driver, dashboard);
-    drawLinkStatRow(driver, dashboard);
-    drawDriveModeBlock(driver, dashboard);
-    drawStatusBadges(driver, dashboard);
+    drawBatteryRow(*driver, dashboard);
+    driver->font(ScreenFont::Small);
+    drawCentred(*driver, STATE_LABEL_BASELINE, text.label);
+    driver->font(ScreenFont::Large);
+    drawCentred(*driver, STATE_BASELINE, text.state);
+    drawLinkFooter(*driver, dashboard);
     driver->queueFrame();
 }

@@ -1,28 +1,28 @@
 #pragma once
-
 #include "drivers/display/ScreenDriver.h"
+#include "ui/HomeStateLogic.h"
 
 struct DashboardData {
-    float carBatteryVoltage;
+    HomeState state;
+    float carBatteryVoltage; // shown only while the car is linked
     float remoteBatteryVoltage;
     bool carBatteryLow; // latched by DashboardMode (see BatteryLogic.h hysteresis)
     bool remoteBatteryLow;
     const char* driveModeName;
     int carSignalStrengthDbm; // the remote's signal at the car; 0 = not yet known
-    bool carArmed; // false while the car holds the ESC at neutral awaiting a centred throttle
+    uint8_t wifiChannel; // shown in place of the signal while the car is not linked
     int latencyMs; // -1 = not yet measured
     int lossPercent; // -1 = not yet available
     int jitterMs; // -1 = not yet available
-    bool debugMode; // true while the physical DEBUG switch is on — dashboard shows a DEBUG MODE badge
+    bool debugMode; // true while the physical DEBUG switch is on
 };
 
 class Screen {
 public:
     void begin();
-    // Sends immediately: every caller is about to block.
-    void showStartup(const char* message);
     // Call at the end of each loop tick, after the tick's command has been sent.
     void sendQueuedFrameIfDue();
+    // The home screen: both batteries, the car's state in the middle, the link below.
     void showDashboard(const DashboardData& data);
 };
 

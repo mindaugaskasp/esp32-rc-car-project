@@ -2,11 +2,11 @@
 #include "config/ControlConfig.h"
 #include "config/NavigationConfig.h"
 
-// How a calibration value is stepped with the left stick's Y axis: one step once the
+// How the left stick's Y axis steps a value or a menu cursor: one step once the
 // stick has stayed past JOY_GESTURE_UP_RAW / JOY_GESTURE_DOWN_RAW for
 // NAV_GESTURE_MIN_HOLD_MS, then a repeat every NAV_HOLD_REPEAT_INTERVAL_MS after
-// NAV_HOLD_REPEAT_DELAY_MS while it stays there. Unlike MenuCursorLogic.h, holding
-// keeps going, so a value can be swept without returning the stick to neutral.
+// NAV_HOLD_REPEAT_DELAY_MS while it stays there, so a value or a list can be swept
+// without returning the stick to neutral.
 
 static constexpr int HELD_AXIS_UP = 1;
 static constexpr int HELD_AXIS_DOWN = -1;

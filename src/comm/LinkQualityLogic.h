@@ -54,3 +54,17 @@ inline uint32_t takeCounterIncrease(uint32_t& previousCount, uint32_t currentCou
 inline bool hasCarRebooted(uint16_t previousUptimeSeconds, uint16_t uptimeSeconds) {
     return uptimeSeconds < previousUptimeSeconds;
 }
+
+// Signal strength as bars for the home screen. A car that is heard at all shows one
+// bar; 0 dBm means not yet known and shows none.
+static constexpr int SIGNAL_BAR_COUNT = 4;
+static constexpr int SIGNAL_TWO_BARS_DBM = -80;
+static constexpr int SIGNAL_THREE_BARS_DBM = -70;
+static constexpr int SIGNAL_FOUR_BARS_DBM = -60;
+
+inline int signalBarCount(int signalStrengthDbm) {
+    if (signalStrengthDbm == 0) return 0;
+    if (signalStrengthDbm >= SIGNAL_FOUR_BARS_DBM) return SIGNAL_BAR_COUNT;
+    if (signalStrengthDbm >= SIGNAL_THREE_BARS_DBM) return 3;
+    return signalStrengthDbm >= SIGNAL_TWO_BARS_DBM ? 2 : 1;
+}

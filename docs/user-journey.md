@@ -17,7 +17,7 @@ covered by `test/test_navigation_gesture_logic/`.
 | Hold | `Rhold:` | fires at `NAV_LONG_PRESS_MS` (1 s), while still held | Back / exit / cancel — identical everywhere |
 
 The **`R`** prefix marks the right stick's click, so a footer reads unambiguously against
-the left stick's `Y:nav`. Two consequences of the recogniser are worth knowing:
+the left stick's `Y:move`. Two consequences of the recogniser are worth knowing:
 
 - A single tap is **withheld for 280 ms** so it cannot fire ahead of a double tap. This is
   why every tap has a slight, deliberate lag.
@@ -32,26 +32,39 @@ and a gesture is a one-tick event — a held button never re-fires.
 
 ## Navigation map
 
+![The remote with its home screen, and how the menu pages lead to each mode](remote-screens.svg)
+
 ```
-Dashboard  (root — left stick is live throttle, no menu gesture)
+Boot  (one screen with a progress bar: channel scan, then calling the car)
   │
-  └─ Rtap ─→ SELECT MODE  (left stick Y taps move the cursor)
-               │
-               ├─ Rtap ─→ Drive Mode        (speed limit)
-               ├─ Rtap ─→ Safety Stop
-               ├─ Rtap ─→ Debug Info        (3 pages)
-               ├─ Rtap ─→ Calibration ───── Rtap ─→ wizard ──→ result
-               ├─ Rtap ─→ WiFi Ping
-               ├─ Rtap ─→ Long Range
-               ├─ Rtap ─→ Reset Settings ── R2x ─→ erase saved settings
-               ├─ Rtap ─→ Firmware Update ─ Rtap ─→ switch between car and remote
-               │                            R2x ──→ chosen board opens its update hotspot
-               ├─ Rtap ─→ Version           (release each board runs)
-               └─ Rtap ─→ Reboot            (counts down, restarts)
+Home  (root, shown with or without the car; left stick is live throttle)
+  │
+  └─ Rtap ─→ MENU
+               ├─ Drive Mode        (speed limit; row shows the mode in force)
+               ├─ Safety Stop       ¹
+               ├─ Calibration       ¹ ── Rtap ─→ wizard ──→ result
+               ├─ Debug Info        ¹ (3 pages; listed only while the DEBUG switch is on)
+               ├─ Radio             ¹ ── Rtap ─→ RADIO
+               │                                   ├─ Long Range
+               │                                   └─ WiFi Ping
+               └─ System ─────────────── Rtap ─→ SYSTEM
+                                                   ├─ Firmware Update  (R2x: chosen board opens its hotspot)
+                                                   ├─ Version
+                                                   ├─ Reset Settings   (R2x: erase)
+                                                   └─ Reboot           (counts down, restarts)
+
+¹ Needs the car. While it is not linked the row reads "no car" and cannot be opened.
 
 Rhold  ←──  back one level, from every screen.
-            A hold on the Dashboard does nothing — there is nowhere further back.
+            A hold on Home does nothing — there is nowhere further back.
 ```
+
+The home screen's middle names the car's state: `SEARCHING`, `UPDATE` (the car runs
+another protocol version), `NOT ARMED`, the drive mode once ready, or `LINK LOST`.
+
+Menu cursors move one row per push of the left stick, repeat while it is held, and wrap
+from the last row to the first. The stick is ignored until it has been centred once, so
+a thumb still on the throttle does not move the cursor.
 
 ## Screen by screen
 
@@ -60,21 +73,21 @@ string may not exceed **32 characters**.
 
 | Screen | Level | `Rtap` | `R2x` | `Rhold` | Left stick | Footer |
 |---|---|---|---|---|---|---|
-| Dashboard | root | open menu | — | — | live throttle | `Rtap:menu` |
-| Select Mode | menu | select row | — | → Dashboard | Y: move cursor | `Y:nav Rtap:select Rhold:exit` |
-| Drive Mode | mode | apply highlighted row² | — | → menu | Y: move cursor | `Y:nav Rtap:set Rhold:exit` |
+| Home | root | open menu | — | — | live throttle | `Rtap:menu` |
+| Menu, Radio, System | menu | open row | — | → one level up | Y: move cursor | `Y:move Rtap:open Rhold:back` |
+| Drive Mode | mode | apply highlighted row² | — | → menu | Y: move cursor | `Y:move Rtap:set Rhold:back` |
 | Safety Stop | mode | — | — | → menu | ignored | `Rhold:exit  sticks ignored` |
 | Long Range | mode | toggle PHY | — | → menu | — | `Rtap:toggle  Rhold:exit` |
 | WiFi Ping | mode | reset stats | — | → menu | — | `Rtap:reset  Rhold:exit` |
 | Debug Info | mode | next page | toggle trace¹ | → menu | drives the car | `Rtap:page R2x:toggle Rhold:menu` |
-| Calibration | mode | launch item | — | → menu | Y: move cursor | `Y:nav Rtap:enter Rhold:exit` |
+| Calibration | mode | launch item | — | → menu | Y: move cursor | `Y:move Rtap:open Rhold:back` |
 | Joystick Axis | wizard | next sweep | — | cancel | swept to both stops | `lo… hi…  Rtap:next` |
 | Servo Alignment | wizard | next step; saves on the last | swap steering direction¹ | cancel, nothing saved | Y: adjust trim, then each travel limit | `Y:adj  Rtap:next` |
 | Throttle Test | wizard | stop the motor | — | → cal menu | Y: raise / lower throttle | `Y:+/-…%  Rtap:stop  Rhold:exit` |
 | Throttle/Steering Feel | wizard | cycle parameter | confirm + print | cancel | drive + adjust axes | `… X:adj R2x:save` |
 | Calibration result | pause | → cal menu | — | → cal menu | — | `Saved.  Rhold:back` |
 | Reset Settings | mode | — | erase saved settings | → menu | — | `R2x:erase  Rhold:cancel` |
-| Firmware Update | mode | switch car / remote | chosen board → update mode | → menu (reboot once the remote is updating) | — | `Rtap:switch R2x:start Rhold:exit` |
+| Firmware Update | mode | switch car / remote | chosen board → update mode | → menu (reboot once the remote is updating) | — | `Y:move R2x:start Rhold:back` |
 | Version | mode | — | — | → menu | — | `Rhold:back` |
 
 ¹ Offered only on the page or step that shows its state: the Packet Trace page, and

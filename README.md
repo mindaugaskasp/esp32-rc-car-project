@@ -9,7 +9,7 @@ RC car control over ESP-NOW, built from one source tree into two firmwares: a ha
 - **Drive modes** — Turtle, Super Slow, Slow, Average or Full Power caps the throttle from the remote.
 - **Calibration, no rebuild** — stick axes, servo trim, steering direction and left/right travel, throttle and steering feel. Saved in the remote's flash; the car stores nothing.
 - **Long Range mode** — switches ESP-NOW to the LR PHY, reverting on its own if the link goes quiet.
-- **Dashboard** — both battery voltages, link latency, packet loss and jitter.
+- **Home screen** — both battery voltages, signal and latency, and the car's state: searching, not armed, ready or link lost.
 - **Versions** — every build is stamped with its git release tag; Version in the menu shows what the remote and the car run.
 - **Wireless flashing** — Firmware Update in the menu puts either board on its own WiFi hotspot for `make ota-tx` / `make ota-rx`; a build that crashes rolls back. Set your own hotspot password and link encryption key in `src/config/LocalSecrets.h` (see `LocalSecrets.example.h`).
 
@@ -38,6 +38,8 @@ One button drives every screen: the right (steering) stick's click, shown as `R`
 | Hold 1 s | `Rhold:` | Back / exit / cancel, everywhere |
 
 The left stick's Y axis moves menu cursors and adjusts values. Every screen is described in [docs/user-journey.md](docs/user-journey.md).
+
+![The remote with its home screen, and how the menu pages lead to each mode](docs/remote-screens.svg)
 
 ## Quick start
 

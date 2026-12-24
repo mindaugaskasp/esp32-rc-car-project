@@ -1,13 +1,12 @@
 #include "DashboardMode.h"
 #include "comm/LinkQualityLogic.h"
 #include "app/persistence/SettingsStore.h"
+#include "comm/ChannelScanner.h"
 #include "comm/TelemetryLink.h"
 #include "comm/JoystickSender.h"
 #include "drivers/controls/DebugModeSwitch.h"
 #include "config/ControlConfig.h"
-#include "config/LinkHealthConfig.h"
 #include "ui/Screen.h"
-#include "drivers/display/ScreenDriver.h"
 #include "drivers/battery/BatteryLogic.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include <Arduino.h>
@@ -15,53 +14,9 @@
 
 DashboardMode dashboardMode;
 
-void DashboardMode::markSetupComplete() {
-    _setupCompletedAt = millis();
-}
-
-void DashboardMode::showSyncWarning() {
-    ScreenDriver* driver = getScreenDriver();
-    if (!driver) return;
-    driver->clear();
-    driver->font(ScreenFont::Medium);
-    driver->text(0, 10, "NO CONNECTION");
-    driver->hline(0, 13, ScreenDriver::W);
-    driver->font(ScreenFont::Small);
-    driver->text(0, 25, "Searching for car");
-    driver->text(0, 35, "on discovery channel.");
-    driver->text(0, 45, "Power the car on -");
-    driver->text(0, 55, "it will be found.");
-    driver->queueFrame();
-}
-
-void DashboardMode::showLinkLost() {
-    ScreenDriver* driver = getScreenDriver();
-    if (!driver) return;
-    driver->clear();
-    driver->font(ScreenFont::Medium);
-    driver->text(0, 10, "LINK LOST");
-    driver->hline(0, 13, ScreenDriver::W);
-    driver->font(ScreenFont::Small);
-    driver->text(0, 27, "Car not responding.");
-    driver->text(0, 37, "Motor held neutral.");
-    driver->text(0, 47, "Reconnecting...");
-    driver->font(ScreenFont::Tiny);
-    driver->text(0, 62, "Rtap:menu");
-    driver->queueFrame();
-}
-
-void DashboardMode::repaintWhenLinkReturns() {
-    const uint32_t telemetryCount = telemetryLink.getReceivedCount();
-    if (telemetryCount == _lastTelemetryCount) return;
-    _lastTelemetryCount = telemetryCount;
-    if (_linkLostShown) show(); // telemetry is back; show() clears the latch and repaints
-}
-
-void DashboardMode::showLinkLostIfSilent() {
-    if (!_dashboardShown || _linkLostShown) return;
-    if (telemetryLink.millisSinceLastReport() <= LINK_SILENCE_TIMEOUT_MS) return;
-    showLinkLost();
-    _linkLostShown = true;
+HomeState DashboardMode::currentState() const {
+    return homeStateFor(telemetryLink.isCarLinked(), telemetryLink.getLatest().isArmed != 0,
+                        telemetryLink.hasProtocolMismatch(), telemetryLink.getReceivedCount() > 0);
 }
 
 void DashboardMode::updateLinkStats(bool newTelemetry) {
@@ -87,25 +42,21 @@ void DashboardMode::updateLinkStats(bool newTelemetry) {
 }
 
 void DashboardMode::show() {
-    // Re-arm the silence check: a repaint requested from outside (returning here
-    // from the menu) must not leave a stale LINK LOST latched, nor hide a link that
-    // is still down — the next tick re-evaluates either way.
-    _linkLostShown = false;
+    _shownState = currentState();
     _lastRepaintAt = millis();
 
-    TelemetryData latest = telemetryLink.getLatest();
-    float remoteBatteryVoltage = getBatteryVoltage();
-
+    const TelemetryData latest = telemetryLink.getLatest();
     _carBatteryLow = updateLowVoltageWarning(_carBatteryLow, latest.batteryMillivolts,
                                              BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS);
     _remoteBatteryLow = updateLowVoltageWarning(_remoteBatteryLow, getBatteryMillivolts(),
                                                 BATTERY_REMOTE_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS);
 
     DashboardData dashboard;
+    dashboard.state = _shownState;
     dashboard.carBatteryVoltage = static_cast<float>(latest.batteryMillivolts) / 1000.0f;
     dashboard.carSignalStrengthDbm = latest.commandRssiDbm;
-    dashboard.carArmed = latest.isArmed != 0;
-    dashboard.remoteBatteryVoltage = remoteBatteryVoltage;
+    dashboard.wifiChannel = getSelectedChannel();
+    dashboard.remoteBatteryVoltage = getBatteryVoltage();
     dashboard.carBatteryLow = _carBatteryLow;
     dashboard.remoteBatteryLow = _remoteBatteryLow;
     dashboard.driveModeName = driveModeName(activeSettings().driveMode);
@@ -116,46 +67,23 @@ void DashboardMode::show() {
     screen.showDashboard(dashboard);
 }
 
-// Held until the first telemetry ever arrives. Until then there is no dashboard to
-// draw, only the warning that the car has not been heard from.
-bool DashboardMode::awaitingFirstContact(unsigned long now) {
-    if (_dashboardShown || _setupCompletedAt == 0) return false;
-    // A car switched on after the warning went up still has to end the wait.
-    if (telemetryLink.getReceivedCount() > 0) return false;
-    if (now - _setupCompletedAt <= NO_CONNECTION_TIMEOUT_MS) return false;
-    if (!_syncWarningShown) {
-        showSyncWarning();
-        _syncWarningShown = true;
-    }
-    return true;
-}
-
-// The first report already carries everything the dashboard shows, so it is drawn
-// as soon as that report arrives.
-void DashboardMode::repaintOnTelemetry(bool newTelemetry, unsigned long now) {
-    if (!newTelemetry) return;
-    if (_dashboardShown && now - _lastRepaintAt < DASHBOARD_REPAINT_INTERVAL_MS) return;
-    _dashboardShown = true;
-    show();
+bool DashboardMode::isRepaintDue(bool newTelemetry, unsigned long now) const {
+    if (currentState() != _shownState) return true;
+    const unsigned long sinceRepaintMs = now - _lastRepaintAt;
+    if (isCarLinkedIn(_shownState)) return newTelemetry && sinceRepaintMs >= LINKED_REPAINT_INTERVAL_MS;
+    return sinceRepaintMs >= UNLINKED_REPAINT_INTERVAL_MS;
 }
 
 bool DashboardMode::update(int joystickX, int joystickY, NavigationGesture gesture) {
-    const unsigned long now = millis();
-
     // Dashboard is the root screen, so there is nothing to back out to: only a tap is
     // meaningful here, and it opens the mode menu instead of sending this tick.
-    const bool awaitingContact = awaitingFirstContact(now);
-    const bool opensMenu = !awaitingContact && gesture == NavigationGesture::Tap;
+    const bool opensMenu = gesture == NavigationGesture::Tap;
 
     // The command goes out before anything is drawn, so a repaint never delays it.
     if (!opensMenu) joystickSender.send(joystickX, joystickY, activeSettings());
-    if (awaitingContact) return false;
 
     const bool newTelemetry = telemetryLink.hasFreshReport();
-    repaintOnTelemetry(newTelemetry, now);
-
     updateLinkStats(newTelemetry);
-    repaintWhenLinkReturns();
-    showLinkLostIfSilent();
+    if (isRepaintDue(newTelemetry, millis())) show();
     return opensMenu;
 }

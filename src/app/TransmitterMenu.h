@@ -1,17 +1,22 @@
 #pragma once
 #include <stdint.h>
+#include "drivers/controls/NavigationGestureLogic.h"
 
 enum class TransmitterOperatingMode : uint8_t {
     Dashboard, Debug, ModeSelect, Calibration, WifiPing,
     Safety, LinkMode, DriveModeSelect, SettingsReset, FirmwareUpdate, Version, Reboot
 };
 
-// The mode menu's rows: which modes are listed, in what order, and under what name.
-// Rebuilt each time the menu opens, so debug-only rows appear only while the DEBUG
-// switch is on.
-void rebuildTransmitterMenu();
+// The mode menu: a top page and the Radio and System pages under it. Rows show their
+// current value, and rows that act on the car cannot be selected until it is linked.
 
-// Row of a mode in the menu as last rebuilt; the first row when it is not listed.
-int8_t transmitterMenuRowOf(TransmitterOperatingMode mode);
+// Opens the page that lists `from` with the cursor on it, so backing out of a mode
+// returns to where it was chosen; the top page for a mode that is not listed.
+void openTransmitterMenu(TransmitterOperatingMode from);
 
-TransmitterOperatingMode transmitterModeAtMenuRow(int8_t row);
+enum class TransmitterMenuResult : uint8_t { StillOpen, ModeChosen, Closed };
+
+// Call every tick the menu is open. On ModeChosen, chosenTransmitterMode() is the
+// mode to enter; on Closed the user backed out of the top page.
+TransmitterMenuResult updateTransmitterMenu(int joystickY, NavigationGesture gesture);
+TransmitterOperatingMode chosenTransmitterMode();

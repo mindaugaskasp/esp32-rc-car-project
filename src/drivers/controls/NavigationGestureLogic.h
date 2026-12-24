@@ -12,7 +12,7 @@
 //
 // On-screen hints name the gesture's control so the two sticks stay distinguishable:
 // "R" prefixes every button gesture (Rtap / R2x / Rhold) because the button is the
-// RIGHT stick's click, while the left stick's menu navigation stays "Y:nav" after
+// RIGHT stick's click, while the left stick's menu navigation stays "Y:move" after
 // the axis it moves. Keep new hint strings to this shape, and to 32 characters —
 // the tiny footer font is 4px wide across a 128px panel.
 enum class NavigationGesture : uint8_t { None, Tap, DoubleTap, LongPress };

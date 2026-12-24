@@ -3,7 +3,6 @@
 #include "comm/FirmwareUpdateRequestLogic.h"
 #include "comm/TelemetryLink.h"
 #include "config/FirmwareUpdateConfig.h"
-#include "config/LinkHealthConfig.h"
 #include "drivers/controls/NavigationInput.h"
 #include "comm/VehicleCommandSender.h"
 #include "drivers/update/FirmwareUpdateDriver.h"
@@ -87,7 +86,7 @@ void FirmwareUpdateMode::update(int joystickY, NavigationGesture gesture) {
 
 void FirmwareUpdateMode::requestCarUpdate(unsigned long now) {
     _carUpdateStage = CarUpdateStage::Requesting;
-    _carWasLinkedAtRequest = telemetryLink.millisSinceLastReport() < LINK_SILENCE_TIMEOUT_MS;
+    _carWasLinkedAtRequest = telemetryLink.isCarLinked();
     _carRequestStartedAtMs = now;
     firmwareUpdateScreen.showCarRequested();
     advanceCarRequest(now);
