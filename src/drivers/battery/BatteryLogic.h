@@ -46,3 +46,31 @@ inline int smoothBatteryMillivolts(int previousMillivolts, int sampleMillivolts,
     }
     return previousMillivolts + static_cast<int>(step);
 }
+
+struct CellChargePoint {
+    int cellMillivolts;
+    int percent;
+};
+
+// Resting voltage of one lithium cell against the charge left in it, lowest first.
+// An estimate only: a cell under load reads lower than it rests, so the figure dips
+// while driving and recovers at idle.
+constexpr CellChargePoint LITHIUM_CELL_CHARGE_CURVE[] = {
+    {3300, 0}, {3500, 5}, {3600, 12}, {3700, 25}, {3800, 45}, {3900, 65}, {4000, 80}, {4100, 90}, {4200, 100},
+};
+constexpr int LITHIUM_CELL_CHARGE_POINT_COUNT = sizeof(LITHIUM_CELL_CHARGE_CURVE) / sizeof(LITHIUM_CELL_CHARGE_CURVE[0]);
+
+inline int batteryPercentFromMillivolts(int packMillivolts, int cellCount) {
+    if (cellCount <= 0) return 0;
+    const int cellMillivolts = packMillivolts / cellCount;
+    const CellChargePoint& empty = LITHIUM_CELL_CHARGE_CURVE[0];
+    const CellChargePoint& full = LITHIUM_CELL_CHARGE_CURVE[LITHIUM_CELL_CHARGE_POINT_COUNT - 1];
+    if (cellMillivolts <= empty.cellMillivolts) return empty.percent;
+    if (cellMillivolts >= full.cellMillivolts) return full.percent;
+    int upperIndex = 1;
+    while (LITHIUM_CELL_CHARGE_CURVE[upperIndex].cellMillivolts < cellMillivolts) upperIndex++;
+    const CellChargePoint& lower = LITHIUM_CELL_CHARGE_CURVE[upperIndex - 1];
+    const CellChargePoint& upper = LITHIUM_CELL_CHARGE_CURVE[upperIndex];
+    return lower.percent + (cellMillivolts - lower.cellMillivolts) * (upper.percent - lower.percent)
+                               / (upper.cellMillivolts - lower.cellMillivolts);
+}

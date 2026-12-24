@@ -17,7 +17,7 @@
 #ifdef IS_TRANSMITTER
 #define BATTERY_DIVIDER_TOP_OHMS 100000L
 #define BATTERY_DIVIDER_BOTTOM_OHMS 100000L
-#define BATTERY_CALIBRATION_PER_MILLE 1000
+#define BATTERY_CALIBRATION_PER_MILLE 1017 // multimeter 3.640V with the remote on, against 3.58V displayed
 #else
 #define BATTERY_DIVIDER_TOP_OHMS 30000L
 #define BATTERY_DIVIDER_BOTTOM_OHMS 7500L
@@ -34,11 +34,15 @@
 #define BATTERY_SMOOTHING_NUM 1
 #define BATTERY_SMOOTHING_DEN 16
 
-// Low-voltage warning thresholds (dashboard "LOW BATT" alert, see
-// updateLowVoltageWarning in BatteryLogic.h). Car: 2S LiPo, 3.5V/cell ≈ 20%
-// charge left. Remote: 1S Li-ion. Once tripped the warning clears only
-// HYSTERESIS above the threshold, so a pack sagging under throttle load and
-// rebounding at idle doesn't flicker the alert.
+// Cells in series, for the charge percentage (see batteryPercentFromMillivolts in
+// BatteryLogic.h). Car: 2S LiPo. Remote: 1S Li-ion.
+#define BATTERY_CAR_CELL_COUNT 2
+#define BATTERY_REMOTE_CELL_COUNT 1
+
+// Low-voltage warning thresholds (home screen charge reminder, see
+// updateLowVoltageWarning in BatteryLogic.h): 3.5V per cell on both boards. Once
+// tripped the warning clears only HYSTERESIS above the threshold, so a pack sagging
+// under throttle load and rebounding at idle doesn't flicker the alert.
 #define BATTERY_CAR_LOW_MILLIVOLTS 7000
 #define BATTERY_REMOTE_LOW_MILLIVOLTS 3500
 #define BATTERY_WARNING_HYSTERESIS_MILLIVOLTS 150

@@ -62,6 +62,9 @@ Rhold  ←──  back one level, from every screen.
 The home screen's middle names the car's state: `SEARCHING`, `UPDATE` (the car runs
 another protocol version), `NOT ARMED`, the drive mode once ready, or `LINK LOST`.
 
+Each battery shows its voltage and a charge percentage estimated from it. The figure
+dips while driving, because a cell under load reads lower than it rests.
+
 When a battery runs low its reading is boxed and the line above the state reads
 `CHARGE THE REMOTE`, `CHARGE THE CAR` or `CHARGE CAR AND REMOTE`. The thresholds are
 `BATTERY_REMOTE_LOW_MILLIVOLTS` and `BATTERY_CAR_LOW_MILLIVOLTS` in
