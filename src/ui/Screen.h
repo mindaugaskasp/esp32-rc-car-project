@@ -6,6 +6,8 @@ struct DashboardData {
     HomeState state;
     float carBatteryVoltage; // shown only while the car is linked
     float remoteBatteryVoltage;
+    int carBatteryPercent; // estimated from voltage, see BatteryLogic.h
+    int remoteBatteryPercent;
     bool carBatteryLow; // latched by DashboardMode (see BatteryLogic.h hysteresis)
     bool remoteBatteryLow;
     const char* driveModeName;

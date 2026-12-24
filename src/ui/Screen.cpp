@@ -12,6 +12,8 @@ Screen screen;
 static constexpr int BATTERY_BASELINE = 10;
 static constexpr int BATTERY_RULE_Y = 14;
 static constexpr int BATTERY_TEXT_INSET = 2;
+static constexpr int BATTERY_PART_COUNT = 3;
+static constexpr int BATTERY_PART_GAP = 2;
 static constexpr int LOW_BATTERY_BOX_Y = 1;
 static constexpr int LOW_BATTERY_BOX_HEIGHT = 12;
 static constexpr int STATE_LABEL_BASELINE = 27;
@@ -38,28 +40,59 @@ void Screen::sendQueuedFrameIfDue() {
     if (driver) driver->sendQueuedFrameIfDue();
 }
 
-// A low reading stays readable and is boxed, so a glance always finds the number.
-static void drawBatteryReading(ScreenDriver& driver, const char* reading, bool alignRight, bool isLow) {
-    const int width = driver.textW(reading);
-    const int x = alignRight ? ScreenDriver::W - width - BATTERY_TEXT_INSET : BATTERY_TEXT_INSET;
-    driver.text(x, BATTERY_BASELINE, reading);
-    if (isLow) driver.frame(x - BATTERY_TEXT_INSET, LOW_BATTERY_BOX_Y, width + 2 * BATTERY_TEXT_INSET, LOW_BATTERY_BOX_HEIGHT);
+struct ReadingPart {
+    ScreenFont font;
+    const char* text;
+};
+
+static int readingWidth(ScreenDriver& driver, const ReadingPart* parts) {
+    int width = -BATTERY_PART_GAP;
+    for (int index = 0; index < BATTERY_PART_COUNT; index++) {
+        driver.font(parts[index].font);
+        width += driver.textW(parts[index].text) + BATTERY_PART_GAP;
+    }
+    return width;
+}
+
+// The voltage is the large part, with its name and charge beside it. A low reading
+// stays readable and is boxed, so a glance always finds the number.
+static void drawBatteryReading(ScreenDriver& driver, const ReadingPart* parts, bool alignRight, bool isLow) {
+    const int width = readingWidth(driver, parts);
+    const int left = alignRight ? ScreenDriver::W - width - BATTERY_TEXT_INSET : BATTERY_TEXT_INSET;
+    int x = left;
+    for (int index = 0; index < BATTERY_PART_COUNT; index++) {
+        driver.font(parts[index].font);
+        driver.text(x, BATTERY_BASELINE, parts[index].text);
+        x += driver.textW(parts[index].text) + BATTERY_PART_GAP;
+    }
+    if (isLow) driver.frame(left - BATTERY_TEXT_INSET, LOW_BATTERY_BOX_Y, width + 2 * BATTERY_TEXT_INSET, LOW_BATTERY_BOX_HEIGHT);
+}
+
+static void drawCarBattery(ScreenDriver& driver, const DashboardData& dashboard) {
+    char voltage[8] = "--.--V";
+    char percent[8] = "";
+    if (isCarLinkedIn(dashboard.state)) {
+        snprintf(voltage, sizeof(voltage), "%.2fV", dashboard.carBatteryVoltage);
+        snprintf(percent, sizeof(percent), "%d%%", dashboard.carBatteryPercent);
+    }
+    const BatteryToCharge toCharge = batteryToCharge(dashboard.state, dashboard.carBatteryLow, dashboard.remoteBatteryLow);
+    const bool isLow = toCharge == BatteryToCharge::Car || toCharge == BatteryToCharge::Both;
+    const ReadingPart parts[BATTERY_PART_COUNT] = {{ScreenFont::Tiny, "CAR"}, {ScreenFont::Small, voltage}, {ScreenFont::Tiny, percent}};
+    drawBatteryReading(driver, parts, /*alignRight=*/false, isLow);
+}
+
+static void drawRemoteBattery(ScreenDriver& driver, const DashboardData& dashboard) {
+    char voltage[8];
+    char percent[8];
+    snprintf(voltage, sizeof(voltage), "%.2fV", dashboard.remoteBatteryVoltage);
+    snprintf(percent, sizeof(percent), "%d%%", dashboard.remoteBatteryPercent);
+    const ReadingPart parts[BATTERY_PART_COUNT] = {{ScreenFont::Tiny, percent}, {ScreenFont::Small, voltage}, {ScreenFont::Tiny, "RMT"}};
+    drawBatteryReading(driver, parts, /*alignRight=*/true, dashboard.remoteBatteryLow);
 }
 
 static void drawBatteryRow(ScreenDriver& driver, const DashboardData& dashboard) {
-    const bool carLinked = isCarLinkedIn(dashboard.state);
-    char reading[16];
-    driver.font(ScreenFont::Small);
-    if (carLinked) {
-        snprintf(reading, sizeof(reading), "CAR %.2fV", dashboard.carBatteryVoltage);
-    } else {
-        snprintf(reading, sizeof(reading), "CAR --.--V");
-    }
-    const BatteryToCharge toCharge = batteryToCharge(dashboard.state, dashboard.carBatteryLow, dashboard.remoteBatteryLow);
-    const bool carIsLow = toCharge == BatteryToCharge::Car || toCharge == BatteryToCharge::Both;
-    drawBatteryReading(driver, reading, /*alignRight=*/false, carIsLow);
-    snprintf(reading, sizeof(reading), "%.2fV RMT", dashboard.remoteBatteryVoltage);
-    drawBatteryReading(driver, reading, /*alignRight=*/true, dashboard.remoteBatteryLow);
+    drawCarBattery(driver, dashboard);
+    drawRemoteBattery(driver, dashboard);
     driver.hline(0, BATTERY_RULE_Y, ScreenDriver::W);
 }
 

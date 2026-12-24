@@ -98,6 +98,48 @@ void test_no_reading_never_warns() {
     TEST_ASSERT_FALSE(updateLowVoltageWarning(true, -100, BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS));
 }
 
+static const CellChargePoint& emptyCell() { return LITHIUM_CELL_CHARGE_CURVE[0]; }
+static const CellChargePoint& fullCell() { return LITHIUM_CELL_CHARGE_CURVE[LITHIUM_CELL_CHARGE_POINT_COUNT - 1]; }
+
+void test_percent_is_pinned_at_both_ends_of_the_curve() {
+    TEST_ASSERT_EQUAL(emptyCell().percent, batteryPercentFromMillivolts(emptyCell().cellMillivolts - 500, 1));
+    TEST_ASSERT_EQUAL(emptyCell().percent, batteryPercentFromMillivolts(0, 1));
+    TEST_ASSERT_EQUAL(fullCell().percent, batteryPercentFromMillivolts(fullCell().cellMillivolts, 1));
+    TEST_ASSERT_EQUAL(fullCell().percent, batteryPercentFromMillivolts(fullCell().cellMillivolts + 500, 1));
+}
+
+void test_percent_matches_every_point_on_the_curve() {
+    for (int index = 0; index < LITHIUM_CELL_CHARGE_POINT_COUNT; index++) {
+        const CellChargePoint& point = LITHIUM_CELL_CHARGE_CURVE[index];
+        TEST_ASSERT_EQUAL(point.percent, batteryPercentFromMillivolts(point.cellMillivolts, 1));
+    }
+}
+
+void test_percent_lies_between_neighbouring_points() {
+    const CellChargePoint& lower = LITHIUM_CELL_CHARGE_CURVE[1];
+    const CellChargePoint& upper = LITHIUM_CELL_CHARGE_CURVE[2];
+    const int between = batteryPercentFromMillivolts((lower.cellMillivolts + upper.cellMillivolts) / 2, 1);
+    TEST_ASSERT_TRUE(between >= lower.percent && between <= upper.percent);
+}
+
+void test_percent_never_falls_as_voltage_rises() {
+    int previous = 0;
+    for (int millivolts = emptyCell().cellMillivolts; millivolts <= fullCell().cellMillivolts; millivolts += 10) {
+        const int percent = batteryPercentFromMillivolts(millivolts, 1);
+        TEST_ASSERT_TRUE(percent >= previous);
+        previous = percent;
+    }
+}
+
+void test_a_pack_reads_as_its_cells_do() {
+    const int cellMillivolts = LITHIUM_CELL_CHARGE_CURVE[3].cellMillivolts;
+    TEST_ASSERT_EQUAL(batteryPercentFromMillivolts(cellMillivolts, 1), batteryPercentFromMillivolts(cellMillivolts * 2, 2));
+}
+
+void test_a_pack_with_no_cells_reads_empty() {
+    TEST_ASSERT_EQUAL(0, batteryPercentFromMillivolts(fullCell().cellMillivolts, 0));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_divider_scales_by_module_ratio);
@@ -116,5 +158,11 @@ int main() {
     RUN_TEST(test_warning_holds_through_hysteresis_band);
     RUN_TEST(test_warning_clears_above_hysteresis_band);
     RUN_TEST(test_no_reading_never_warns);
+    RUN_TEST(test_percent_is_pinned_at_both_ends_of_the_curve);
+    RUN_TEST(test_percent_matches_every_point_on_the_curve);
+    RUN_TEST(test_percent_lies_between_neighbouring_points);
+    RUN_TEST(test_percent_never_falls_as_voltage_rises);
+    RUN_TEST(test_a_pack_reads_as_its_cells_do);
+    RUN_TEST(test_a_pack_with_no_cells_reads_empty);
     return UNITY_END();
 }
