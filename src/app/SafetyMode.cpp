@@ -8,11 +8,10 @@ SafetyMode safetyMode;
 
 void SafetyMode::begin() {
     _lastSendTime = 0;
-    _wantsExit = false;
     safetyScreen.show();
 }
 
-void SafetyMode::update(NavigationGesture gesture) {
+void SafetyMode::update(int, NavigationGesture gesture) {
     unsigned long now = millis();
 
     // Force the ESC to neutral every tick. Sending continuously (not just on the
@@ -24,11 +23,5 @@ void SafetyMode::update(NavigationGesture gesture) {
         _lastSendTime = now;
     }
 
-    if (gesture == NavigationGesture::LongPress) _wantsExit = true;
-}
-
-bool SafetyMode::wantsExit() {
-    bool result = _wantsExit;
-    _wantsExit = false;
-    return result;
+    if (gesture == NavigationGesture::LongPress) requestExit();
 }

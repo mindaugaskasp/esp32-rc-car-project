@@ -6,6 +6,7 @@
 #include "app/LinkMode.h"
 #include "app/RebootMode.h"
 #include "app/SafetyMode.h"
+#include "app/SettingScreen.h"
 #include "app/SettingsResetMode.h"
 #include "app/TransmitterMenu.h"
 #include "app/VersionMode.h"
@@ -30,21 +31,31 @@ static int readJoystickY() {
     return applyAxisInvert(readInput(THROTTLE_Y_PIN), JOY_INVERT_Y, ADC_MAX_RAW);
 }
 
-// Enter a mode from the menu, running its one-time entry hook.
+static SettingScreen* settingScreenFor(TransmitterOperatingMode mode) {
+    switch (mode) {
+        case TransmitterOperatingMode::WifiPing: return &wifiPingMode;
+        case TransmitterOperatingMode::Safety: return &safetyMode;
+        case TransmitterOperatingMode::LinkMode: return &linkMode;
+        case TransmitterOperatingMode::DriveModeSelect: return &driveModeSelector;
+        case TransmitterOperatingMode::SettingsReset: return &settingsResetMode;
+        case TransmitterOperatingMode::FirmwareUpdate: return &firmwareUpdateMode;
+        case TransmitterOperatingMode::Version: return &versionMode;
+        case TransmitterOperatingMode::Reboot: return &rebootMode;
+        default: return nullptr;
+    }
+}
+
+// Enter a mode from the menu, running its one-time entry hook. Dashboard and
+// ModeSelect are never chosen from the menu.
 static void beginMode(TransmitterOperatingMode mode) {
     currentMode = mode;
-    switch (mode) {
-        case TransmitterOperatingMode::Debug: debugMode.begin(); break;
-        case TransmitterOperatingMode::Calibration: calibrationFlow.begin(); break;
-        case TransmitterOperatingMode::WifiPing: wifiPingMode.begin(); break;
-        case TransmitterOperatingMode::Safety: safetyMode.begin(); break;
-        case TransmitterOperatingMode::LinkMode: linkMode.begin(); break;
-        case TransmitterOperatingMode::DriveModeSelect: driveModeSelector.begin(); break;
-        case TransmitterOperatingMode::SettingsReset: settingsResetMode.begin(); break;
-        case TransmitterOperatingMode::FirmwareUpdate: firmwareUpdateMode.begin(); break;
-        case TransmitterOperatingMode::Version: versionMode.begin(); break;
-        case TransmitterOperatingMode::Reboot: rebootMode.begin(); break;
-        default: break;  // Dashboard and ModeSelect are never chosen from the menu
+    SettingScreen* const screen = settingScreenFor(mode);
+    if (screen) {
+        screen->begin();
+    } else if (mode == TransmitterOperatingMode::Debug) {
+        debugMode.begin();
+    } else if (mode == TransmitterOperatingMode::Calibration) {
+        calibrationFlow.begin();
     }
 }
 
@@ -63,30 +74,9 @@ static void updateModeSelect(int joystickY, NavigationGesture gesture) {
     }
 }
 
-// Every setting screen has the same shape — take the tick's gesture, then say
-// whether it wants to leave — so they share one branch instead of five lines each.
-// Returns true when the screen is done and the mode menu should reopen.
-static bool updateSettingScreen(TransmitterOperatingMode mode, NavigationGesture gesture) {
-    switch (mode) {
-        case TransmitterOperatingMode::WifiPing:
-            wifiPingMode.update(gesture); return wifiPingMode.wantsExit();
-        case TransmitterOperatingMode::Safety:
-            safetyMode.update(gesture); return safetyMode.wantsExit();
-        case TransmitterOperatingMode::LinkMode:
-            linkMode.update(gesture); return linkMode.wantsExit();
-        case TransmitterOperatingMode::SettingsReset:
-            settingsResetMode.update(gesture); return settingsResetMode.wantsExit();
-        case TransmitterOperatingMode::FirmwareUpdate:
-            firmwareUpdateMode.update(readJoystickY(), gesture); return firmwareUpdateMode.wantsExit();
-        case TransmitterOperatingMode::Version:
-            versionMode.update(gesture); return versionMode.wantsExit();
-        case TransmitterOperatingMode::DriveModeSelect:
-            driveModeSelector.update(readJoystickY(), gesture); return driveModeSelector.wantsExit();
-        case TransmitterOperatingMode::Reboot:
-            rebootMode.update(gesture); return rebootMode.wantsExit();
-        default:
-            return false;
-    }
+static void updateSettingScreen(SettingScreen& screen, NavigationGesture gesture) {
+    screen.update(readJoystickY(), gesture);
+    if (screen.wantsExit()) enterModeSelect(currentMode);
 }
 
 void updateTransmitterMode(NavigationGesture gesture) {
@@ -118,9 +108,11 @@ void updateTransmitterMode(NavigationGesture gesture) {
             return;
         }
 
-        default:
-            if (updateSettingScreen(currentMode, gesture)) enterModeSelect(currentMode);
+        default: {
+            SettingScreen* const screen = settingScreenFor(currentMode);
+            if (screen) updateSettingScreen(*screen, gesture);
             return;
+        }
     }
 }
 

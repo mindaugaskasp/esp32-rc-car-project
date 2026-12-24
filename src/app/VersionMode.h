@@ -1,21 +1,18 @@
 #pragma once
-#include "drivers/controls/NavigationGestureLogic.h"
+#include "app/SettingScreen.h"
 #include "ui/VersionScreen.h"
 
-// Shows the firmware release of both boards. Read-only; a long press leaves. Mirrors
-// SettingsResetMode's begin()/update()/wantsExit().
-class VersionMode {
+// Shows the firmware release of both boards. Read-only; a long press leaves.
+class VersionMode final : public SettingScreen {
 public:
-    void begin();
-    void update(NavigationGesture gesture);
-    bool wantsExit();
+    void begin() override;
+    void update(int joystickY, NavigationGesture gesture) override;
 
 private:
     void show();
 
     CarVersionStatus _shownCarStatus = CarVersionStatus::NotHeard;
     FirmwareVersion _shownCarVersion{};
-    bool _wantsExit = false;
 };
 
 extern VersionMode versionMode;

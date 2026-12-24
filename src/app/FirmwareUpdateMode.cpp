@@ -55,7 +55,6 @@ void FirmwareUpdateMode::begin() {
     _remoteSelected = false;
     _cursorState = MenuCursorState{};
     _carUpdateStage = CarUpdateStage::NotRequested;
-    _wantsExit = false;
     firmwareUpdateScreen.showChoice(_remoteSelected);
 }
 
@@ -71,7 +70,7 @@ void FirmwareUpdateMode::moveSelection(int joystickY, unsigned long now) {
 void FirmwareUpdateMode::update(int joystickY, NavigationGesture gesture) {
     const unsigned long now = millis();
     if (gesture == NavigationGesture::LongPress) {
-        _wantsExit = true;
+        requestExit();
         return;
     }
     if (_carUpdateStage != CarUpdateStage::NotRequested) {
@@ -104,10 +103,4 @@ void FirmwareUpdateMode::advanceCarRequest(unsigned long now) {
     }
     _carUpdateStage = CarUpdateStage::Unanswered;
     firmwareUpdateScreen.showCarUnanswered();
-}
-
-bool FirmwareUpdateMode::wantsExit() {
-    const bool result = _wantsExit;
-    _wantsExit = false;
-    return result;
 }

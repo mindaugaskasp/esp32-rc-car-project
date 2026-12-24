@@ -16,22 +16,15 @@ void VersionMode::show() {
 }
 
 void VersionMode::begin() {
-    _wantsExit = false;
     show();
 }
 
-void VersionMode::update(NavigationGesture gesture) {
+void VersionMode::update(int, NavigationGesture gesture) {
     if (gesture == NavigationGesture::LongPress) {
-        _wantsExit = true;
+        requestExit();
         return;
     }
     const bool carChanged = currentCarVersionStatus() != _shownCarStatus
         || !isSameFirmwareVersion(telemetryLink.getLatest().firmwareVersion, _shownCarVersion);
     if (carChanged) show();
-}
-
-bool VersionMode::wantsExit() {
-    const bool result = _wantsExit;
-    _wantsExit = false;
-    return result;
 }
