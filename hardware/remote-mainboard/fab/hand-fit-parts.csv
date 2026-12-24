@@ -1,0 +1,12 @@
+Designator,Qty,Value,Part
+J3,1,OLED,"1x4 2.54 mm female socket, 8.5 mm"
+J4,1,SCREEN JST,B4B-PH-K-S
+J5,1,UART,1x4 2.54 mm pin header
+J7,1,LSTICK,B5B-PH-K-S
+J8,1,RSTICK,B5B-PH-K-S
+J9,1,EXPANSION,"Phoenix MPT 0,5/9-2,54 or KF128-2.54-9P"
+SW1,1,POWER,OS102011MA1QN1
+SW2,1,DEBUG,OS102011MA1QN1
+SW3,1,BTN_A,12 mm LED tactile switch (SparkFun COM-10442 pattern)
+SW4,1,BTN_B,12 mm LED tactile switch (SparkFun COM-10442 pattern)
+J6,1,NTC PROBE,1x2 2.54 mm pin header
