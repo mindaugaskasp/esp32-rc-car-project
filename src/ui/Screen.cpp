@@ -111,7 +111,7 @@ static const char* chargeReminder(BatteryToCharge toCharge) {
 static HomeStateText homeStateText(const DashboardData& dashboard) {
     switch (dashboard.state) {
         case HomeState::Searching: return {"SWITCH THE CAR ON", "SEARCHING"};
-        case HomeState::OtherFirmware: return {"CAR RUNS OTHER FIRMWARE", "UPDATE"};
+        case HomeState::Incompatible: return {"CAR IS NOT COMPATIBLE", "UPDATE"};
         case HomeState::NotArmed: return {"CENTRE THE THROTTLE", "NOT ARMED"};
         case HomeState::LinkLost: return {"MOTOR HELD NEUTRAL", "LINK LOST"};
         case HomeState::Ready: break;

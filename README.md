@@ -59,7 +59,7 @@ make hooks                             # once per clone: keep graphify-out/ in s
 
 The same targets end in `-rx` for the receiver. Every build runs `pio check` first and stops on a medium- or high-severity defect.
 
-Releases are annotated git tags named `vMAJOR.MINOR.PATCH`, made on a clean `main` with `make release`. A board flashed from the tagged commit reports `v1.2.0`; one built three changes later reports `v1.2.0+3`. Flash both boards from the same tag.
+Releases are annotated git tags named `vMAJOR.MINOR.PATCH`, made on a clean `main` with `make release`. A board flashed from the tagged commit reports `v1.2.0`; one built three changes later reports `v1.2.0+3`. Boards on different releases work together as long as their link protocol version matches (shown on the Version screen); the remote says `UPDATE` when it does not.
 
 ## Layout and configuration
 

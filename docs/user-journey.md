@@ -59,8 +59,10 @@ Rhold  ←──  back one level, from every screen.
             A hold on Home does nothing — there is nowhere further back.
 ```
 
-The home screen's middle names the car's state: `SEARCHING`, `UPDATE` (the car runs
-another protocol version), `NOT ARMED`, the drive mode once ready, or `LINK LOST`.
+The home screen's middle names the car's state: `SEARCHING`, `UPDATE` (the car
+speaks another link protocol version), `NOT ARMED`, the drive mode once ready, or
+`LINK LOST`. A different firmware release alone is not a mismatch: boards on different
+releases work together while `LINK_PROTOCOL_VERSION` matches.
 
 Each battery shows its voltage and a charge percentage estimated from it. The figure
 dips while driving, because a cell under load reads lower than it rests.

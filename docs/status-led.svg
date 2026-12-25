@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 624" width="900" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="t">Status LED colours on the remote and the car</title>
-<desc id="d">Solid white: booting. Red blink: no link. Green blink: link up. Magenta blink: firmware version mismatch. Blue blink: WiFi update mode. Off: no power or wrong pin.</desc>
+<desc id="d">Solid white: booting. Red blink: no link. Green blink: link up. Magenta blink: the boards speak different link protocol versions. Blue blink: WiFi update mode. Off: no power or wrong pin.</desc>
 <defs><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter></defs>
 <rect width="900" height="624" rx="14" fill="#14171c"/>
 <text x="32" y="42" fill="#f2f4f7" font-size="20" font-weight="600">Status LED</text>
@@ -39,11 +39,11 @@
 <circle cx="100" cy="390" r="15" fill="#e85bff" fill-opacity="0.13" stroke="#e85bff" stroke-opacity="0.45" stroke-width="2"/>
 <path d="M72 390 h8 m-3 -3 l3 3 l-3 3" stroke="#6b7482" stroke-width="1.5" fill="none"/>
 <text x="150" y="387" fill="#f2f4f7" font-size="15" font-weight="600">Magenta blink</text>
-<text x="150" y="406" fill="#e85bff" font-size="13">Version mismatch</text>
-<text x="330" y="387" fill="#c9ced6" font-size="13">The car runs different firmware.</text>
-<text x="330" y="405" fill="#c9ced6" font-size="13">Flash both boards from the same source.</text>
-<text x="620" y="387" fill="#c9ced6" font-size="13">The remote runs different firmware.</text>
-<text x="620" y="405" fill="#c9ced6" font-size="13">Flash both boards from the same source.</text>
+<text x="150" y="406" fill="#e85bff" font-size="13">Not compatible</text>
+<text x="330" y="387" fill="#c9ced6" font-size="13">The car speaks another link protocol.</text>
+<text x="330" y="405" fill="#c9ced6" font-size="13">Update the older board.</text>
+<text x="620" y="387" fill="#c9ced6" font-size="13">The remote speaks another link protocol.</text>
+<text x="620" y="405" fill="#c9ced6" font-size="13">Update the older board.</text>
 <line x1="32" x2="868" y1="432" y2="432" stroke="#2a2f38"/>
 <circle cx="52" cy="474" r="19" fill="#4d8dff" opacity="0.75" filter="url(#glow)"/><circle cx="52" cy="474" r="15" fill="#4d8dff"/><circle cx="47" cy="469" r="4" fill="#ffffff" opacity="0.55"/>
 <circle cx="100" cy="474" r="15" fill="#4d8dff" fill-opacity="0.13" stroke="#4d8dff" stroke-opacity="0.45" stroke-width="2"/>

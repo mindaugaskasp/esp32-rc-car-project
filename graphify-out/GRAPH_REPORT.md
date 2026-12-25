@@ -1,7 +1,7 @@
 # Graph Report - esp32-rc-car-project  (2026-12-24)
 
 ## Corpus Check
-- 228 files · ~65,654 words
+- 228 files · ~65,697 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 19 file(s) not represented in the graph (top: (none) 8, .csv 5, .kicad_mod 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 246,232 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d0d5873d`
+- Built from commit: `1d5e0e00`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -137,8 +137,8 @@
   README.md → docs/user-journey.md
 - `test_only_ready_and_not_armed_count_as_linked()` --calls--> `isCarLinkedIn()`  [INFERRED]
   test/test_home_state_logic/test_home_state_logic.cpp → src/ui/HomeStateLogic.h
-- `Drive modes (Turtle to Full Power throttle caps)` --semantically_similar_to--> `Drive Mode screen (limit applied on the remote)`  [INFERRED] [semantically similar]
-  README.md → docs/user-journey.md
+- `Reboot screen (5 s countdown, R2x cancels)` --semantically_similar_to--> `Reboot countdown in app/TransmitterModeMachine.cpp`  [INFERRED] [semantically similar]
+  docs/user-journey.md → CLAUDE.md
 
 ## Import Cycles
 - None detected.

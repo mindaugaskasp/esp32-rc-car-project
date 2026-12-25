@@ -3,11 +3,11 @@
 
 // What the home screen's middle says. One layout serves all five, so the car linking
 // or dropping changes a word and not the page.
-enum class HomeState : uint8_t { Searching, OtherFirmware, NotArmed, Ready, LinkLost };
+enum class HomeState : uint8_t { Searching, Incompatible, NotArmed, Ready, LinkLost };
 
 inline HomeState homeStateFor(bool carLinked, bool carArmed, bool carSpeaksOtherProtocol, bool carEverHeard) {
     if (carLinked) return carArmed ? HomeState::Ready : HomeState::NotArmed;
-    if (carSpeaksOtherProtocol) return HomeState::OtherFirmware;
+    if (carSpeaksOtherProtocol) return HomeState::Incompatible;
     return carEverHeard ? HomeState::LinkLost : HomeState::Searching;
 }
 
