@@ -50,8 +50,20 @@
 // alone. Must cover several heartbeats — asserted in comm/LinkDiscoveryLogic.h.
 #define LINK_DISCOVERY_COMMAND_WAIT_MS 300
 
-// Phase 2, sustained loss. Alternating is abandoned and both boards camp on the
-// discovery channel — transmitter advertising, receiver listening — until they find
-// each other. By now nothing useful is on the operational channel: a peer alive
-// there would have been heard during phase 1.
+// Phase 2, sustained loss. Alternating is abandoned and the board camps on the
+// discovery channel — transmitter advertising, receiver listening — until the two
+// find each other. The transmitter camps first: a car that is running is on the
+// discovery channel at least every other LINK_DISCOVERY_ALTERNATE_MS, so nothing is
+// gained by the transmitter going back to a channel the car has not answered on.
 #define LINK_DISCOVERY_CAMP_AFTER_MS 20000
+
+// The car camps much later. Until then it keeps returning to the channel it last
+// served, so a remote switched off and on again finds it there at once and skips its
+// channel scan (app/StartupChannelHandshake.cpp). A board cannot time how long it was
+// off, so it is the board left running that lets the old channel lapse.
+#define LINK_LAST_CHANNEL_HOLD_MS 120000
+
+// How long a starting remote calls the car on the channel the two last shared before
+// it scans for a new one. Covers the car's whole stay on the discovery channel plus
+// the time it needs to hear a command once it is back.
+#define LINK_LAST_CHANNEL_CALL_MS (LINK_DISCOVERY_ALTERNATE_MS + LINK_DISCOVERY_COMMAND_WAIT_MS)

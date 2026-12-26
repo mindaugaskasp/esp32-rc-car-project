@@ -114,33 +114,33 @@
     "semantic_hash": ""
   },
   "src/app/StartupChannelHandshake.cpp": {
-    "mtime": 1798111963.7451434,
-    "seen": 1798112737.788623,
-    "ast_hash": "a527edcd6ef4de49cfebc82c29bc4875",
-    "semantic_hash": "a527edcd6ef4de49cfebc82c29bc4875"
+    "mtime": 1798312763.9605937,
+    "seen": 1798313529.752384,
+    "ast_hash": "4f1572c380417b43e9e91b8b5d02e08f",
+    "semantic_hash": ""
   },
   "src/app/StartupChannelHandshake.h": {
-    "mtime": 1798111963.7452507,
-    "seen": 1798112737.7886238,
-    "ast_hash": "cdf7a1d0f84d30ff4eb6279e3eb87f7b",
-    "semantic_hash": "cdf7a1d0f84d30ff4eb6279e3eb87f7b"
+    "mtime": 1798312763.9604826,
+    "seen": 1798313529.7523851,
+    "ast_hash": "ba0f866aadd316bc6759feceac6e8982",
+    "semantic_hash": ""
   },
   "src/app/TransmitterMenu.cpp": {
-    "mtime": 1798111963.7453704,
-    "seen": 1798112737.7886238,
-    "ast_hash": "f7a850426899aba72eaeace4446b200b",
-    "semantic_hash": "f7a850426899aba72eaeace4446b200b"
+    "mtime": 1798312931.810295,
+    "seen": 1798313529.7523851,
+    "ast_hash": "2a609a17009d146fb685c1c584172a8c",
+    "semantic_hash": ""
   },
   "src/app/TransmitterMenu.h": {
-    "mtime": 1798111963.745481,
-    "seen": 1798112737.788625,
-    "ast_hash": "c90455c58cac5404e2023d5764e94d91",
-    "semantic_hash": "c90455c58cac5404e2023d5764e94d91"
+    "mtime": 1798312931.8102179,
+    "seen": 1798313529.752386,
+    "ast_hash": "4b0bf450a0bb8b5cda3773b301a5631e",
+    "semantic_hash": ""
   },
   "src/app/TransmitterModeMachine.cpp": {
-    "mtime": 1798115341.523751,
-    "seen": 1798115548.887339,
-    "ast_hash": "186b8397335a7953f7ebc67e34c3470f",
+    "mtime": 1798312949.8008475,
+    "seen": 1798313529.752387,
+    "ast_hash": "011e6ce6ac1d75f825d60b867a053f5e",
     "semantic_hash": ""
   },
   "src/app/TransmitterModeMachine.h": {
@@ -324,10 +324,10 @@
     "semantic_hash": "061cf06f559d345e6204d553bde104c3"
   },
   "src/comm/LinkDiscoveryLogic.h": {
-    "mtime": 1798066845.0503535,
-    "seen": 1798112737.788645,
-    "ast_hash": "1991c09a657c2f055617ce3bf188e86d",
-    "semantic_hash": "1991c09a657c2f055617ce3bf188e86d"
+    "mtime": 1798312763.9588704,
+    "seen": 1798313529.752407,
+    "ast_hash": "8456fc8e6e0be66268e4aa7b16f71bc1",
+    "semantic_hash": ""
   },
   "src/comm/LinkModeController.cpp": {
     "mtime": 1798061050.6790805,
@@ -354,16 +354,16 @@
     "semantic_hash": "29cac379469a8a5e6b984cbe9d76cab5"
   },
   "src/comm/ReceiverLinkRecovery.cpp": {
-    "mtime": 1798066845.0504794,
-    "seen": 1798112737.788648,
-    "ast_hash": "3636aa4f8620cab96ae483470b902abc",
-    "semantic_hash": "3636aa4f8620cab96ae483470b902abc"
+    "mtime": 1798312763.9595084,
+    "seen": 1798313529.7524102,
+    "ast_hash": "ebeb4b926b96a8d827026afe5acec953",
+    "semantic_hash": ""
   },
   "src/comm/ReceiverLinkRecovery.h": {
-    "mtime": 1798066845.05059,
-    "seen": 1798112737.7886488,
-    "ast_hash": "78317ecd32a2aa5bec4d2266601ecc8c",
-    "semantic_hash": "78317ecd32a2aa5bec4d2266601ecc8c"
+    "mtime": 1798312763.959157,
+    "seen": 1798313529.752411,
+    "ast_hash": "79d28993de495e930cd4792c7eda72b0",
+    "semantic_hash": ""
   },
   "src/comm/RemoteLinkLog.cpp": {
     "mtime": 1798061050.6800628,
@@ -390,16 +390,16 @@
     "semantic_hash": "3331ff285fe0942bfcbe91037c93fab6"
   },
   "src/comm/VehicleCommandReceiver.cpp": {
-    "mtime": 1798063222.9095001,
-    "seen": 1798112737.788652,
-    "ast_hash": "73b88b6c504aa6b375a79d94dc607ffb",
-    "semantic_hash": "73b88b6c504aa6b375a79d94dc607ffb"
+    "mtime": 1798312763.9598663,
+    "seen": 1798313529.752414,
+    "ast_hash": "d6d6d4a9010d13e5cf9baa4b568e311e",
+    "semantic_hash": ""
   },
   "src/comm/VehicleCommandReceiver.h": {
-    "mtime": 1798061050.681097,
-    "seen": 1798112737.788652,
-    "ast_hash": "c58a5bc75b92bd8f36027961aa6cf8df",
-    "semantic_hash": "c58a5bc75b92bd8f36027961aa6cf8df"
+    "mtime": 1798312763.9596908,
+    "seen": 1798313529.752415,
+    "ast_hash": "c733791fc9d17ec4966390ebcf3445d7",
+    "semantic_hash": ""
   },
   "src/comm/VehicleCommandSender.cpp": {
     "mtime": 1798061050.6812675,
@@ -438,16 +438,16 @@
     "semantic_hash": "84ee95c3ae79d9d1f060a747c901484d"
   },
   "src/config/DriveModeConfig.h": {
-    "mtime": 1798051403.3606884,
-    "seen": 1798112737.788657,
-    "ast_hash": "fb1d265dd29c4999ed8c03fdfd477386",
-    "semantic_hash": "fb1d265dd29c4999ed8c03fdfd477386"
+    "mtime": 1798304203.3506875,
+    "seen": 1798313529.752419,
+    "ast_hash": "5dc466238a2441fe7d20d0e0bdea7ef0",
+    "semantic_hash": ""
   },
   "src/config/EscConfig.h": {
-    "mtime": 1798066845.0507193,
-    "seen": 1798112737.788657,
-    "ast_hash": "731d44f45fbb90fa7c747819e7528e40",
-    "semantic_hash": "731d44f45fbb90fa7c747819e7528e40"
+    "mtime": 1798304203.350941,
+    "seen": 1798313529.7524202,
+    "ast_hash": "e78883332b39181b56be52c13b7abe86",
+    "semantic_hash": ""
   },
   "src/config/FirmwareUpdateConfig.h": {
     "mtime": 1798066845.0508301,
@@ -462,10 +462,10 @@
     "semantic_hash": "230172d43ad58ed5e86718f888a37e93"
   },
   "src/config/LinkDiscoveryConfig.h": {
-    "mtime": 1798063222.909926,
-    "seen": 1798112737.7886589,
-    "ast_hash": "42cc6a644b630fed204750d179e0b47e",
-    "semantic_hash": "42cc6a644b630fed204750d179e0b47e"
+    "mtime": 1798312763.958385,
+    "seen": 1798313529.7524219,
+    "ast_hash": "92999bdafdbc38de4aca4c4de64d8f89",
+    "semantic_hash": ""
   },
   "src/config/LinkHealthConfig.h": {
     "mtime": 1798061050.6830072,
@@ -600,16 +600,16 @@
     "semantic_hash": "44258e7df7a14c605a82b0496ad9b3f0"
   },
   "src/drivers/controls/NavigationGestureLogic.h": {
-    "mtime": 1798111963.7466824,
-    "seen": 1798112737.788674,
-    "ast_hash": "957e96461c2711ae8aa3a2f6774e49b3",
-    "semantic_hash": "957e96461c2711ae8aa3a2f6774e49b3"
+    "mtime": 1798312931.8082564,
+    "seen": 1798313529.7524369,
+    "ast_hash": "c5fffea527a15dcac0a0b6d2530384c0",
+    "semantic_hash": ""
   },
   "src/drivers/controls/NavigationInput.cpp": {
-    "mtime": 1798061050.6839077,
-    "seen": 1798112737.788674,
-    "ast_hash": "cc6b77cded254166f000da6440078fa3",
-    "semantic_hash": "cc6b77cded254166f000da6440078fa3"
+    "mtime": 1798312931.808488,
+    "seen": 1798313529.752438,
+    "ast_hash": "e4fb88b74d69f1c2f6d27d965e13fec0",
+    "semantic_hash": ""
   },
   "src/drivers/controls/NavigationInput.h": {
     "mtime": 1798049002.5660586,
@@ -756,10 +756,10 @@
     "semantic_hash": "2e654f44865c0c13b34821b0b8b6e75f"
   },
   "src/drivers/display/protocols/ssd1309/Ssd1309ScreenDriver.cpp": {
-    "mtime": 1789725093.393457,
-    "seen": 1798112737.7886899,
-    "ast_hash": "f26f22c9e22f8f8c00dbd31ac3bbf2c0",
-    "semantic_hash": "f26f22c9e22f8f8c00dbd31ac3bbf2c0"
+    "mtime": 1798310455.560328,
+    "seen": 1798313529.752456,
+    "ast_hash": "643f4bbd7a04de8add8bbbac92d1f38a",
+    "semantic_hash": ""
   },
   "src/drivers/display/protocols/ssd1309/Ssd1309ScreenDriver.h": {
     "mtime": 1789725093.3935218,
@@ -804,10 +804,10 @@
     "semantic_hash": "9693170cc03f0c177248bc1782c46fa0"
   },
   "src/drivers/esc/ThrottleShapingLogic.h": {
-    "mtime": 1798066845.051413,
-    "seen": 1798112737.788695,
-    "ast_hash": "44fecab211939895fa349e3a2e6101da",
-    "semantic_hash": "44fecab211939895fa349e3a2e6101da"
+    "mtime": 1798304203.3510594,
+    "seen": 1798313529.7524621,
+    "ast_hash": "692379e4bae884e2126208fdcb682c9a",
+    "semantic_hash": ""
   },
   "src/drivers/pwm/ActuatorPwmDriver.cpp": {
     "mtime": 1798063222.911332,
@@ -822,16 +822,16 @@
     "semantic_hash": "a5c1c2a6861be6c6196bff9c5beb9e50"
   },
   "src/drivers/radio/EspNowDriver.cpp": {
-    "mtime": 1798061050.685964,
-    "seen": 1798112737.788697,
-    "ast_hash": "d99f232f6d9f1a197cc554ae8c973ea7",
-    "semantic_hash": "d99f232f6d9f1a197cc554ae8c973ea7"
+    "mtime": 1798312763.960403,
+    "seen": 1798313529.7524638,
+    "ast_hash": "dc1da8560b2fb1189a8bd2a84d1f5ccf",
+    "semantic_hash": ""
   },
   "src/drivers/radio/EspNowDriver.h": {
-    "mtime": 1798061050.6861,
-    "seen": 1798112737.7886982,
-    "ast_hash": "b8d0c4b04d556d999ac2d9037233a0da",
-    "semantic_hash": "b8d0c4b04d556d999ac2d9037233a0da"
+    "mtime": 1798312763.9602513,
+    "seen": 1798313529.7524638,
+    "ast_hash": "6e017fa8936339094ab5a11d6bdd1d1e",
+    "semantic_hash": ""
   },
   "src/drivers/radio/RadioLinkMonitor.cpp": {
     "mtime": 1798061050.6862404,
@@ -846,16 +846,16 @@
     "semantic_hash": "6f0e5e209322169b1b40dbde166a365e"
   },
   "src/drivers/radio/RetainedLinkChannel.cpp": {
-    "mtime": 1798061050.6864793,
-    "seen": 1798112737.788699,
-    "ast_hash": "dcba34bf471cc6333b25f23efe3d1b12",
-    "semantic_hash": "dcba34bf471cc6333b25f23efe3d1b12"
+    "mtime": 1798312763.9276633,
+    "seen": 1798313529.752466,
+    "ast_hash": "59e0bd76ee64bbc48073885f49d7c122",
+    "semantic_hash": ""
   },
   "src/drivers/radio/RetainedLinkChannel.h": {
-    "mtime": 1798061050.6866214,
-    "seen": 1798112737.7886999,
-    "ast_hash": "c6b4e1f8c93e8f27f73b63a9798be347",
-    "semantic_hash": "c6b4e1f8c93e8f27f73b63a9798be347"
+    "mtime": 1798312763.9252973,
+    "seen": 1798313529.752467,
+    "ast_hash": "94dbd929905134c0cf1537d44ed2ffc7",
+    "semantic_hash": ""
   },
   "src/drivers/servo/ServoDriver.cpp": {
     "mtime": 1798063222.9115434,
@@ -924,20 +924,20 @@
     "semantic_hash": "8ed6b232d1b0e826dbc7621ac0eac927"
   },
   "src/main_receiver.cpp": {
-    "mtime": 1798063222.9119155,
-    "seen": 1798112737.788707,
-    "ast_hash": "230810b78789ed87eb842d8d980c6148",
-    "semantic_hash": "230810b78789ed87eb842d8d980c6148"
+    "mtime": 1798312763.9601831,
+    "seen": 1798313529.7524748,
+    "ast_hash": "5bc38009de7b5b6e2e2f3fdce1bb9826",
+    "semantic_hash": ""
   },
   "src/main_transmitter.cpp": {
-    "mtime": 1798111963.7468154,
-    "seen": 1798112737.7887082,
-    "ast_hash": "e0c258eb42a888eed6b855c3b303e703",
-    "semantic_hash": "e0c258eb42a888eed6b855c3b303e703"
+    "mtime": 1798312763.9609056,
+    "seen": 1798313529.752476,
+    "ast_hash": "45069f969a4b265a9a68230e7cab5596",
+    "semantic_hash": ""
   },
   "src/ui/BootScreen.cpp": {
-    "mtime": 1798112114.626125,
-    "seen": 1798112737.7887082,
+    "mtime": 1798310428.911644,
+    "seen": 1798313529.752476,
     "ast_hash": "55b43183366855106639df4ef0e2447a",
     "semantic_hash": "55b43183366855106639df4ef0e2447a"
   },
@@ -960,10 +960,10 @@
     "semantic_hash": "fc688b5fa2df55e405ccd18261fadb60"
   },
   "src/ui/DriveModeScreen.cpp": {
-    "mtime": 1798111963.7470794,
-    "seen": 1798112737.7887108,
-    "ast_hash": "cb5977af7e5a9323e21ae45dc44ae76e",
-    "semantic_hash": "cb5977af7e5a9323e21ae45dc44ae76e"
+    "mtime": 1798312931.8088963,
+    "seen": 1798313529.752479,
+    "ast_hash": "caac489df218c109c00dbf21518d7dd9",
+    "semantic_hash": ""
   },
   "src/ui/DriveModeScreen.h": {
     "mtime": 1798049002.5731726,
@@ -1002,16 +1002,16 @@
     "semantic_hash": "5df84a0fa498071275d6820bc9f754e2"
   },
   "src/ui/ModeSelectMenu.cpp": {
-    "mtime": 1798111963.7473857,
-    "seen": 1798112737.7887151,
-    "ast_hash": "62ac575206ed4be1a34b525e7cb6cda7",
-    "semantic_hash": "62ac575206ed4be1a34b525e7cb6cda7"
+    "mtime": 1798312931.8087807,
+    "seen": 1798313529.752484,
+    "ast_hash": "e3aabf90c57621622213e398df7130e1",
+    "semantic_hash": ""
   },
   "src/ui/ModeSelectMenu.h": {
-    "mtime": 1798111963.7474964,
-    "seen": 1798112737.7887151,
-    "ast_hash": "4626f22e502eae5cb5e35ac9d47e9d89",
-    "semantic_hash": "4626f22e502eae5cb5e35ac9d47e9d89"
+    "mtime": 1798312931.8088388,
+    "seen": 1798313529.752485,
+    "ast_hash": "be61ed86962cdb87376e523f8da784d5",
+    "semantic_hash": ""
   },
   "src/ui/SafetyScreen.cpp": {
     "mtime": 1798051403.3662057,
@@ -1038,16 +1038,16 @@
     "semantic_hash": ""
   },
   "src/ui/ScreenUtils.cpp": {
-    "mtime": 1798111963.747867,
-    "seen": 1798112737.7887208,
-    "ast_hash": "fdd527fd5fcf41de00fa1ec9ab3c1daa",
-    "semantic_hash": "fdd527fd5fcf41de00fa1ec9ab3c1daa"
+    "mtime": 1798312931.808639,
+    "seen": 1798313529.752488,
+    "ast_hash": "34c2f79d51c147bd0a9c402adfc64325",
+    "semantic_hash": ""
   },
   "src/ui/ScreenUtils.h": {
-    "mtime": 1798111963.7479777,
-    "seen": 1798112737.7887208,
-    "ast_hash": "9f807fabcc63e37967907656f5098c02",
-    "semantic_hash": "9f807fabcc63e37967907656f5098c02"
+    "mtime": 1798312931.8085651,
+    "seen": 1798313529.7524889,
+    "ast_hash": "78188818ecb1efa19e133f7037ff923a",
+    "semantic_hash": ""
   },
   "src/ui/SettingsResetScreen.cpp": {
     "mtime": 1798051403.3669696,
@@ -1086,16 +1086,16 @@
     "semantic_hash": "595baad47d7b6c5ed5c7d2e7352dd57d"
   },
   "src/ui/calibration/CalibrationFlow.cpp": {
-    "mtime": 1798061050.6889534,
-    "seen": 1798112737.788726,
-    "ast_hash": "db5eacccb84b42c1901846c0636b39cb",
-    "semantic_hash": "db5eacccb84b42c1901846c0636b39cb"
+    "mtime": 1798312931.8095665,
+    "seen": 1798313529.7524931,
+    "ast_hash": "54e170fd62c0e5d031866928d7dc8c88",
+    "semantic_hash": ""
   },
   "src/ui/calibration/CalibrationFlow.h": {
-    "mtime": 1798049002.5772734,
-    "seen": 1798112737.788726,
-    "ast_hash": "0e55625c1a41549f5ac31785cd7b931d",
-    "semantic_hash": "0e55625c1a41549f5ac31785cd7b931d"
+    "mtime": 1798312949.800717,
+    "seen": 1798313529.752494,
+    "ast_hash": "cd56cf127e06daf2400efca4d401acc0",
+    "semantic_hash": ""
   },
   "src/ui/calibration/JoystickCalibrationLogic.h": {
     "mtime": 1798049002.5774965,
@@ -1122,10 +1122,10 @@
     "semantic_hash": "0ca8284f4239905775889da2d4822b03"
   },
   "src/ui/calibration/ResponseTuningScreen.cpp": {
-    "mtime": 1798061050.6892748,
-    "seen": 1798112737.7887292,
-    "ast_hash": "2bb3a18110865b740bcc79bd04aa075d",
-    "semantic_hash": "2bb3a18110865b740bcc79bd04aa075d"
+    "mtime": 1798310455.56056,
+    "seen": 1798313529.752498,
+    "ast_hash": "d3e4a30ff91fc2cf252d33a8ae22f2bc",
+    "semantic_hash": ""
   },
   "src/ui/calibration/ResponseTuningScreen.h": {
     "mtime": 1798061050.689399,
@@ -1140,10 +1140,10 @@
     "semantic_hash": "447ed8af5609b9665435e24f762204bc"
   },
   "src/ui/calibration/ServoCalibrationScreen.cpp": {
-    "mtime": 1798061050.6895435,
-    "seen": 1798112737.7887309,
-    "ast_hash": "41e82ff05cae54f83e98a1646d96d881",
-    "semantic_hash": "41e82ff05cae54f83e98a1646d96d881"
+    "mtime": 1798313197.6556396,
+    "seen": 1798313529.7525,
+    "ast_hash": "1ae1fa2785531f09f61766620c335969",
+    "semantic_hash": ""
   },
   "src/ui/calibration/ServoCalibrationScreen.h": {
     "mtime": 1798049002.5790396,
@@ -1254,10 +1254,10 @@
     "semantic_hash": "c38a25575e3cfeded38589f63c3e6df8"
   },
   "test/test_link_discovery_logic/test_link_discovery_logic.cpp": {
-    "mtime": 1798066845.0518665,
-    "seen": 1798112737.788743,
-    "ast_hash": "0384a48958dbae082d932c6a1621818b",
-    "semantic_hash": "0384a48958dbae082d932c6a1621818b"
+    "mtime": 1798312785.5819473,
+    "seen": 1798313529.752513,
+    "ast_hash": "b6bf2748caa3d8c7bf47aabafd5565b8",
+    "semantic_hash": ""
   },
   "test/test_link_mode_logic/test_link_mode_logic.cpp": {
     "mtime": 1798053536.8239396,
@@ -1338,9 +1338,9 @@
     "semantic_hash": "375c2bdcee3bb4c9880bb15856748f68"
   },
   "README.md": {
-    "mtime": 1798131378.8941,
-    "seen": 1798131416.6572921,
-    "ast_hash": "6652ec049f9221acf1328de6bc1faaff",
+    "mtime": 1798312949.8014274,
+    "seen": 1798313529.752525,
+    "ast_hash": "82bcab67306de362d36fa690f69859d9",
     "semantic_hash": ""
   },
   "docs/status-led.md": {
@@ -1350,9 +1350,9 @@
     "semantic_hash": ""
   },
   "docs/user-journey.md": {
-    "mtime": 1798131368.394574,
-    "seen": 1798131416.657294,
-    "ast_hash": "89304748159b88178aae8f46f2f0f9d1",
+    "mtime": 1798313197.6557488,
+    "seen": 1798313529.752526,
+    "ast_hash": "ff1651f6423374b77945b6e697d92ace",
     "semantic_hash": ""
   },
   "parts.txt": {
@@ -1407,6 +1407,24 @@
     "mtime": 1798115341.5231965,
     "seen": 1798115548.8873339,
     "ast_hash": "fe1fb3195c9920c618c836b6af07ed4a",
+    "semantic_hash": ""
+  },
+  "src/drivers/controls/StickSwipeLogic.h": {
+    "mtime": 1798312931.7889907,
+    "seen": 1798313529.75244,
+    "ast_hash": "48a5fb0497187d4cd0642fdb65905be4",
+    "semantic_hash": ""
+  },
+  "test/test_stick_swipe_logic/test_stick_swipe_logic.cpp": {
+    "mtime": 1798312931.793893,
+    "seen": 1798313529.752521,
+    "ast_hash": "578bb9163ce130045b5cfd433a851afd",
+    "semantic_hash": ""
+  },
+  "3d-prints/assembly-guide.html": {
+    "mtime": 1798301297.4688454,
+    "seen": 1798313529.752523,
+    "ast_hash": "092964856533f269662d0092582694de",
     "semantic_hash": ""
   }
 }

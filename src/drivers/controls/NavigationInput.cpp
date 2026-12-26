@@ -14,6 +14,8 @@ static const char* gestureName(NavigationGesture gesture) {
         case NavigationGesture::Tap: return "TAP";
         case NavigationGesture::DoubleTap: return "DOUBLE TAP";
         case NavigationGesture::LongPress: return "LONG PRESS";
+        case NavigationGesture::SwipeRight: return "SWIPE RIGHT";
+        case NavigationGesture::SwipeLeft: return "SWIPE LEFT";
         case NavigationGesture::None: break;
     }
     return "";

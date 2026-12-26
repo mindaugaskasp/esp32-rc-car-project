@@ -4,7 +4,7 @@ RC car control over ESP-NOW, built from one source tree into two firmwares: a ha
 
 ## Features
 
-- **Pairing** — the remote picks the quietest 2.4 GHz channel at boot; when the link is down both boards meet on a fixed discovery channel, so power-on order does not matter.
+- **Pairing** — the remote picks the quietest 2.4 GHz channel at boot, or goes straight back to the last one when the car still answers there; when the link is down both boards meet on a fixed discovery channel, so power-on order does not matter.
 - **Failsafe** — when commands stop, the ESC holds neutral and the steering centres; propulsion stays locked until the throttle is back at neutral.
 - **Drive modes** — Turtle, Super Slow, Slow, Average or Full Power caps the throttle from the remote.
 - **Calibration, no rebuild** — stick axes, servo trim, steering direction and left/right travel, throttle and steering feel. Saved in the remote's flash; the car stores nothing.
@@ -36,6 +36,8 @@ One button drives every screen: the right (steering) stick's click, shown as `R`
 | Tap | `Rtap:` | Go in, advance, toggle |
 | Double tap | `R2x:` | The screen's secondary action |
 | Hold 1 s | `Rhold:` | Back / exit / cancel, everywhere |
+| Push the stick right | `R>:` | Open the menu row under the cursor |
+| Push the stick left | `R<:` | Back, in the menu and the screens it opens |
 
 The left stick's Y axis moves menu cursors and adjusts values. Every screen is described in [docs/user-journey.md](docs/user-journey.md).
 

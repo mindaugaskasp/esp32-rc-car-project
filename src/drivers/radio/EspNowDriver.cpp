@@ -82,6 +82,10 @@ void initEspNow() {
     initRadioLinkMonitor();
 }
 
+void stopEspNow() {
+    esp_now_deinit();
+}
+
 static uint32_t rejectedSendCount = 0;
 
 bool sendFrame(const uint8_t* mac, const uint8_t* payload, size_t payloadLength) {

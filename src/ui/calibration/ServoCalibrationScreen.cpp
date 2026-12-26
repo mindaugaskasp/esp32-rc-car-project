@@ -94,9 +94,8 @@ void ServoCalibrationScreen::showActiveStep() const {
                                                     SERVO_TRIM_MAX_MICROS));
             break;
         case State::Direction:
-            snprintf(instruction, sizeof(instruction), "Points LEFT? %s\nR2x:swap  Rtap:next",
-                     _calibration.isDirectionReversed ? "swapped" : "normal");
-            drawCalibrationStep(*driver, WIZARD_TITLE, 3, WIZARD_STEP_COUNT, instruction, -1);
+            drawCalibrationStep(*driver, WIZARD_TITLE, 3, WIZARD_STEP_COUNT,
+                                "Wheels turned LEFT?\nRtap:yes R2x:no, swap", -1);
             break;
         case State::LeftLimit:
             showTravelLimit(*driver, 4, "Left", _calibration.leftTravelMicros, "next");
@@ -113,7 +112,7 @@ void ServoCalibrationScreen::showActiveStep() const {
 void ServoCalibrationScreen::showTravelLimit(ScreenDriver& driver, uint8_t step, const char* side,
                                              int travelMicros, const char* tapAction) const {
     char instruction[40];
-    snprintf(instruction, sizeof(instruction), "%s limit: %d us\nY:adj  Rtap:%s", side,
+    snprintf(instruction, sizeof(instruction), "%s travel: %d us\nY:adj  Rtap:%s", side,
              travelMicros, tapAction);
     drawCalibrationStep(driver, WIZARD_TITLE, step, WIZARD_STEP_COUNT, instruction,
                         barValueWithinRange(travelMicros, SERVO_TRAVEL_MIN_MICROS,

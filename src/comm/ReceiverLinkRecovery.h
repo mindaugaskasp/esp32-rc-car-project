@@ -23,6 +23,10 @@ public:
     // Straight back onto the channel in use before an unplanned reset.
     void beginOnRetainedChannel(uint8_t retainedChannel, unsigned long now);
 
+    // Nothing says the transmitter is still on the channel last served, so the car
+    // alternates between it and the discovery channel from the start.
+    void beginSearchingFromLastChannel(uint8_t lastChannel, unsigned long now);
+
     // WiFi-task context (ESP-NOW receive callback): records a channel advertisement
     // from the paired transmitter and returns true when the packet was one. No
     // allocation, no Serial, no blocking.
@@ -41,6 +45,7 @@ private:
     void absorbAdvertisement(unsigned long now, unsigned long sinceLastCommandMs, bool everHeardCommand);
     void joinOperationalChannel(unsigned long now);
     void followChannelSchedule(unsigned long now, unsigned long sinceLastCommandMs);
+    unsigned long silenceForSchedule(unsigned long now, unsigned long sinceLastCommandMs) const;
     void tuneRadioTo(uint8_t channel);
 
     LinkPhyMode _appliedLinkMode = ESP_NOW_LONG_RANGE ? LinkPhyMode::LongRange : LinkPhyMode::Standard;
@@ -50,6 +55,8 @@ private:
     LinkChannelPhase _channelPhase = LinkChannelPhase::Operational;
     unsigned long _phaseStartedAt = 0;
     unsigned long _joinedChannelAt = 0;
+    bool _searchingFromStart = false;
+    unsigned long _searchStartedAt = 0;
 
     bool _awaitingCommandAfterAdvertisement = false;
     unsigned long _advertisementHeardAt = 0;

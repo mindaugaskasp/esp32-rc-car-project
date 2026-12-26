@@ -63,6 +63,18 @@ void test_sustained_silence_camps_on_discovery() {
     TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Discovery),
                       phase(nextLinkChannelPhase(LinkChannelPhase::Operational,
                                                  LINK_DISCOVERY_CAMP_AFTER_MS, 0,
+                                                 TRANSMITTER_DISCOVERY_WINDOWS)));
+    TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Discovery),
+                      phase(nextLinkChannelPhase(LinkChannelPhase::Operational,
+                                                 LINK_LAST_CHANNEL_HOLD_MS, 0,
+                                                 RECEIVER_DISCOVERY_WINDOWS)));
+}
+
+void test_car_keeps_returning_to_its_last_channel_after_the_transmitter_camps() {
+    TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Operational),
+                      phase(nextLinkChannelPhase(LinkChannelPhase::Discovery,
+                                                 LINK_LAST_CHANNEL_HOLD_MS - 1,
+                                                 LINK_DISCOVERY_ALTERNATE_MS,
                                                  RECEIVER_DISCOVERY_WINDOWS)));
 }
 
@@ -71,7 +83,7 @@ void test_camping_never_leaves_the_discovery_channel() {
          elapsed += LINK_DISCOVERY_ALTERNATE_MS) {
         TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Discovery),
                           phase(nextLinkChannelPhase(LinkChannelPhase::Discovery,
-                                                     LINK_DISCOVERY_CAMP_AFTER_MS + elapsed,
+                                                     LINK_LAST_CHANNEL_HOLD_MS + elapsed,
                                                      elapsed, RECEIVER_DISCOVERY_WINDOWS)));
         TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Discovery),
                           phase(nextLinkChannelPhase(LinkChannelPhase::Discovery,
@@ -81,8 +93,8 @@ void test_camping_never_leaves_the_discovery_channel() {
 }
 
 void test_both_boards_camp_so_they_always_converge() {
-    // Whatever phase each board is in when the camp deadline passes, both are asked
-    // for Discovery — the property the whole fallback rests on.
+    // Whatever phase each board is in when its camp deadline passes, it is asked for
+    // Discovery — the property the whole fallback rests on.
     const LinkChannelPhase phases[] = {LinkChannelPhase::Operational, LinkChannelPhase::Discovery};
     for (LinkChannelPhase transmitter : phases) {
         for (LinkChannelPhase receiver : phases) {
@@ -90,7 +102,7 @@ void test_both_boards_camp_so_they_always_converge() {
                               phase(nextLinkChannelPhase(transmitter, LINK_DISCOVERY_CAMP_AFTER_MS,
                                                          0, TRANSMITTER_DISCOVERY_WINDOWS)));
             TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Discovery),
-                              phase(nextLinkChannelPhase(receiver, LINK_DISCOVERY_CAMP_AFTER_MS,
+                              phase(nextLinkChannelPhase(receiver, LINK_LAST_CHANNEL_HOLD_MS,
                                                          0, RECEIVER_DISCOVERY_WINDOWS)));
         }
     }
@@ -119,7 +131,7 @@ void test_car_joins_alone_when_no_command_comes() {
 }
 
 void test_joining_a_channel_restarts_the_wait_for_the_transmitter() {
-    const unsigned long longSilenceMs = LINK_DISCOVERY_CAMP_AFTER_MS + 1;
+    const unsigned long longSilenceMs = LINK_LAST_CHANNEL_HOLD_MS + 1;
     TEST_ASSERT_EQUAL(0, silenceForChannelSchedule(longSilenceMs, 100));
     TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Operational),
                       phase(nextLinkChannelPhase(LinkChannelPhase::Operational,
@@ -128,7 +140,7 @@ void test_joining_a_channel_restarts_the_wait_for_the_transmitter() {
 }
 
 void test_a_joined_car_is_still_listening_when_the_advertisement_window_closes() {
-    const unsigned long longSilenceMs = LINK_DISCOVERY_CAMP_AFTER_MS + 1;
+    const unsigned long longSilenceMs = LINK_LAST_CHANNEL_HOLD_MS + 1;
     const unsigned long firstCommandDueMs = LINK_DISCOVERY_ADVERTISE_MS + LINK_DISCOVERY_FIRST_COMMAND_MARGIN_MS;
     const unsigned long silentMs = silenceForChannelSchedule(longSilenceMs, firstCommandDueMs - 1);
     TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Operational),
@@ -137,7 +149,7 @@ void test_a_joined_car_is_still_listening_when_the_advertisement_window_closes()
 }
 
 void test_a_joined_car_goes_looking_once_the_transmitter_is_overdue() {
-    const unsigned long longSilenceMs = LINK_DISCOVERY_CAMP_AFTER_MS + 1;
+    const unsigned long longSilenceMs = LINK_LAST_CHANNEL_HOLD_MS + 1;
     const unsigned long overdueMs = LINK_DISCOVERY_JOIN_GRACE_MS + LINK_DISCOVERY_ALTERNATE_AFTER_MS;
     TEST_ASSERT_EQUAL(LINK_DISCOVERY_ALTERNATE_AFTER_MS, silenceForChannelSchedule(longSilenceMs, overdueMs));
 }
@@ -160,6 +172,32 @@ void test_a_command_after_joining_is_what_the_schedule_counts() {
     TEST_ASSERT_EQUAL(40, silenceForChannelSchedule(40, 5000));
 }
 
+// --- Starting with only the last channel ---
+
+void test_a_car_starting_on_its_last_channel_alternates_at_once() {
+    const unsigned long silentMs = silenceWhileSearchingFromStart(0, 0);
+    TEST_ASSERT_EQUAL(LINK_DISCOVERY_ALTERNATE_AFTER_MS, silentMs);
+    TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Operational),
+                      phase(nextLinkChannelPhase(LinkChannelPhase::Discovery, silentMs,
+                                                 LINK_DISCOVERY_ALTERNATE_MS, RECEIVER_DISCOVERY_WINDOWS)));
+}
+
+void test_a_car_starting_on_its_last_channel_camps_once_the_hold_has_passed() {
+    const unsigned long sinceStartMs = LINK_LAST_CHANNEL_HOLD_MS;
+    TEST_ASSERT_EQUAL(phase(LinkChannelPhase::Discovery),
+                      phase(nextLinkChannelPhase(LinkChannelPhase::Operational,
+                                                 silenceWhileSearchingFromStart(sinceStartMs, sinceStartMs),
+                                                 0, RECEIVER_DISCOVERY_WINDOWS)));
+}
+
+void test_a_command_ends_the_search_from_start() {
+    TEST_ASSERT_EQUAL(40, silenceWhileSearchingFromStart(40, 5000));
+}
+
+void test_a_starting_remote_calls_for_longer_than_the_car_stays_away() {
+    TEST_ASSERT_GREATER_THAN(RECEIVER_DISCOVERY_WINDOWS.discoveryMs, LINK_LAST_CHANNEL_CALL_MS);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_recent_traffic_stays_operational);
@@ -169,6 +207,7 @@ int main() {
     RUN_TEST(test_alternating_flips_back_to_operational);
     RUN_TEST(test_transmitter_holds_discovery_longer_than_the_receiver);
     RUN_TEST(test_sustained_silence_camps_on_discovery);
+    RUN_TEST(test_car_keeps_returning_to_its_last_channel_after_the_transmitter_camps);
     RUN_TEST(test_camping_never_leaves_the_discovery_channel);
     RUN_TEST(test_both_boards_camp_so_they_always_converge);
     RUN_TEST(test_traffic_after_camping_returns_to_operational);
@@ -182,5 +221,9 @@ int main() {
     RUN_TEST(test_a_car_without_a_transmitter_heeds_advertisements);
     RUN_TEST(test_a_car_on_the_discovery_channel_heeds_advertisements_even_while_commands_arrive);
     RUN_TEST(test_a_command_after_joining_is_what_the_schedule_counts);
+    RUN_TEST(test_a_car_starting_on_its_last_channel_alternates_at_once);
+    RUN_TEST(test_a_car_starting_on_its_last_channel_camps_once_the_hold_has_passed);
+    RUN_TEST(test_a_command_ends_the_search_from_start);
+    RUN_TEST(test_a_starting_remote_calls_for_longer_than_the_car_stays_away);
     return UNITY_END();
 }

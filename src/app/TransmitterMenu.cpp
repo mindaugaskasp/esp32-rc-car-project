@@ -11,8 +11,8 @@
 enum class MenuPage : uint8_t { Top, Radio, System };
 enum class MenuValue : uint8_t { None, DriveMode, RadioMode, LongRange, Version };
 
-// Single source of truth for the menu: every row, the page it is on, and what a tap
-// does — enter `mode`, or open `opensPage` when that is not the top page.
+// Single source of truth for the menu: every row, the page it is on, and what opening
+// it does — enter `mode`, or open `opensPage` when that is not the top page.
 struct MenuEntry {
     const char* name;
     MenuPage page;

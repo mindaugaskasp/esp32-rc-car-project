@@ -24,7 +24,8 @@ public:
     void show();
 
     enum class Result : uint8_t { None, Selected, Exit };
-    // joystickY moves the cursor; a tap selects an available row, a long press exits.
+    // joystickY moves the cursor; a right swipe selects an available row, a left swipe
+    // or a long press exits.
     Result update(int joystickY, NavigationGesture gesture);
 
     int8_t getCursor() const { return _cursor; }

@@ -4,18 +4,26 @@
 #include "config/NavigationConfig.h"
 
 // The gestures the remote's single navigation button reports:
-//   Tap       — the screen's primary action (select / enter / advance / toggle)
+//   Tap       — the screen's primary action (select / advance / toggle)
 //   DoubleTap — the screen's secondary action, where it has one
 //   LongPress — back / exit / cancel, uniformly on every screen
-// Exactly one gesture is reported on the tick it completes, so a held button never
-// re-fires and callers need no press-edge state of their own.
+// and the two the right stick's X axis adds on screens where it is not steering
+// (drivers/controls/StickSwipeLogic.h):
+//   SwipeRight — open the row under the cursor
+//   SwipeLeft  — back, the same as LongPress
+// Exactly one gesture is reported on the tick it completes, so a held button or stick
+// never re-fires and callers need no edge state of their own.
 //
 // On-screen hints name the gesture's control so the two sticks stay distinguishable:
-// "R" prefixes every button gesture (Rtap / R2x / Rhold) because the button is the
-// RIGHT stick's click, while the left stick's menu navigation stays "Y:move" after
-// the axis it moves. Keep new hint strings to this shape, and to 32 characters —
-// the tiny footer font is 4px wide across a 128px panel.
-enum class NavigationGesture : uint8_t { None, Tap, DoubleTap, LongPress };
+// "R" prefixes every right-stick gesture (Rtap / R2x / Rhold for its click, R> / R<
+// for its swipes), while the left stick's menu navigation stays "Y:move" after the
+// axis it moves. Keep new hint strings to this shape, and to 32 characters — the
+// tiny footer font is 4px wide across a 128px panel.
+enum class NavigationGesture : uint8_t { None, Tap, DoubleTap, LongPress, SwipeRight, SwipeLeft };
+
+inline bool isBackGesture(NavigationGesture gesture) {
+    return gesture == NavigationGesture::LongPress || gesture == NavigationGesture::SwipeLeft;
+}
 
 struct NavigationGestureState {
     bool wasPressed{false};

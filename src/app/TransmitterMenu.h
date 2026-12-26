@@ -16,7 +16,7 @@ void openTransmitterMenu(TransmitterOperatingMode from);
 
 enum class TransmitterMenuResult : uint8_t { StillOpen, ModeChosen, Closed };
 
-// Call every tick the menu is open. On ModeChosen, chosenTransmitterMode() is the
+// Call every tick the menu is open, with stick swipes included in the gesture. On ModeChosen, chosenTransmitterMode() is the
 // mode to enter; on Closed the user backed out of the top page.
 TransmitterMenuResult updateTransmitterMenu(int joystickY, NavigationGesture gesture);
 TransmitterOperatingMode chosenTransmitterMode();

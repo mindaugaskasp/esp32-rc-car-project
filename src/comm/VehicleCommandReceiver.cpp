@@ -32,6 +32,12 @@ void VehicleCommandReceiver::beginOnRetainedChannel(uint8_t retainedChannel) {
     listenForCommands(now);
 }
 
+void VehicleCommandReceiver::beginSearchingFromLastChannel(uint8_t lastChannel) {
+    const unsigned long now = millis();
+    _recovery.beginSearchingFromLastChannel(lastChannel, now);
+    listenForCommands(now);
+}
+
 // A bounded wait, not a delay: the receive callback ends it the moment a packet
 // arrives, and with nothing arriving loop() still runs once per scheduler tick (1 ms)
 // for the failsafe and the channel schedule.

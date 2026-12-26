@@ -14,6 +14,9 @@ uint32_t getRejectedSendCount();
 void applyLinkPhyMode(bool longRange);
 
 void initEspNow();
+
+// Ends the ESP-NOW session and forgets every peer; initEspNow() starts a new one.
+void stopEspNow();
 void addPeer(const uint8_t* macAddress);
 void printMacAddress();
 

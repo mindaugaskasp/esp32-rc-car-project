@@ -125,7 +125,7 @@ void ResponseTuningScreen::showAdjusting(int conditionedDrive) {
     snprintf(line1, sizeof(line1), "%s: %d", tuningParameterName(_selected), selectedValue());
 
     char line2[48];
-    snprintf(line2, sizeof(line2), "DZ%d Ex%d Rt%d %c:adj R2x:save",
+    snprintf(line2, sizeof(line2), "DZ%d E%d R%d %c:adj R2x:save",
              _deadzone, _expo, _rate, _axis == TuningAxis::Throttle ? 'X' : 'Y');
 
     char instruction[74];

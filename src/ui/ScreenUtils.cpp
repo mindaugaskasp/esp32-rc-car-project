@@ -132,7 +132,7 @@ void drawCalibrationMenu(ScreenDriver& driver, const char* above,
 
     driver.hline(0, 50, ScreenDriver::W);
     driver.font(ScreenFont::Tiny);
-    driver.text(0, 58, "Y:move Rtap:open Rhold:back");
+    driver.text(0, 58, MENU_FOOTER_HINT);
 
     driver.queueFrame();
 }

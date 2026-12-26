@@ -34,7 +34,7 @@ void DriveModeScreen::show(DriveMode activeMode, int8_t cursorIndex) {
 
     driver->hline(0, FOOTER_RULE_Y, ScreenDriver::W);
     driver->font(ScreenFont::Tiny);
-    driver->text(0, FOOTER_BASELINE, "Y:move Rtap:set Rhold:back");
+    driver->text(0, FOOTER_BASELINE, "Y:move Rtap:set R<:back");
 
     driver->queueFrame();
 }
