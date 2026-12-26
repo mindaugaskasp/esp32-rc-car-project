@@ -16,12 +16,14 @@
 #include "config/DebugConfig.h"
 #include "config/controller/Esp32Pins.h"
 #include "drivers/controls/Controls.h"
+#include "drivers/controls/StickSwipeLogic.h"
 #include "drivers/debug/DebugLogger.h"
 #include "comm/VehicleCommandSender.h"
 #include "ui/calibration/CalibrationFlow.h"
 #include <Arduino.h>
 
 static TransmitterOperatingMode currentMode = TransmitterOperatingMode::Dashboard;
+static StickSwipeState swipeState{};
 
 static int readJoystickX() {
     return applyAxisInvert(readInput(STEERING_X_PIN), JOY_INVERT_X, ADC_MAX_RAW);
@@ -49,6 +51,7 @@ static SettingScreen* settingScreenFor(TransmitterOperatingMode mode) {
 // ModeSelect are never chosen from the menu.
 static void beginMode(TransmitterOperatingMode mode) {
     currentMode = mode;
+    swipeState = StickSwipeState{};
     SettingScreen* const screen = settingScreenFor(mode);
     if (screen) {
         screen->begin();
@@ -61,11 +64,17 @@ static void beginMode(TransmitterOperatingMode mode) {
 
 static void enterModeSelect(TransmitterOperatingMode from) {
     currentMode = TransmitterOperatingMode::ModeSelect;
+    swipeState = StickSwipeState{};
     openTransmitterMenu(from);
 }
 
-static void updateModeSelect(int joystickY, NavigationGesture gesture) {
-    const TransmitterMenuResult result = updateTransmitterMenu(joystickY, gesture);
+// For the menu and the screens under it, where the right stick steers nothing.
+static NavigationGesture gestureWithSwipes(NavigationGesture buttonGesture) {
+    return gestureWithStickSwipes(swipeState, buttonGesture, readJoystickX(), millis());
+}
+
+static void updateModeSelect(int joystickY, NavigationGesture buttonGesture) {
+    const TransmitterMenuResult result = updateTransmitterMenu(joystickY, gestureWithSwipes(buttonGesture));
     if (result == TransmitterMenuResult::ModeChosen) {
         beginMode(chosenTransmitterMode());
     } else if (result == TransmitterMenuResult::Closed) {
@@ -74,8 +83,13 @@ static void updateModeSelect(int joystickY, NavigationGesture gesture) {
     }
 }
 
-static void updateSettingScreen(SettingScreen& screen, NavigationGesture gesture) {
-    screen.update(readJoystickY(), gesture);
+// Setting screens only know the long press as their way back, so a left swipe is
+// handed to them as one. Safety Stop promises that the sticks do nothing, and a
+// bumped stick must not end it.
+static void updateSettingScreen(SettingScreen& screen, NavigationGesture buttonGesture) {
+    const bool sticksAreIgnored = currentMode == TransmitterOperatingMode::Safety;
+    const NavigationGesture gesture = sticksAreIgnored ? buttonGesture : gestureWithSwipes(buttonGesture);
+    screen.update(readJoystickY(), isBackGesture(gesture) ? NavigationGesture::LongPress : gesture);
     if (screen.wantsExit()) enterModeSelect(currentMode);
 }
 

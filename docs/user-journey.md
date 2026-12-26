@@ -15,6 +15,12 @@ covered by `test/test_navigation_gesture_logic/`.
 | Tap | `Rtap:` | press < `NAV_LONG_PRESS_MS`, acts `NAV_DOUBLE_TAP_WINDOW_MS` after release | Primary — go in, advance, toggle |
 | Double tap | `R2x:` | second press within `NAV_DOUBLE_TAP_WINDOW_MS` (280 ms) of the first release | The screen's secondary action |
 | Hold | `Rhold:` | fires at `NAV_LONG_PRESS_MS` (1 s), while still held | Back / exit / cancel — identical everywhere |
+| Swipe right | `R>:` | right stick pushed right for `NAV_GESTURE_MIN_HOLD_MS`; once per push | Open the row under the cursor |
+| Swipe left | `R<:` | right stick pushed left for `NAV_GESTURE_MIN_HOLD_MS`; once per push | Back, the same as a hold |
+
+Swipes exist only where the right stick is not steering: the menu pages, the calibration
+list and the screens opened from the menu. Home, Debug Info and the calibration wizards
+keep the stick for the car, and Safety Stop ignores both sticks, so none of them swipe.
 
 The **`R`** prefix marks the right stick's click, so a footer reads unambiguously against
 the left stick's `Y:move`. Two consequences of the recogniser are worth knowing:
@@ -42,12 +48,12 @@ Home  (root, shown with or without the car; left stick is live throttle)
   └─ Rtap ─→ MENU
                ├─ Drive Mode        (speed limit; row shows the mode in force)
                ├─ Safety Stop       ¹
-               ├─ Calibration       ¹ ── Rtap ─→ wizard ──→ result
+               ├─ Calibration       ¹ ── R> ───→ wizard ──→ result
                ├─ Debug Info        ¹ (3 pages; listed only while the DEBUG switch is on)
-               ├─ Radio             ¹ ── Rtap ─→ RADIO
+               ├─ Radio             ¹ ── R> ───→ RADIO
                │                                   ├─ Long Range
                │                                   └─ WiFi Ping
-               └─ System ─────────────── Rtap ─→ SYSTEM
+               └─ System ─────────────── R> ───→ SYSTEM
                                                    ├─ Firmware Update  (R2x: chosen board opens its hotspot)
                                                    ├─ Version
                                                    ├─ Reset Settings   (R2x: erase)
@@ -55,7 +61,7 @@ Home  (root, shown with or without the car; left stick is live throttle)
 
 ¹ Needs the car. While it is not linked the row reads "no car" and cannot be opened.
 
-Rhold  ←──  back one level, from every screen.
+Rhold  ←──  back one level, from every screen. R< does the same wherever swipes exist.
             A hold on Home does nothing — there is nowhere further back.
 ```
 
@@ -84,13 +90,13 @@ string may not exceed **32 characters**.
 | Screen | Level | `Rtap` | `R2x` | `Rhold` | Left stick | Footer |
 |---|---|---|---|---|---|---|
 | Home | root | open menu | — | — | live throttle | `Rtap:menu` |
-| Menu, Radio, System | menu | open row | — | → one level up | Y: move cursor | `Y:move Rtap:open Rhold:back` |
-| Drive Mode | mode | apply highlighted row² | — | → menu | Y: move cursor | `Y:move Rtap:set Rhold:back` |
+| Menu, Radio, System | menu | — (`R>` opens the row) | — | → one level up | Y: move cursor | `Y:move R>:open R<:back` |
+| Drive Mode | mode | apply highlighted row² | — | → menu | Y: move cursor | `Y:move Rtap:set R<:back` |
 | Safety Stop | mode | — | — | → menu | ignored | `Rhold:exit  sticks ignored` |
 | Long Range | mode | toggle PHY | — | → menu | — | `Rtap:toggle  Rhold:exit` |
 | WiFi Ping | mode | reset stats | — | → menu | — | `Rtap:reset  Rhold:exit` |
 | Debug Info | mode | next page | toggle trace¹ | → menu | drives the car | `Rtap:page R2x:toggle Rhold:menu` |
-| Calibration | mode | launch item | — | → menu | Y: move cursor | `Y:move Rtap:open Rhold:back` |
+| Calibration | mode | — (`R>` launches the item) | — | → menu | Y: move cursor | `Y:move R>:open R<:back` |
 | Joystick Axis | wizard | next sweep | — | cancel | swept to both stops | `lo… hi…  Rtap:next` |
 | Servo Alignment | wizard | next step; saves on the last | swap steering direction¹ | cancel, nothing saved | Y: adjust trim, then each travel limit | `Y:adj  Rtap:next` |
 | Throttle Test | wizard | stop the motor | — | → cal menu | Y: raise / lower throttle | `Y:+/-…%  Rtap:stop  Rhold:exit` |
@@ -118,12 +124,13 @@ Five steps, each advanced with `Rtap`:
 1. **Wheels straight?** — a prompt to seat the horn before trimming.
 2. **Trim** — left stick Y moves the center, `SERVO_CALIBRATION_STEP_MICROS` per step;
    held, it keeps stepping.
-3. **Direction** — the servo is held at full left lock. If the wheels point right
-   instead, the servo is mounted mirrored: `R2x` swaps the direction, and the two
-   travel limits change sides with it so each stays on its own physical stop.
-4. **Left limit** — still at full left lock, Y widens or narrows how far the servo
+3. **Wheels turned LEFT?** — a yes/no check; nothing is adjusted. The servo is held at
+   full left lock. `Rtap` answers yes. If the wheels point right instead, the servo is
+   mounted mirrored: `R2x` swaps the direction, and the two travel limits change sides
+   with it so each stays on its own physical stop.
+4. **Left travel** — still at full left lock, Y widens or narrows how far the servo
    travels, so the change is seen on the linkage as it is made.
-5. **Right limit** — the same for the other side. The two sides are independent,
+5. **Right travel** — the same for the other side. The two sides are independent,
    because a linkage rarely has equal throw each way.
 
 Widen a limit until the linkage just reaches its stop, then back off a step or two: a

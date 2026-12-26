@@ -30,6 +30,9 @@ void drawCalibrationStep(ScreenDriver& driver, const char* title, uint8_t step,
 void drawCalibrationResult(ScreenDriver& driver, const char* title,
                      const char* line1, const char* line2, const char* line3);
 
+// Footer of every list whose rows open something.
+static constexpr char MENU_FOOTER_HINT[] = "Y:move R>:open R<:back";
+
 // Calibration menu with live RAM/Flash stats in the header and nav hint footer.
 void drawCalibrationMenu(ScreenDriver& driver, const char* above,
                    const char* selected, const char* below);

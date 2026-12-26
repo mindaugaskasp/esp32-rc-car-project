@@ -3,6 +3,7 @@
 #include "comm/DataTypes.h"
 #include "drivers/controls/MenuCursorLogic.h"
 #include "drivers/controls/NavigationGestureLogic.h"
+#include "drivers/controls/StickSwipeLogic.h"
 #include "JoystickCalibrationScreen.h"
 #include "ServoCalibrationScreen.h"
 #include "ResponseTuningScreen.h"
@@ -37,8 +38,9 @@ private:
     ThrottleTestScreen _throttleTest;
 
     MenuCursorState _cursorState{};
+    StickSwipeState _swipeState{};
 
-    VehicleData updateMenu(int rawY, NavigationGesture gesture);
+    VehicleData updateMenu(int rawX, int rawY, NavigationGesture buttonGesture);
     VehicleData updateRunning(int rawX, int rawY, NavigationGesture gesture);
     void returnToMenu();
     void launchActive();

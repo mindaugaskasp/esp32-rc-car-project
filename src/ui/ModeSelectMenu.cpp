@@ -41,8 +41,7 @@ void ModeSelectMenu::show() {
     for (int8_t line = 0; line < VISIBLE_ROW_COUNT && firstRow + line < _rowCount; line++) {
         drawRow(static_cast<int8_t>(firstRow + line), ROW_FIRST_BASELINE + line * ROW_HEIGHT);
     }
-    drawScreenFooter(*driver, _rows[_cursor].available ? "Y:move Rtap:open Rhold:back" : "Not available   Rhold:back",
-                     nullptr);
+    drawScreenFooter(*driver, _rows[_cursor].available ? MENU_FOOTER_HINT : "Not available   R<:back", nullptr);
     driver->queueFrame();
 }
 
@@ -55,7 +54,7 @@ ModeSelectMenu::Result ModeSelectMenu::update(int joystickY, NavigationGesture g
     }
 
     // No joystick send here — menu navigation takes over Y-axis input while menu is open.
-    if (gesture == NavigationGesture::Tap && _rows[_cursor].available) return Result::Selected;
-    if (gesture == NavigationGesture::LongPress) return Result::Exit;
+    if (gesture == NavigationGesture::SwipeRight && _rows[_cursor].available) return Result::Selected;
+    if (isBackGesture(gesture)) return Result::Exit;
     return Result::None;
 }

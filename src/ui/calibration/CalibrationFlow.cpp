@@ -21,6 +21,7 @@ void CalibrationFlow::begin() {
     _active = -1;
     _wantsExit = false;
     _cursorState = MenuCursorState{};
+    _swipeState = StickSwipeState{};
     showMenu();
 }
 
@@ -35,13 +36,14 @@ void CalibrationFlow::returnToMenu() {
     _state = State::Menu;
     _active = -1;
     _cursorState = MenuCursorState{};
+    _swipeState = StickSwipeState{};
     showMenu();
 }
 
 VehicleData CalibrationFlow::update(int rawX, int rawY, NavigationGesture gesture) {
     const VehicleData neutral = makeNeutralCommand();
     switch (_state) {
-        case State::Menu: return updateMenu(rawY, gesture);
+        case State::Menu: return updateMenu(rawX, rawY, gesture);
         case State::Running: return updateRunning(rawX, rawY, gesture);
         case State::ResultPause:
             // Hold on the result so the user can note the values; any press returns
@@ -56,20 +58,21 @@ VehicleData CalibrationFlow::update(int rawX, int rawY, NavigationGesture gestur
     return neutral;
 }
 
-VehicleData CalibrationFlow::updateMenu(int rawY, NavigationGesture gesture) {
+VehicleData CalibrationFlow::updateMenu(int rawX, int rawY, NavigationGesture buttonGesture) {
+    const NavigationGesture gesture = gestureWithStickSwipes(_swipeState, buttonGesture, rawX, millis());
     const MenuCursorStep step = detectMenuCursorStep(_cursorState, rawY, millis());
     if (step != MenuCursorStep::None) {
         _cursor = applyMenuCursorStep(_cursor, step, ITEM_COUNT);
         showMenu();
     }
 
-    if (gesture == NavigationGesture::Tap) {
+    if (gesture == NavigationGesture::SwipeRight) {
         _active = _cursor;
         _state = State::Running;
         launchActive();
         _cursorState = MenuCursorState{};
     }
-    if (gesture == NavigationGesture::LongPress) _wantsExit = true;
+    if (isBackGesture(gesture)) _wantsExit = true;
 
     return makeNeutralCommand();
 }
