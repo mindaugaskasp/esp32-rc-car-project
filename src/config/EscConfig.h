@@ -65,5 +65,5 @@
 // that moment: a start gentler than this does not turn the motor at all. Raise either
 // value if the shaft still rocks at low stick; lower them if the car lurches when
 // pulling away.
-#define ESC_START_KICK_PER_MILLE 150
-#define ESC_START_KICK_MS 150
+#define ESC_START_KICK_PER_MILLE 250
+#define ESC_START_KICK_MS 250

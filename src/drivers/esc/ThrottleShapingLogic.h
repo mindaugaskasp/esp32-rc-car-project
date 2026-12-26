@@ -11,6 +11,8 @@
 static_assert((ESC_MAX_MICROS - ESC_NEUTRAL_MICROS) * DRIVE_MODE_THROTTLE_FLOOR / 1000 >= ESC_NEUTRAL_BAND_MICROS,
               "the slowest command a limited drive mode sends must land outside the band "
               "the car treats as neutral");
+static_assert(ESC_START_KICK_PER_MILLE > DRIVE_MODE_THROTTLE_FLOOR,
+              "a kick no stronger than the slowest command would not help the motor start");
 
 enum class AutoReversePhase : uint8_t { Idle, Braking, Releasing };
 
