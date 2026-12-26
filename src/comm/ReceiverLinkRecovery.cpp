@@ -19,6 +19,18 @@ void ReceiverLinkRecovery::beginOnRetainedChannel(uint8_t retainedChannel, unsig
     joinOperationalChannel(now);
 }
 
+void ReceiverLinkRecovery::beginSearchingFromLastChannel(uint8_t lastChannel, unsigned long now) {
+    _operationalChannel = lastChannel;
+    _channelPhase = LinkChannelPhase::Discovery;
+    _phaseStartedAt = now;
+    _searchingFromStart = true;
+    _searchStartedAt = now;
+    _searchLogged = true;
+    tuneRadioTo(LINK_DISCOVERY_CHANNEL);
+    debugLogger.logf("[RESYNC] No transmitter yet — searching on channels %d and %d", LINK_DISCOVERY_CHANNEL,
+                     _operationalChannel);
+}
+
 bool ReceiverLinkRecovery::stashAdvertisement(const uint8_t* mac, const uint8_t* incomingData,
                                               int len) {
     uint8_t advertisedChannel = 0;
@@ -41,6 +53,7 @@ void ReceiverLinkRecovery::tuneRadioTo(uint8_t channel) {
 
 void ReceiverLinkRecovery::joinOperationalChannel(unsigned long now) {
     _awaitingCommandAfterAdvertisement = false;
+    _searchingFromStart = false;
     _channelPhase = LinkChannelPhase::Operational;
     _phaseStartedAt = now;
     _joinedChannelAt = now;
@@ -85,8 +98,13 @@ void ReceiverLinkRecovery::revertPhyOnLinkLoss(unsigned long silentMs) {
     debugLogger.log("[LINKMODE] Link lost — telemetry rate back to Standard");
 }
 
+unsigned long ReceiverLinkRecovery::silenceForSchedule(unsigned long now, unsigned long sinceLastCommandMs) const {
+    if (_searchingFromStart) return silenceWhileSearchingFromStart(sinceLastCommandMs, now - _searchStartedAt);
+    return silenceForChannelSchedule(sinceLastCommandMs, now - _joinedChannelAt);
+}
+
 void ReceiverLinkRecovery::followChannelSchedule(unsigned long now, unsigned long sinceLastCommandMs) {
-    const unsigned long silentMs = silenceForChannelSchedule(sinceLastCommandMs, now - _joinedChannelAt);
+    const unsigned long silentMs = silenceForSchedule(now, sinceLastCommandMs);
     if (silentMs < LINK_DISCOVERY_ALTERNATE_AFTER_MS) _searchLogged = false;
 
     const LinkChannelPhase wanted = nextLinkChannelPhase(_channelPhase, silentMs, now - _phaseStartedAt,

@@ -17,6 +17,7 @@
 #include "drivers/controls/DebugModeSwitch.h"
 #include "drivers/controls/NavigationInput.h"
 #include "drivers/debug/DebugLogger.h"
+#include "drivers/debug/ResetReason.h"
 #include "drivers/debug/SessionLog.h"
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/radio/EspNowDriver.h"
@@ -63,20 +64,35 @@ static void initRemoteHardware() {
     screen.begin();  // shows the boot screen
 }
 
+static void startRadioLinkToCar() {
+    initEspNow();
+    addPeer(RECEIVER_MAC);
+}
+
 // After a crash or brownout the car is still on the channel the link was using, so
-// the remote goes straight back to it. Otherwise it scans for the quietest channel
-// and advertises it; the scan MUST run before ESP-NOW is initialised — an active
-// ESP-NOW session makes it return 0 APs on every channel.
-static uint8_t chooseOperationalChannel() {
-    const uint8_t retainedChannel = linkChannelRetainedAcrossUnplannedReset();
-    if (retainedChannel != 0) {
+// the remote goes straight back to it. After any other start the car may still be
+// visiting that channel (LINK_LAST_CHANNEL_HOLD_MS), so the remote calls it there.
+static bool rejoinCarOnLastChannel(uint8_t lastChannel) {
+    if (lastChannel == 0) return false;
+    startRadioLinkToCar();
+    if (wasResetUnplanned()) {
         bootScreen.show("Rejoining the car", BOOT_PERCENT_FULL);
-        initEspNow();
-        return retainedChannel;
+        return true;
     }
+    if (isCarAnsweringOnLastChannel(lastChannel)) return true;
+    stopEspNow();
+    return false;
+}
+
+// With no car on the last channel the remote scans for the quietest one and
+// advertises it. The scan MUST run with no ESP-NOW session: an active one makes it
+// return 0 APs on every channel.
+static uint8_t chooseOperationalChannel() {
+    const uint8_t lastChannel = retainedLinkChannel();
+    if (rejoinCarOnLastChannel(lastChannel)) return lastChannel;
 
     const ChannelScanResult scanResult = scanForQuietestChannel();
-    initEspNow();
+    startRadioLinkToCar();
     advertiseChannelAtStartup(scanResult);
     return scanResult.bestChannel;
 }
@@ -87,7 +103,6 @@ static void joinCar() {
     retainLinkChannel(operationalChannel);
     debugLogger.logf("[SCAN] Operating on channel %d", operationalChannel);
 
-    addPeer(RECEIVER_MAC);
     capturePeerSignalStrength(RECEIVER_MAC);
     printMacAddress();
 

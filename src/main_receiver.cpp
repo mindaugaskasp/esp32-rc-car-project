@@ -69,21 +69,24 @@ static void initCarHardware(bool actuatorsStarted) {
 }
 
 // After a crash or brownout the transmitter is still on the channel the link was
-// using, so the car goes straight back to it. Otherwise it camps on the rendezvous
-// channel until the transmitter announces its own, blocking (the vehicle stays neutral
-// throughout) rather than inventing a channel the transmitter has no reason to be on.
+// using, so the car goes straight back to it. After any other start it looks on that
+// channel and the rendezvous channel in turn. Only a car that has never been linked
+// has nowhere else to look: it camps on the rendezvous channel until the transmitter
+// announces its own, blocking (the vehicle stays neutral throughout).
 static void joinTransmitterChannel() {
     initEspNow();
     blinkStatusLed(StatusColor::Red, STATUS_BLINK_PERIOD_MS); // running; no transmitter link yet
 
-    const uint8_t retainedChannel = linkChannelRetainedAcrossUnplannedReset();
-    const uint8_t advertisedChannel = retainedChannel != 0 ? 0 : waitForChannelAdvertisement(TRANSMITTER_MAC);
+    const uint8_t lastChannel = retainedLinkChannel();
+    const uint8_t advertisedChannel = lastChannel != 0 ? 0 : waitForChannelAdvertisement(TRANSMITTER_MAC);
     addPeer(TRANSMITTER_MAC);
     capturePeerSignalStrength(TRANSMITTER_MAC);
-    if (retainedChannel != 0) {
-        vehicleCommandReceiver.beginOnRetainedChannel(retainedChannel);
-    } else {
+    if (lastChannel == 0) {
         vehicleCommandReceiver.beginAfterAdvertisement(advertisedChannel);
+    } else if (wasResetUnplanned()) {
+        vehicleCommandReceiver.beginOnRetainedChannel(lastChannel);
+    } else {
+        vehicleCommandReceiver.beginSearchingFromLastChannel(lastChannel);
     }
     debugLogger.log("Receiver ready and waiting for ESP-NOW packets");
 }
@@ -93,7 +96,7 @@ void setup() {
     startFirmwareProbation();
     initCarHardware(actuatorsStarted);
     joinTransmitterChannel();
-    initLoopWatchdog(CAR_LOOP_WATCHDOG_SECONDS); // last: waiting for the transmitter above may block for minutes
+    initLoopWatchdog(CAR_LOOP_WATCHDOG_SECONDS); // last: a car never linked before blocks above until the transmitter appears
 }
 
 void loop() {

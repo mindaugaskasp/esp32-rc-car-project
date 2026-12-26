@@ -14,11 +14,13 @@
 // back is CarTelemetry.
 class VehicleCommandReceiver {
 public:
-    // Either one registers the ESP-NOW receive callback. The first follows a channel
+    // Each registers the ESP-NOW receive callback. The first follows a channel
     // advertisement heard on the discovery channel; the second goes straight back to
-    // the channel in use before an unplanned reset.
+    // the channel in use before an unplanned reset; the third looks for the
+    // transmitter on both the channel last served and the discovery channel.
     void beginAfterAdvertisement(uint8_t advertisedChannel);
     void beginOnRetainedChannel(uint8_t retainedChannel);
+    void beginSearchingFromLastChannel(uint8_t lastChannel);
 
     // Sleeps until a packet arrives, for at most one scheduler tick, so loop() handles
     // a command the moment it lands without spinning a core in between.
