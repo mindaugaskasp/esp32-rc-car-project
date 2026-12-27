@@ -17,6 +17,9 @@
 class CalibrationFlow {
 public:
     void begin();
+    // Runs Throttle Feel on its own, for the Motor menu page: finishing or cancelling
+    // it asks to exit instead of showing the calibration list.
+    void beginThrottleFeel();
     VehicleData update(int rawX, int rawY, NavigationGesture gesture);
     // Returns true (once) when the user long-presses at the menu root to exit.
     bool wantsExit();
@@ -26,11 +29,14 @@ private:
     // presses the button, so they can read/note the reported values before returning.
     enum class State : uint8_t { Menu, Running, ResultPause };
     State _state = State::Menu;
-    int8_t _cursor = 0;
-    int8_t _active = -1;
+    // The listed items first, in list order; Throttle Feel is not in the list.
+    enum class Item : int8_t { JoystickAxis, ServoAlignment, SteeringFeel, ThrottleTest, ThrottleFeel };
+    static constexpr int8_t LISTED_ITEM_COUNT = 4;
+    static const char* const LISTED_ITEM_NAMES[LISTED_ITEM_COUNT];
 
-    static constexpr int8_t ITEM_COUNT = 5;
-    static const char* const ITEM_NAMES[ITEM_COUNT];
+    int8_t _cursor = 0;
+    Item _active = Item::JoystickAxis;
+    bool _openedFromList = true;
 
     JoystickCalibrationScreen _joystick;
     ServoCalibrationScreen _servoAlign;
@@ -43,7 +49,7 @@ private:
     VehicleData updateMenu(int rawX, int rawY, NavigationGesture buttonGesture);
     VehicleData updateRunning(int rawX, int rawY, NavigationGesture gesture);
     void returnToMenu();
-    void launchActive();
+    void launch(Item item);
     VehicleData dispatchUpdate(int rawX, int rawY, NavigationGesture gesture);
     bool dispatchIsComplete();
     void showMenu();

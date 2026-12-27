@@ -17,7 +17,6 @@
   "23": "Screen Driver Calls",
   "24": "Channel Advertise And Sync",
   "26": "Vehicle Command Receiver",
-  "27": "Throttle Test And Commands",
   "28": "Battery Voltage Logic",
   "29": "Drive Mode Tests",
   "30": "Board Boost And Regulators",
@@ -28,7 +27,6 @@
   "36": "Board Expansion Terminal",
   "37": "WiFi Ping Mode",
   "38": "Input Conditioning Tests",
-  "39": "Project Coding Guidelines",
   "40": "Telemetry Data Fields",
   "41": "Remote Link Log",
   "42": "Radio Signal Monitor",
@@ -52,7 +50,6 @@
   "82": "Link Mode Screen",
   "83": "Auto Reverse Sequence",
   "89": "Telemetry Report Window",
-  "90": "Testing And Driver Conventions",
   "93": "Round Trip Stats Drain",
   "99": "Local Secrets Example"
 }

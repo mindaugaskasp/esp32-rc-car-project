@@ -1,8 +1,10 @@
 #include <unity.h>
 #include "ui/calibration/ThrottleTestLogic.h"
 
-static const ThrottleLimit FULL_POWER = throttleLimitForDriveMode(DriveMode::FullPower, RESPONSE_FULL_SCALE);
-static const ThrottleLimit SLOW = throttleLimitForDriveMode(DriveMode::Slow, RESPONSE_FULL_SCALE);
+static const ThrottleLimit FULL_POWER =
+    throttleLimitForDriveMode(DriveMode::FullPower, RESPONSE_FULL_SCALE, DRIVE_MODE_REFERENCE_PINION_TEETH);
+static const ThrottleLimit SLOW =
+    throttleLimitForDriveMode(DriveMode::Slow, RESPONSE_FULL_SCALE, DRIVE_MODE_REFERENCE_PINION_TEETH);
 
 void setUp() {}
 void tearDown() {}

@@ -72,6 +72,10 @@ static const SettingsField SETTINGS_SCHEMA[] = {
     {"sv.reversed",
      [](const RuntimeSettings& settings) { return settings.servo.isDirectionReversed ? 1 : 0; },
      [](RuntimeSettings& settings, int value) { settings.servo.isDirectionReversed = value != 0; }},
+
+    {"pinion",
+     [](const RuntimeSettings& settings) { return settings.pinionTeeth; },
+     [](RuntimeSettings& settings, int value) { settings.pinionTeeth = value; }},
 };
 
 // Derived, not counted by hand: a row added above is a row the store reads and

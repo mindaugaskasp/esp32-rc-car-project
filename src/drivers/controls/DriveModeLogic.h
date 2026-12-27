@@ -27,9 +27,10 @@ struct ThrottleLimit {
     int floorPerMille;
 };
 
-// Share of full power the mode allows, per-mille. Full Power is the whole scale,
-// so it is the one mode that adds nothing to the tuned configuration.
-inline int throttleCapForDriveMode(DriveMode mode) {
+// Share of full power the mode allows on the pinion the caps were tuned on,
+// per-mille. Full Power is the whole scale, so it is the one mode that adds nothing
+// to the tuned configuration.
+inline int tunedThrottleCapForDriveMode(DriveMode mode) {
     switch (mode) {
         case DriveMode::Turtle: return DRIVE_MODE_TURTLE_RATE;
         case DriveMode::SuperSlow: return DRIVE_MODE_SUPER_SLOW_RATE;
@@ -40,22 +41,44 @@ inline int throttleCapForDriveMode(DriveMode mode) {
     return RESPONSE_FULL_SCALE;
 }
 
+inline bool isLimitedDriveMode(DriveMode mode) {
+    return tunedThrottleCapForDriveMode(mode) < RESPONSE_FULL_SCALE;
+}
+
+inline int clampPinionTeeth(int pinionTeeth) {
+    if (pinionTeeth < PINION_TEETH_MIN) return PINION_TEETH_MIN;
+    if (pinionTeeth > PINION_TEETH_MAX) return PINION_TEETH_MAX;
+    return pinionTeeth;
+}
+
+inline int stepPinionTeeth(int pinionTeeth, int direction) {
+    return clampPinionTeeth(pinionTeeth + direction);
+}
+
+// The mode's cap on the fitted pinion: the share of full power that gives the road
+// speed the mode was tuned for. See DRIVE_MODE_REFERENCE_PINION_TEETH.
+inline int throttleCapForDriveMode(DriveMode mode, int pinionTeeth) {
+    if (!isLimitedDriveMode(mode)) return RESPONSE_FULL_SCALE;
+    const int capPerMille = tunedThrottleCapForDriveMode(mode) * DRIVE_MODE_REFERENCE_PINION_TEETH
+        / clampPinionTeeth(pinionTeeth);
+    const int lowestCapPerMille = DRIVE_MODE_THROTTLE_FLOOR + DRIVE_MODE_MIN_RANGE;
+    if (capPerMille < lowestCapPerMille) return lowestCapPerMille;
+    return capPerMille > RESPONSE_FULL_SCALE ? RESPONSE_FULL_SCALE : capPerMille;
+}
+
 // The cap scales the tuned rate rather than replacing it, so whatever the
 // Throttle Feel calibration decided full power means on this car is what Full Power
 // still gives — and what the limited modes take their share of. An unlimited mode
-// carries no floor, leaving the default behavior byte-for-byte unchanged; only a
-// limited one needs lifting clear of the ESC's neutral band.
-inline ThrottleLimit throttleLimitForDriveMode(DriveMode mode, int tunedRatePerMille) {
-    const int capPerMille = throttleCapForDriveMode(mode);
-    if (capPerMille >= RESPONSE_FULL_SCALE) {
-        return ThrottleLimit{tunedRatePerMille, RESPONSE_NO_FLOOR};
-    }
-    return ThrottleLimit{tunedRatePerMille * capPerMille / RESPONSE_FULL_SCALE,
+// carries no floor, leaving the default behavior byte-for-byte unchanged; a limited
+// one keeps it even when a small pinion has raised its cap to the whole scale.
+inline ThrottleLimit throttleLimitForDriveMode(DriveMode mode, int tunedRatePerMille, int pinionTeeth) {
+    if (!isLimitedDriveMode(mode)) return ThrottleLimit{tunedRatePerMille, RESPONSE_NO_FLOOR};
+    return ThrottleLimit{tunedRatePerMille * throttleCapForDriveMode(mode, pinionTeeth) / RESPONSE_FULL_SCALE,
                          DRIVE_MODE_THROTTLE_FLOOR};
 }
 
-inline int driveModeMaxThrottlePercent(DriveMode mode) {
-    return throttleCapForDriveMode(mode) * 100 / RESPONSE_FULL_SCALE;
+inline int driveModeMaxThrottlePercent(DriveMode mode, int pinionTeeth) {
+    return throttleCapForDriveMode(mode, pinionTeeth) * 100 / RESPONSE_FULL_SCALE;
 }
 
 inline const char* driveModeName(DriveMode mode) {

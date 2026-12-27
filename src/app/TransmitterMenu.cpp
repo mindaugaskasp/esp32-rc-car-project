@@ -7,9 +7,10 @@
 #include "ui/ModeSelectMenu.h"
 #include <algorithm>
 #include <iterator>
+#include <stdio.h>
 
-enum class MenuPage : uint8_t { Top, Radio, System };
-enum class MenuValue : uint8_t { None, DriveMode, RadioMode, LongRange, Version };
+enum class MenuPage : uint8_t { Top, Motor, Radio, System };
+enum class MenuValue : uint8_t { None, DriveMode, Pinion, RadioMode, LongRange, Version };
 
 // Single source of truth for the menu: every row, the page it is on, and what opening
 // it does — enter `mode`, or open `opensPage` when that is not the top page.
@@ -27,9 +28,12 @@ static constexpr MenuEntry MENU[] = {
     {"Drive Mode", MenuPage::Top, TransmitterOperatingMode::DriveModeSelect, MenuPage::Top, MenuValue::DriveMode, false, false},
     {"Safety Stop", MenuPage::Top, TransmitterOperatingMode::Safety, MenuPage::Top, MenuValue::None, true, false},
     {"Calibration", MenuPage::Top, TransmitterOperatingMode::Calibration, MenuPage::Top, MenuValue::None, true, false},
+    {"Motor", MenuPage::Top, NO_MODE, MenuPage::Motor, MenuValue::Pinion, false, false},
     {"Debug Info", MenuPage::Top, TransmitterOperatingMode::Debug, MenuPage::Top, MenuValue::None, true, true},
     {"Radio", MenuPage::Top, NO_MODE, MenuPage::Radio, MenuValue::RadioMode, true, false},
     {"System", MenuPage::Top, NO_MODE, MenuPage::System, MenuValue::Version, false, false},
+    {"Throttle Feel", MenuPage::Motor, TransmitterOperatingMode::ThrottleFeel, MenuPage::Top, MenuValue::None, true, false},
+    {"Gearing", MenuPage::Motor, TransmitterOperatingMode::Gearing, MenuPage::Top, MenuValue::Pinion, false, false},
     {"Long Range", MenuPage::Radio, TransmitterOperatingMode::LinkMode, MenuPage::Top, MenuValue::LongRange, true, false},
     {"WiFi Ping", MenuPage::Radio, TransmitterOperatingMode::WifiPing, MenuPage::Top, MenuValue::None, true, false},
     {"Firmware Update", MenuPage::System, TransmitterOperatingMode::FirmwareUpdate, MenuPage::Top, MenuValue::None, false, false},
@@ -47,16 +51,23 @@ static int8_t pageRowCount = 0;
 static MenuPage currentPage = MenuPage::Top;
 static TransmitterOperatingMode chosenMode = TransmitterOperatingMode::Dashboard;
 static char versionText[FIRMWARE_VERSION_TEXT_SIZE];
+static char pinionText[8];
 
 static const char* pageTitle(MenuPage page) {
-    if (page == MenuPage::Radio) return "RADIO";
-    return page == MenuPage::System ? "SYSTEM" : "MENU";
+    switch (page) {
+        case MenuPage::Motor: return "MOTOR";
+        case MenuPage::Radio: return "RADIO";
+        case MenuPage::System: return "SYSTEM";
+        case MenuPage::Top: break;
+    }
+    return "MENU";
 }
 
 static const char* currentValueText(MenuValue value) {
     const bool longRange = linkModeController.applied() == LinkPhyMode::LongRange;
     switch (value) {
         case MenuValue::DriveMode: return driveModeName(activeSettings().driveMode);
+        case MenuValue::Pinion: return pinionText;
         case MenuValue::RadioMode: return longRange ? "LONG RANGE" : "STANDARD";
         case MenuValue::LongRange: return longRange ? "ON" : "OFF";
         case MenuValue::Version: return versionText;
@@ -82,6 +93,7 @@ static bool refreshPageRows() {
 static void openPage(MenuPage page, const MenuEntry* cursorEntry) {
     const bool debugActive = isDebugModeActive();
     formatFirmwareVersion(builtFirmwareVersion(), versionText, sizeof(versionText));
+    snprintf(pinionText, sizeof(pinionText), "%dT", activeSettings().pinionTeeth);
     currentPage = page;
     pageRowCount = 0;
     int8_t cursor = 0;
