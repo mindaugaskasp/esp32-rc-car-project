@@ -3,6 +3,7 @@
 #include "app/DebugMode.h"
 #include "app/DriveModeSelector.h"
 #include "app/FirmwareUpdateMode.h"
+#include "app/GearingSelector.h"
 #include "app/LinkMode.h"
 #include "app/RebootMode.h"
 #include "app/SafetyMode.h"
@@ -39,6 +40,7 @@ static SettingScreen* settingScreenFor(TransmitterOperatingMode mode) {
         case TransmitterOperatingMode::Safety: return &safetyMode;
         case TransmitterOperatingMode::LinkMode: return &linkMode;
         case TransmitterOperatingMode::DriveModeSelect: return &driveModeSelector;
+        case TransmitterOperatingMode::Gearing: return &gearingSelector;
         case TransmitterOperatingMode::SettingsReset: return &settingsResetMode;
         case TransmitterOperatingMode::FirmwareUpdate: return &firmwareUpdateMode;
         case TransmitterOperatingMode::Version: return &versionMode;
@@ -59,6 +61,8 @@ static void beginMode(TransmitterOperatingMode mode) {
         debugMode.begin();
     } else if (mode == TransmitterOperatingMode::Calibration) {
         calibrationFlow.begin();
+    } else if (mode == TransmitterOperatingMode::ThrottleFeel) {
+        calibrationFlow.beginThrottleFeel();
     }
 }
 
@@ -115,10 +119,11 @@ void updateTransmitterMode(NavigationGesture gesture) {
             updateModeSelect(readJoystickY(), gesture);
             return;
 
-        case TransmitterOperatingMode::Calibration: {
+        case TransmitterOperatingMode::Calibration:
+        case TransmitterOperatingMode::ThrottleFeel: {
             const VehicleData data = calibrationFlow.update(readJoystickX(), readJoystickY(), gesture);
             sendVehicleCommand(data);
-            if (calibrationFlow.wantsExit()) enterModeSelect(TransmitterOperatingMode::Calibration);
+            if (calibrationFlow.wantsExit()) enterModeSelect(currentMode);
             return;
         }
 

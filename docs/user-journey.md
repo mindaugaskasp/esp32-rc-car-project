@@ -49,6 +49,9 @@ Home  (root, shown with or without the car; left stick is live throttle)
                ├─ Drive Mode        (speed limit; row shows the mode in force)
                ├─ Safety Stop       ¹
                ├─ Calibration       ¹ ── R> ───→ wizard ──→ result
+               ├─ Motor ──────────────── R> ───→ MOTOR
+               │                                   ├─ Throttle Feel    ¹
+               │                                   └─ Gearing          (pinion teeth; scales the slow modes)
                ├─ Debug Info        ¹ (3 pages; listed only while the DEBUG switch is on)
                ├─ Radio             ¹ ── R> ───→ RADIO
                │                                   ├─ Long Range
@@ -90,8 +93,9 @@ string may not exceed **32 characters**.
 | Screen | Level | `Rtap` | `R2x` | `Rhold` | Left stick | Footer |
 |---|---|---|---|---|---|---|
 | Home | root | open menu | — | — | live throttle | `Rtap:menu` |
-| Menu, Radio, System | menu | — (`R>` opens the row) | — | → one level up | Y: move cursor | `Y:move R>:open R<:back` |
+| Menu, Motor, Radio, System | menu | — (`R>` opens the row) | — | → one level up | Y: move cursor | `Y:move R>:open R<:back` |
 | Drive Mode | mode | apply highlighted row² | — | → menu | Y: move cursor | `Y:move Rtap:set R<:back` |
+| Gearing | mode | save the shown pinion | — | → menu | Y: one tooth up / down | `Y:+/-1T Rtap:save R<:back` |
 | Safety Stop | mode | — | — | → menu | ignored | `Rhold:exit  sticks ignored` |
 | Long Range | mode | toggle PHY | — | → menu | — | `Rtap:toggle  Rhold:exit` |
 | WiFi Ping | mode | reset stats | — | → menu | — | `Rtap:reset  Rhold:exit` |
@@ -139,6 +143,19 @@ last `Rtap`; `Rhold` at any step restores the saved calibration. Travel starts a
 `SERVO_DEFAULT_TRAVEL_MICROS` and is bounded by `SERVO_TRAVEL_MIN_MICROS` /
 `SERVO_TRAVEL_MAX_MICROS` in [`src/config/ServoConfig.h`](../src/config/ServoConfig.h).
 The car has no storage of its own: trim and both limits ride on every command frame.
+
+## Gearing
+
+The slow drive modes are caps on throttle, tuned on a `DRIVE_MODE_REFERENCE_PINION_TEETH`
+pinion ([`src/config/DriveModeConfig.h`](../src/config/DriveModeConfig.h)). The wheels
+turn in proportion to the pinion's teeth for the same throttle, so after a pinion change
+the same cap is a different road speed. Motor → Gearing tells the remote which pinion is
+fitted, and each limited mode's cap is multiplied by reference teeth / fitted teeth: on a
+16T pinion a cap tuned at 24T becomes one and a half times as large. Full Power is never
+changed, a cap never passes 100 %, and the throttle floor is not scaled, because it is
+the slowest the motor itself runs smoothly. The Drive Mode screen shows the resulting
+percentages. Throttle Feel sits on the same Motor page and is no longer in the
+Calibration list.
 
 ## Saved settings
 

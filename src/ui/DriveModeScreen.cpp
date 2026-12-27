@@ -13,7 +13,7 @@ static constexpr int8_t VISIBLE_ROW_COUNT = 3;
 static constexpr int FOOTER_RULE_Y = 52;
 static constexpr int FOOTER_BASELINE = 60;
 
-void DriveModeScreen::show(DriveMode activeMode, int8_t cursorIndex) {
+void DriveModeScreen::show(DriveMode activeMode, int8_t cursorIndex, int pinionTeeth) {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
 
@@ -27,7 +27,7 @@ void DriveModeScreen::show(DriveMode activeMode, int8_t cursorIndex) {
         const DriveMode mode = driveModeAtIndex(index);
         char rowText[26];
         snprintf(rowText, sizeof(rowText), "%c %s %d%%%s", index == cursorIndex ? '>' : ' ',
-                 driveModeName(mode), driveModeMaxThrottlePercent(mode),
+                 driveModeName(mode), driveModeMaxThrottlePercent(mode, pinionTeeth),
                  mode == activeMode ? " *" : "");
         driver->text(0, ROW_FIRST_BASELINE + row * ROW_HEIGHT, rowText);
     }

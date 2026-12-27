@@ -32,6 +32,7 @@ struct RuntimeSettings {
     AxisTuning steering;
     AxisTuning throttle;
     ServoCalibration servo;
+    int pinionTeeth;
 };
 
 // The firmware's compiled-in configuration: what a board with empty storage is
@@ -44,6 +45,7 @@ inline RuntimeSettings defaultRuntimeSettings() {
         AxisTuning{THROTTLE_CENTER_RAW, THROTTLE_JOY_MIN, THROTTLE_JOY_MAX,
                    JOY_DEADZONE_Y, THROTTLE_EXPO, THROTTLE_RATE},
         defaultServoCalibration(),
+        DRIVE_MODE_REFERENCE_PINION_TEETH,
     };
 }
 
@@ -92,5 +94,6 @@ inline RuntimeSettings sanitizedRuntimeSettings(const RuntimeSettings& settings)
         sanitizedAxisTuning(settings.steering),
         sanitizedAxisTuning(settings.throttle),
         sanitizedServoCalibration(settings.servo),
+        clampPinionTeeth(settings.pinionTeeth),
     };
 }

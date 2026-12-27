@@ -7,18 +7,23 @@
 
 CalibrationFlow calibrationFlow;
 
-const char* const CalibrationFlow::ITEM_NAMES[ITEM_COUNT] = {
+const char* const CalibrationFlow::LISTED_ITEM_NAMES[LISTED_ITEM_COUNT] = {
     "Joystick Axis",
     "Servo Alignment",
-    "Throttle Feel",
     "Steering Feel",
     "Throttle Test",
 };
 
+void CalibrationFlow::beginThrottleFeel() {
+    _openedFromList = false;
+    _wantsExit = false;
+    launch(Item::ThrottleFeel);
+}
+
 void CalibrationFlow::begin() {
+    _openedFromList = true;
     _state = State::Menu;
     _cursor = 0;
-    _active = -1;
     _wantsExit = false;
     _cursorState = MenuCursorState{};
     _swipeState = StickSwipeState{};
@@ -33,8 +38,11 @@ bool CalibrationFlow::wantsExit() {
 // Also the cancel path, so a trim previewed but never confirmed leaves the wheels.
 void CalibrationFlow::returnToMenu() {
     endServoCalibrationPreview();
+    if (!_openedFromList) {
+        _wantsExit = true;
+        return;
+    }
     _state = State::Menu;
-    _active = -1;
     _cursorState = MenuCursorState{};
     _swipeState = StickSwipeState{};
     showMenu();
@@ -62,16 +70,11 @@ VehicleData CalibrationFlow::updateMenu(int rawX, int rawY, NavigationGesture bu
     const NavigationGesture gesture = gestureWithStickSwipes(_swipeState, buttonGesture, rawX, millis());
     const MenuCursorStep step = detectMenuCursorStep(_cursorState, rawY, millis());
     if (step != MenuCursorStep::None) {
-        _cursor = applyMenuCursorStep(_cursor, step, ITEM_COUNT);
+        _cursor = applyMenuCursorStep(_cursor, step, LISTED_ITEM_COUNT);
         showMenu();
     }
 
-    if (gesture == NavigationGesture::SwipeRight) {
-        _active = _cursor;
-        _state = State::Running;
-        launchActive();
-        _cursorState = MenuCursorState{};
-    }
+    if (gesture == NavigationGesture::SwipeRight) launch(static_cast<Item>(_cursor));
     if (isBackGesture(gesture)) _wantsExit = true;
 
     return makeNeutralCommand();
@@ -92,33 +95,37 @@ VehicleData CalibrationFlow::updateRunning(int rawX, int rawY, NavigationGesture
     return data;
 }
 
-void CalibrationFlow::launchActive() {
-    switch (_active) {
-        case 0: _joystick.begin(); break;
-        case 1: _servoAlign.begin(); break;
-        case 2: _responseTuning.begin(TuningAxis::Throttle); break;
-        case 3: _responseTuning.begin(TuningAxis::Steering); break;
-        case 4: _throttleTest.begin(); break;
+void CalibrationFlow::launch(Item item) {
+    _active = item;
+    _state = State::Running;
+    _cursorState = MenuCursorState{};
+    switch (item) {
+        case Item::JoystickAxis: _joystick.begin(); break;
+        case Item::ServoAlignment: _servoAlign.begin(); break;
+        case Item::SteeringFeel: _responseTuning.begin(TuningAxis::Steering); break;
+        case Item::ThrottleTest: _throttleTest.begin(); break;
+        case Item::ThrottleFeel: _responseTuning.begin(TuningAxis::Throttle); break;
     }
 }
 
 VehicleData CalibrationFlow::dispatchUpdate(int rawX, int rawY, NavigationGesture gesture) {
     switch (_active) {
-        case 0: return _joystick.update(rawX, rawY, gesture);
-        case 1: return _servoAlign.update(rawY, gesture);
-        case 2:
-        case 3: return _responseTuning.update(rawX, rawY, gesture);
-        case 4: return _throttleTest.update(rawY, gesture);
+        case Item::JoystickAxis: return _joystick.update(rawX, rawY, gesture);
+        case Item::ServoAlignment: return _servoAlign.update(rawY, gesture);
+        case Item::SteeringFeel:
+        case Item::ThrottleFeel: return _responseTuning.update(rawX, rawY, gesture);
+        case Item::ThrottleTest: return _throttleTest.update(rawY, gesture);
     }
     return makeNeutralCommand();
 }
 
 bool CalibrationFlow::dispatchIsComplete() {
     switch (_active) {
-        case 0: return _joystick.isComplete();
-        case 1: return _servoAlign.isComplete();
-        case 2:
-        case 3: return _responseTuning.isComplete();
+        case Item::JoystickAxis: return _joystick.isComplete();
+        case Item::ServoAlignment: return _servoAlign.isComplete();
+        case Item::SteeringFeel:
+        case Item::ThrottleFeel: return _responseTuning.isComplete();
+        case Item::ThrottleTest: break;
     }
     return false;
 }
@@ -127,11 +134,11 @@ void CalibrationFlow::showMenu() {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
 
-    const char* above = (_cursor > 0) ? ITEM_NAMES[_cursor - 1] : nullptr;
-    const char* below = (_cursor < ITEM_COUNT - 1) ? ITEM_NAMES[_cursor + 1] : nullptr;
+    const char* above = (_cursor > 0) ? LISTED_ITEM_NAMES[_cursor - 1] : nullptr;
+    const char* below = (_cursor < LISTED_ITEM_COUNT - 1) ? LISTED_ITEM_NAMES[_cursor + 1] : nullptr;
 
     char selected[26];
-    snprintf(selected, sizeof(selected), "> %s", ITEM_NAMES[_cursor]);
+    snprintf(selected, sizeof(selected), "> %s", LISTED_ITEM_NAMES[_cursor]);
 
     drawCalibrationMenu(*driver, above, selected, below);
 }

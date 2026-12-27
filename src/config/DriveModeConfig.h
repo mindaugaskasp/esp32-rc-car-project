@@ -35,3 +35,19 @@
 // shorter reverse travel) so a floored command can never be read as neutral by the
 // receiver's failsafe arming.
 #define DRIVE_MODE_THROTTLE_FLOOR 160
+
+// The motor pinion the caps above were tuned on. The wheels turn in proportion to the
+// pinion's tooth count for the same throttle, so a limited mode's cap is raised for a
+// smaller pinion and lowered for a larger one, and each mode keeps the road speed it
+// was tuned for (drivers/controls/DriveModeLogic.h). The floor is not scaled: it is
+// the slowest the motor itself runs smoothly, whatever it is geared to. Retune the
+// caps on a different pinion and this must name that pinion.
+#define DRIVE_MODE_REFERENCE_PINION_TEETH 24
+
+// The pinions the Gearing screen offers.
+#define PINION_TEETH_MIN 8
+#define PINION_TEETH_MAX 40
+
+// A cap lowered for a large pinion stops this far above the floor, so the stick
+// always has some range to modulate over.
+#define DRIVE_MODE_MIN_RANGE 20

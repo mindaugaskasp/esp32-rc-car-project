@@ -7,6 +7,7 @@ RC car control over ESP-NOW, built from one source tree into two firmwares: a ha
 - **Pairing** — the remote picks the quietest 2.4 GHz channel at boot, or goes straight back to the last one when the car still answers there; when the link is down both boards meet on a fixed discovery channel, so power-on order does not matter.
 - **Failsafe** — when commands stop, the ESC holds neutral and the steering centres; propulsion stays locked until the throttle is back at neutral.
 - **Drive modes** — Turtle, Super Slow, Slow, Average or Full Power caps the throttle from the remote.
+- **Gearing** — tell the remote the motor pinion's tooth count and the slow drive modes keep their road speed after a pinion change.
 - **Calibration, no rebuild** — stick axes, servo trim, steering direction and left/right travel, throttle and steering feel. Saved in the remote's flash; the car stores nothing.
 - **Long Range mode** — switches ESP-NOW to the LR PHY, reverting on its own if the link goes quiet.
 - **Home screen** — both battery voltages with an estimated charge percentage, signal and latency, and the car's state: searching, not armed, ready or link lost.

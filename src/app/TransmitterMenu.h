@@ -4,10 +4,11 @@
 
 enum class TransmitterOperatingMode : uint8_t {
     Dashboard, Debug, ModeSelect, Calibration, WifiPing,
-    Safety, LinkMode, DriveModeSelect, SettingsReset, FirmwareUpdate, Version, Reboot
+    Safety, LinkMode, DriveModeSelect, SettingsReset, FirmwareUpdate, Version, Reboot,
+    ThrottleFeel, Gearing
 };
 
-// The mode menu: a top page and the Radio and System pages under it. Rows show their
+// The mode menu: a top page and the Motor, Radio and System pages under it. Rows show their
 // current value, and rows that act on the car cannot be selected until it is linked.
 
 // Opens the page that lists `from` with the cursor on it, so backing out of a mode

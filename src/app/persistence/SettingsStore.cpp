@@ -111,6 +111,12 @@ void saveServoCalibration(const ServoCalibration& calibration) {
                      settings.servo.isDirectionReversed ? "reversed" : "normal");
 }
 
+void savePinionTeeth(int pinionTeeth) {
+    settings.pinionTeeth = clampPinionTeeth(pinionTeeth);
+    writeAllFields();
+    debugLogger.logf("[SETTINGS] Saved pinion: %dT", settings.pinionTeeth);
+}
+
 void resetSettingsToDefaults() {
     seedWithDefaults();
     endServoCalibrationPreview();

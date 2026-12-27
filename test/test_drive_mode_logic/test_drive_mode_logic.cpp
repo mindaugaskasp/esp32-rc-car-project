@@ -10,7 +10,7 @@ void setUp() {}
 void tearDown() {}
 
 static int throttleCommandFor(int rawThrottle, DriveMode mode) {
-    const ThrottleLimit limit = throttleLimitForDriveMode(mode, THROTTLE_RATE);
+    const ThrottleLimit limit = throttleLimitForDriveMode(mode, THROTTLE_RATE, DRIVE_MODE_REFERENCE_PINION_TEETH);
     return conditionAxis(rawThrottle, COMMAND_CENTER, THROTTLE_JOY_MIN, THROTTLE_JOY_MAX,
                          JOY_DEADZONE_Y, THROTTLE_EXPO, limit.ratePerMille, limit.floorPerMille);
 }
@@ -34,32 +34,32 @@ void test_index_outside_the_list_falls_back_to_slowest() {
 }
 
 void test_caps_come_from_config() {
-    TEST_ASSERT_EQUAL(DRIVE_MODE_TURTLE_RATE, throttleCapForDriveMode(DriveMode::Turtle));
-    TEST_ASSERT_EQUAL(DRIVE_MODE_SUPER_SLOW_RATE, throttleCapForDriveMode(DriveMode::SuperSlow));
-    TEST_ASSERT_EQUAL(DRIVE_MODE_SLOW_RATE, throttleCapForDriveMode(DriveMode::Slow));
-    TEST_ASSERT_EQUAL(DRIVE_MODE_AVERAGE_RATE, throttleCapForDriveMode(DriveMode::Average));
-    TEST_ASSERT_EQUAL(RESPONSE_FULL_SCALE, throttleCapForDriveMode(DriveMode::FullPower));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_TURTLE_RATE, tunedThrottleCapForDriveMode(DriveMode::Turtle));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_SUPER_SLOW_RATE, tunedThrottleCapForDriveMode(DriveMode::SuperSlow));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_SLOW_RATE, tunedThrottleCapForDriveMode(DriveMode::Slow));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_AVERAGE_RATE, tunedThrottleCapForDriveMode(DriveMode::Average));
+    TEST_ASSERT_EQUAL(RESPONSE_FULL_SCALE, tunedThrottleCapForDriveMode(DriveMode::FullPower));
 }
 
 void test_caps_increase_with_the_menu_order() {
     for (int8_t index = 1; index < DRIVE_MODE_COUNT; index++) {
-        TEST_ASSERT_LESS_THAN(throttleCapForDriveMode(driveModeAtIndex(index)),
-                              throttleCapForDriveMode(driveModeAtIndex(index - 1)));
+        TEST_ASSERT_LESS_THAN(tunedThrottleCapForDriveMode(driveModeAtIndex(index)),
+                              tunedThrottleCapForDriveMode(driveModeAtIndex(index - 1)));
     }
 }
 
 // A cap at or under the floor would leave the stick nothing to modulate.
 void test_every_limited_mode_keeps_range_above_the_floor() {
     for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
-        const ThrottleLimit limit = throttleLimitForDriveMode(driveModeAtIndex(index), THROTTLE_RATE);
+        const ThrottleLimit limit = throttleLimitForDriveMode(driveModeAtIndex(index), THROTTLE_RATE, DRIVE_MODE_REFERENCE_PINION_TEETH);
         TEST_ASSERT_GREATER_THAN(limit.floorPerMille, limit.ratePerMille);
     }
 }
 
 void test_displayed_percent_matches_the_cap() {
     TEST_ASSERT_EQUAL(DRIVE_MODE_SLOW_RATE * 100 / RESPONSE_FULL_SCALE,
-                      driveModeMaxThrottlePercent(DriveMode::Slow));
-    TEST_ASSERT_EQUAL(100, driveModeMaxThrottlePercent(DriveMode::FullPower));
+                      driveModeMaxThrottlePercent(DriveMode::Slow, DRIVE_MODE_REFERENCE_PINION_TEETH));
+    TEST_ASSERT_EQUAL(100, driveModeMaxThrottlePercent(DriveMode::FullPower, DRIVE_MODE_REFERENCE_PINION_TEETH));
 }
 
 void test_every_mode_is_named() {
@@ -74,23 +74,23 @@ void test_every_mode_is_named() {
 // Full Power must stay exactly what the tuned configuration already described, or
 // selecting it would not restore the behavior the car was calibrated for.
 void test_full_power_is_the_tuned_rate_with_no_floor() {
-    const ThrottleLimit limit = throttleLimitForDriveMode(DriveMode::FullPower, THROTTLE_RATE);
+    const ThrottleLimit limit = throttleLimitForDriveMode(DriveMode::FullPower, THROTTLE_RATE, DRIVE_MODE_REFERENCE_PINION_TEETH);
     TEST_ASSERT_EQUAL(THROTTLE_RATE, limit.ratePerMille);
     TEST_ASSERT_EQUAL(RESPONSE_NO_FLOOR, limit.floorPerMille);
 }
 
 void test_limited_modes_scale_the_tuned_rate() {
     TEST_ASSERT_EQUAL(THROTTLE_RATE * DRIVE_MODE_SLOW_RATE / RESPONSE_FULL_SCALE,
-                      throttleLimitForDriveMode(DriveMode::Slow, THROTTLE_RATE).ratePerMille);
+                      throttleLimitForDriveMode(DriveMode::Slow, THROTTLE_RATE, DRIVE_MODE_REFERENCE_PINION_TEETH).ratePerMille);
     TEST_ASSERT_EQUAL(THROTTLE_RATE * DRIVE_MODE_AVERAGE_RATE / RESPONSE_FULL_SCALE,
-                      throttleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE).ratePerMille);
+                      throttleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE, DRIVE_MODE_REFERENCE_PINION_TEETH).ratePerMille);
 }
 
 void test_limited_modes_carry_the_floor() {
     TEST_ASSERT_EQUAL(DRIVE_MODE_THROTTLE_FLOOR,
-                      throttleLimitForDriveMode(DriveMode::Slow, THROTTLE_RATE).floorPerMille);
+                      throttleLimitForDriveMode(DriveMode::Slow, THROTTLE_RATE, DRIVE_MODE_REFERENCE_PINION_TEETH).floorPerMille);
     TEST_ASSERT_EQUAL(DRIVE_MODE_THROTTLE_FLOOR,
-                      throttleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE).floorPerMille);
+                      throttleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE, DRIVE_MODE_REFERENCE_PINION_TEETH).floorPerMille);
 }
 
 // --- Safety: neutral is neutral in every mode ---
@@ -169,6 +169,63 @@ void test_command_never_falls_as_the_stick_rises() {
     }
 }
 
+// --- Gearing ---
+
+void test_the_reference_pinion_leaves_every_cap_as_tuned() {
+    for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
+        const DriveMode mode = driveModeAtIndex(index);
+        TEST_ASSERT_EQUAL(tunedThrottleCapForDriveMode(mode),
+                          throttleCapForDriveMode(mode, DRIVE_MODE_REFERENCE_PINION_TEETH));
+    }
+}
+
+void test_a_smaller_pinion_raises_a_limited_cap_in_proportion() {
+    const int smallerPinionTeeth = DRIVE_MODE_REFERENCE_PINION_TEETH * 2 / 3;
+    TEST_ASSERT_EQUAL(DRIVE_MODE_TURTLE_RATE * DRIVE_MODE_REFERENCE_PINION_TEETH / smallerPinionTeeth,
+                      throttleCapForDriveMode(DriveMode::Turtle, smallerPinionTeeth));
+}
+
+void test_a_cap_never_exceeds_the_whole_scale() {
+    TEST_ASSERT_EQUAL(RESPONSE_FULL_SCALE, throttleCapForDriveMode(DriveMode::Average, PINION_TEETH_MIN));
+}
+
+void test_a_limited_mode_keeps_its_floor_when_its_cap_reaches_the_whole_scale() {
+    const ThrottleLimit limit = throttleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE, PINION_TEETH_MIN);
+    TEST_ASSERT_EQUAL(DRIVE_MODE_THROTTLE_FLOOR, limit.floorPerMille);
+}
+
+void test_full_power_ignores_the_pinion() {
+    for (int pinionTeeth = PINION_TEETH_MIN; pinionTeeth <= PINION_TEETH_MAX; pinionTeeth++) {
+        const ThrottleLimit limit = throttleLimitForDriveMode(DriveMode::FullPower, THROTTLE_RATE, pinionTeeth);
+        TEST_ASSERT_EQUAL(THROTTLE_RATE, limit.ratePerMille);
+        TEST_ASSERT_EQUAL(RESPONSE_NO_FLOOR, limit.floorPerMille);
+    }
+}
+
+void test_every_pinion_leaves_every_limited_mode_range_above_the_floor() {
+    for (int pinionTeeth = PINION_TEETH_MIN; pinionTeeth <= PINION_TEETH_MAX; pinionTeeth++) {
+        for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
+            TEST_ASSERT_GREATER_THAN(DRIVE_MODE_THROTTLE_FLOOR,
+                                     throttleCapForDriveMode(driveModeAtIndex(index), pinionTeeth));
+        }
+    }
+}
+
+void test_caps_never_decrease_with_the_menu_order_on_any_pinion() {
+    for (int pinionTeeth = PINION_TEETH_MIN; pinionTeeth <= PINION_TEETH_MAX; pinionTeeth++) {
+        for (int8_t index = 1; index < DRIVE_MODE_COUNT; index++) {
+            TEST_ASSERT_GREATER_OR_EQUAL(throttleCapForDriveMode(driveModeAtIndex(index - 1), pinionTeeth),
+                                         throttleCapForDriveMode(driveModeAtIndex(index), pinionTeeth));
+        }
+    }
+}
+
+void test_pinion_steps_stop_at_the_offered_range() {
+    TEST_ASSERT_EQUAL(PINION_TEETH_MIN, stepPinionTeeth(PINION_TEETH_MIN, -1));
+    TEST_ASSERT_EQUAL(PINION_TEETH_MAX, stepPinionTeeth(PINION_TEETH_MAX, 1));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_REFERENCE_PINION_TEETH + 1, stepPinionTeeth(DRIVE_MODE_REFERENCE_PINION_TEETH, 1));
+}
+
 int main(int argc, char** argv) {
     UNITY_BEGIN();
     RUN_TEST(test_index_round_trip_covers_every_mode);
@@ -190,5 +247,13 @@ int main(int argc, char** argv) {
     RUN_TEST(test_full_stick_reaches_the_modes_share_of_full_travel);
     RUN_TEST(test_full_power_matches_the_unlimited_conditioning);
     RUN_TEST(test_command_never_falls_as_the_stick_rises);
+    RUN_TEST(test_the_reference_pinion_leaves_every_cap_as_tuned);
+    RUN_TEST(test_a_smaller_pinion_raises_a_limited_cap_in_proportion);
+    RUN_TEST(test_a_cap_never_exceeds_the_whole_scale);
+    RUN_TEST(test_a_limited_mode_keeps_its_floor_when_its_cap_reaches_the_whole_scale);
+    RUN_TEST(test_full_power_ignores_the_pinion);
+    RUN_TEST(test_every_pinion_leaves_every_limited_mode_range_above_the_floor);
+    RUN_TEST(test_caps_never_decrease_with_the_menu_order_on_any_pinion);
+    RUN_TEST(test_pinion_steps_stop_at_the_offered_range);
     return UNITY_END();
 }
