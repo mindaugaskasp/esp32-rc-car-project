@@ -13,6 +13,10 @@ RC car control over ESP-NOW, built from one source tree into two firmwares: a ha
 - **Versions** — every build is stamped with its git release tag; Version in the menu shows what the remote and the car run.
 - **Wireless flashing** — Firmware Update in the menu puts either board on its own WiFi hotspot for `make ota-tx` / `make ota-rx`; a build that crashes rolls back. Set your own hotspot password and link encryption key in `src/config/LocalSecrets.h` (see `LocalSecrets.example.h`).
 
+## Printed parts
+
+The [3D assembly guide](https://mindaugaskasp.github.io/esp32-rc-car-project/) shows every build step from all sides and opens the print files in Bambu Studio. The same files are in [`3d-prints/`](3d-prints).
+
 ## Wiring
 
 Analog inputs must stay on **ADC1 (GPIO 1–10)**: ADC2 is unusable while Wi-Fi is active. Pin maps live in `src/config/controller/`.
