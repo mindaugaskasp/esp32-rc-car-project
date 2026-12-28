@@ -3,6 +3,8 @@
 ESP32 RC car: `transmitter` and `receiver` firmware built from one source tree.
 **Quality and maintainability outrank speed.** A slower change that leaves the tree clearer is the correct change — never trade structure for a quick fix.
 
+**3D-printed parts:** before changing the print file, the car's 3D model, the assembly guide or `parts.txt`, read `3d-prints/CLAUDE.md`. The rules below are for the firmware.
+
 ## Hard rules — non-negotiable
 
 - **DRY.** One fact, one place. Duplicated logic, or a constant repeated across files, is a defect — extract it. Both boards share `config/` and `comm/`: never fork a value between them, and reflash both when a shared constant changes.

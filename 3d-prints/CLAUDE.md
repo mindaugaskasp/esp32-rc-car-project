@@ -1,0 +1,130 @@
+# 3D-printed parts: print file, 3D model, assembly guide
+
+Read this before changing anything in `3d-prints/`, the car's 3D model, or `parts.txt`.
+It holds what the files do not say: decisions, reasons, tested fits and traps. Facts the files state (plate lists, screw counts, step texts) stay in the files.
+
+Each fact below is marked where it matters: **tested** (printed and tried by the owner), **measured** (by the owner), **assumed** (never checked on the real car).
+
+## What is where
+
+| Thing | Where | Notes |
+|---|---|---|
+| Print file | `3d-prints/esp32-rc-car.3mf` | The one Bambu Studio project for every part of this project, one plate per part group. A 3MF is a zip: plate names are `plater_name` in `Metadata/model_settings.config`. |
+| Assembly guide | `3d-prints/assembly-guide.html` | Generated from `3d-prints/guide-src/` (see Building the guide) and never edited by hand. Single page: 3D guide, Print files, Accessories, What you need. Pushed to `main`, it is deployed to GitHub Pages by `.github/workflows/assembly-guide-pages.yml`. |
+| Base car | `3d-prints/100kmh+3D+Printed+RC+Car+V3.3mf` | HydranceAK's own print file. Geometry reference for frame, gearboxes, arms, hubs. |
+| Bought parts | `parts.txt` (repo root) | Single source for names and prices. The guide's parts list reads it at build time and shows the CAR group only. One line per part and price, no prose. `*` = estimate, `-` = no price yet. |
+| CAD model | Private claude.ai 3D Builds artifact titled "ESP32-S3 rain case" | The title is historical: it holds the whole car. Parts, joints, poses, strength tests and build steps. Find it with the artifact tools; it is not in the repo. |
+| CAD exports | `3d-prints/cad/` | STEP files generated from the CAD model for the owner's CAD software: one per printed part in `parts/`, plus assemblies. `PARAMETERS.md` lists each part's named sizes. Regenerate after a change; a STEP has no feature history, so sizes are changed in the model. |
+| Upstream | <https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car> | STEP files of the base car, its bill of materials, link to its manual. Personal-use notice: credit it, and ask the owner before adding more of its files here. |
+
+Every part file in the CAD model carries `why:` notes (the reason for a size) and `rough:` notes (a size that was never measured). Read the part before changing it; keep both kinds of note true.
+
+## The car
+
+Parts of this project are changes and additions to HydranceAK's "Upgraded 100 km/h 3D Printed RC Car" (4WD, shaft drive, HSP 94111-type metal gearboxes).
+
+- Weight: 3.2 kg without the front bumper (**measured**).
+- Wheels (seller's data): 130 mm across, 67 mm wide, 12 mm hex, 4 mm bore, 723 g for the four. The tire's inner side is about 89 mm from the car's centre line (from a photo); the wheel's offset is **assumed**.
+- Motor 3650, 3900 KV; 60 A ESC whose 5 V BEC powers servo and board; 2S or 3S LiPo.
+- Gearing: 64T spur; the firmware's reference pinion is 24T (`src/config/DriveModeConfig.h`); gearbox ratio 38:13 (**measured**: the owner counted 38 teeth on the ring gear and 13 on the drive gear). The gearboxes are complete HSP 94111-type units with plastic housings.
+- Centre shaft: plain 5 mm carbon rod with two 5-to-5 mm couplers, one at the front gearbox's input, one at the spur gear's shaft. The base car's cupped shaft is not used.
+- Pinion bore 3.175 mm; gears module 0.6 (**measured**).
+- Wheel drive: four 89.5 mm steel dog bones with four wheel stub axles (one bought set); 12 mm hex adapters, set of four.
+- Steering servo 25 kg, with the arm that came with it. Wheels steer about ±20° (inside wheel 25°).
+- Suspension travel used in every clearance check: body 20 mm down, 15 mm up. Shocks 100 mm.
+- Hub bearings 5 × 10 × 4 and 10 × 15 × 4 mm. Bearing seats copy the base car's hubs, whose fit is **tested**; keep those sizes.
+- Left and right are as seen from behind the car. The motor is at the rear.
+
+## Printing rules
+
+Printer: Bambu Lab P2S, 0.4 nozzle, bed 256 × 256 mm, textured PEI. PETG for everything except the parts marked TPU 95A (front bumper, V snow shovel, plow edge strips).
+
+- Every part prints without brim and without supports. A brim on the motor mount did not peel cleanly (**tested**), so shapes are designed to stand alone: bridges rest on both ends, holes that open sideways stay small, tall parts get a wide enough foot.
+- The first 1.2 mm above the bed is vertical. A wall that slopes outward from the bed curled up on this printer (**tested**).
+- **Trap: the project's global settings are not what prints.** Globally the file shows an 8 mm brim and 120 mm/s outer walls. Each object carries its own overrides: `brim_type no_brim`, supports off, 4 walls (6 on a few), 100 % zig-zag infill, 6 top and bottom layers, seam at the back; and on parts whose edges or fit matter, `outer_wall_speed 50` with `outer_wall_acceleration 2500`. Give every new object the same overrides, copied from a neighbor of the same kind.
+- Filaments in the file: 1 and 2 PETG, 3 PETG with longer retraction and wipe (for the print-in-place steering links, which strung with the stock profile), 4 TPU 95A (230 °C, bed 35 °C).
+- A part wider than the bed lies corner to corner: front bumper 308 mm, V snow shovel 320 mm (6.5 mm to spare, so clump detection stays off for that plate).
+- Check each new or changed plate by slicing it and reading the layers: nothing starts in the air, time and grams are recorded in the guide's plate table.
+- Spend little filament: simple shapes, and a small test piece with the size printed on it before a large part whose fit is unknown.
+
+## Hardware conventions
+
+- Cap-head screws (DIN 912) only, M3 and M4, each named by exact size (`M3×12`). Lock nuts DIN 985. Cable ties instead of hose clamps.
+- Heat inserts: Ruthex RX-M3x5.7 and RX-M4x8.1. The M4 insert is 6.34 mm across (**measured**). A pocket is at least 1 mm deeper than its insert.
+- Captive screws (bumper, V shovel, plow mount): a 2 mm long ring inside the screw hole holds an M4×16 so it hangs until screwed in. Ring 3.0 mm in TPU (**tested** on a strip of 3.0 to 3.8). Ring 3.4 mm with a 15° lead-in cone in the PETG plow mount (**assumed**: an M4 thread's root is 3.24 mm, so 3.0 would have to be cut by the screw).
+- Sliding fit on 45° faces (accessory rail): 0.25 mm play. 0.15 was too tight.
+- Parts that work stay as they are: change the fewest printed parts, so little is reprinted.
+
+## Handling the print file
+
+The owner also saves this file from Bambu Studio, sometimes from a window opened before the last change, which silently drops newer plates.
+
+1. Keep a reference copy of the file as last written by you, outside the repo.
+2. Before overwriting, compare the file with that copy. If they differ, the owner saved it: find what they changed and keep it.
+3. After writing, check that every untouched plate still slices to the same time and grams.
+4. Reopen it with `open -n -a BambuStudio <file>` and tell the owner which window is current, by its start time. Leave their other windows open.
+5. Starting a print is the owner's act. Slice with the command line (`BambuStudio --slice`), never from their printer queue.
+
+## Design process
+
+**CAD first, always (the owner's rule).** Every new part and every change to a part is made in the CAD model, as a solid with named sizes. The print file's meshes are exports of it and are replaced, never edited. After each change, export that part's STEP again into `3d-prints/cad/` and refresh `PARAMETERS.md`, so the owner can open and adjust the part in their own CAD software (Fusion).
+
+1. Say in plain words what the part is, then draw it in the CAD model first. It goes into the print file and the guide after the owner has seen it there and said yes.
+2. Take dimensions from the base car's print file or STEP files, and from the CAD model. The owner is not asked to measure.
+3. Before calling a design ready, check it the way it will be used:
+   - printing: nothing in the air, first 1.2 mm upright, fits the bed;
+   - fit: hole sizes, insert pockets, a tool's path to every screw;
+   - motion: drive moving parts from their servo through the full range, move the suspension through its travel, and look for leverage, dead points and collisions. A steering design once passed a static check and bound on the car because it was never moved from the servo.
+4. Report what was calculated, what was simulated and what is only estimated, each as such.
+
+Settled decisions:
+- The long suspension screws stay; the chassis-plate redesign for shorter ones was called off.
+- The ESC holder fits either way round on the car (**tested**).
+
+## Assembly guide conventions
+
+- Concise. Every step follows the printed pieces and the model; nothing is stated that the sources do not show.
+- American spelling: color, tires, center, plow, curb.
+- One meaning per word: "plate" is a print plate; the steering's own cover is the "cover plate"; the bed is the "build plate"; "the car's frame", "battery frame" and "push frame" in full; the thin printed links holding a ball are "tabs"; the phone accessory is the "phone stand", its tilting part the "holder".
+- A step names the screw by size, the side, the tool where it is not obvious, and how tight.
+- PETG parts are tightened "until the washer sits flat"; "until the plastic just gives" is for TPU only.
+- Steps that need power say: no wheel touching the table (the car is 4WD). Chapters that open the drive line start with unplugging the battery.
+- Shop links are plain product addresses (`amazon.de/dp/<id>`, `aliexpress.com/item/<id>.html`) with no tracking parameters. The repo is public.
+- Numbers shown on the page are derived at build time (hardware totals from the steps, filament from the plates, prices from `parts.txt`, weight from the measured 3.2 kg plus the bumper's plate).
+
+## Building the guide
+
+`cd 3d-prints/guide-src && python3 build.py` writes `../assembly-guide.html`. Plain `python3`, not `-I`: the files load each other with `exec(open(...))`. The first run makes `mesh.json` from the STL files and needs numpy; `mesh.json` and `__pycache__` are git-ignored. View the page through any static server on `3d-prints/`, with `?v=N` to get past the cache. The finished car is `#end`.
+
+- `build.py`: joins everything; works out hardware totals, filament, the weight line and the printed pages.
+- `tpl3.html`, `app.js`: the page with its styles; the viewer and all behaviour.
+- `texts.py`: every step's title, lines and warning, the Start card, the notes of optional chapters. It runs after `parts.py` and replaces the wording there.
+- `parts.py`: colors, the finished car, every chapter's pieces and steps. `closeups.py`, `steer3.py`, `rear3.py`, `susp3.py`, `shaftline.py`: steering, rear end, suspension travel, center shaft.
+- `spec.py`: sizes, the car's origin, and every screw, nut and insert with its place.
+- `plates.py`: the print file's plates (number, name, time, grams, chapters). `acc.py`: the Accessories cards.
+- `bought.py`: reads `parts.txt`; holds shop links, notes, and `DRAWN`, which maps a drawn mesh to its row.
+- `mesh.py`: `stl/` into `mesh.json`. `stl_edges/` holds the unthinned shape of a thinned mesh, for its edge lines.
+- `hw3.py`, `shock3.py`, `split_pinion.py`: make the meshes of the drive train, shocks, pinion and motor. `ref_extract.py`, then `rear_meshes.py`: the base car's gearbox halves, shock mount and frame, from its print file.
+- `print-tools/`: edit and check the print file. Each file starts with what it does and how to run it.
+
+A changed printed part reaches the guide and the print file like this:
+1. Export it from the CAD model twice: in its own axes, and as it lies on the bed. The export needs the CAD artifact's own command-line tool, which is not in the repo.
+2. The own-axes STL becomes `stl/<mesh>.stl`. Its place in a scene comes from the joints in the model's assembly.
+3. The bed STL goes onto its plate with `print-tools/swapmesh.py` (same height, so its place stays). A new plate: `addplate.py`. A plate less: `removeplate.py`.
+4. Slice the plate (`BambuStudio --slice N --outputdir DIR --export-3mf out.3mf FILE`), run `print-tools/inair.py` on the G-code, write time and grams into `plates.py`, build.
+
+Traps:
+- `parts.txt` row names are keys: a renamed row needs the same name in `bought.py`. The build stops on a drawn part without a row and prints `WARNING` for sums that do not add up.
+- The build checks each chapter's plate numbers against `plates.py`. Nothing checks `plates.py` against the print file.
+- Places in `spec.py`'s hardware table are relative to each chapter's own origin, not the car's. `KY=152.8` is the front wheels' line, not the gearbox's middle (150.5).
+- The class `wide` hides an element below 1000 px.
+
+## Unproven, as of 2026-12-28
+
+- Wide front bumper: its ends reach 1.6 mm past each tire's outer face if the tire's extra width sits outward (**assumed** offset); 312 mm would restore 3.6 mm. A hard corner hit folds its end back onto the tire; it cushions, it does not guard. Head-on crash not re-simulated for the wide shape.
+- Snow plow: none of it printed yet. Push estimate 5 to 11 N against 3 to 5 N needed for a few cm of fresh snow. The push frame peaks near 34 % of failure in the rolling scene. The two-screw facing lock and the blade seam are estimates. Tightest tire room 4.0 mm (blade turned 25°, at its up-stop, nose sunk 20 mm).
+- Steering: the wheel link's outer end clears the rim's inner lip by 0.6 mm at full lock in the model, and the lip's shape is a guess. The built car is the check.
+- V snow shovel: free wing ends may sway near the top of a 16 h TPU print.
+- Antenna: a 110 mm stand-in, not measured. It is the first thing to touch the ground in a roll-over; the lid's pocket is estimated to give at about 16 N at the tip.
+- Accessory rail: rattle and knob reach untested.
+- Top-speed table in the guide: calculated, about ±10 km/h.

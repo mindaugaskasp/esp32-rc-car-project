@@ -56,3 +56,7 @@ graphify-out/*
 !graphify-out/manifest.json
 !graphify-out/.graphify_labels.json
 !graphify-out/.graphify_labels.json.sig
+
+# Assembly guide generator: made by 3d-prints/guide-src/build.py
+3d-prints/guide-src/mesh.json
+3d-prints/guide-src/__pycache__/

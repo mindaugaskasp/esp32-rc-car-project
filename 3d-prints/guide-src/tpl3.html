@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC car assembly in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Semi+Condensed:wght@600;700&amp;display=swap">
+<style>
+/* layout: a workbench. The 3D stage is one large rounded pane; the step card and the build list sit beside it as two cards; controls float on the stage as glass pills */
+/* colours: Material Design 3 roles, tonal scheme from the printed parts' orange. surface-container behind, surface panes on it, primary for the one main action, secondary-container for what is selected, tertiary-container for cautions */
+:root{--bg:#fceae5;--panel:#fff8f6;--soft:#f1dfda;--ink:#231917;--dim:#53433f;--line:#d8c2bc;--acc:#8f4c38;--on-acc:#ffffff;--acc-ink:#8f4c38;--on:#ffdbd1;--on-ink:#5d4037;--warn:#f5e1a7;--warn-ink:#534619;--warnline:#6c5d2f;--done:#85736e;--stage1:#fbf7f6;--stage2:#e7dedb;--glass:rgb(255 251 250/.86);--glassline:rgb(255 255 255/.7);--shadow:0 1px 2px rgb(60 30 20/.08);--display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#140c0a;--panel:#271d1b;--soft:#3d322f;--ink:#f1dfda;--dim:#d8c2bc;--line:#53433f;--acc:#ffb5a0;--on-acc:#561f0f;--acc-ink:#ffb5a0;--on:#5d4037;--on-ink:#ffdbd1;--warn:#534619;--warn-ink:#f5e1a7;--warnline:#d8c58d;--done:#a08c87;--stage1:#f1e9e6;--stage2:#d3c8c4;--shadow:none}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{flex:none;display:flex;align-items:center;gap:6px 22px;padding:0 18px;min-height:56px;overflow-x:auto}
+h1{display:flex;align-items:center;gap:10px;font:700 19px/1 var(--display);letter-spacing:.01em;margin:0;white-space:nowrap}h1 svg{flex:none;color:var(--acc)}
+header nav{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--panel)}
+header a{color:var(--dim);text-decoration:none;padding:6px 14px;font-size:14.5px;font-weight:500;white-space:nowrap;border-radius:999px}header a:hover{color:var(--ink)}header a.on{color:var(--on-ink);background:var(--on);font-weight:600}
+#count{margin:0 0 0 auto;font:600 14px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}body:not([data-page="guide"]) #count{display:none}
+#guide{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,32vw,420px);gap:12px;padding:0 12px 12px}
+#left{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+#stage{position:relative;flex:1;min-height:0;border-radius:20px;background:radial-gradient(120% 95% at 50% 30%,var(--stage1),var(--stage2));box-shadow:inset 0 0 0 1px rgb(0 0 0/.06);overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage canvas,#grab{position:absolute;inset:0;width:100%;height:100%}#lines,#tags{pointer-events:none}#tags{position:absolute;inset:0}
+#grab{cursor:grab;touch-action:none}#grab:active{cursor:grabbing}
+.tag{position:absolute;left:0;top:0;background:#fff;color:#231917;border:1px solid rgb(0 0 0/.14);border-radius:7px;font-size:13px;font-weight:600;line-height:1;padding:5px 8px;white-space:nowrap;box-shadow:0 1px 3px rgb(0 0 0/.16)}
+.tag.screw{border-left-width:5px}.tag.mark{background:#392e2b;border-color:#392e2b;color:#ffede8;font-weight:500}.tag.jump{pointer-events:auto;cursor:pointer}.tag.jump:hover{background:#8f4c38;border-color:#8f4c38;color:#fff}
+#tools{position:absolute;left:14px;right:14px;top:14px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}#tools>*{pointer-events:auto}
+#drive,#act{position:absolute;left:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:calc(100% - 28px)}#drive input[type=range],#act input[type=range]{width:150px;accent-color:#8f4c38}#drive p,#act p{margin:0;font-size:13px;color:#231917;background:var(--glass);padding:4px 10px;border-radius:999px}#drive p:empty{display:none}#said{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px}#travel,#phase{font-weight:600}#gauge{font-variant-numeric:tabular-nums}#actplay{min-width:74px;justify-content:center}
+.chip{background:var(--glass);color:#231917;border:1px solid var(--glassline);border-radius:999px;min-height:36px;padding:0 14px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 1px 2px rgb(0 0 0/.08),0 4px 14px rgb(0 0 0/.07);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}.chip:hover{background:#fff}.chip input{accent-color:#8f4c38;margin:0}
+button.chip#in,button.chip#out{width:36px;padding:0;justify-content:center;font-size:18px;font-weight:500}
+fieldset.chip{cursor:default;margin:0;padding:0 4px 0 14px;gap:4px}fieldset.chip>span{margin-right:4px;color:#53433f;font-weight:500}fieldset label{position:relative;padding:5px 11px;border-radius:999px;cursor:pointer}fieldset input{position:absolute;opacity:0}fieldset label:has(:checked){background:#ffdbd1;color:#5d4037}fieldset label:has(:focus-visible){outline:2px solid #8f4c38;outline-offset:1px}
+.push{margin-left:auto}
+#time{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;background:var(--panel);border-radius:999px;box-shadow:var(--shadow)}
+#time button{display:grid;place-items:center;border:0;background:none;border-radius:999px;height:40px;min-width:40px;padding:0 10px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}#time button:hover:not(:disabled){background:var(--soft)}#time button:disabled{opacity:.35;cursor:default}
+#time #play{background:var(--acc);color:var(--on-acc);width:44px;height:44px;padding:0}#time #play:hover:not(:disabled){background:var(--acc);filter:brightness(1.08)}#play .pause,#play.playing .go{display:none}#play.playing .pause{display:block}
+#time #again{padding:0 14px;color:var(--dim);box-shadow:inset 0 0 0 1px var(--line)}
+#track{position:relative;flex:1;height:40px;min-width:80px;margin-left:6px}#chapters{position:absolute;inset:17px 0;display:flex;gap:3px;pointer-events:none}#chapters span{flex-basis:0;background:var(--line);border-radius:3px;overflow:hidden}#chapters i{display:block;height:100%;width:0;background:var(--acc)}
+#scrub{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--panel);border:5px solid var(--acc);box-shadow:0 1px 3px rgb(0 0 0/.25)}#scrub::-moz-range-thumb{width:8px;height:8px;border-radius:50%;background:var(--panel);border:5px solid var(--acc);box-shadow:0 1px 4px rgb(0 0 0/.3)}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0}
+#card,#menu{background:var(--panel);border-radius:20px;box-shadow:var(--shadow)}
+#card{flex:0 1 auto;max-height:58%;overflow:auto;padding:20px 22px}
+#where{color:var(--acc-ink);font:600 13.5px/1.3 var(--display);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px}#title{font:700 27px/1.12 var(--display);letter-spacing:.005em;text-wrap:balance;margin:0 0 12px}
+#text,#tips{margin:0;padding:0;list-style:none;font-size:16px;display:grid;gap:7px}#text li,#tips li{position:relative;padding-left:18px}#text li::before,#tips li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--acc)}#tips{margin-top:14px}
+#more{margin-top:14px}#more h3{margin:0 0 8px;font-size:18px}#more .scroll{padding:0 12px;border-radius:12px;background:var(--bg);box-shadow:none}#more p{margin:8px 0 0;font-size:14px;color:var(--dim)}
+.speed{min-width:440px;font-size:14.5px}.speed th,.speed td{white-space:nowrap;padding:8px 14px 8px 0}.speed td:first-child{font-weight:600}
+.warn{white-space:pre-line;position:relative;background:var(--warn);color:var(--warn-ink);border-radius:12px;padding:10px 14px 10px 16px;margin:14px 0 0;font-size:15px}
+#need{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}#need summary{cursor:pointer;font-weight:600;color:var(--dim)}#need summary:hover,#need[open] summary{color:var(--ink)}#need dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:10px 0 0}#need dt{color:var(--dim)}#need dd{margin:0;font-variant-numeric:tabular-nums}#about ul{padding-left:18px;margin:6px 0}#about p{margin:10px 0 6px}
+#menu{flex:1;min-height:150px;overflow:auto;padding:10px;position:relative}
+#menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:999px;cursor:pointer;padding:7px 10px;font-size:15px}#menu button:hover{background:var(--soft)}
+#menu .head{display:flex;gap:11px;align-items:center;font-size:15.5px}#menu .head i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);font:600 12.5px/1 var(--body);font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums}#menu .head b{font-weight:600;flex:1}#menu .head span{font:600 11px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);padding:4px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}#menu .head span:empty{display:none}
+.group.done .head b,.row.done{color:var(--done)}.group.done .head i{background:var(--acc);box-shadow:none;color:var(--on-acc);font-size:0}.group.done .head i::before{content:"✓";font-size:13px}
+.group.open .head i{box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc-ink)}
+.list{display:none;margin:2px 0 8px 21px;padding-left:12px;border-left:1.5px solid var(--line)}.group.open .list{display:block}.row.top{font-weight:600}#menu .row.top{padding-left:12px}#menu .row.on{background:var(--on);font-weight:600;color:var(--on-ink)}
+.page:not(#guide){flex:1;overflow:auto}.page .in{max-width:1000px;margin:0 auto;padding:20px 20px 72px}h2{font:700 36px/1.1 var(--display);text-wrap:balance;margin:0 0 16px}h3{font:700 21px/1.2 var(--display);margin:34px 0 10px}.in p{margin:0 0 12px;max-width:68ch}.in ul{margin:0 0 12px;padding-left:20px;max-width:72ch}.in li{margin-bottom:6px}.dim{color:var(--dim)}
+.scroll{overflow-x:auto;background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:4px 20px}table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:middle}tbody tr:last-child td{border-bottom:0}th{font:600 12.5px/1.2 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}td.n{font:700 20px/1 var(--display);font-variant-numeric:tabular-nums}td svg{display:block}td:nth-child(3){font-variant-numeric:tabular-nums}
+.in td a{color:var(--acc-ink);text-decoration-thickness:1px;text-underline-offset:3px}.file{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:20px 22px;margin:0 0 14px}.file h3{margin:0 0 4px}.file p{margin:0 0 14px;color:var(--dim)}.file p:not(.btns) a{color:var(--acc-ink);text-decoration-thickness:1px;text-underline-offset:3px}.file .btns{display:flex;flex-wrap:wrap;gap:8px;margin:0}.btn{display:inline-block;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);padding:9px 18px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}.btn:hover{box-shadow:inset 0 0 0 1.5px var(--acc)}.btn.main{background:var(--acc);box-shadow:none;color:var(--on-acc)}.btn.main:hover{box-shadow:none;filter:brightness(1.08)}
+
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.acard{display:flex;flex-direction:column;gap:3px;text-align:left;border:0;padding:0 0 16px;background:var(--panel);border-radius:18px;box-shadow:var(--shadow);cursor:pointer;overflow:hidden}.acard:hover{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.acard>*{padding:0 18px}.acard .pic{padding:0;margin-bottom:10px;aspect-ratio:4/3;background:radial-gradient(120% 95% at 50% 30%,var(--stage1),var(--stage2))}.acard img{display:block;width:100%;height:100%;object-fit:contain}.acard b{font:700 21px/1.2 var(--display)}.acard .dim{font-size:14.5px;font-variant-numeric:tabular-nums}
+.parts{min-width:540px}.parts .p{text-align:right;white-space:nowrap;padding-right:28px}.parts tr.total td{font-weight:600;font-size:17px}.parts small{display:block;color:var(--dim);font-size:13.5px}.in p a{color:var(--acc-ink);text-decoration-thickness:1px;text-underline-offset:3px}h3.first{margin-top:8px}p.after{margin-top:10px}
+tr.hit td{background:var(--on);color:var(--on-ink)}tr.hit td:first-child{box-shadow:-20px 0 0 var(--on)}
+button.btn{border:0;background:none;cursor:pointer}
+#viewer{border:0;padding:0;border-radius:20px;background:var(--panel);color:var(--ink);width:min(980px,calc(100vw - 20px));height:min(760px,calc(100vh - 20px));height:min(760px,calc(100dvh - 20px));max-width:none;max-height:none;box-shadow:0 20px 60px rgb(0 0 0/.35)}#viewer[open]{display:flex;flex-direction:column}#viewer::backdrop{background:rgb(20 10 8/.55)}
+.vhead{display:flex;align-items:center;gap:12px;padding:14px 14px 10px 20px}.vhead h3{flex:1;margin:0}
+#vstage{position:relative;flex:1;min-height:0;margin:0 12px;border-radius:16px;background:radial-gradient(120% 95% at 50% 30%,var(--stage1),var(--stage2));box-shadow:inset 0 0 0 1px rgb(0 0 0/.06);overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#vstage:active{cursor:grabbing}#vstage canvas{position:absolute;inset:0;width:100%;height:100%}
+.vtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px 14px}
+#tools>#bwrap{position:relative;flex:0 0 100%;display:flex;justify-content:flex-end;pointer-events:none}#bwrap>*{pointer-events:auto}#blist{position:absolute;right:0;top:calc(100% + 6px);z-index:2;display:grid;gap:2px;width:max-content;max-width:min(250px,calc(100vw - 44px));max-height:46vh;overflow:auto;overscroll-behavior:contain;padding:6px;border-radius:16px;background:var(--glass);border:1px solid var(--glassline);box-shadow:0 1px 2px rgb(0 0 0/.08),0 4px 14px rgb(0 0 0/.12);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}#blist button{text-align:left;border:0;background:none;border-radius:10px;padding:7px 10px;font-size:13.5px;font-weight:500;color:#231917;cursor:pointer}#blist button:hover,#blist button:focus-visible{background:#ffdbd1;color:#5d4037}#blist button[aria-pressed=true]{background:#8f4c38;color:#fff}
+#bub{position:absolute;left:0;top:0;z-index:3;max-width:min(240px,calc(100% - 16px));color:#231917;font-size:13.5px;line-height:1.25;user-select:text;-webkit-user-select:text;--tail:50%}
+#bub .say{display:grid;gap:3px;padding:8px 12px 7px;border-radius:12px;background:rgb(255 251 250/.8);border:1px solid var(--glassline);box-shadow:0 1px 2px rgb(0 0 0/.1),0 6px 18px rgb(0 0 0/.14);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}#bub b{font-weight:600}
+#bublinks{display:flex;flex-wrap:wrap;gap:0 16px}#bub a{color:#7d3f2c;font-weight:600;padding:3px 0;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
+#bub i{position:absolute;left:var(--tail);top:100%;width:18px;height:9px;margin:-1px 0 0 -9px;background:rgb(255 251 250/.8);clip-path:polygon(0 0,100% 0,50% 100%);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}#bub.below i{top:auto;bottom:100%;margin:0 0 -1px -9px;clip-path:polygon(50% 0,0 100%,100% 100%)}
+#nogl{position:absolute;inset:0;display:grid;place-items:center;color:#333;padding:24px;text-align:center}
+@media (prefers-reduced-motion:no-preference){header a,#menu button,.chip,.btn,#time button{transition:background-color .15s,color .15s,box-shadow .15s,filter .15s}}
+@media (max-width:1000px){.wide{display:none!important}#again{display:none!important}#count{display:none}#time{gap:4px}#card{padding:16px 18px}#title{font-size:23px}#text,#tips{font-size:15px}.warn{font-size:14.5px}}
+@media (max-width:660px){h1{font-size:0!important;gap:0}header a{padding:6px 6px;font-size:12.5px;white-space:nowrap}header nav{min-width:0;overflow-x:auto;scrollbar-width:none}html,body{height:auto}body{min-height:100%}header{padding:0 12px;gap:6px 12px}#guide{display:block;padding:0 8px 8px}#left{position:sticky;top:0;z-index:5;height:62vh;height:62svh;gap:6px;padding-bottom:8px;background:var(--bg)}#stage{border-radius:16px}aside{gap:8px}#card{max-height:none;overflow:visible;border-radius:16px}#menu{overflow:visible;border-radius:16px}.tag{font-size:11.5px;padding:4px 6px}#time{padding:5px 10px 5px 5px}#time button{min-width:36px;height:36px;padding:0 6px}#time #play{width:40px;height:40px}.chip{min-height:32px;padding:0 10px}fieldset.chip{padding:0 3px 0 10px}fieldset label{padding:4px 8px}h1{font-size:17px}h2{font-size:29px}.scroll{padding:0 14px;border-radius:14px}#tools>#bwrap{flex:1 1 auto}}
+@media (max-width:640px){table.stack thead{display:none}table.stack tbody tr{display:grid;grid-template-columns:44px 1fr;gap:2px 8px;padding:12px 0;border-bottom:1px solid var(--line)}table.stack tbody tr:last-child{border-bottom:0}table.stack td{border:0;padding:0}table.stack td:nth-child(3),table.stack td:nth-child(4){grid-column:2}table.stack td:nth-child(4){font-size:14px}}
+#print{display:none}
+@media print{html,body{height:auto;display:block;background:#fff;color:#000}header nav,#count,#guide,#acc,#viewer{display:none!important}.page,.page[hidden]{display:block!important;overflow:visible!important}.scroll,.file{box-shadow:none}#print{display:block;max-width:none;padding:0 20px}#print section{break-inside:avoid;margin:0 0 18px}#print h2{font-size:22px}}
+</style>
+</head>
+<body data-page="guide">
+<header><h1><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.800ZM12 7.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400Z"/></svg>RC car assembly</h1><nav aria-label="Pages"><a href="#guide" class="on">3D guide</a><a href="#files">Print files</a><a href="#acc">Accessories</a><a href="#list">What you need</a></nav><p id="count" aria-hidden="true"></p></header>
+<main class="page" id="guide">
+<div id="left">
+<div id="stage"><canvas id="gl"></canvas><canvas id="lines" aria-hidden="true"></canvas><div id="grab" role="img" aria-label="3D view of the current step. Drag to turn it."></div><div id="tags"></div>
+<div id="drive" hidden><label class="chip"><span>Steer</span><input type="range" id="steer" min="-20" max="20" step="0.5" value="0" aria-label="Steering, left to right"></label><label class="chip"><span>Suspension</span><input type="range" id="susp" step="0.5" aria-label="Suspension, from hanging to pressed in"></label><label class="chip"><input type="checkbox" id="xray">See through</label><button type="button" class="chip" id="spin" aria-pressed="false">Spin the wheels</button><p id="travel"></p><p>Or pull a wheel: sideways steers, up and down spins it.</p></div>
+<div id="act" hidden><button type="button" class="chip" id="actplay">Pause</button><label class="chip"><span>By hand</span><input type="range" id="hand" min="0" max="1" step="0.002" value="0" aria-label="Point in this step’s procedure"></label><div id="said"><p id="phase"></p><p id="gauge"></p></div></div>
+<p id="nogl" hidden>This browser can’t show 3D pictures. The written steps still apply.</p>
+<div id="tools"><fieldset class="chip"><span>Rest of the car</span><label><input type="radio" name="rest" value="hide">Hidden</label><label><input type="radio" name="rest" value="ghost" checked>Faint</label><label><input type="radio" name="rest" value="solid">Solid</label></fieldset>
+<label class="chip wide"><input type="checkbox" id="labels" checked>Labels</label><label class="chip wide" title="Keeps your viewing angle when you change steps"><input type="checkbox" id="keep">Keep my angle</label>
+<button type="button" class="chip push wide" id="in" aria-label="Zoom in">+</button><button type="button" class="chip wide" id="out" aria-label="Zoom out">−</button><button type="button" class="chip" id="reset">Reset view</button>
+<div id="bwrap" hidden><button type="button" class="chip" id="bbtn" aria-expanded="false" aria-controls="blist">Bought parts</button><div id="blist" hidden></div></div></div>
+<div id="bub" role="group" aria-labelledby="bubname" hidden><div class="say"><b id="bubname"></b><span id="bublinks"></span></div><i aria-hidden="true"></i></div></div>
+<div id="time"><button type="button" id="prev" aria-label="Previous step"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5h2.400v14H6zM20 5.600v12.800L9.800 12z"/></svg></button><button type="button" id="play" aria-label="Play the build"><svg class="go" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 4.800v14.400L20 12z"/></svg><svg class="pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.600v14H7zM13.400 5H17v14h-3.600z"/></svg></button><button type="button" id="next" aria-label="Next step"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.600 5H18v14h-2.400zM4 5.600v12.800L14.200 12z"/></svg></button><button type="button" id="again">Replay step</button>
+<div id="track"><div id="chapters"></div><input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Point in the build"></div></div>
+</div>
+<aside><div id="card" aria-live="polite"><p id="where"></p><h2 id="title"></h2><ul id="text"></ul><div id="more" hidden></div><ul id="tips" hidden></ul><p id="warn" class="warn" hidden></p><details id="need"><summary id="sum">Plates, screws and nuts for this part</summary><dl id="facts"></dl><div id="about"></div></details></div>
+<nav id="menu" aria-label="Build steps"></nav></aside>
+</main>
+<main class="page" id="files" hidden><div class="in"><h2>Print files</h2>
+<section class="file"><h3>Parts in this guide</h3><p>All %%PLATE_COUNT%% plates in one Bambu Studio file, set up for a Bambu Lab P2S with a 0.4 mm nozzle. Everything is PETG, except the plates marked TPU 95A.</p><p>They are changes and additions to the <a href="https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car">Upgraded 100 km/h 3D Printed RC Car</a> by HydranceAK.</p><p class="btns"><a class="btn main" data-bambu="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf" href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf" hidden>Open in Bambu Studio</a><a class="btn" href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf" download>Download</a><a class="btn" href="https://github.com/mindaugaskasp/esp32-rc-car-project/blob/main/3d-prints/esp32-rc-car.3mf">See it on GitHub</a></p></section>
+<p class="dim" id="bnote" hidden>Bambu Studio says the file isn’t from a trusted site, because it only trusts its own. Choose Yes to open it. If nothing happens, download the file and open it from there.</p>
+<h3>Plates</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Plate</th><th>What</th><th>Time and weight</th><th>Steps</th></tr></thead><tbody>%%PLATES%%</tbody></table></div>
+<h3>The car itself</h3>
+<p>Two complete car models for reference. They come from other designers.</p>
+<section class="file"><h3>100 km/h 3D Printed RC Car, V3</h3><p>11 MB</p><p class="btns"><a class="btn main" data-bambu="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/100kmh%2B3D%2BPrinted%2BRC%2BCar%2BV3.3mf" href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/100kmh%2B3D%2BPrinted%2BRC%2BCar%2BV3.3mf" hidden>Open in Bambu Studio</a><a class="btn" href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/100kmh%2B3D%2BPrinted%2BRC%2BCar%2BV3.3mf" download>Download</a><a class="btn" href="https://github.com/mindaugaskasp/esp32-rc-car-project/blob/main/3d-prints/100kmh%2B3D%2BPrinted%2BRC%2BCar%2BV3.3mf">See it on GitHub</a></p></section><section class="file"><h3>3D Printed RC Car 4WD, by Hydrance Robotics</h3><p>20 MB</p><p class="btns"><a class="btn main" data-bambu="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/3d%2BPrinted%2BRC%2BCar%2B4WD%2BBy%2BHydrance%2BRobotics.3mf" href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/3d%2BPrinted%2BRC%2BCar%2B4WD%2BBy%2BHydrance%2BRobotics.3mf" hidden>Open in Bambu Studio</a><a class="btn" href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/3d%2BPrinted%2BRC%2BCar%2B4WD%2BBy%2BHydrance%2BRobotics.3mf" download>Download</a><a class="btn" href="https://github.com/mindaugaskasp/esp32-rc-car-project/blob/main/3d-prints/3d%2BPrinted%2BRC%2BCar%2B4WD%2BBy%2BHydrance%2BRobotics.3mf">See it on GitHub</a></p></section>
+</div></main>
+<main class="page" id="list" hidden><div class="in"><h2>What you need</h2>
+<h3 class="first">Parts list</h3>
+<p>The car’s own parts are based on <a href="%%BOM%%" target="_blank" rel="noopener">HydranceAK’s bill of materials</a>.</p>
+<div class="scroll"><table class="parts"><thead><tr><th>Part</th><th>Count</th><th class="p">Price</th><th>Link</th></tr></thead><tbody>%%BOUGHT%%</tbody></table></div>
+<p class="dim after">Prices are in %%CURRENCY%%, each for its whole row, without shipping and customs. A pack or set counts as one. * marks an estimate. Rows without a price are not in the total.</p>
+<h3 id="screws">Screws, nuts and inserts for the printed parts</h3>
+<p>A screw’s length is measured from under its head. The counts include the optional parts.</p>
+<p>Use cap-head screws throughout (DIN 912).</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Count</th><th>Looks like</th><th>What</th><th>Where it goes</th></tr></thead><tbody>%%BUY%%</tbody></table></div>
+<h3 id="also">Also needed</h3>
+<ul>
+<li>Hook-and-loop strap for the battery, 20 mm wide and 250 mm long. A second one for the phone stand.</li>
+<li>Four cable ties, up to 4.8 mm wide and at least 200 mm long, for the motor and the ESC. Small ones for the wires.</li>
+<li>Foam tape, 1 mm thick, and soft foam, 3 mm thick.</li>
+<li>TPU 95A filament for the optional parts: %%TPU%%.</li>
+<li>Tools: soldering iron with M3 and M4 insert tips, long 2.5 mm hex key, 3 mm hex key, pliers, side cutters.</li>
+</ul>
+<h3>Print plates</h3>
+<ul>
+<li>Plate 8 holds everything from plates 1 and 3 to 7 in one color. Print it instead of those plates.</li>
+<li>Plate 10 has printed washers and spare antenna nuts.</li>
+</ul>
+</div></main>
+<main class="page" id="acc" hidden><div class="in"><h2>Accessories</h2>
+<p>Optional add-ons from the print file. Press one to turn it in 3D.</p>
+<div class="acards" id="cards"></div>
+</div></main>
+<dialog id="viewer" aria-labelledby="vname"><div class="vhead"><h3 id="vname"></h3><button type="button" class="btn" id="vclose">Close</button></div>
+<div id="vstage" tabindex="0" role="application" aria-label="3D view of this accessory. Drag it or use the arrow keys to turn it."></div>
+<div class="vtools"><button type="button" class="btn" id="vin" aria-label="Zoom in">+</button><button type="button" class="btn" id="vout" aria-label="Zoom out">−</button><button type="button" class="btn" id="vreset">Reset view</button><a class="btn push" id="vsteps">Build steps</a><a class="btn" id="vplate"></a></div></dialog>
+<div id="print">%%PRINT%%</div>
+<script id="data" type="application/json">%%DATA%%</script>
+<script>
+%%APP%%
+</script>
+</body>
+</html>

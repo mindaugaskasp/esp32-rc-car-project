@@ -1,0 +1,528 @@
+# Named sizes of the printed parts
+
+These are the CAD model's named sizes. The STEP files here are generated from the model: change a size in the model and export again.
+
+## Accessory rail (`parts/accessory_rail.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `foot_deep` | 22 mm | 20 to 22 | Foot, front to back, at its underside |
+| `foot_long` | 59 mm | 50 to 59 | Foot, side to side |
+| `foot_t` | 3 mm | 2.8 to 3.2 | Thickness of the foot at its two long edges |
+| `land` | 0.6 mm | 0.4 to 1 | Upright part of each long edge, under its 45 degree slope. Why: a sharp bottom edge prints wider than drawn and would jam in the rail |
+| `play` | 0.25 mm | 0.1 to 0.3 | Play on each side of the foot |
+| `lock_x` | 51 mm | 46 to 53 | Hand screw, from the foot's left end |
+| `lock_d` | 3.4 mm | 3.2 to 3.6 | Hole in the foot for the M3 hand screw |
+| `insert_d` | 4 mm | 3.9 to 4.2 | Hole for the hand screw's M3 heat insert |
+| `seat_t` | 5.4 mm | 5.4 to 6.4 | Plastic under each screw's head. Why: a screw's head sits 5.4 above the brace, as on the phone base before, so the same 25 long screws still reach… |
+| `floor_t` | 8.6 mm | 8.6 to 9.6 | Thickness under the foot. Why: the four heads have to lie below the foot |
+| `bolt_d` | 3.4 mm | 3.2 to 3.6 | Holes for the four M3 screws |
+| `head_d` | 6.4 mm | 6 to 6.8 | Pocket for a screw's head |
+| `rear_y` | -9.35 mm | -10 to -8 | Rear edge of the foot, from the brace's end. Why: the foot's rear edge passes under the middle rib of the rear shock mount, which starts 12.4 above the brace |
+| `rear_h` | 3.2 mm | 3 to 3.4 | Height of the rear wall above the floor |
+| `front_h` | 4.4 mm | 3.4 to 5 | Height of the front wall above the floor. Why: the ESC holder's wire shelf starts 17.4 from the brace's end, from 12 above the brace |
+| `wall` | 4 mm | 3 to 5 | Thickness of the two walls at the floor |
+| `left_x` | -22 mm | -24 to -20 | Left end of the foot, from the car's middle |
+| `stop_t` | 3.85 mm | 3 to 5 | Thickness of the stop at the left end |
+| `tab` | 3 mm | 2.6 to 3.2 | Floor in front of the front wall. Why: the two front screws stand in this strip, in front of the front wall and under the ESC holder's shelf |
+
+## Antenna nut (`parts/antenna_nut.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `bore` | 6.2 mm | 5.9 to 6.5 | Hole, before printing shrinks it. Why: the person has no metal nut or washer |
+| `tall` | 2 mm | 1.6 to 4 | Height. Rough: about 3.1 is free under a fully tightened antenna, worked out from a photo |
+| `flats` | 12 mm | 10 to 14 | Width across flats |
+
+## Tub (`parts/base.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `side_room` | 0.3 mm | 0.2 to 1 | Gap beside the board, as its size is unmeasured |
+| `shrink` | 0.003 | 0 to 0.01 | PETG shrinkage allowed for |
+| `hole_extra` | 0.2 mm | 0 to 0.6 | Extra for holes that print small |
+| `wall` | 1.6 mm | 1.2 to 3 | Wall thickness |
+| `rim_wall` | 2 mm | 1.8 to 3 | Wall thickness inside the lid. Why: the first box had a 1.2 rim here, and it snapped off between its layers when the lid was forced |
+| `rim_end` | 2.4 mm | 2 to 3 | The same at the two ends |
+| `end_extra` | 1.8 mm | 0.8 to 3 | Extra thickness of the end walls. Why: the lid's screws pull on the end walls, and the wire exit weakens one, so they're thicker below the lid |
+| `floor_t` | 2.4 mm | 1.6 to 4 | Floor thickness |
+| `wire_room` | 13 mm | 10 to 18 | Room under the jumper plugs. Why: the owner asked for enough room for wires on many pins: a bend of about 5 inside plus several layers of wire |
+| `rim_below` | 2.5 mm | 1 to 6 | Rim height below the board |
+| `overlap` | 4.2 mm | 3 to 6 | Height of the wall inside the lid |
+| `bay` | 17.2 mm | 14 to 30 | Length of the antenna bay |
+| `tab_solid` | 4 mm | 2 to 6 | Plastic under the screw heads. Why: 4 of plastic stays under the screw head, for hard landings |
+| `screw_d` | 4.4 mm | 2 to 5 | Mounting screw clearance, for M4 |
+| `head_d` | 8.4 mm | 3.5 to 9 | Screw head pocket diameter. Rough: a standard round (pan) M4 head is 8 across and 3.1 tall; the owner's own screws weren't measured |
+| `head_deep` | 3.4 mm | 1 to 4.5 | Screw head pocket depth |
+| `tab_edge` | 2.3 mm | 1.6 to 5 | Plastic beside the screw heads |
+| `wire_slot_w` | 15.6 mm | 8 to 16 | Width of the wire exit. Why: the owner asked for the exit to be 30% bigger, so it grew that much both ways |
+| `wire_slot_h` | 7.3 mm | 4 to 7.5 | Height of the wire exit |
+| `wire_x` | -3.1 mm | -6 to 0 | Wire exit, from the middle. Why: off to one side, so the wires don't cross the mounting screw and the wall stays whole where that screw pulls… |
+| `lid_insert` | 4 mm | 3.9 to 4.2 | Hole for the lid's M3 inserts |
+| `lid_insert_l` | 5.7 mm | 3 to 6 | Length of the lid's M3 inserts |
+| `hook_room` | 9 mm | 5 to 12 | Room for cables in the side hook, across |
+| `hook_h` | 16 mm | 12 to 20 | Height of the side hook |
+| `hook_l` | 16 mm | 8 to 30 | Length of the side hook |
+
+## Battery frame (`parts/battery_frame.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `bar_t` | 11 mm | 7 to 11 | Thickness of the crossbars |
+| `spine_t` | 5 mm | 4 to 9 | Thickness of the spine |
+| `spine_w` | 14 mm | 10 to 20 | Width of the spine |
+| `spine_x` | -41.5 mm |  | Middle of the spine, over the battery's middle |
+| `screw_d` | 3.4 mm | 3.2 to 3.6 | Holes for the M3 screws |
+| `screw_l` | 12 mm | 12 to 14 | Screw length |
+| `head_d` | 6.8 mm | 6.4 to 7.2 | Pocket for a screw's head, across. Why: the owner asked for recessed screws |
+| `head_deep` | 4.8 mm | 3.8 to 5 | Depth of that pocket |
+
+## Battery rail (`parts/battery_rail.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `rail_l` | 138 mm |  | Length of the side wall, as the old rail |
+| `rail_h` | 40 mm | 25 to 45 | Height of the side wall, as the old rail |
+| `rail_out` | 75 mm |  | Outer face, from the car's middle |
+| `rail_x` | 72 mm |  | Side screws, from the car's middle |
+| `wall` | 9 mm | 6 to 10 | Thickness of the side wall. Why: thicker than the old rail's 6, on the inside only, since the battery now pushes on it in a crash |
+| `side_gap` | 1 mm | 0.5 to 2 | Foam at each side of the battery |
+| `end_gap` | 1 mm | 0.5 to 2 | Foam at each end of the battery |
+| `foam_under` | 1 mm | 0 to 2 | Foam under the battery |
+| `lip_t` | 6 mm | 3 to 6.5 | Thickness of the inner lip |
+| `lip_h` | 9 mm | 6 to 14 | Height of the inner lip above the floor |
+| `floor_t` | 10.6 mm | 8 to 12 | Floor thickness. Why: deep enough for a 5.7 insert with solid plastic left between its screw and the battery, and strong enough for… |
+| `stop_h` | 14.5 mm | 12 to 20 | Height of the end stops above the floor |
+| `mid_w` | 14 mm | 12 to 16 | Width of the rear post, between the battery's wires |
+| `mid_h` | 17 mm | 16 to 20 | Height of the rear post above the floor |
+| `post_bolt` | 4.6 mm | 4.4 to 5 | Steel screw in the rear post, behind its front face. Why: the printed layers alone would split at the foot of so narrow a post, so a steel screw from below clamps them… |
+| `post_nut_z` | 19 mm | 18 to 20 | Underside of the lock nut in the rear post |
+| `post_bolt_l` | 20 mm |  | Length of the rear post's screw. Why: the owner only has cap screws, so its head sinks into a round pocket |
+| `post_head` | 3.3 mm | 3.1 to 4 | Depth of its head pocket |
+| `ramp_low` | 6 mm | 4 to 8 | Floor height behind the battery, under its wires |
+| `stop_foot` | 15 mm | 9 to 15 | Length of the rear stop's foot |
+| `front_foot` | 16 mm | 10 to 16 | Length of the front stop's foot |
+| `stop_top` | 5 mm | 4 to 8 | Thickness of an end stop at its top |
+| `front_y` | 48 mm |  | Middle of the front crossbar. Why: the owner wants the battery held in every position, so a printed frame over its top hooks into two posts on… |
+| `rear_y` | -42 mm |  | Middle of the rear crossbar |
+| `foam_top` | 1 mm | 0.5 to 2 | Squeezed foam on top of the battery |
+| `bar_w` | 18 mm | 14 to 19 | Width of a crossbar |
+| `post_w` | 24 mm | 19 to 24 | Width of an inner post |
+| `post_out` | -10 mm | -11 to -9.5 | Outer face of the inner posts, from the car's middle |
+| `tab_t` | 5.5 mm | 4 to 6 | Thickness of the frame's tabs |
+| `tab_w` | 11 mm | 8 to 12 | Width of the frame's tabs |
+| `tab_play` | 0.6 mm | 0.2 to 0.6 | Room around a tab |
+| `roof_t` | 5 mm | 4 to 6 | Plastic over a tab |
+| `cap_nut_deep` | 8 mm | 6 to 9 | Depth of the holes for the frame's inserts |
+| `root_r` | 3.4 mm | 1 to 3.4 | Rounding where the wall, lip and stops meet the floor. Why: rounded inside corners spread the load in a crash; small enough to stay clear of the battery's own rounded… |
+| `strap_w` | 20.4 mm | 17 to 26 | Room for a strap's width |
+| `strap_t` | 2.2 mm | 2 to 3 | Room for a strap's thickness |
+| `strap_y` | 3 mm |  | Middle of the strap |
+| `nut_hole` | 4 mm | 3.9 to 4.6 | Hole for an M3 insert |
+| `nut_l` | 5.7 mm | 3 to 6 | M3 insert length |
+| `nut_deep` | 7 mm | 5.7 to 7 | Depth of an M3 insert's hole |
+| `pilot` | 2.8 mm | 2.5 to 3 | Side screw holes, which M3 screws cut into |
+| `floor_x` | 55 mm |  | Floor screws, from the car's middle. Why: the owner asked to use these free floor holes as well as the side ones |
+| `chassis_t` | 10 mm |  | Thickness of the chassis plates |
+| `screw_l` | 16 mm | 12 to 16 | Floor screw length |
+| `bolt_h` | 3.6 mm | 2 to 4 | Room above the chassis's round bolt heads. Rough: seen in a photo, not measured |
+| `cover_1` | -53 mm |  | Edge cover screw, rear |
+| `cover_2` | -12 mm |  | Edge cover screw, second |
+| `cover_3` | 28 mm |  | Edge cover screw, third |
+| `cover_4` | 56 mm |  | Edge cover screw, front |
+| `cover_z` | 5.4 mm |  | Height of the edge cover's screws |
+| `cover_deep` | 11 mm | 10 to 12 | Depth of the edge cover's holes |
+| `post_flats` | 5.7 mm | 5.6 to 6 | Lock nut's slot, across its flats. Why: 5.9 wide and 6.6 high, the slot let the nut slide back out, and ride up when the screw met it |
+| `post_grip` | 0.25 mm | 0.1 to 0.3 | How far each small rib in that slot reaches in, to hold the nut |
+
+## Brace (`parts/brace.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `length` | 264 mm |  | Length, as the car's own brace. Why: the owner asked for a straight swap, so the length, bolt pattern and flat underside copy the car's own brace |
+| `end_w` | 30 mm |  | Width of the end plates and pads |
+| `bar_w` | 15 mm | 12 to 30 | Width of the bar between the pads |
+| `bolt_d` | 3.4 mm | 2.8 to 3.6 | Bolt holes in the end plates |
+| `head_d` | 6.4 mm | 6 to 6.8 | Recess for an end bolt's head. Rough: a standard M3 cap head is 5.5 across and 3 tall, and a button head 5.7; the car's own bolts weren't measured |
+| `head_deep` | 3 mm | 1.6 to 3.4 | Depth of that recess |
+| `own_t` | 10 mm |  | Thickness of the car's own brace. Why: the car's own brace is 10 thick here |
+| `rise` | 2.6 mm | 0 to 6 | Extra thickness on top, for the inserts. Why: the underside has to stay flat and level over the driveshaft and spur gear, so the extra thickness goes on top |
+| `insert_l` | 8.1 mm | 4 to 10 | Brass insert length |
+| `insert_d` | 6.34 mm | 5 to 8 | Brass insert outside diameter, measured |
+| `insert_hole` | 5.6 mm | 5 to 7 | Hole for a brass insert |
+| `insert_wall` | 2.1 mm | 1.5 to 4 | Least plastic around an insert |
+| `insert_room` | 1.9 mm | 0.5 to 4 | Space under an insert for melted plastic |
+| `screw_hole` | 4.5 mm | 4.2 to 5 | Open hole under an insert, for the M4 screw. Why: the owner wants the holes open, so a longer screw can pass right through |
+| `box_end` | 234.5 mm | 225 to 240 | Antenna end of the ESP32 box, from the motor end |
+| `esc_y` | 58.5 mm | 55 to 62 | Middle of the ESC tray, from the motor end. Rough: the ESC tray isn't designed yet; it's taken as 57 x 42, with its screws under the ESC |
+| `esc_step` | 36 mm | 24 to 40 | Between the ESC inserts, lengthways |
+| `esc_side` | 8 mm | 0 to 9 | ESC inserts, from the middle |
+| `pad_r` | 9 mm | 7 to 14 | Pad length beyond each insert |
+| `loop_len` | 6 mm | 5 to 8 | Length of a cable hook |
+| `loop_gap` | 6.5 mm | 5 to 8 | Slit between two hooks, where a cable goes in |
+| `loop_wall` | 2 mm | 2 to 2.5 | Outer wall of a hook |
+| `loop_t` | 2.4 mm | 2 to 3 | Thickness of a hook's floor or roof |
+| `loop_low` | 8 mm | 6 to 9 | Height of a floor hook's outer wall, below the box |
+| `tie_len` | 11 mm | 10 to 13 | Length of the cable-tie bridge |
+| `tie_open` | 6 mm | 5 to 7 | Opening for a cable tie |
+| `wing_l` | 10 mm | 6 to 11 | Length of the two wings under the wire cradle. Why: the owner suggested a strut under the ESC holder's wire cradle, touching this brace, against a pull downward |
+| `wing_y` | 15 mm | 14 to 16 | Wings, from the ESC tray's middle |
+
+## Edge cover (`parts/edge_cover.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `thick` | 6.2 mm | 4 to 7 | Thickness of the cover |
+| `cover` | 9.6 mm | 0 to 9.8 | How far it reaches down over the frame's edge |
+| `high` | 13 mm | 11 to 24 | How far it reaches up the rail |
+| `gap` | 0.4 mm | 0.2 to 0.8 | Room beside the frame's edge |
+| `head_d` | 6.6 mm | 6.2 to 7 | Pocket for a screw's head, across |
+| `head_deep` | 3.1 mm | 2 to 3.2 | Depth of that pocket |
+| `screw_d` | 3.4 mm | 3.2 to 3.6 | Holes for the M3 screws |
+
+## ESC holder (`parts/esc_holder.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `pocket_w` | 40.6 mm | 38 to 42 | Room for the ESC, across. Why: the owner wants other ESCs to fit without a new holder |
+| `pocket_l` | 54.2 mm | 52 to 56 | Room for the ESC, lengthways |
+| `wall` | 3 mm | 1.6 to 4 | Wall thickness |
+| `side_h` | 9 mm | 5 to 10 | Side height beside the ESC. Why: under 10, so the vents above the ESC's solid part stay open |
+| `foam_low` | 1 mm | 0.5 to 3 | Foam under the ESC |
+| `solid` | 5 mm | 3 to 6 | Plastic under the M4 heads. Why: one more than the ESP32 box has, to carry bigger ESCs of about 120 g |
+| `head_deep` | 4.3 mm | 3.1 to 4.5 | M4 head pocket depth, for cap heads, which are 4 tall |
+| `head_d` | 8.6 mm | 8.2 to 9.5 | M4 head pocket diameter |
+| `screw_d` | 4.6 mm | 4.2 to 5 | M4 screw clearance |
+| `switch_room` | 28 mm | 24 to 32 | Opening for the switch. Rough: the switch is allowed 24 long and 10 out, as its size and place come from photos |
+| `switch_reach` | 11 mm | 9 to 14 | Room out to the switch guard |
+| `guard_h` | 14 mm | 8 to 18 | Switch guard height |
+| `shelf` | 11 mm | 8 to 12 | Wire shelf length |
+| `tie_w` | 8.4 mm | 5.5 to 8.8 | Slots for the wires' cable ties, long enough for ties 7.6 wide. Why: the owner asked for room for bigger cable ties too |
+| `tie_t` | 6.4 mm | 2 to 6.6 | Slots for the wires' cable ties, width. Why: the owner asked for these to be twice as wide, so thick ties and straps go through easily |
+| `esc_tie` | 6.2 mm | 4.4 to 6.2 | Grooves for the ESC's two cable ties, for ties up to 4.8 wide. Why: the owner found the first print's grooves, 5.6 wide and 2 deep, too tight |
+| `tie_deep` | 2.4 mm | 2 to 2.6 | Depth of those grooves |
+| `cradle_w` | 22 mm | 14 to 24 | Room for the motor's connectors, across. Rough: gold connectors about 8 thick with their sleeves, judged from a photo |
+| `cradle_h` | 26 mm | 16 to 28 | Height of the connector cradle |
+| `cradle_l` | 62 mm | 24 to 66 | Length of the connector cradle |
+| `tie_top` | 21.2 mm | 20 to 24.3 | Innermost tie over the ESC, from its middle. Why: the owner wanted wider ties to have more of the ESC to grip |
+| `tie_top_2` | 23.1 mm | 21 to 24.3 | Outermost tie over the ESC, from its middle |
+| `notch_deep` | 1.5 mm | 0.8 to 2.5 | Depth of the notches |
+| `rib_h` | 5 mm | 2 to 6 | Height of the cradle's V ribs. Why: the owner suggested it |
+| `rib_w` | 3 mm | 2 to 4 | Width of the cradle's V ribs |
+
+## Front bumper (`parts/front_bumper.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `tall` | 24 mm | 20 to 30 | Height |
+| `end_tall` | 14 mm | 10 to 20 | Height at the two outer tips |
+| `screw_x` | 20 mm |  | Screws, from the middle, as on the old bumper |
+| `screw_d` | 4.2 mm | 4 to 4.5 | Holes for the M4 screws |
+| `washer_d` | 10.5 mm | 9.5 to 12 | Pockets for M4 washers |
+| `keeper_d` | 3 mm | 2.6 to 3.8 | Narrow ring in each screw hole. Why: 3.0, down from 3.4 |
+
+## Front hub (`parts/front_hub_right.step`, `parts/front_hub_left.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `big_d` | 15.2 mm | 15 to 15.6 | Inner seat, for the 10 x 15 x 4 bearing |
+| `small_d` | 10.2 mm | 10 to 10.6 | Outer seat, for the 5 x 10 x 4 bearing |
+| `pin_r` | 23.5 mm |  | Link's hole, behind the turning line |
+| `link_d` | 3.3 mm | 3.1 to 3.5 | Hole for the link's M3 screw |
+| `pin_lean` | 12 deg | 0 to 15 | How far the link's screw leans outward. Why: upright, the ball ends reached the end of their tilt with the suspension arms hanging 18 degrees, and the… |
+
+## Gearbox top (`parts/gearbox_top.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `hinge_x` | 21 mm |  | Upper arms' hinges, from the middle |
+| `hinge_z` | 20 mm |  | Hinges, above the seam |
+| `swing_r` | 8 mm | 7.6 to 8.4 | Room round each hinge. Why: the old floor lay 0.1 under the arms, so they rubbed, and jammed at about 25 degrees |
+| `thread_d` | 3.6 mm | 3.4 to 3.8 | Holes in the middle lugs. Why: one screw used to run the whole length, 50 long with a nut |
+| `pass_d` | 4.4 mm | 4.2 to 4.6 | Holes in the outer lugs |
+| `head_d` | 7.6 mm | 7.4 to 8 | Pockets for all the screws' heads |
+| `slant_d` | 4.4 mm | 4.2 to 4.6 | Holes for the four slanted screws. Why: at 4, an M4 screw cut a thread here too, and couldn't pull the halves together |
+
+## Half ball, 8.8 mm (`parts/half_ball.step`)
+
+No named sizes.
+
+## Lid (`parts/lid.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `joint_gap` | 0.3 mm | 0.2 to 0.5 | Gap between lid and box wall |
+| `skirt` | 1.8 mm | 1.6 to 2.4 | Thickness of the overlapping skirt |
+| `head_room` | 6.9 mm | 5.5 to 12 | Room above the board. Why: the first lid pressed on the radio module |
+| `top_t` | 2.4 mm | 1.8 to 4 | Top thickness |
+| `side_t` | 2 mm | 1.6 to 3 | Wall thickness above the joint |
+| `foam_gap` | 2.2 mm | 2 to 3 | Gap for foam over the USB ports and pins |
+| `solder_h` | 1.2 mm | 0.5 to 2 | Height of the solder tips. Rough: solder tips of the pin rows, by eye from a photo |
+| `jack_y` | 41.2 mm | 40 to 42 | Antenna position |
+| `panel` | 2.4 mm | 1.8 to 3 | Lid thickness under the antenna nut. Why: the washer, the nut and the antenna all need thread above the lid |
+| `jack_room` | 0.05 mm | 0 to 0.6 | Clearance around the antenna thread |
+| `hook_mouth` | 1.3 mm | 1 to 1.8 | Mouth of the antenna wire hooks. Rough: the antenna lead looks 1.1 to 1.4 thick in a photo |
+| `lug_t` | 6 mm | 4 to 7 | Plastic under the lid's screw heads. Why: the tops slope at 45 degrees, so the lid still prints on its flat top without supports |
+| `lid_head` | 7 mm | 6 to 7.5 | Room for the lid's screw heads. Rough: a standard M3 button head is 5.7 across and a cap head 5.5 |
+
+## Link ball, printed in place (`parts/link_ball.step`)
+
+No named sizes.
+
+## Hand screw knob (`parts/lock_knob.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `across` | 14 mm | 12 to 14 | Width across the flats. Why: it has to turn between the rail's two lips, which are 17 apart |
+| `tall` | 6.6 mm | 6 to 8 | Height |
+| `screw_d` | 3.3 mm | 3.2 to 3.5 | Hole for the screw |
+| `nut_flats` | 5.6 mm | 5.5 to 5.8 | Nut pocket, across its flats |
+| `nut_deep` | 3.6 mm | 3.4 to 3.8 | Depth of the nut pocket. Why: the nut stands 0.4 proud, so the nut presses on the foot and not the knob |
+
+## Motor mount (`parts/motor_mount.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `axis_z` | 25.5 mm |  | Height of the motor's shaft. Why: half a millimeter above the big gear's shaft, so the nut under a 37 motor still fits |
+| `motor_d` | 37 mm | 35.5 to 37 | Largest motor diameter. Why: the owner wants other motors to fit without a new mount |
+| `face_y` | -75 mm |  | Motor's front face, as in the old mount |
+| `plate_t` | 4 mm | 3.5 to 6 | Thickness of the face plate. Why: the owner asked for a slimmer face plate |
+| `foot_t` | 6 mm | 6 to 7 | Thickness of the plate's foot, round the rear nuts |
+| `foot_h` | 10.4 mm | 10 to 10.8 | Height of the thick foot's back edge |
+| `step_h` | 1 mm | 0.8 to 2 | Slope from the foot up to the thin plate |
+| `bolt_circle` | 25 mm |  | Circle of the motor's face screws |
+| `boss_d` | 14 mm | 12 to 15 | Hole for the ring around the motor's shaft |
+| `base_h` | 13 mm | 9 to 14 | Height of the cradle's inner side |
+| `inner_x` | 21.5 mm | 19.5 to 22 | Base's inner side, from the shaft |
+| `outer_x` | 19.5 mm | 18 to 20 | Base's outer side, from the shaft |
+| `side_x` | 22 mm | 20 to 24 | Cradle's outer side, from the shaft |
+| `rear_slot` | -78.5 mm |  | Rear slot |
+| `front_slot` | -43.5 mm |  | Front slot |
+| `slot_w` | 4 mm |  | Slot width |
+| `nose` | 8 mm | 0 to 8 | Extra length of the base, toward the front. Why: the owner asked for a longer base under the motor's wire end |
+| `cap_room` | 1 mm | 0.5 to 2 | Extra room under the motor's black end cap |
+| `nut_flats` | 5.7 mm | 5.6 to 6 | Nut pocket, across its flats. Why: at 5.9 the nuts fell out of the first print while it was being fitted |
+| `nut_grip` | 0.25 mm | 0.1 to 0.3 | How far each small rib in a nut pocket reaches in, to hold the nut. Why: at 0.2 the nuts could still slide back while a screw was being started |
+| `nut_h` | 4.4 mm | 4 to 4.6 | Height of a nut pocket |
+| `nut_z` | 4 mm | 3 to 5 | Plastic under each nut |
+| `low_nut_z` | 3 mm | 2.8 to 3.2 | Plastic under the nut below the motor |
+| `bolt_hole` | 3.4 mm | 3.2 to 3.4 | Hole for an M3 screw |
+| `inner_bolt` | -14.2 mm |  | Inner slot screws, from the shaft. Why: the slots in the chassis start 8 from the car's middle |
+| `outer_bolt` | 5 mm |  | Outer slot screw, from the shaft |
+| `push_x` | 16 mm |  | Flat for the adjuster screw, from the shaft. Why: clears the servo-side guard's 15 high pad, so the mount can slide over it |
+| `wing_z` | 16.5 mm | 16.5 to 20 | Underside of the cradle's outer side, over the pad |
+| `band_w` | 9.9 mm | 9 to 11 | Groove for two cable ties side by side, up to 4.8 wide each |
+| `band_y` | -52 mm |  | Cable ties, from the old rail's middle. Why: at -52.3 the motor adjuster in the guard rubbed on the rear tie |
+
+## Phone base (`parts/phone_base.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `bolt_d` | 3.4 mm | 3.2 to 3.6 | Holes for the M3 screws |
+| `ear_t` | 5.8 mm | 4 to 6 | Thickness of an ear |
+| `ear_in` | 13.3 mm | 13 to 14 | Inner side of an ear, from the middle. Why: wide apart, so a side jolt can't bend them, and the same as before, so the printed holder fits |
+| `pivot_y` | 6 mm |  | Pivot, from the brace's end |
+| `pivot_z` | 28 mm | 20 to 30 | Pivot, above the brace. Why: 10 higher than on the first base |
+| `lock_r` | 14 mm |  | Lock screws, from the pivot |
+| `body_t` | 1.8 mm | 1 to 3 | Height at which the ears' front starts to lean forward, above the foot |
+| `web_h` | 7.2 mm | 0 to 7.6 | Height of the wall between the ears, above the foot. Why: a solid wall joins the two ears up to here, as a jolt bends them hardest just above the foot |
+| `ear_front` | 8.3 mm | 8 to 8.5 | Front of the ears at the foot, from the brace's end. Why: the ears pass over the rail's front wall when the stand slides |
+| `ear_rear` | -0.8 mm | -1 to 0 | Rear of the ears beside the rib, from the brace's end. Why: the left ear passes the middle rib of the rear shock mount when the stand slides |
+| `rib_top` | 27.8 mm | 27.6 to 30 | Height at which the ears step back, above the brace |
+
+## Phone holder (`parts/phone_holder.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `wide` | 44 mm | 36 to 60 | Width of the holder |
+| `plate_t` | 8 mm |  | Thickness of the plate behind the phone |
+| `face_y` | 4 mm |  | Side of the plate that the phone rests on |
+| `low_z` | 23 mm |  | Bottom of the holder, above the pivot |
+| `lip_t` | 4.5 mm | 3 to 6 | Thickness of the lip under the phone |
+| `room` | 14 mm | 10 to 18 | Room for the phone's thickness. Why: phones are 7 to 9 thick, up to 13 in a case |
+| `flange` | 5.6 mm | 4 to 6 | Thickness of the two flanges between the ears |
+| `nut_z` | 65 mm |  | Clamp screws, above the pivot |
+| `nut_x` | 15 mm |  | Clamp screws, from the middle |
+| `nut_deep` | 5.7 mm | 5.5 to 5.9 | Depth of the nut pockets |
+| `nut_flats` | 5.7 mm | 5.6 to 6 | Nut pocket, across its flats. Why: at 5.9 the nuts fell out while a screw was being started |
+| `nut_grip` | 0.2 mm | 0.1 to 0.3 | How far each small rib in a nut pocket reaches in, to hold the nut |
+
+## Phone jaw (`parts/phone_jaw.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `jaw_t` | 5.5 mm |  | Thickness of the sliding plate. Why: a 12 long screw then ends level with the phone's side of the holder |
+| `arm_t` | 4.5 mm | 3 to 6 | Thickness of the arm over the phone |
+
+## Plough blade, one half (`parts/plough_blade.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `long` | 172.5 mm |  | Length of one half |
+| `wall` | 4 mm | 3 to 5 | Thickness of the curved wall. Why: 4, up from 2.4 |
+| `screw_d` | 3.6 mm | 3.3 to 3.8 | Holes for the M3 screws |
+
+## Plough edge strip (`parts/plough_edge.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `long` | 172.5 mm |  | Length, as one blade half |
+
+## Plough push frame (`parts/plough_frame.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `screw_d` | 3.4 mm | 3.2 to 3.6 | Holes for the M3 screws in the tongue |
+| `pin_d` | 3.5 mm | 3.3 to 3.7 | Hinge holes |
+| `height_d` | 3.4 mm | 3.2 to 3.6 | Hole for the ride-height screw |
+
+## Plough mount (`parts/plough_mount.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `screw_x` | 20 mm |  | Screws, from the middle, as on the bumper |
+| `screw_d` | 4.2 mm | 4 to 4.5 | Holes for the M4 screws |
+| `keeper_d` | 3.4 mm | 3 to 3.8 | Narrow ring in each screw hole. Why: 3.4 here, not the 3.0 that was snug on the TPU test strip |
+| `angle_d` | 3.5 mm | 3.3 to 3.7 | The four holes for the two M3 screws that set the blade's angle |
+
+## Plough swivel (`parts/plough_swivel.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `insert_d` | 4 mm | 3.9 to 4.2 | Pockets for the two M3 heat inserts |
+| `screw_d` | 3.4 mm | 3.2 to 3.6 | Holes for the two M3 screws, above the inserts |
+| `pin_d` | 3.5 mm | 3.3 to 3.7 | Hinge holes |
+
+## Rear spoiler (`parts/rear_spoiler.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `span` | 160 mm | 140 to 170 | Width |
+| `post_deep` | 30 mm | 24 to 32 | Depth of the post, front to back |
+| `wall` | 2.8 mm | 1.6 to 3 | Thickness of the post's rear and side walls |
+| `front_wall` | 2.4 mm | 2 to 3 | Thickness of the post's front wall, which lies on the gearbox |
+| `foot_t` | 7.2 mm | 6 to 8 | Thickness at the screws |
+| `screw_x` | 20 mm |  | Screws, from the middle, as on the car's own spoiler |
+| `screw_z` | -35 mm |  | Screws, below the gearbox's top |
+| `screw_d` | 4.3 mm | 4.2 to 4.5 | Holes for the M4 screws |
+| `ear_x` | 25.5 mm | 25 to 27 | Outer side of a foot, from the middle |
+| `plate_t` | 3 mm | 2 to 4 | Thickness of an end plate |
+
+## Screw knob (`parts/screw_knob.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `across` | 19 mm | 16 to 20 | Width across the flats. Why: the two screws are 40 apart and a rib of the shovel passes 33 out, so it can't be wider |
+| `tall` | 8 mm | 7 to 10 | Height |
+| `head_d` | 6.6 mm | 6.4 to 6.9 | Pocket for the screw's head, tight on it |
+| `head_deep` | 3.7 mm | 3.5 to 3.9 | Depth of the pocket |
+| `key_d` | 4.4 mm | 4 to 5 | Hole for a 3 mm hex key |
+
+## Servo-side guard (`parts/servo_guard.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `guard_h` | 40 mm | 30 to 45 | Height, as the old rail |
+| `edge_x` | 72 mm |  | Edge screws, from the car's middle |
+| `floor_x` | 55 mm |  | Floor screws, from the car's middle |
+| `horn_out` | 68.5 mm | 66 to 73 | Outer end of the servo's horn, from the car's middle |
+| `horn_gap` | 6.9 mm | 5 to 9 | Room beside the horn |
+| `wall` | 8.2 mm | 3 to 9 | Wall thickness. Why: one flat outer face prints on the bed, so the layers run along the wall and a knock can't peel them apart |
+| `foot_t` | 10 mm | 7 to 11 | Thickness of the foot |
+| `pad_t` | 15 mm | 10 to 17 | Height of the pads around the screws |
+| `rib_t` | 6 mm | 3 to 7 | Thickness of the ribs |
+| `nut_flats` | 5.7 mm | 5.6 to 6 | Nut pocket, across its flats. Why: at 5.9 the nuts fell out, or moved when a screw was started |
+| `nut_grip` | 0.2 mm | 0.1 to 0.3 | How far each small rib in a nut pocket reaches in, to hold the nut |
+| `nut_deep` | 4.1 mm | 4 to 5 | Depth of a nut pocket |
+| `bolt_hole` | 3.4 mm | 3.2 to 3.6 | Hole for an M3 screw |
+| `chassis_t` | 10 mm |  | Thickness of the chassis plates |
+| `edge_t` | 7 mm |  | Plate above the heads of the edge screws |
+| `screw_l` | 25 mm | 20 to 30 | Screw length |
+| `push_y` | -58.5 mm |  | Motor adjuster, from the old rail's middle |
+| `adjust_l` | 25 mm | 25 to 30 | Length of the adjuster screw |
+| `push_z` | 7 mm | 6 to 9 | Height of the motor adjuster |
+| `cover` | 9.6 mm | 0 to 9.8 | How far the wall reaches down over the frame's edge |
+| `pad_x` | 68 mm | 62.5 to 68.2 | Inner side of the front pad, from the car's middle. Why: the head of the servo's front mounting screw hit this pad's inner side on the first print, by several mm |
+| `cheek_x` | 73 mm | 71.5 to 75 | Inner face of the thicker parts, from the car's middle. Why: it stays 4 clear of the arm and its link, which reach 68.5 from the middle, and leaves both nut pockets open |
+| `beam_x` | 72.4 mm | 71.5 to 75 | Inner face of the beam, from the car's middle. Why: it doubles the wall where a knock bends it hardest, but stays under the bolt in the arm, which never comes… |
+| `beam_h` | 17 mm | 8 to 18 | Height of the beam |
+| `lip_t` | 2.4 mm | 2 to 4 | Thickness of the lip under the frame |
+| `lip_x` | 69 mm | 66 to 73 | Inner edge of the lip, from the car's middle |
+
+## Servo link (`parts/servo_link.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `span` | 58.3 mm | 55 to 62 | Between the two balls |
+| `thick` | 5 mm | 4.6 to 6 | Thickness of the upright eye |
+
+## Snow shovel, V version (`parts/snow_shovel_v.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `screw_x` | 20 mm |  | Screws, from the middle, as on the bumper |
+| `screw_d` | 4.2 mm | 4 to 4.5 | Holes for the M4 screws |
+| `keeper_d` | 3 mm | 2.6 to 3.8 | Narrow ring in each screw hole. Why: 3.0, down from 3.4 |
+
+## Steering bar (`parts/steer_bar.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `span` | 80 mm |  | Between its holes, as the two pins |
+| `wide` | 8 mm | 7 to 9 | Width |
+| `thick` | 5.6 mm | 4 to 6 | Thickness |
+| `bolt_d` | 3.1 mm | 3 to 3.4 | Holes for the M3 screws. Rough: it turns on the screws' threads |
+
+## Steering post, left (`parts/steer_post_left.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `plate_t` | 6 mm |  | Thickness, as the old post |
+| `bore` | 20 mm | 19 to 22 | Seat for the bearing. Rough: the same bore as the old post, so the bearing fits as it does now |
+| `arm` | 28 mm | 24 to 30 | Link's hole, from the pivot |
+| `lean` | 11.5 deg | 8 to 20 | How far the arm points outward. Why: 15 suited links that lay level |
+| `bar_r` | 14.5 mm |  | Hole for the bar between the posts, from the pivot. Why: at 14, the bar touched the plate on top at full lock |
+| `bolt_d` | 3.2 mm | 3.1 to 3.5 | Holes for the ball joints' M3 screws |
+| `boss_h` | 6.5 mm | 2 to 9 | How much thicker the front arm is underneath. Why: at 2.5, the links ran down to the wheels at 25 degrees |
+| `pin_lean` | 10 deg | 0 to 15 | How far the wheel link's screw leans outward |
+| `ball_z` | -10 mm |  | The wheel link's ball, below the plate |
+| `nut_floor` | 14.4 mm |  | From the ball to the nut's seat |
+| `insert_d` | 4 mm | 3.9 to 4.2 | Hole for the bar screw's M3 heat insert |
+
+## Steering post, right (`parts/steer_post_right.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `plate_t` | 6 mm |  | Thickness, as the old post |
+| `bore` | 20 mm | 19 to 22 | Seat for the bearing. Rough: the same bore as the old post, so the bearing fits as it does now |
+| `arm` | 28 mm | 24 to 30 | Link's hole, from the pivot |
+| `lean` | 11.5 deg | 8 to 20 | How far the arm points outward. Why: 15 suited links that lay level |
+| `bar_r` | 14.5 mm |  | Hole for the bar between the posts, from the pivot. Why: at 14, the bar touched the plate on top at full lock |
+| `bolt_d` | 3.2 mm | 3.1 to 3.5 | Holes for the ball joints' M3 screws |
+| `boss_h` | 6.5 mm | 2 to 9 | How much thicker the front arm is underneath. Why: at 2.5, the links ran down to the wheels at 25 degrees |
+| `servo_r` | 21 mm | 19 to 24 | Servo link's hole, from the pivot. Why: further out, the link's play turns the wheels less |
+| `sweep` | 25 deg | 15 to 45 | How far that arm points to the rear. Why: at 41, this arm came nearly in line with the servo's link at full left lock, so a straight push hardly turned… |
+| `pin_lean` | 10 deg | 0 to 15 | How far the wheel link's screw leans outward |
+| `ball_z` | -10 mm |  | The wheel link's ball, below the plate |
+| `nut_floor` | 14.4 mm |  | From the ball to the nut's seat |
+| `insert_d` | 4 mm | 3.9 to 4.2 | Hole for the bar screw's M3 heat insert |
+
+## Ball end spacer (`parts/steer_spacer.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `high` | 1.5 mm | 1 to 2.5 | Height |
+| `tip_d` | 4.4 mm | 4 to 5 | Width at the ball |
+
+## Tall ball spacer (`parts/steer_spacer_tall.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `high` | 2 mm | 1.5 to 3 | Height |
+
+## Wheel link (`parts/wheel_link.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `span` | 58.3 mm | 55 to 62 | Between the two balls |
+| `thick` | 5 mm | 4.6 to 6 | Thickness of the eyes. Why: 6 thick, as the car's own, the eye met the spacers at 16 degrees of tilt |

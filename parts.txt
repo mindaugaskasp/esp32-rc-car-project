@@ -1,4 +1,4 @@
-PARTS LIST (EUR, * = estimate, pack price where sold in packs)
+PARTS LIST (EUR, * = estimate, - = no price yet, pack price where sold in packs)
 
 REMOTE
 Waveshare ESP32-S3-DevKitC-1 board               14.00 *
@@ -6,23 +6,42 @@ Analog joystick modules, pack of 5 (2 used)       8.00 *
 OLED 2.42" 128x64 I2C SSD1309                    18.00 *
 Toggle switches, pack of 5 (1 used)               7.00 *
 1S Li-ion cells, pack of 2 (1 used)              12.00 *
+1S Li-ion charger and step-up module                 -
+1S cell holder                                       -
+Hook-up wire                                         -
 Subtotal                                         59.00
 
 CAR
-ESP32-S3-DevKitC-1 board (WROOM-1U)              14.00 *
-2.4 GHz u.FL antennas, pack of 2 (1 used)         7.00 *
-3650 3900KV brushless motor + 60A ESC set        69.99
+ESP32-S3-DevKitC-1 board (WROOM-1U) with antenna 23.38
+3650 3900KV brushless motor + 60A ESC set        83.88
 ESC programming card                             10.00 *
-Steering servo                                   10.00 *
-2S LiPo battery                                  25.00 *
-Differentials, front and rear (2)                24.00 *
-Spur and pinion gears                             8.00 *
-Wheel drive shafts, set of 4                     16.00 *
-Carbon rod 5 mm (centre shaft)                    5.00 *
-Wheels and rims, set of 4                        20.00 *
-Shaft couplers 5 mm, pack                         6.00 *
-Shock absorbers, front and rear, set of 4        18.00 *
-Subtotal                                        232.99
+Steering servo, 25 kg                            16.26
+2S-3S LiPo battery                               25.00 *
+Differentials, front and rear (2)                27.39
+Pinion gear set                                  17.89
+Spur gear (64T used)                              5.29
+Wheel drive shafts (dog bones 89.5 mm) with stub axles, set of 4 18.09
+Carbon rod 5 mm (center shaft), pack of 5 (1 used) 14.09
+Wheels and rims 130 mm, set of 4                 15.19
+Wheel hex adapters 12 mm, set of 4               11.00
+Shaft couplers 5 mm to 5 mm, pack (2 used)        1.11
+Shock absorbers, front and rear, set of 4        29.46
+Ball bearings 6700-2RS, 10 x 15 x 4 mm, pack of 10  9.55
+Ball bearings MR2010ZZ, 10 x 20 x 6 mm, set      10.67
+Ball bearings MR105-2RS, 5 x 10 x 4 mm, pack of 10  9.86
+M3 cap-head screw assortment                         -
+M4 cap-head screw assortment                         -
+M4 long screws for the suspension arms               -
+Heat inserts Ruthex RX-M3x5.7 and RX-M4x8.1          -
+M3 lock nuts                                         -
+M3 and M4 washers                                    -
+LiPo balance charger                                 -
+Hook-and-loop straps                                 -
+Cable ties                                           -
+Foam tape, 1 mm                                      -
+PETG filament, SUNLU 1.75 mm, 1 kg spool (2 needed) 29.98 *
+TPU 95A filament, SUNLU 1.75 mm, 1 kg spool      20.99 *
+Subtotal                                        379.08
 
 SHARED
 Voltage sensor modules 30k/7.5k, pack of 5 (2 used)  7.00 *
@@ -31,4 +50,4 @@ Subtotal                                         15.00
 
 Miscellaneous and shipping                       50.00 *
 
-TOTAL                                           356.99
+TOTAL                                           503.08
