@@ -6,6 +6,7 @@ from math import sin
 
 from drawing import CAR_ARM
 from drawing import CONTEXT
+from drawing import PRINTED
 from drawing import STEEL
 from drawing import part
 from geometry import HALF_TURN_ABOUT_Z
@@ -68,5 +69,17 @@ REAR_ARMS_AND_HUBS = _side(1) + _side(-1)
 FRONT_SHOCK_MOUNT = part('rx_shock_mount', CAR_ARM, (0, SHOCK_MOUNT_Y, SHOCK_MOUNT_Z), turn=Y_UP_Z_TO_REAR)
 REAR_SHOCK_MOUNT = part('rx_shock_mount', CAR_ARM, (0, FRONT_TO_REAR_Y - SHOCK_MOUNT_Y, SHOCK_MOUNT_Z),
                         turn=FACING_LEFT_Y_UP_Z_TO_FRONT)
+# this project's shock mount, in place of the car's own: on its riser, or in one piece with it
+GEARBOX_TOP_Z = 50
+NEW_MOUNT_SCREWS_Y = 173.25
+RISER_MM = 10
+FRONT_RISER_AT = (0, NEW_MOUNT_SCREWS_Y, GEARBOX_TOP_Z)
+FRONT_MOUNT_AT = (0, NEW_MOUNT_SCREWS_Y, GEARBOX_TOP_Z + RISER_MM)
+REAR_RISER_AT = (0, FRONT_TO_REAR_Y - NEW_MOUNT_SCREWS_Y, GEARBOX_TOP_Z)
+REAR_MOUNT_AT = (0, FRONT_TO_REAR_Y - NEW_MOUNT_SCREWS_Y, GEARBOX_TOP_Z + RISER_MM)
+NEW_SHOCK_MOUNTS = [
+    part('shock_mount_one', PRINTED, FRONT_MOUNT_AT),
+    part('shock_mount_one', PRINTED, REAR_MOUNT_AT, turn=HALF_TURN_ABOUT_Z),
+]
 LOWER_ARM_SCREWS = [part('rx_pin', STEEL, (side * ARM_HINGE_X, y, LOWER_ARM_HINGE_Z), turn=turn)
                     for side in (1, -1) for y, turn in LOWER_ARM_SCREW_HEADS_Y]

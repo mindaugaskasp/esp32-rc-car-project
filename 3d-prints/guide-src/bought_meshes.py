@@ -1,6 +1,6 @@
 # Draws the bought parts and some hardware from their sizes: drive train, wheels, shocks, motor, paper strip.
 # python3 bought_meshes.py   writes them into stl/. Run it after changing a size here, in shaftline.py or in shock.py.
-# Screws, nuts, inserts, washers and hex keys exist only as files in stl/.
+# The other screws, nuts, inserts, washers and hex keys exist only as files in stl/.
 import math
 import os
 
@@ -131,6 +131,15 @@ def hinge_screw():
     return round_bar_along_y(2.75, 0, 3) + round_bar_along_y(1.5, -46, 0)
 
 
+# ---- a screw that no file holds: the M4×20 with a longer plain shank under its head
+
+def m4x35():
+    corners = read_stl(os.path.join(STL_FOLDER, 's_m4x20.stl'))
+    thread_starts = .2
+    corners[:, :, 2] += np.where(corners[:, :, 2] > thread_starts, 35 - 20, 0)
+    return corners
+
+
 # ---- shock, upright: the rod with the lower eye at zero, the body with the upper eye at zero, the spring from zero up
 
 def shock_eye():
@@ -214,6 +223,7 @@ MESHES = {
     'dr_tire': tire,
     'dr_rim': rim,
     'rx_pin': hinge_screw,
+    's_m4x35': m4x35,
     'sh_rod': shock_rod,
     'sh_body': shock_body,
     'sh_spring': shock_spring,

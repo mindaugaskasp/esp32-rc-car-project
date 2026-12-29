@@ -24,8 +24,8 @@ TEMPLATE = os.path.join(HERE, 'template.html')
 APP = os.path.join(HERE, 'app.js')
 PAGE = os.path.join(HERE, '..', 'assembly-guide.html')
 
-# filament by material: every plate once. Plate 8 repeats plates 1 and 3 to 7 in one color
-PLATES_NOT_COUNTED = (8,)
+# filament by material: every plate once. Plate 8 repeats plates 1 and 3 to 7 in one color, plate 23 is instead of 24
+PLATES_NOT_COUNTED = (8, 23)
 TPU_MARK = 'TPU 95A'
 MATERIALS = ('PETG', TPU_MARK)
 BUMPER_CHAPTER = 'bumper'

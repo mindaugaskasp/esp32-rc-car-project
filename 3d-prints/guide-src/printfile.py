@@ -58,6 +58,9 @@ PRINTED = {
     'plough_swivel':  Printed(20, 'Plow swivel',                  [('y', 180)],              (0, -1.75, 4.25),            (81, 50.5, 20.5)),
     'plough_blade':   Printed(21, 'Plow blade half 1',            [('x', 180), ('y', -90)],  (86.25, -11.0314, 53.3022),  (96.6964, 41.9372, 172.5)),
     'plough_edge':    Printed(22, 'Plow edge strip 1',            [],                        (86.25, 12, 3),              (172.5, 24, 6)),
+    'shock_mount':    Printed(24, 'Shock mount 1',                [('x', 90)],               (0, -2, 12.5),               (70, 25, 15)),
+    'shock_mount_one': Printed(23, 'Shock mount, one piece 1',    [('x', 90)],               (0, -2, 7.5),                (70, 35, 15)),
+    'shock_riser':    Printed(24, 'Riser 10 mm 1',                [],                        (0, -1, 5),                  (40, 13, 10)),
 }
 
 # Objects on a chapter's plate that the guide draws through another object: each is a second copy of the object named beside it
@@ -70,11 +73,15 @@ COPIES = {
     'Screw knob 2': 'Screw knob',
     'Plow blade half 2': 'Plow blade half 1',
     'Plow edge strip 2': 'Plow edge strip 1',
+    'Shock mount, one piece 2': 'Shock mount, one piece 1',
+    'Shock mount 2': 'Shock mount 1',
+    'Riser 10 mm 2': 'Riser 10 mm 1',
 }
 
 # Objects on a chapter's plate that the guide leaves out
 NOT_DRAWN = {
     'Servo link, both balls printed in',
+    'Riser 12.5 mm',
 }
 
 SAME_SHAPE_MM = 0.05        # a fitted part may lie this far from its print-file object

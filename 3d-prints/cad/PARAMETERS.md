@@ -407,6 +407,7 @@ No named sizes.
 | `screw_d` | 4.3 mm | 4.2 to 4.5 | Holes for the M4 screws |
 | `ear_x` | 25.5 mm | 25 to 27 | Outer side of a foot, from the middle |
 | `plate_t` | 3 mm | 2 to 4 | Thickness of an end plate |
+| `notch_d` | 6 mm | 5.5 to 7 | Notches in the ribs for the hex key to the shocks' upper screws. Why: the front rib's lower edge stood 0.8 in the way of a straight 2.5 key, 4 behind the screw's head, so the key… |
 
 ## Screw knob (`parts/screw_knob.step`)
 
@@ -455,6 +456,45 @@ No named sizes.
 |---|---|---|---|
 | `span` | 58.3 mm | 55 to 62 | Between the two balls |
 | `thick` | 5 mm | 4.6 to 6 | Thickness of the upright eye |
+
+## Shock mount (`parts/shock_mount.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `hole_z` | 20 mm |  | Shock screws, above the underside. Why: the car's own mount has its shock screws here, 30 above the gearbox |
+| `hole_x` | 30 mm |  | Shock screws, from the middle. Why: the owner wants the shocks to fit exactly as on the car's own mount, so these are its sizes |
+| `front_y` | 5.5 mm |  | Front face, from the gearbox screws. Why: the shock's eye sits against this face, in the same plane as on the car's own mount |
+| `pad` | 5 mm | 4.5 to 5 | Plastic around a shock screw. Why: the shock's top cap turns close under here, and the car's own mount has just this much below its screws |
+| `deep` | 15 mm | 14 to 16 | Depth of the body |
+| `end_deep` | 14 mm | 13 to 15 | Depth of the ends |
+| `screw_x` | 15 mm |  | Gearbox screws, from the middle |
+| `screw_d` | 4.4 mm | 4.3 to 4.6 | Holes for the M4 gearbox screws |
+| `head_d` | 7.6 mm | 7.4 to 8 | Shafts for the heads and the key |
+| `seat_z` | 16 mm | 15 to 16 | Plastic under a gearbox screw's head |
+| `bolt_d` | 3.2 mm | 3.1 to 3.5 | Holes for the shocks' M3 screws. Why: the same hole, nut pocket and grip as in the steering posts, which hold their ball joints with the same M3… |
+| `nut_w` | 5.7 mm | 5.6 to 5.9 | Pocket for an M3 lock nut, across the flats |
+| `nut_floor` | 9.9 mm | 9 to 11 | From the shock's eye to the nut's seat. Why: 9.9 of plastic, as in the posts, so the same M3 x 25 reaches right through the nut |
+| `room_d` | 25.2 mm | 25 to 26 | Room kept free round a shock. Why: no plastic may stand within half of this round a shock's axis where the car's own mount has none |
+| `foot` | 0 mm | 0 to 15 | Riser built in, below the underside |
+
+## Shock mount, one piece (`parts/shock_mount_one_piece.step`)
+
+The shock mount with its named size `foot` at 10 mm, and an opening below. Its other sizes are the shock mount's.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `arch_h` | 9 mm | 6 to 11 | Height of the opening below |
+| `arch_w` | 14 mm | 10 to 16 | Width of the opening at the gearbox |
+
+## Shock mount riser (`parts/shock_mount_riser_5.step`, `parts/shock_mount_riser_10.step`, `parts/shock_mount_riser_12_5.step`, `parts/shock_mount_riser_15.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `thick` | 10 mm | 5 to 15 | Thickness, in steps of 5. Why: 5 more or less moves the shock's top by 5, which is one step of shock length, or about 11 of ride height |
+| `front_y` | 5.5 mm | 5 to 5.5 | Front face, from the gearbox screws, level with the mount's |
+| `rear_y` | 7.5 mm | 7 to 8 | Rear face, from the gearbox screws, level with the mount's |
+| `screw_x` | 15 mm |  | Gearbox screws, from the middle |
+| `screw_d` | 4.4 mm | 4.2 to 4.6 | Holes for the M4 screws |
 
 ## Snow shovel, V version (`parts/snow_shovel_v.step`)
 

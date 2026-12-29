@@ -23,6 +23,7 @@ from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import add
 from rear import FRONT_SHOCK_MOUNT
 from rear import LOWER_ARM_SCREWS
+from rear import NEW_SHOCK_MOUNTS
 from rear import REAR_ARMS_AND_HUBS
 from rear import REAR_GEARBOX
 from rear import REAR_SHOCK_MOUNT
@@ -124,7 +125,6 @@ SUSPENSION_AND_REAR = (
     suspension.following_suspension(suspension.FRONT_ARMS, suspension.FRONT_ARM_GROUPS)
     + REAR_GEARBOX
     + suspension.following_suspension(REAR_ARMS_AND_HUBS, suspension.REAR_GROUPS)
-    + [FRONT_SHOCK_MOUNT, REAR_SHOCK_MOUNT]
     + LOWER_ARM_SCREWS
     + suspension.SHOCKS)
 
@@ -143,5 +143,9 @@ def whole_car(chapter_ids):
     # the car's own gearbox top stays until the chapter that swaps it
     car.append(dict(part('gearbox_top', CONTEXT, add(CAR_ORIGIN, GEARBOX_TOP_ON_CAR)), sec=CARS_OWN,
                     until=chapter_ids.index('gear')))
+    # so do its own shock mounts
+    shock_mounts = chapter_ids.index('shocks')
+    car += [on_car(a_part, sec=CARS_OWN, until=shock_mounts) for a_part in (FRONT_SHOCK_MOUNT, REAR_SHOCK_MOUNT)]
+    car += [on_car(a_part, sec=shock_mounts) for a_part in NEW_SHOCK_MOUNTS]
     car += [on_car(a_part, sec=chapter_ids.index('steering')) for a_part in steering.ON_CAR]
     return car

@@ -355,6 +355,54 @@ CHAPTERS = {
                 'Put the shock mount and the brace back.',
                 warning='Each arm must drop by its own weight.'),
         ]),
+    'shocks': Chapter(
+        plate='23 and 24',
+        inserts='None',
+        screws='4 × M4×35, 4 × M3×25',
+        nuts='4 × M3 lock nut',
+        optional=(
+            '<p>Optional. Stronger mounts for the shocks’ upper ends, front and rear. Print one of the two versions.</p>'
+            '<ul>'
+            '<li>Plate 23: two mounts in one piece, for 100 mm shocks at the car’s usual height.</li>'
+            '<li>Plate 24: two mounts on loose risers. The riser sets the height.</li></ul>'
+            '<div class="scroll"><table class="speed"><thead><tr>'
+            '<th scope="col">Shocks</th><th scope="col">Riser</th><th scope="col">M4 screw</th>'
+            '<th scope="col">Ride height</th></tr></thead><tbody>'
+            '<tr><td>100 mm</td><td>10 mm, or one piece</td><td>M4×35</td><td>unchanged</td></tr>'
+            '<tr><td>100 mm</td><td>12.5 mm, front only</td><td>M4×35</td><td>nose about 5 mm lower</td></tr>'
+            '<tr><td>90 mm</td><td>none</td><td>M4×25</td><td>about 2 mm lower</td></tr>'
+            '<tr><td>95 mm</td><td>5 mm</td><td>M4×30</td><td>about 1 mm lower</td></tr>'
+            '<tr><td>105 mm</td><td>15 mm</td><td>M4×40</td><td>about 1 mm higher</td></tr>'
+            '</tbody></table></div>'
+            '<p>Shock lengths are from eye to eye, heights are calculated. '
+            'The 5 and 15 mm risers are not on a plate: their STEP files are in the project’s cad/parts folder.</p>'
+            '<p>These mounts have no camera fingers.</p>'),
+        steps=[
+            Step(
+                'Pick a version and print it',
+                'Print plate 23 or plate 24 in PETG as it lies, without supports or brim.\n'
+                'Print one mount first and try a shock on it.'),
+            Step(
+                'Take off the car’s own mounts',
+                'Set the car on a block, so the wheels hang.\n'
+                'Take off the rear spoiler, if it is on. Its wing covers the rear mount’s screws.\n'
+                'Unscrew the shocks’ upper ends, then the two screws in each mount.'),
+            Step(
+                'Screw the front mount down',
+                'Set the riser on the front gearbox and the mount on it, flat faces to the front. The one-piece mount goes straight on.\n'
+                'Put two M4×35 down the shafts and tighten them with a 3 mm hex key.',
+                warning='Don’t use longer screws. The holes in the gearbox are 10 mm deep, and these reach 9 mm into them.'),
+            Step(
+                'Hang the front shocks',
+                'Press a lock nut into each six-sided pocket behind the mount, nylon ring out.\n'
+                'Put an M3×25 through each shock’s eye, from the front, and into the nut.\n'
+                'Tighten until the eye sits firm against the mount. The shock must still swing on its ball.'),
+            Step(
+                'Do the same at the rear',
+                'The rear mount faces backward, and its shocks hang behind it.\n'
+                'Press each wheel up as far as it goes, and turn the front wheels fully both ways. Nothing may touch.\n'
+                'Put the rear spoiler back on.'),
+        ]),
     'bumper': Chapter(
         plate='15',
         inserts='None',
@@ -365,6 +413,7 @@ CHAPTERS = {
         steps=[
             Step(
                 'Print it in TPU',
+                'Rub a thin layer of glue stick on the build plate. TPU can stick to a bare plate so hard that it won’t come off.\n'
                 'Print plate 15 in TPU 95A, flat and without supports.\n'
                 'It is 308 mm wide and lies corner to corner on the build plate.\n'
                 'Feed the TPU from the external spool holder, not from the AMS, Bambu’s filament changer.',
@@ -396,6 +445,7 @@ CHAPTERS = {
         steps=[
             Step(
                 'Print it in TPU',
+                'Rub a thin layer of glue stick on the build plate, so the TPU comes off again.\n'
                 'Print plate 19 in TPU 95A, upside down on its flat top edge, without supports or brim.\n'
                 'It lies from corner to corner of the build plate, with the two knobs beside it.\n'
                 'Feed the TPU from the external spool holder, not from the AMS.',
@@ -430,7 +480,7 @@ CHAPTERS = {
                 'Print the parts',
                 'Print plates 20 and 21 in PETG and plate 22 in TPU 95A, all without supports or brim.\n'
                 'Plate 21: the two blade halves stand on end, 172 mm tall. Clean the build plate first.\n'
-                'Plate 22: feed the TPU from the external spool holder, not from the AMS.'),
+                'Plate 22: rub a thin layer of glue stick on the build plate first, and feed the TPU from the external spool holder, not from the AMS.'),
             Step(
                 'Melt two inserts into the swivel',
                 'Turn the swivel over, ears up.\n'
@@ -488,7 +538,8 @@ CHAPTERS = {
         optional=(
             '<p>Optional. Plate 16 fits the two holes in the rear face of the rear gearbox.</p>'
             '<ul>'
-            '<li>Fit it after everything else at the rear. The wing covers the rear shock mount’s two screws.</li></ul>'),
+            '<li>Fit it after everything else at the rear. The wing covers the rear shock mount’s two screws.</li>'
+            '<li>The notches under the wing let a 2.5 mm hex key reach the rear shocks’ upper screws, at the usual shock height.</li></ul>'),
         steps=[
             Step(
                 'Print it',

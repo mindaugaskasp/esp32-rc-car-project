@@ -3,6 +3,8 @@
 from geometry import along
 from geometry import negated
 from geometry import rounded
+from rear import FRONT_TO_REAR_Y
+from rear import NEW_MOUNT_SCREWS_Y
 from spec import BAR_Y
 from spec import BAR_Z
 from spec import BOX_BOSS_TOP
@@ -55,6 +57,7 @@ LENGTH_MM = {
     's_m4x12': 12,
     's_m4x20': 20,
     's_m4x16': 16,
+    's_m4x35': 35,
     'w_m4': .8,
     'i_m3': 5.7,
     'i_m4': 8.1,
@@ -76,6 +79,7 @@ COLOR = {
     's_m4x12': '#0e7490',
     's_m4x20': '#be185d',
     's_m4x16': '#c2410c',
+    's_m4x35': '#4d7c0f',
     'w_m4': '#94a3b8',
     'i_m3': '#c8962e',
     'i_m4': '#a16207',
@@ -91,6 +95,7 @@ TO_BUY = [
     ('s_m4x12', 'M4×12 screw', ''),
     ('s_m4x20', 'M4×20 screw', ''),
     ('s_m4x16', 'M4×16 screw', ''),
+    ('s_m4x35', 'M4×35 screw', ''),
     ('s_m3x8', 'M3×8 screw', ''),
     ('s_m3x12', 'M3×12 screw', ''),
     ('s_m3x16', 'M3×16 screw', ''),
@@ -166,6 +171,14 @@ PLOW_INSERTS_X = (-25.973, 25.973)
 PLOW_BLADE_SCREWS_X = (-105, -15, 15, 105)
 PLOW_HINGE_LINE = PLOW_HINGE[1:]
 PLOW_HEIGHT_SCREW_Y = 247.6
+# the front shock mount. The rear one is the same, turned half round
+MOUNT_SCREWS_X = (-15, 15)
+MOUNT_SCREWS_Y = NEW_MOUNT_SCREWS_Y
+MOUNT_SCREW_SEAT_Z = 76         # its head sits deep in the mount, on 16 mm of plastic
+SHOCK_SCREWS_X = (-30, 30)
+SHOCK_SCREWS_Z = 80
+SHOCK_SCREW_HEAD_Y = 187        # on the front of the shock's eye
+SHOCK_NUT_Y = 168.85            # the nut's seat, 9.9 mm behind the mount's front face
 
 HARDWARE = {
     # ---- brace
@@ -324,6 +337,22 @@ HARDWARE = {
     'pl_hscr': hardware('s_m3x20', [(0, PLOW_HEIGHT_SCREW_Y, -21.3)], DOWN, 'M3×20', stands_off=34),
     # the same screw again, with the blade turned to the car's right
     'pl_hscr_r': hardware('s_m3x20', [(-35.5, 255.47, -21.3)], DOWN, 'height screw', stands_off=0),
+
+    # ---- shock mounts, on the 10 mm riser: front, then rear
+    'sm_m4': hardware('s_m4x35', [(x, MOUNT_SCREWS_Y, MOUNT_SCREW_SEAT_Z) for x in MOUNT_SCREWS_X], DOWN, 'M4×35'),
+    'sm_scr': hardware(
+        's_m3x25', [(x, SHOCK_SCREW_HEAD_Y, SHOCK_SCREWS_Z) for x in SHOCK_SCREWS_X], TO_REAR, 'M3×25', stands_off=62),
+    'sm_nut': hardware(
+        'n_m3', [(x, SHOCK_NUT_Y, SHOCK_SCREWS_Z) for x in SHOCK_SCREWS_X], TO_REAR, 'lock nut', stands_off=22,
+        comes_from=TO_REAR),
+    'smr_m4': hardware(
+        's_m4x35', [(x, FRONT_TO_REAR_Y - MOUNT_SCREWS_Y, MOUNT_SCREW_SEAT_Z) for x in MOUNT_SCREWS_X], DOWN, 'M4×35'),
+    'smr_scr': hardware(
+        's_m3x25', [(x, FRONT_TO_REAR_Y - SHOCK_SCREW_HEAD_Y, SHOCK_SCREWS_Z) for x in SHOCK_SCREWS_X],
+        TO_FRONT, 'M3×25', stands_off=40),
+    'smr_nut': hardware(
+        'n_m3', [(x, FRONT_TO_REAR_Y - SHOCK_NUT_Y, SHOCK_SCREWS_Z) for x in SHOCK_SCREWS_X], TO_FRONT, 'lock nut',
+        stands_off=22, comes_from=TO_FRONT),
 
     # ---- rear spoiler
     'sp_wash': hardware('w_m4', [(x, -164.2, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=30),

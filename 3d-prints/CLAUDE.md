@@ -42,7 +42,7 @@ Printer: Bambu Lab P2S, 0.4 nozzle, bed 256 × 256 mm, textured PEI. PETG for ev
 - Every part prints without brim and without supports. A brim on the motor mount did not peel cleanly (**tested**), so shapes are designed to stand alone: bridges rest on both ends, holes that open sideways stay small, tall parts get a wide enough foot.
 - The first 1.2 mm above the bed is vertical. A wall that slopes outward from the bed curled up on this printer (**tested**).
 - **Trap: the project's global settings are not what prints.** Globally the file shows an 8 mm brim and 120 mm/s outer walls. Each object carries its own overrides: `brim_type no_brim`, supports off, 4 walls (6 on a few), 100 % zig-zag infill, 6 top and bottom layers, seam at the back; and on parts whose edges or fit matter, `outer_wall_speed 50` with `outer_wall_acceleration 2500`. Give every new object the same overrides, copied from a neighbor of the same kind.
-- Filaments in the file: 1 and 2 PETG, 3 PETG with longer retraction and wipe (for the print-in-place steering links, which strung with the stock profile), 4 TPU 95A (230 °C, bed 35 °C).
+- Filaments in the file: 1 and 2 PETG, 3 PETG with longer retraction and wipe (for the print-in-place steering links, which strung with the stock profile), 4 TPU 95A (230 °C, bed 35 °C). The TPU bumper stuck to the bare textured plate so hard that it would not come off (**tested**): put glue stick on the plate as a release layer before a TPU part.
 - A part wider than the bed lies corner to corner: front bumper 308 mm, V snow shovel 320 mm (6.5 mm to spare, so clump detection stays off for that plate).
 - Check each new or changed plate by slicing it and reading the layers: nothing starts in the air, time and grams are recorded in the guide's plate table.
 - Spend little filament: simple shapes, and a small test piece with the size printed on it before a large part whose fit is unknown.
@@ -81,6 +81,7 @@ Settled decisions:
 - The long suspension screws stay; the chassis-plate redesign for shorter ones was called off.
 - The ESC holder fits either way round on the car (**tested**).
 - The front bumper stays 308 mm wide; the owner declined 312 mm (2026-12-28).
+- The new shock mounts hold the shock exactly where the car's own do: same screw axis, same face, no material outside the old part's shape anywhere the shock reaches. Hole and nut pocket are the steering posts' (3.2 mm, 5.7 mm across the flats). A row of upper holes was rejected: the shock's cap runs into the pad below. Risers set the height, about 2 mm of ride height for each 1 mm.
 
 ## Assembly guide conventions
 
@@ -121,12 +122,14 @@ Traps:
 - Time and grams in `plates.py` are typed in after slicing; nothing checks them.
 - Places in `hardware.py` are relative to each chapter's own origin, not the car's.
 
-## Unproven, as of 2026-12-28
+## Unproven, as of 2026-12-29
 
 - Wide front bumper: its ends reach 1.6 mm past each tire's outer face if the tire's extra width sits outward (**assumed** offset); 312 mm would restore 3.6 mm. A hard corner hit folds its end back onto the tire; it cushions, it does not guard. Head-on crash not re-simulated for the wide shape.
 - Snow plow: none of it printed yet. Push estimate 5 to 11 N against 3 to 5 N needed for a few cm of fresh snow. The push frame peaks near 34 % of failure in the rolling scene. The two-screw facing lock and the blade seam are estimates. Tightest tire room 4.0 mm (blade turned 25°, at its up-stop, nose sunk 20 mm).
 - Steering: the wheel link's outer end clears the rim's inner lip by 0.6 mm at full lock in the model, and the lip's shape is a guess. The built car is the check.
 - V snow shovel: free wing ends may sway near the top of a 16 h TPU print.
 - Antenna: a 110 mm stand-in, not measured. It is the first thing to touch the ground in a roll-over; the lid's pocket is estimated to give at about 16 N at the tip.
+- Shock mounts: not printed yet. Calculated to give at about 310 N per shock against about 170 N for the car's own; a hard landing from 0.5 m may reach 400 N.
+- Steering links from the owner's metal M3 ball ends and 42 mm of M3 steel rod: idea in the CAD model, not on the car. The wheel links need 20.5° of tilt; the ball ends' limit is unknown.
 - Accessory rail: rattle and knob reach untested.
 - Top-speed table in the guide: calculated, about ±10 km/h.

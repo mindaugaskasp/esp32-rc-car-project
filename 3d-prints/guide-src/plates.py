@@ -28,6 +28,8 @@ PLATE_FACTS = [
     (20, '6 h 1 min',    177, ['plow']),
     (21, '12 h 36 min',  291, ['plow']),
     (22, '2 h 26 min',    35, ['plow']),
+    (23, '1 h 50 min',    52, ['shocks']),
+    (24, '2 h 20 min',    59, ['shocks']),
 ]
 
 

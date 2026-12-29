@@ -235,6 +235,7 @@ CHAPTERS = [
     BATTERY_FRAME,
     steering_chapter.CHAPTER,
     GEARBOX_TOP,
+    attachments.SHOCK_MOUNTS,
     attachments.BUMPER,
     attachments.SHOVEL,
     attachments.PLOW,
