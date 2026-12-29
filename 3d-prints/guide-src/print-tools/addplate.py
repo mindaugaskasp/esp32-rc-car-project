@@ -1,45 +1,195 @@
-# Adds one new plate at the end of the print file, with objects that copy the print settings of an object already in it.
-# python3 -I addplate.py SRC DST "Plate name" "Object whose settings to copy" NAME:STL_ON_BED:X:Y ...   (X, Y: the object's centre on the plate)
-import zipfile,re,struct,sys,math
+# Adds one new plate at the end of the print file. Its objects copy the print settings of an object already in the file.
+# python3 addplate.py SOURCE.3mf RESULT.3mf "Plate name" "Object whose settings to copy" NAME:PART_ON_BED.stl:X:Y ...
+#   X, Y: the middle of the object on the plate, in mm
+#   EDGE=12     (environment) allows objects this close to the plate's edge, in mm, in place of 20
+#   NESTED=1    (environment) allows one object inside another's box, once their gap was checked on the outlines
 import os
-EDGE=float(os.environ.get('EDGE','20')); NESTED=os.environ.get('NESTED')=='1'  # NESTED=1: one object lies inside another's box, their gap was checked on the outlines
-src,dst,PLATE,LIKE=sys.argv[1:5]; PARTS=[a.split(':') for a in sys.argv[5:]]; P=307.2
-z=zipfile.ZipFile(src); mo=z.read('3D/3dmodel.model').decode(); ms=z.read('Metadata/model_settings.config').decode(); rl=z.read('3D/_rels/3dmodel.model.rels').decode(); ci=z.read('Metadata/cut_information.xml').decode()
-N=ms.count('<plate>')+1; COLS=math.ceil(math.sqrt(N)); assert COLS==math.ceil(math.sqrt(N-1)),'the grid would gain a column: every object must move'; assert PLATE not in ms
-S=re.search(r'  <object id="\d+">\n    <metadata key="name" value="%s"/>.*?</object>\n'%re.escape(LIKE),ms,re.S)[0]; sid=re.search(r'<object id="(\d+)"',S)[1]; pid=re.search(r'<part id="(\d+)"',S)[1]
-srcf=re.search(r'<component p:path="(/3D/Objects/object_\d+\.model)" objectid="%s"'%pid,mo)[1][1:]; sp=z.read(srcf).decode(); puuid=re.search(r'<part id="%s" subtype="normal_part" uuid="(\w{6})(\w\w)'%pid,S)
-last_plate=re.findall(r'  <plate>\n.*?  </plate>\n',ms,re.S)[-1]; pm=re.search(r'(    <metadata key="locked".*?)    <model_instance>',last_plate,re.S)[1]
-top=max(int(i) for i in re.findall(r'identify_id" value="(\d+)"',ms)); oid=max(int(i) for i in re.findall(r'<object id="(\d+)"',mo)); fid=max(int(i) for i in re.findall(r'object_(\d+)\.model',rl)); rid=max(int(i) for i in re.findall(r'Id="rel-(\d+)"',rl)); uu=max(int(u,16) for u in re.findall(r'<item objectid="\d+" p:UUID="(\w{8})',mo)); src_id=max(int(i) for i in re.findall(r'source_object_id" value="(\d+)"',ms))
-X0,Y0=((N-1)%COLS)*P,-((N-1)//COLS)*P
-def stl(f):
-    b=open(f,'rb').read(); n=struct.unpack('<I',b[80:84])[0]; return [[tuple(struct.unpack('<3f',b[96+50*i+12*k:108+50*i+12*k])) for k in range(3)] for i in range(n)]
-def ins(s,mark,t,last=True): i=s.rindex(mark) if last else s.index(mark); i=s.rindex('\n',0,i)+1; return s[:i]+t+s[i:]
-tags=iter(t for t in ('%02x'%v for v in range(0xa0,0xff)) if ('00'+t+'0000-81cb') not in mo+''.join(z.read(n).decode() for n in z.namelist() if n.startswith('3D/Objects/')) and ('000000'+t+'-61cb') not in mo and ('uuid="'+puuid[1]+t) not in ms)
-files={}; insts=''; boxes=[]
-for j,(name,f,cx,cy) in enumerate(PARTS):
-    cx,cy=float(cx),float(cy); T=[[tuple(round(q,4) for q in p) for p in t] for t in stl(f)]; Q=[p for t in T for p in t]; lo=[min(p[k] for p in Q) for k in range(3)]; hi=[max(p[k] for p in Q) for k in range(3)]; assert abs(lo[2])<0.01,lo
-    m=[(lo[k]+hi[k])/2 for k in range(3)]; hz=m[2]-lo[2]; ix={}; F=[]
-    for t in T:
-        q=[ix.setdefault(p,len(ix)) for p in t]
-        if len(set(q))==3: F.append(q)
-    V=[tuple(p[k]-m[k] for k in range(3)) for p in ix]; a,o,k=oid+1+2*j,oid+2+2*j,fid+1+j; TAG=next(tags)
-    tr='1 0 0 0 1 0 0 0 1 %g %g %g'%(round(X0+cx,4),round(Y0+cy,4),round(hz,4)); boxes.append((cx-(hi[0]-lo[0])/2,cy-(hi[1]-lo[1])/2,cx+(hi[0]-lo[0])/2,cy+(hi[1]-lo[1])/2))
-    files['3D/Objects/object_%d.model'%k]=sp[:sp.index('<object id="%s"'%pid)]+'<object id="%d" p:UUID="00%s0000-81cb-4c03-9d28-80fed5dfa1dc" type="model">\n   <mesh>\n<vertices>\n'%(a,TAG)+''.join('<vertex x="%.4f" y="%.4f" z="%.4f"/>\n'%v for v in V)+'</vertices>\n<triangles>\n'+''.join('<triangle v1="%d" v2="%d" v3="%d"/>\n'%tuple(t) for t in F)+'</triangles>\n</mesh>\n  </object>\n </resources>\n <build/>\n</model>\n'
-    objs='  <object id="%d" p:UUID="000000%s-61cb-4c03-9d28-80fed5dfa1dc" type="model">\n   <components>\n    <component p:path="/3D/Objects/object_%d.model" objectid="%d" p:UUID="00%s0000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n   </components>\n  </object>\n'%(o,TAG,k,a,TAG)
-    s=S.replace('id="%s"'%sid,'id="%d"'%o).replace('part id="%s"'%pid,'part id="%d"'%a).replace('value="%s"'%LIKE,'value="%s"'%name); s=re.sub(r'face_count="\d+"','face_count="%d"'%len(F),s); s=re.sub(r'(source_object_id" value=")\d+',r'\g<1>%d'%(src_id+1+j),s); s=re.sub(r'(source_offset_z" value=")[^"]+',r'\g<1>%g'%hz,s); s=s.replace('uuid="'+puuid[1]+puuid[2],'uuid="'+puuid[1]+TAG); assert 'uuid="'+puuid[1]+TAG in s and s.count('value="%s"'%name)==2
-    item='  <item objectid="%d" p:UUID="%08x-b1ec-4553-aec9-835e5b724bb4" transform="%s" printable="1"/>\n'%(o,uu+0x20000*(j+1),tr)
-    insts+='    <model_instance>\n      <metadata key="object_id" value="%d"/>\n      <metadata key="instance_id" value="0"/>\n      <metadata key="identify_id" value="%d"/>\n    </model_instance>\n'%(o,top+11*(j+1))
-    asm='   <assemble_item object_id="%d" instance_id="0" transform="%s" offset="0 0 0" />\n   <assemble_item object_id="%d" volume_id="0" transform="1 0 0 0 1 0 0 0 1 0 0 0" />\n'%(o,tr,o)
-    mo=ins(ins(mo,'</resources>',objs),'</build>',item); ms=ins(ms,'<plate>',s,False); ms=ins(ms,'</assemble>',asm); rl=ins(rl,'</Relationships>',' <Relationship Target="/3D/Objects/object_%d.model" Id="rel-%d" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n'%(k,rid+1+j))
-    print('added',name,len(F),'faces at',tr,'size',[round(hi[k]-lo[k],1) for k in range(3)])
-for i,a in enumerate(boxes):
-    assert min(a[:2])>EDGE and max(a[2:])<256-EDGE,a
-    for b in boxes[i+1:]: assert NESTED or a[2]+6<b[0] or b[2]+6<a[0] or a[3]+6<b[1] or b[3]+6<a[1],(a,b)
-pl='  <plate>\n    <metadata key="plater_id" value="%d"/>\n    <metadata key="plater_name" value="%s"/>\n'%(N,PLATE)+pm+insts+'  </plate>\n'
-i=ms.rindex('</plate>')+len('</plate>\n'); ms=ms[:i]+pl+ms[i:]
-left=len(re.findall(r'  <object id="\d+">',ms)); ci=re.sub(r' <object id="\d+">.*?</object>\n','',ci,flags=re.S); ci=ci.replace('</objects>',''.join(' <object id="%d">\n  <cut_id id="0" check_sum="1" connectors_cnt="0"/>\n </object>\n'%k for k in range(1,left+1))+'</objects>')
-ch={'3D/3dmodel.model':mo,'Metadata/model_settings.config':ms,'3D/_rels/3dmodel.model.rels':rl,'Metadata/cut_information.xml':ci}
-with zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED) as out:
-    for i in z.infolist(): out.writestr(i,ch[i.filename] if i.filename in ch else z.read(i.filename))
-    for f,d in files.items(): out.writestr(f,d)
-print('plate',N,PLATE,'| objects',left,'| plates',ms.count('<plate>'))
+import re
+import sys
+
+from bambu import BED_MM
+from bambu import CUT_INFORMATION
+from bambu import MODEL
+from bambu import RELATIONSHIPS
+from bambu import SETTINGS
+from bambu import BedMesh
+from bambu import Project
+from bambu import cut_information
+from bambu import grid_columns
+from bambu import grid_position
+from bambu import object_and_part_id
+from bambu import object_block
+from bambu import plate_blocks
+from bambu import stop_unless
+
+EDGE_MM = float(os.environ.get('EDGE', '20'))
+BOXES_MAY_OVERLAP = os.environ.get('NESTED') == '1'
+GAP_MM = 6
+
+NO_MOVE = '1 0 0 0 1 0 0 0 1 0 0 0'
+RELATIONSHIP_TYPE = 'http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel'
+
+# steps between the numbers of one new object and the next, as Bambu Studio leaves them
+PRINT_ID_STEP = 11
+ITEM_UUID_STEP = 0x20000
+
+
+def highest(pattern, text, base=10):
+    return max(int(number, base) for number in re.findall(pattern, text))
+
+
+def with_line(text, mark, line, before_last=True):
+    """Puts a line in front of the line that holds the mark."""
+    at = text.rindex(mark) if before_last else text.index(mark)
+    line_start = text.rindex('\n', 0, at) + 1
+    return text[:line_start] + line + text[line_start:]
+
+
+class Pattern:
+    """The object whose settings the new ones copy, and the text that comes before a mesh in its file."""
+
+    def __init__(self, project, model, settings, name):
+        self.name = name
+        self.block = object_block(settings, name)
+        self.object_id, self.part_id = object_and_part_id(self.block)
+        path = re.search(r'<component p:path="/(3D/Objects/object_\d+\.model)" objectid="%s"' % self.part_id, model)[1]
+        mesh_text = project.text(path)
+        self.mesh_header = mesh_text[:mesh_text.index('<object id="%s"' % self.part_id)]
+        uuid = re.search(r'<part id="%s" subtype="normal_part" uuid="(\w{6})(\w\w)' % self.part_id, self.block)
+        self.uuid_start, self.uuid_tag = uuid[1], uuid[2]
+
+
+def free_uuid_tags(project, model, settings, pattern):
+    """Two-digit tags that make every new UUID differ from those in the file."""
+    mesh_texts = ''.join(project.text(name) for name in project.archive.namelist() if name.startswith('3D/Objects/'))
+    for number in range(0xa0, 0xff):
+        tag = '%02x' % number
+        in_meshes = '00' + tag + '0000-81cb' in model + mesh_texts
+        in_model = '000000' + tag + '-61cb' in model
+        in_settings = 'uuid="' + pattern.uuid_start + tag in settings
+        if not (in_meshes or in_model or in_settings):
+            yield tag
+
+
+def mesh_file(pattern, part_id, tag, mesh):
+    return (pattern.mesh_header
+            + '<object id="%d" p:UUID="00%s0000-81cb-4c03-9d28-80fed5dfa1dc" type="model">\n   <mesh>\n' % (part_id, tag)
+            + mesh.xml()
+            + '</mesh>\n  </object>\n </resources>\n <build/>\n</model>\n')
+
+
+def model_object(object_id, part_id, file_number, tag):
+    return ('  <object id="%d" p:UUID="000000%s-61cb-4c03-9d28-80fed5dfa1dc" type="model">\n'
+            '   <components>\n'
+            '    <component p:path="/3D/Objects/object_%d.model" objectid="%d"'
+            ' p:UUID="00%s0000-b206-40ff-9872-83e8017abed1" transform="%s"/>\n'
+            '   </components>\n'
+            '  </object>\n' % (object_id, tag, file_number, part_id, tag, NO_MOVE))
+
+
+def object_settings(pattern, name, object_id, part_id, source_id, tag, mesh):
+    block = pattern.block.replace('id="%s"' % pattern.object_id, 'id="%d"' % object_id)
+    block = block.replace('part id="%s"' % pattern.part_id, 'part id="%d"' % part_id)
+    block = block.replace('value="%s"' % pattern.name, 'value="%s"' % name)
+    block = re.sub(r'face_count="\d+"', 'face_count="%d"' % len(mesh.faces), block)
+    block = re.sub(r'(source_object_id" value=")\d+', r'\g<1>%d' % source_id, block)
+    block = re.sub(r'(source_offset_z" value=")[^"]+', r'\g<1>%g' % mesh.height_of_middle, block)
+    new_uuid = 'uuid="' + pattern.uuid_start + tag
+    block = block.replace('uuid="' + pattern.uuid_start + pattern.uuid_tag, new_uuid)
+    stop_unless(new_uuid in block and block.count('value="%s"' % name) == 2,
+                'the settings of %r do not have the expected form' % pattern.name)
+    return block
+
+
+def plate_copy(object_id, print_id):
+    return ('    <model_instance>\n'
+            '      <metadata key="object_id" value="%d"/>\n'
+            '      <metadata key="instance_id" value="0"/>\n'
+            '      <metadata key="identify_id" value="%d"/>\n'
+            '    </model_instance>\n' % (object_id, print_id))
+
+
+def assembly_items(object_id, transform):
+    return ('   <assemble_item object_id="%d" instance_id="0" transform="%s" offset="0 0 0" />\n'
+            '   <assemble_item object_id="%d" volume_id="0" transform="%s" />\n'
+            % (object_id, transform, object_id, NO_MOVE))
+
+
+def check_places(boxes):
+    """Boxes are (left, front, right, back) on the plate, in mm."""
+    for index, box in enumerate(boxes):
+        left, front, right, back = box
+        stop_unless(min(left, front) > EDGE_MM and max(right, back) < BED_MM - EDGE_MM,
+                    'an object is less than %g mm from the edge of the plate: %s' % (EDGE_MM, box))
+        for other in boxes[index + 1:]:
+            apart = (right + GAP_MM < other[0] or other[2] + GAP_MM < left
+                     or back + GAP_MM < other[1] or other[3] + GAP_MM < front)
+            stop_unless(apart or BOXES_MAY_OVERLAP, 'two objects are less than %g mm apart: %s %s' % (GAP_MM, box, other))
+
+
+def main(source, result, plate_name, pattern_name, *parts):
+    project = Project(source)
+    model, settings, relationships = project.text(MODEL), project.text(SETTINGS), project.text(RELATIONSHIPS)
+    old_plates = plate_blocks(settings)
+    plate_number = len(old_plates) + 1
+    columns = grid_columns(plate_number)
+    stop_unless(columns == grid_columns(plate_number - 1), 'the grid would gain a column: every object would have to move')
+    stop_unless(plate_name not in settings, 'the name %r is already in the file' % plate_name)
+    plate_x, plate_y = grid_position(plate_number, columns)
+    pattern = Pattern(project, model, settings, pattern_name)
+    tags = free_uuid_tags(project, model, settings, pattern)
+
+    last_object_id = highest(r'<object id="(\d+)"', model)
+    last_file_number = highest(r'object_(\d+)\.model', relationships)
+    last_relationship = highest(r'Id="rel-(\d+)"', relationships)
+    last_item_uuid = highest(r'<item objectid="\d+" p:UUID="(\w{8})', model, base=16)
+    last_print_id = highest(r'identify_id" value="(\d+)"', settings)
+    last_source_id = highest(r'source_object_id" value="(\d+)"', settings)
+
+    new_files, copies, boxes = {}, '', []
+    for number, part in enumerate(parts, 1):
+        name, stl_path, x, y = part.split(':')
+        x, y = float(x), float(y)
+        mesh = BedMesh(stl_path)
+        half_width, half_depth = mesh.size[0] / 2, mesh.size[1] / 2
+        boxes.append((x - half_width, y - half_depth, x + half_width, y + half_depth))
+        part_id = last_object_id + 2 * number - 1
+        object_id = part_id + 1
+        file_number = last_file_number + number
+        tag = next(tags)
+        place = round(plate_x + x, 4), round(plate_y + y, 4), round(mesh.height_of_middle, 4)
+        transform = '1 0 0 0 1 0 0 0 1 %g %g %g' % place
+
+        new_files['3D/Objects/object_%d.model' % file_number] = mesh_file(pattern, part_id, tag, mesh)
+        model = with_line(model, '</resources>', model_object(object_id, part_id, file_number, tag))
+        model = with_line(model, '</build>',
+                          '  <item objectid="%d" p:UUID="%08x-b1ec-4553-aec9-835e5b724bb4" transform="%s" printable="1"/>\n'
+                          % (object_id, last_item_uuid + ITEM_UUID_STEP * number, transform))
+        block = object_settings(pattern, name, object_id, part_id, last_source_id + number, tag, mesh)
+        settings = with_line(settings, '<plate>', block, before_last=False)
+        settings = with_line(settings, '</assemble>', assembly_items(object_id, transform))
+        relationships = with_line(relationships, '</Relationships>',
+                                  ' <Relationship Target="/3D/Objects/object_%d.model" Id="rel-%d" Type="%s"/>\n'
+                                  % (file_number, last_relationship + number, RELATIONSHIP_TYPE))
+        copies += plate_copy(object_id, last_print_id + PRINT_ID_STEP * number)
+        print('added', name, len(mesh.faces), 'faces at', transform, 'size', [round(side, 1) for side in mesh.size])
+    check_places(boxes)
+
+    plate_settings = re.search(r'(    <metadata key="locked".*?)    <model_instance>', old_plates[-1], re.S)[1]
+    new_plate = ('  <plate>\n    <metadata key="plater_id" value="%d"/>\n    <metadata key="plater_name" value="%s"/>\n'
+                 % (plate_number, plate_name) + plate_settings + copies + '  </plate>\n')
+    after_plates = settings.rindex('</plate>') + len('</plate>\n')
+    settings = settings[:after_plates] + new_plate + settings[after_plates:]
+    object_count = len(re.findall(r'  <object id="\d+">', settings))
+    changed = {
+        MODEL: model,
+        SETTINGS: settings,
+        RELATIONSHIPS: relationships,
+        CUT_INFORMATION: cut_information(project.text(CUT_INFORMATION), object_count),
+    }
+    project.save_copy(result, changed, new_files)
+    print('plate', plate_number, plate_name, '| objects', object_count, '| plates', settings.count('<plate>'))
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:])

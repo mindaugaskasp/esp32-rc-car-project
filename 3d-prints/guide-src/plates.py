@@ -1,1 +1,44 @@
-PL=[(1, 'Lid and antenna nut', '51 min', 22, ['lid']), (2, 'Brace', '2 h 46 min', 106, ['brace']), (3, 'ESC holder', '1 h 49 min', 55, ['esc']), (4, 'Battery rail and frame', '5 h 31 min', 233, ['rail', 'frame']), (5, 'Servo-side guard and edge cover', '3 h 16 min', 123, ['guard', 'cover']), (6, 'Motor mount', '1 h 26 min', 33, ['motor']), (7, 'ESP32 box', '1 h 49 min', 46, ['box']), (8, 'Everything but the brace - one color', '14 h 7 min', 513, []), (9, 'Phone holder and jaw', '1 h 47 min', 58, ['phone']), (10, 'Plastic nuts and washers', '26 min', 4, []), (11, 'Steering posts, bar and spacers', '58 min', 21, ['steering']), (12, 'Front hubs', '1 h 33 min', 23, ['steering']), (13, 'Servo links, balls printed in', '59 min', 10, ['steering']), (14, 'Front gearbox top', '1 h 49 min', 49, ['gear']), (15, 'Front bumper - TPU 95A', '8 h 56 min', 128, ['bumper']), (16, 'Rear spoiler', '3 h 38 min', 96, ['spoiler']), (17, 'Accessory rail, phone base and knob', '1 h 47 min', 43, ['phone']), (18, 'Wheel links, tall spacers and half balls', '52 min', 11, ['steering']), (19, 'V snow shovel and knobs - TPU 95A', '15 h 52 min', 238, ['shovel']), (20, 'Snow plow mount, swivel and push frame', '6 h 1 min', 177, ['plow']), (21, 'Snow plow blade halves', '12 h 36 min', 291, ['plow']), (22, 'Snow plow edge strips - TPU 95A', '2 h 26 min', 35, ['plow'])]
+# What the print file does not say about its plates: print time and grams from the slice, and the chapters using each.
+# The plates' names are read from the print file.
+from collections import namedtuple
+
+Plate = namedtuple('Plate', 'number name time grams chapters')
+
+# (plate number, print time, grams, chapters)
+PLATE_FACTS = [
+    ( 1, '51 min',        22, ['lid']),
+    ( 2, '2 h 46 min',   106, ['brace']),
+    ( 3, '1 h 49 min',    55, ['esc']),
+    ( 4, '5 h 31 min',   233, ['rail', 'frame']),
+    ( 5, '3 h 16 min',   123, ['guard', 'cover']),
+    ( 6, '1 h 26 min',    33, ['motor']),
+    ( 7, '1 h 49 min',    46, ['box']),
+    ( 8, '14 h 7 min',   513, []),
+    ( 9, '1 h 47 min',    58, ['phone']),
+    (10, '26 min',         4, []),
+    (11, '58 min',        21, ['steering']),
+    (12, '1 h 33 min',    23, ['steering']),
+    (13, '59 min',        10, ['steering']),
+    (14, '1 h 49 min',    49, ['gear']),
+    (15, '8 h 56 min',   128, ['bumper']),
+    (16, '3 h 38 min',    96, ['spoiler']),
+    (17, '1 h 47 min',    43, ['phone']),
+    (18, '52 min',        11, ['steering']),
+    (19, '15 h 52 min',  238, ['shovel']),
+    (20, '6 h 1 min',    177, ['plow']),
+    (21, '12 h 36 min',  291, ['plow']),
+    (22, '2 h 26 min',    35, ['plow']),
+]
+
+
+def named_plates(print_file):
+    """Every plate with the name the print file gives it. The file and PLATE_FACTS must list the same plates."""
+    in_file = sorted(plate.number for plate in print_file.plates)
+    listed = [row[0] for row in PLATE_FACTS]
+    if in_file != listed:
+        raise SystemExit(
+            'plates.py lists %d plates (%s), the print file has %d (%s).\n'
+            'Give plates.py one row for each plate of the print file, with its time, grams and chapters.'
+            % (len(listed), ', '.join(map(str, listed)), len(in_file), ', '.join(map(str, in_file))))
+    return [Plate(number, print_file.plate(number).name, time, grams, chapters)
+            for number, time, grams, chapters in PLATE_FACTS]

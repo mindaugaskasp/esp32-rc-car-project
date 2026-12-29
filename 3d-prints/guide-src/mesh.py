@@ -1,35 +1,153 @@
-# Turns every STL in stl/ into mesh.json: faces, corner normals and crease lines, packed for the page. build.py runs it when needed.
-import numpy as np, struct, json, base64, sys, os
-D=os.path.dirname(os.path.abspath(__file__))+'/'
-def load(f,folder='stl'):
-    b=open(D+'%s/%s.stl'%(folder,f),'rb').read(); n=struct.unpack('<I',b[80:84])[0]
-    return np.frombuffer(b[84:],dtype=np.dtype([('n','<3f4'),('v','<9f4'),('a','<u2')]),count=n)['v'].reshape(-1,3,3).astype(float)
-def sharp_edges(T):      # the mesh's creases and open rims, as pairs of points
-    e1=T[:,1]-T[:,0]; e2=T[:,2]-T[:,0]; N=np.cross(e1,e2); A=np.linalg.norm(N,axis=1); T=T[A>1e-9]; U=N[A>1e-9]/A[A>1e-9][:,None]
-    q=np.round(T.reshape(-1,3)*1000).astype(np.int64); _,ix=np.unique(q,axis=0,return_inverse=True); ix=ix.reshape(-1); F=ix.reshape(-1,3)
-    E={}
-    for i,(a,b,c) in enumerate(F):
-        for p,r in((a,b),(b,c),(c,a)): E.setdefault((min(p,r),max(p,r)),[]).append(i)
-    P=np.zeros((ix.max()+1,3)); P[ix]=T.reshape(-1,3)
-    L=[k for k,fs in E.items() if len(fs)!=2 or U[fs[0]]@U[fs[1]]<np.cos(np.radians(28))]
-    return np.array([P[list(k)] for k in L]).reshape(-1,3)
-def prep(f):
-    T=load(f); e1=T[:,1]-T[:,0]; e2=T[:,2]-T[:,0]; N=np.cross(e1,e2); A=np.linalg.norm(N,axis=1); T=T[A>1e-9]; N=N[A>1e-9]; A=A[A>1e-9]; U=N/A[:,None]
-    q=np.round(T.reshape(-1,3)*1000).astype(np.int64); _,ix=np.unique(q,axis=0,return_inverse=True); ix=ix.reshape(-1)
-    # corner normals: average of faces around the vertex within 35 degrees
-    order=np.argsort(ix,kind='stable'); starts=np.searchsorted(ix[order],np.arange(ix.max()+2))
-    C=np.zeros((len(ix),3)); cos=np.cos(np.radians(32))
-    for v in range(ix.max()+1):
-        c=order[starts[v]:starts[v+1]]; fs=c//3; u=U[fs]; w=N[fs]; m=(u@u.T)>cos; s=m@w; l=np.linalg.norm(s,axis=1); l[l==0]=1; C[c]=s/l[:,None]
-    # a thinned mesh has stray creases, so its edges may come from the shape as it was before thinning, kept under stl_edges
-    L=sharp_edges(load(f,'stl_edges') if os.path.exists(D+'stl_edges/%s.stl'%f) else T)
-    lo=T.reshape(-1,3).min(0); hi=T.reshape(-1,3).max(0); sc=(hi-lo).max()/65000
-    Q=lambda X: np.round((np.clip(X,lo,hi)-lo)/sc).astype('<u2').tobytes()
-    e=lambda b: base64.b64encode(b).decode()
-    return dict(lo=[round(float(x),4) for x in lo],hi=[round(float(x),4) for x in hi],s=float(sc),n=len(T)*3,p=e(Q(T.reshape(-1,3))),m=e(np.round(C*127).astype('i1').tobytes()),k=len(L),l=e(Q(L)))
-if __name__=='__main__':
-    from multiprocessing import Pool
-    names=[x[:-4] for x in sorted(os.listdir(D+'stl')) if x.endswith('.stl')]
-    with Pool(5) as p: R=p.map(prep,names)
-    M=dict(zip(names,R)); json.dump(M,open(D+'mesh.json','w')); 
-    for k,v in M.items(): print(k,v['lo'],v['hi'],v['n']//3,'tri',v['k']//2,'edges',(len(v['p'])+len(v['m'])+len(v['l']))//1024,'KB')
+# Gathers every mesh the page can draw and packs it for the page: faces, corner normals and crease lines.
+# Printed parts come from the print file, the base car's parts from its print file, bought parts and hardware from stl/.
+# The packed result is kept in mesh.json and made again when a source changes. python3 mesh.py prints what it packed.
+import base64
+import hashlib
+import json
+import os
+
+import numpy as np
+
+import basecar
+import printfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STL_FOLDER = os.path.join(HERE, 'stl')
+CACHE = os.path.join(HERE, 'mesh.json')
+CODE_THAT_SHAPES_MESHES = ('mesh.py', 'printfile.py', 'basecar.py', 'threemf.py')
+
+NO_AREA_MM2 = 1e-9              # a triangle with less than twice this area is left out
+WELD_PER_MM = 1000              # corners closer than a thousandth of a millimeter are one point
+SMOOTH_WITHIN_DEGREES = 32      # faces meeting at a corner at less than this share its normal
+CREASE_FROM_DEGREES = 28        # an edge whose faces meet at more than this is drawn as a line
+POSITION_STEPS = 65000          # the mesh's longest side in 16-bit steps
+NORMAL_STEPS = 127
+
+
+def stl_names():
+    return sorted(name[:-4] for name in os.listdir(STL_FOLDER) if name.endswith('.stl'))
+
+
+def all_meshes():
+    """Returns (faces, edge shapes) by mesh name. An edge shape is the full shape of a mesh whose faces are thinned."""
+    faces = {name: printfile.read_stl(os.path.join(STL_FOLDER, name + '.stl')) for name in stl_names()}
+    car_faces, edge_shapes = basecar.base_car_meshes()
+    for source, meshes in (('the print file', printfile.printed_meshes()), ('the base car', car_faces)):
+        for name, triangles in meshes.items():
+            if name in faces:
+                raise SystemExit('The mesh %r comes from %s, and stl/%s.stl or another source has it too. Remove one.'
+                                 % (name, source, name))
+            faces[name] = triangles
+    return faces, edge_shapes
+
+
+def sources_fingerprint():
+    """Changes when an STL file, a print file or the code that shapes the meshes changes."""
+    paths = [os.path.join(STL_FOLDER, name + '.stl') for name in stl_names()]
+    paths += [printfile.PRINT_FILE, basecar.BASE_CAR_FILE]
+    paths += [os.path.join(HERE, name) for name in CODE_THAT_SHAPES_MESHES]
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(os.path.basename(path).encode())
+        digest.update(hashlib.sha256(open(path, 'rb').read()).digest())
+    return digest.hexdigest()
+
+
+def with_area(triangles):
+    """Returns the triangles that have an area, their scaled normals and their unit normals."""
+    normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    lengths = np.linalg.norm(normals, axis=1)
+    kept = lengths > NO_AREA_MM2
+    return triangles[kept], normals[kept], normals[kept] / lengths[kept][:, None]
+
+
+def welded(triangles):
+    """The number of the point each corner belongs to, corners at one place sharing a point."""
+    grid = np.round(triangles.reshape(-1, 3) * WELD_PER_MM).astype(np.int64)
+    return np.unique(grid, axis=0, return_inverse=True)[1].reshape(-1)
+
+
+def corner_normals(triangles, normals, unit_normals):
+    """At each corner, the average of the faces around its point that lie within the smoothing angle of the corner's own face."""
+    point_of_corner = welded(triangles)
+    point_count = point_of_corner.max() + 1
+    corners_by_point = np.argsort(point_of_corner, kind='stable')
+    starts = np.searchsorted(point_of_corner[corners_by_point], np.arange(point_count + 1))
+    smooth = np.cos(np.radians(SMOOTH_WITHIN_DEGREES))
+    result = np.zeros((len(point_of_corner), 3))
+    for point in range(point_count):
+        corners = corners_by_point[starts[point]:starts[point + 1]]
+        faces = corners // 3
+        near = (unit_normals[faces] @ unit_normals[faces].T) > smooth
+        summed = near @ normals[faces]
+        lengths = np.linalg.norm(summed, axis=1)
+        lengths[lengths == 0] = 1
+        result[corners] = summed / lengths[:, None]
+    return result
+
+
+def sharp_edges(triangles):
+    """The mesh's creases and open rims, as pairs of points."""
+    triangles, _, unit_normals = with_area(triangles)
+    point_of_corner = welded(triangles)
+    faces_of_edge = {}
+    for face, (first, second, third) in enumerate(point_of_corner.reshape(-1, 3)):
+        for start, end in ((first, second), (second, third), (third, first)):
+            faces_of_edge.setdefault((min(start, end), max(start, end)), []).append(face)
+    points = np.zeros((point_of_corner.max() + 1, 3))
+    points[point_of_corner] = triangles.reshape(-1, 3)
+    crease = np.cos(np.radians(CREASE_FROM_DEGREES))
+    sharp = [edge for edge, faces in faces_of_edge.items()
+             if len(faces) != 2 or unit_normals[faces[0]] @ unit_normals[faces[1]] < crease]
+    return np.array([points[list(edge)] for edge in sharp]).reshape(-1, 3)
+
+
+def packed(triangles, edge_shape=None):
+    """One mesh as the page reads it: 16-bit positions inside its bounding box, 8-bit normals, both as base64."""
+    triangles, normals, unit_normals = with_area(triangles)
+    corners = triangles.reshape(-1, 3)
+    low, high = corners.min(0), corners.max(0)
+    step = (high - low).max() / POSITION_STEPS
+
+    def positions(points):
+        return _base64(np.round((np.clip(points, low, high) - low) / step).astype('<u2'))
+
+    # a thinned mesh has stray creases, so its lines come from the shape as it was before thinning
+    lines = sharp_edges(triangles if edge_shape is None else edge_shape)
+    return dict(
+        lo=[round(float(value), 4) for value in low],
+        hi=[round(float(value), 4) for value in high],
+        s=float(step),
+        n=len(triangles) * 3,
+        p=positions(corners),
+        m=_base64(np.round(corner_normals(triangles, normals, unit_normals) * NORMAL_STEPS).astype('i1')),
+        k=len(lines),
+        l=positions(lines),
+    )
+
+
+def _base64(numbers):
+    return base64.b64encode(numbers.tobytes()).decode()
+
+
+def pack_all():
+    faces, edge_shapes = all_meshes()
+    return {name: packed(faces[name], edge_shapes.get(name)) for name in sorted(faces)}
+
+
+def meshes():
+    """Every packed mesh by name, from mesh.json when its sources are unchanged."""
+    fingerprint = sources_fingerprint()
+    if os.path.exists(CACHE):
+        cache = json.load(open(CACHE))
+        if cache.get('made_from') == fingerprint:
+            return cache['meshes']
+    made = pack_all()
+    json.dump(dict(made_from=fingerprint, meshes=made), open(CACHE, 'w'))
+    return made
+
+
+if __name__ == '__main__':
+    for mesh_name, mesh in meshes().items():
+        kilobytes = (len(mesh['p']) + len(mesh['m']) + len(mesh['l'])) // 1024
+        print(mesh_name, mesh['lo'], mesh['hi'], mesh['n'] // 3, 'tri', mesh['k'] // 2, 'edges', kilobytes, 'KB')

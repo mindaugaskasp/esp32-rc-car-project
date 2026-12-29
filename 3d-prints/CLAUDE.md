@@ -80,6 +80,7 @@ The owner also saves this file from Bambu Studio, sometimes from a window opened
 Settled decisions:
 - The long suspension screws stay; the chassis-plate redesign for shorter ones was called off.
 - The ESC holder fits either way round on the car (**tested**).
+- The front bumper stays 308 mm wide; the owner declined 312 mm (2026-12-28).
 
 ## Assembly guide conventions
 
@@ -94,30 +95,31 @@ Settled decisions:
 
 ## Building the guide
 
-`cd 3d-prints/guide-src && python3 build.py` writes `../assembly-guide.html`. Plain `python3`, not `-I`: the files load each other with `exec(open(...))`. The first run makes `mesh.json` from the STL files and needs numpy; `mesh.json` and `__pycache__` are git-ignored. View the page through any static server on `3d-prints/`, with `?v=N` to get past the cache. The finished car is `#end`.
+`cd 3d-prints/guide-src && python3 build.py` writes `../assembly-guide.html`. Plain `python3`, not `-I`: the files import each other. Needs numpy. `mesh.json` is a cache, made again when a print file, an STL or the mesh code changes. View the page through any static server on `3d-prints/`, with `?v=N` to get past the cache. The finished car is `#end`.
 
-- `build.py`: joins everything; works out hardware totals, filament, the weight line and the printed pages.
-- `tpl3.html`, `app.js`: the page with its styles; the viewer and all behaviour.
-- `texts.py`: every step's title, lines and warning, the Start card, the notes of optional chapters. It runs after `parts.py` and replaces the wording there.
-- `parts.py`: colors, the finished car, every chapter's pieces and steps. `closeups.py`, `steer3.py`, `rear3.py`, `susp3.py`, `shaftline.py`: steering, rear end, suspension travel, center shaft.
-- `spec.py`: sizes, the car's origin, and every screw, nut and insert with its place.
-- `plates.py`: the print file's plates (number, name, time, grams, chapters). `acc.py`: the Accessories cards.
-- `bought.py`: reads `parts.txt`; holds shop links, notes, and `DRAWN`, which maps a drawn mesh to its row.
-- `mesh.py`: `stl/` into `mesh.json`. `stl_edges/` holds the unthinned shape of a thinned mesh, for its edge lines.
-- `hw3.py`, `shock3.py`, `split_pinion.py`: make the meshes of the drive train, shocks, pinion and motor. `ref_extract.py`, then `rear_meshes.py`: the base car's gearbox halves, shock mount and frame, from its print file.
+Where the shapes come from:
+- Printed parts: read from `esp32-rc-car.3mf` at build time. `printfile.py` says which object each guide mesh is and how it turns from the bed into the part's own axes.
+- Base car's parts: read from HydranceAK's print file and thinned at build time (`basecar.py`).
+- Bought parts and hardware: `stl/`. `bought_meshes.py` draws the drive train, wheels, shocks and motor from their sizes; screws, nuts, inserts, washers and keys exist only as files.
+
+Who holds what:
+- `template.html`, `app.js`: the page and its styles; the viewer and all behavior. `markup.py`: the HTML the build fills in.
+- `texts.py`: every word of the chapters. `chapters.py`, `attachments.py`, `steering_chapter.py`, `geargap.py`: their pictures, step for step.
+- `spec.py`, `hardware.py`: sizes and places; every screw, nut and insert. `car.py`: the whole car. `motion.py`, `steering.py`, `suspension.py`, `drivetrain.py`, `rear.py`: how it moves.
+- `plates.py`: what the print file cannot say: time, grams, chapters. `acc.py`: the Accessories cards. `bought.py`: links and notes for `parts.txt`, and `DRAWN`, which maps a drawn mesh to its row.
 - `print-tools/`: edit and check the print file. Each file starts with what it does and how to run it.
 
-A changed printed part reaches the guide and the print file like this:
-1. Export it from the CAD model twice: in its own axes, and as it lies on the bed. The export needs the CAD artifact's own command-line tool, which is not in the repo.
-2. The own-axes STL becomes `stl/<mesh>.stl`. Its place in a scene comes from the joints in the model's assembly.
-3. The bed STL goes onto its plate with `print-tools/swapmesh.py` (same height, so its place stays). A new plate: `addplate.py`. A plate less: `removeplate.py`.
-4. Slice the plate (`BambuStudio --slice N --outputdir DIR --export-3mf out.3mf FILE`), run `print-tools/inair.py` on the G-code, write time and grams into `plates.py`, build.
+A changed printed part reaches the print file and the guide like this:
+1. Export it from the CAD model as it lies on the bed. The export needs the CAD artifact's own command-line tool, which is not in the repo.
+2. Put it onto its plate with `print-tools/swapmesh.py` (same height, so its place stays). A new plate: `addplate.py`. A plate less: `removeplate.py`.
+3. Slice the plate (`BambuStudio --slice N --outputdir DIR --export-3mf out.3mf FILE`), run `print-tools/inair.py` on the G-code, write time and grams into `plates.py`, build.
+4. If the build says the part's outer size changed, export it in its own axes too and run `python3 printfile.py fit`, which prints its new row.
 
 Traps:
 - `parts.txt` row names are keys: a renamed row needs the same name in `bought.py`. The build stops on a drawn part without a row and prints `WARNING` for sums that do not add up.
-- The build checks each chapter's plate numbers against `plates.py`. Nothing checks `plates.py` against the print file.
-- Places in `spec.py`'s hardware table are relative to each chapter's own origin, not the car's. `KY=152.8` is the front wheels' line, not the gearbox's middle (150.5).
-- The class `wide` hides an element below 1000 px.
+- Object names in the print file are keys too: `printfile.py` finds a part by plate number and object name. The build stops when they, the plate count or a chapter's plates do not match.
+- Time and grams in `plates.py` are typed in after slicing; nothing checks them.
+- Places in `hardware.py` are relative to each chapter's own origin, not the car's.
 
 ## Unproven, as of 2026-12-28
 

@@ -1,270 +1,2580 @@
-(function(){
-"use strict";
-var D=JSON.parse(document.getElementById('data').textContent),$=function(i){return document.getElementById(i)};
-// ---- drawing with WebGL
-function bytes(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer}
-var glc=$('gl'),gl=glc.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
-var VS='attribute vec3 p;attribute vec3 n;uniform vec3 lo,t;uniform float s;uniform mat3 r;uniform mat4 vp;varying vec3 vn;void main(){vec3 q=r*(lo+p*s)+t;vn=r*n;gl_Position=vp*vec4(q,1.);}';
-var FS='precision mediump float;varying vec3 vn;uniform vec4 c;uniform vec3 eye;uniform float flat_;void main(){vec3 n=normalize(vn);float a=max(dot(n,normalize(eye+vec3(.35,.25,.9))),0.);float b=max(dot(n,normalize(eye+vec3(-.8,.3,-.2))),0.);float l=mix(.42+.5*a+.18*b,1.,flat_);gl_FragColor=vec4(c.rgb*l*c.a,c.a);}';
-var pr,loc={},buf={},edge=null;
-// the outline of chosen pieces: they are drawn into a mask, and every point near the mask but not on it gets the page's accent color with a thin white rim
-var QVS='attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-var QFS='precision mediump float;uniform sampler2D mask;uniform vec2 px;uniform vec3 ink;varying vec2 uv;void main(){float own=texture2D(mask,uv).a,ring=0.,rim=0.;for(int i=0;i<12;i++){float a=float(i)*.5235988;vec2 d=vec2(cos(a),sin(a))*px;ring=max(ring,max(texture2D(mask,uv+d*3.).a,texture2D(mask,uv+d*1.5).a));rim=max(rim,texture2D(mask,uv+d*4.5).a);}ring*=1.-own;rim=max(rim*(1.-own)-ring,0.)*.85;gl_FragColor=vec4(ink*ring+vec3(rim),ring+rim);}';
-var INK=[.561,.298,.22];
-var PANE=.6,PANE_EDGE=.95;      // the car's own frame is a tinted pane: this much of it covers what lies behind, and its edges are drawn nearly whole
-function sh(t,x){var o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
-function program(vs,fs){var o=gl.createProgram();gl.attachShader(o,sh(gl.VERTEX_SHADER,vs));gl.attachShader(o,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(o,0,'p');gl.linkProgram(o);return o}
-function startGL(){var q=program(QVS,QFS),corners=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,corners);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-edge={pr:q,corners:corners,mask:null,px:gl.getUniformLocation(q,'px'),ink:gl.getUniformLocation(q,'ink')};pr=program(VS,FS);gl.useProgram(pr);buf={};
-['lo','t','s','r','vp','c','eye','flat_'].forEach(function(k){loc[k]=gl.getUniformLocation(pr,k)});loc.p=gl.getAttribLocation(pr,'p');loc.n=gl.getAttribLocation(pr,'n');gl.enableVertexAttribArray(loc.p)}
-if(gl){startGL();glc.addEventListener('webglcontextlost',function(e){e.preventDefault()});glc.addEventListener('webglcontextrestored',function(){startGL();wake()})}else $('nogl').hidden=false;
-function mesh(k){if(buf[k])return buf[k];var m=D.mesh[k],b={n:m.n,k:m.k};[['p',m.p],['m',m.m],['l',m.l]].forEach(function(x){b[x[0]]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b[x[0]]);gl.bufferData(gl.ARRAY_BUFFER,bytes(x[1]),gl.STATIC_DRAW)});return buf[k]=b}
-function rgb(h){return[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)/255})}
-function add(a,b,k){k=k===undefined?1:k;return[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]}
-function dot(p,q){return p[0]*q[0]+p[1]*q[1]+p[2]*q[2]}
-function mul(R,v){return R?[dot(R[0],v),dot(R[1],v),dot(R[2],v)]:v}
-function col(R){return R?[R[0][0],R[1][0],R[2][0],R[0][1],R[1][1],R[2][1],R[0][2],R[1][2],R[2][2]]:[1,0,0,0,1,0,0,0,1]}
-// ---- moving the finished car: steering in degrees, suspension travel in mm (pressed in is positive), and how far the motor has turned
-var steer=0,susp=0,phi=0,spinning=false,pull=null,xray=false,ride=0;
-function mm(A,B){return[0,1,2].map(function(i){return[0,1,2].map(function(k){return A[i][0]*B[0][k]+A[i][1]*B[1][k]+A[i][2]*B[2][k]})})}
-var I3=[[1,0,0],[0,1,0],[0,0,1]];
-function about(u,a){var c=Math.cos(a),s=Math.sin(a),k=1-c;return[[c+u[0]*u[0]*k,u[0]*u[1]*k-u[2]*s,u[0]*u[2]*k+u[1]*s],[u[1]*u[0]*k+u[2]*s,c+u[1]*u[1]*k,u[1]*u[2]*k-u[0]*s],[u[2]*u[0]*k-u[1]*s,u[2]*u[1]*k+u[0]*s,c+u[2]*u[2]*k]]}
-// a group's place: a table with a row for each wheel travel and, in a row, an entry for each steering angle. A table with one row or one entry does not depend on that
-function between(L,x){x*=L.length-1;var i=Math.max(0,Math.min(L.length-2,Math.floor(x)));return[L[i],L[Math.min(L.length-1,i+1)],x-i]}
-function blend(A,B,f){return[0,1].map(function(n){return A[n].map(function(v,k){return v+(B[n][k]-v)*f})})}
-function rig(g){var S=D.sus,rows=between(D.move[g],(susp-S.lo)/(S.hi-S.lo)),at=function(row){var e=between(row,(steer+20)/40);return blend(e[0],e[1],e[2])},m=blend(at(rows[0]),at(rows[1]),rows[2]),R=m[0];return{r:[R.slice(0,3),R.slice(3,6),R.slice(6,9)],d:m[1]}}
-// the wheels stand on the road, so the car's body sinks and rises instead: how far the wheels' centres have moved against the body
-function lift(){if(!now.move||!susp)return 0;var s=0,n=0,C=D.ch;D.drive.forEach(function(p){if(p.m!=='dr_tire'||!p.mv)return;var c=add(p.t,mul(p.r,[15,0,0])),g=rig(p.mv);s+=dot(g.r[2],add(c,C,-1))+g.d[2]+C[2]-c[2];n++});return n?s/n:0}
-function travel(){var S=D.sus,n=function(v){return Math.abs(v).toFixed(1)},by=function(L){var e=between(L,(susp-S.lo)/(S.hi-S.lo));return e[0]+(e[1]-e[0])*e[2]},f=by(S.f),r=by(S.r);
-$('travel').textContent=susp?'Body '+n(lift())+' mm '+(susp>0?'lower':'higher')+' · shocks '+n(f)+' mm '+(f<0?'shorter':'longer')+' in front, '+n(r)+' mm at the rear':''}
-// where a piece sits now. o: its place in the drawing, T: how far the steering's own axes are moved there
-function moved(p,o,T){var t=o.t,R=o.r;if(p.sp&&phi){var Q=about(p.sp[1],phi*p.sp[2]);t=add(mul(Q,add(t,p.sp[0],-1)),p.sp[0]);R=mm(Q,R||I3)}
-if(p.mv&&(steer||susp)){var g=rig(p.mv);t=add(add(mul(g.r,add(t,T,-1)),g.d),T);R=mm(g.r,R||I3)}return{t:t,r:R}}
-function canMove(q){return q.kind==='end'||q.kind==='step'&&q.id==='steering'&&q.i===D.scenes.steering.steps.length-1}
-var Z={'0,0,1':null,'0,0,-1':[[1,0,0],[0,-1,0],[0,0,-1]],'1,0,0':[[0,0,1],[0,1,0],[-1,0,0]],'-1,0,0':[[0,0,-1],[0,1,0],[1,0,0]],'0,1,0':[[1,0,0],[0,0,1],[0,-1,0]],'0,-1,0':[[1,0,0],[0,0,-1],[0,1,0]]};
-function ZR(d){var k=d.join(',');if(!(k in Z)){var n=d,x=Math.abs(n[1])<.99?[n[2],0,-n[0]]:[1,0,0],l=Math.hypot(x[0],x[1],x[2]);x=x.map(function(v){return v/l});var y=[n[1]*x[2]-n[2]*x[1],n[2]*x[0]-n[0]*x[2],n[0]*x[1]-n[1]*x[0]];Z[k]=[0,1,2].map(function(i){return[x[i],y[i],n[i]]})}return Z[k]}
-function put(k,c,al,t,R,ghost,edge){var m=D.mesh[k],b=mesh(k);gl.uniform3fv(loc.lo,m.lo);gl.uniform1f(loc.s,m.s);gl.uniform3fv(loc.t,t);gl.uniformMatrix3fv(loc.r,false,col(R));
-gl.uniform1f(loc.flat_,0);gl.uniform4f(loc.c,c[0],c[1],c[2],al);gl.enableVertexAttribArray(loc.n);gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.vertexAttribPointer(loc.p,3,gl.UNSIGNED_SHORT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,b.m);gl.vertexAttribPointer(loc.n,3,gl.BYTE,true,0,0);
-gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.drawArrays(gl.TRIANGLES,0,b.n);gl.disable(gl.POLYGON_OFFSET_FILL);
-gl.uniform1f(loc.flat_,1);gl.disableVertexAttribArray(loc.n);gl.vertexAttrib3f(loc.n,0,0,1);if(ghost)gl.uniform4f(loc.c,.3,.35,.4,.1);else gl.uniform4f(loc.c,c[0]*.35,c[1]*.35,c[2]*.35,edge||al);
-gl.bindBuffer(gl.ARRAY_BUFFER,b.l);gl.vertexAttribPointer(loc.p,3,gl.UNSIGNED_SHORT,false,0,0);gl.drawArrays(gl.LINES,0,b.k)}
-// ---- the build as one timeline: a start, every step in order, and the finished car
-var seq=[{kind:'start',title:D.start[0],text:D.start[1]}];
-D.order.forEach(function(id,si){D.scenes[id].steps.forEach(function(s,i){seq.push({kind:'step',id:id,si:si,i:i,s:s,title:s.t,text:s.d,warn:s.warn})})});
-seq.push({kind:'end',title:D.finished[0],text:D.finished[1],more:D.speed,tips:'Click a name in the picture to go to that part.\nSteer it, press its suspension in or spin its wheels with the controls below the car, or pull a wheel.\nTurn on See through to watch the shafts and gears.\nThe wheel speed is approximate.'});
-var N=seq.length,time=0,goal=null,playing=false,cur=-1,rest='ghost',labels=true,tags=[],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var STEP=4.2;                                                    // seconds a step takes when it plays
-function apart(f){var x=(f-.3)/.5;x=x<0?0:x>1?1:x;return 1-x*x*(3-2*x)}   // 1: pulled apart, 0: fitted
-function shift(q){return q.s.at||D.scenes[q.id].at}
-function partsOf(k){var q=seq[k];return q.kind==='step'?D.scenes[q.id].parts.filter(function(p){return !p.steps||p.steps.indexOf(q.i)>=0}):[]}
-function hwOf(k){var q=seq[k];return q.kind==='step'?(q.s.hw||[]).map(function(n){return D.hw[n]}):[]}
-function contextOf(k){var q=seq[k],si=q.kind==='step'?q.si:q.kind==='end'?1e3:-1,own={};partsOf(k).forEach(function(p){own[p.m]=1});if(q.kind==='step')D.scenes[q.id].hide.forEach(function(m){own[m]=1});
-return D.car.filter(function(p){return(p.sec<si)&&(p.until===undefined||si<=p.until&&q.kind!=='end')&&!(q.kind==='step'&&own[p.m])})}
-function pose(p,e,T){var t=add(p.t,p.ex,e),R=p.r;if(p.sw&&e){var a=p.sw[2]*e*Math.PI/180,u=p.sw[1],c=Math.cos(a),s=Math.sin(a),k=1-c,Q=[[c+u[0]*u[0]*k,u[0]*u[1]*k-u[2]*s,u[0]*u[2]*k+u[1]*s],[u[1]*u[0]*k+u[2]*s,c+u[1]*u[1]*k,u[1]*u[2]*k-u[0]*s],[u[2]*u[0]*k-u[1]*s,u[2]*u[1]*k+u[0]*s,c+u[2]*u[2]*k]];
-t=add(mul(Q,add(t,p.sw[0],-1)),p.sw[0]);R=R||[[1,0,0],[0,1,0],[0,0,1]];R=[0,1,2].map(function(i){return[0,1,2].map(function(j){return Q[i][0]*R[0][j]+Q[i][1]*R[1][j]+Q[i][2]*R[2][j]})})}return{t:add(t,T),r:R}}
-var now={};
-// ---- a step that plays a procedure: its pieces follow tracks, lists of [seconds, value], over the step's own time
-function playOf(k){var q=seq[Math.max(0,Math.min(N-1,Math.floor(k)))];return q.kind==='step'&&q.s.play||null}
-function along(K,s){if(s<=K[0][0])return K[0][1];for(var i=1;i<K.length;i++)if(s<K[i][0]){var x=(s-K[i-1][0])/(K[i][0]-K[i-1][0]),f=x*x*(3-2*x),a=K[i-1][1],b=K[i][1];return typeof a==='number'?a+(b-a)*f:a.map(function(v,j){return v+(b[j]-v)*f})}return K[K.length-1][1]}
-function within(W,s){return !!W&&W.some(function(w){return s>=w[0]&&s<w[1]})}
-// a piece's place s seconds into the step: turned about its track's axis (tk.a, in degrees, about tk.ax), then moved (tk.d)
-function played(tk,o,s,T){var t=o.t,R=o.r;if(tk.a){var c=add(tk.ax[0],T),Q=about(tk.ax[1],along(tk.a,s)*Math.PI/180);t=add(mul(Q,add(t,c,-1)),c);R=mm(Q,R||I3)}return{t:tk.d?add(t,along(tk.d,s)):t,r:R}}
-// everything a frame draws apart from the hardware, in drawing order. Each piece has its place, whether it is solid, and for a bought part the row of the parts list it belongs to
-function pieces(e){var q=seq[cur],T=now.T,s=now.s,mv=now.move,X=mv&&xray,full=q.kind!=='step'||rest==='solid',faint=rest!=='hide'||q.kind!=='step',out=[],at=function(p){return mv?moved(p,p,D.ch):p};
-function take(p,o,solid,al,ghost,pane){out.push({m:p.m,c:p.c,t:o.t,r:o.r,solid:solid,al:al,ghost:ghost,pane:!!pane,id:D.drawn[p.m],hot:!!p.tk&&within(p.tk.hot,s)})}
-now.ctx.forEach(function(p){var whole=X?!!(p.sp||p.mv&&!p.sg):full;if(whole&&p.own)take(p,at(p),false,PANE,false,true);else if(whole&&!p.g)take(p,at(p),true,1);else if(faint)take(p,at(p),false,p.g?.16:.065,true)});
-if(mv)D.drive.forEach(function(p){take(p,at(p),!p.g,p.g?.34:1,false)});
-now.parts.forEach(function(p){if(mv&&p.m==='sx_wheel'||p.tk&&p.tk.on&&!within(p.tk.on,s))return;var o;
-if(!p.g){o=pose(p,e,T);if(mv)o=moved(p,o,T)}else if(rest==='hide'||!now.ctx.some(function(c){return c.m===p.m}))o={t:add(add(p.t,p.ex,e),T),r:p.r};else return;
-take(p,p.tk?played(p.tk,o,s,T):o,!p.g,p.g?.22:1,!!p.g)});return out}
-// ---- camera
-var view={c:[0,125,-8],h:150,w:150,az:-38,el:38},aim=null,user={az:0,el:0,zoom:1,pan:[0,0,0]},keep=false;
-function axes(az,el){var a=az*Math.PI/180,e=el*Math.PI/180,t=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],r=[-Math.sin(a),Math.cos(a),0];return{t:t,r:r,u:[t[1]*r[2]-t[2]*r[1],t[2]*r[0]-t[0]*r[2],t[0]*r[1]-t[1]*r[0]]}}
-function boxOf(p){var m=D.mesh[p.m],P=[];for(var i=0;i<8;i++)P.push(add(mul(p.r,[i&1?m.hi[0]:m.lo[0],i&2?m.hi[1]:m.lo[1],i&4?m.hi[2]:m.lo[2]]),p.t));return P}
-function off(h,e){return[h.frm[0]*h.out*e,h.frm[1]*h.out*e,h.frm[2]*h.out*e]}
-function fit(k){var q=seq[k];if(q.kind!=='step')return{c:q.kind==='end'?[0,136,-14]:[0,130,-40],h:q.kind==='end'?205:150,w:q.kind==='end'?232:170,az:-38,el:q.kind==='end'?34:44};
-var s=q.s,T=shift(q),o={az:s.cam[0],el:s.cam[1]};if(s.fit){o.c=add(s.fit.c,T);o.h=o.w=s.fit.r;return o}
-var P=[];partsOf(k).forEach(function(p){if(!p.g)P=P.concat(boxOf(p))});hwOf(k).forEach(function(h){h.pos.forEach(function(v){P.push(add(v,off(h,1)))})});
-var F=frameOf(P,o.az,o.el);o.c=add(F.c,T);o.w=F.w*1.2+8;o.h=F.h*1.3+8;return o}
-// some points seen from an angle: the middle of the picture they make (c) and half its width and height. mid and R: the middle of their box and half its diagonal
-function frameOf(P,az,el){var lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];P.forEach(function(v){for(var i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}});
-var c=[0,1,2].map(function(i){return(lo[i]+hi[i])/2}),A=axes(az,el),a=[1e9,-1e9,1e9,-1e9];P.forEach(function(v){var d=add(v,c,-1),x=dot(d,A.r),y=dot(d,A.u);a=[Math.min(a[0],x),Math.max(a[1],x),Math.min(a[2],y),Math.max(a[3],y)]});
-return{c:add(add(c,A.r,(a[0]+a[1])/2),A.u,(a[2]+a[3])/2),w:(a[1]-a[0])/2,h:(a[3]-a[2])/2,mid:c,R:Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2}}
-function turn(a,b){var d=(b-a)%360;return d>180?d-360:d<-180?d+360:d}
-function camera(w,h,dt){var g=aim,k=calm?1:1-Math.exp(-dt*(goal===null?5:9)),az=g.az+user.az,el=Math.max(-89,Math.min(89,g.el+user.el)),c=add(g.c,user.pan);
-var left=0;view.c=view.c.map(function(v,i){left=Math.max(left,Math.abs(c[i]-v));return v+(c[i]-v)*k});['h','w'].forEach(function(n){left=Math.max(left,Math.abs(g[n]-view[n]));view[n]+=(g[n]-view[n])*k});
-var ka=drag?1:k,da=turn(view.az,az),de=el-view.el;left=Math.max(left,Math.abs(da),Math.abs(de));view.az+=da*ka;view.el+=de*ka;
-var L=lens(view,user.zoom,w,h);now.vp=L.vp;now.eye=L.eye;now.from=L.from;now.unit=L.unit;now.A=L.A;return left>.05}
-// what a camera shows: v has the point it looks at (c), half the height and width to fit (h, w) and its angles (az, el)
-var FOCAL=3.6;
-function lens(v,zm,w,h){var A=axes(v.az,v.el),t=A.t,r=A.r,u=A.u,f=FOCAL,asp=w/h,dist=Math.max(v.h,v.w/asp)*f/zm,n=Math.max(1,dist-520),far=dist+700,ex=add(v.c,t,dist);
-var M=[r[0],u[0],t[0],0,r[1],u[1],t[1],0,r[2],u[2],t[2],0,-dot(r,ex),-dot(u,ex),-dot(t,ex),1],P=[f/asp,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0],o=[];
-for(var i=0;i<4;i++)for(var j=0;j<4;j++){var q=0;for(var m=0;m<4;m++)q+=P[m*4+j]*M[i*4+m];o[i*4+j]=q}return{vp:o,eye:t,from:ex,unit:dist/f/h*2,A:A}}
-function pt(v,w,h){var m=now.vp,W=m[3]*v[0]+m[7]*v[1]+m[11]*v[2]+m[15];return[(1+(m[0]*v[0]+m[4]*v[1]+m[8]*v[2]+m[12])/W)*w/2,(1-(m[1]*v[0]+m[5]*v[1]+m[9]*v[2]+m[13])/W)*h/2]}
-// ---- one step's labels
-function tag(text,cls,color){var b=document.createElement(cls==='jump'?'button':'span');b.className='tag '+cls;b.textContent=text;if(color)b.style.borderLeftColor=color;$('tags').appendChild(b);return b}
-function enter(k){cur=k;var q=seq[k];now.parts=partsOf(k);now.hw=hwOf(k);now.old=q.kind==='step'?(q.s.old||[]).map(function(n){return D.hw[n]}):[];now.ctx=contextOf(k);now.T=q.kind==='step'?shift(q):[0,0,0];now.move=canMove(q);$('drive').hidden=!now.move;if(!now.move){steer=susp=0;$('steer').value=$('susp').value=0;travel();spinNow(false)}
-var old=aim;aim=fit(k);if(keep&&old){user.az=turn(aim.az,old.az+user.az);user.el=old.el+user.el-aim.el}else{user.az=user.el=0}user.zoom=1;user.pan=[0,0,0];
-$('tags').textContent='';tags=[];
-if(q.kind==='end')D.car.forEach(function(p){if(p.id&&!tags.some(function(x){return x.go===p.id}))tags.push({b:tag(D.scenes[p.id].name,'jump'),p:p,go:p.id})});
-else{now.hw.forEach(function(h){if(!h.lab)return;var one=/^\d+ ×/.test(h.lab),n=one||h.first?1:h.pos.length;for(var j=0;j<n;j++)tags.push({b:tag(h.lab,'screw',D.col[h.typ]),h:h,j:one?-1:j})});
-(q.kind==='step'&&q.s.marks||[]).forEach(function(m){tags.push({b:tag(m[0],'mark'),m:m[1]})});now.parts.forEach(function(p){if(p.lab)tags.push({b:tag(p.lab,'mark'),p:p})})}
-tags.forEach(function(t){if(t.go)t.b.onclick=function(){go(first[t.go])}});now.s=0;$('act').hidden=!playOf(k);card(k);choose(null);listBought()}
-// ---- drawing one frame
-// the car's own frame as a tinted pane: its depth goes down first, so only its nearest surface is tinted and it reads as one plate
-function pane(L){if(!L.length)return;gl.colorMask(false,false,false,false);L.forEach(function(i){put(i.m,[0,0,0],1,i.t,i.r)});gl.colorMask(true,true,true,true);L.forEach(function(i){put(i.m,rgb(i.c),i.al,i.t,i.r,false,PANE_EDGE)})}
-// the chosen pieces again, on top of everything in their own colors, with an outline round them all
-function outline(L,W,H,d){if(!L.length)return;var M=edge.mask;if(!M||M.W!==W||M.H!==H){if(M){gl.deleteTexture(M.tex);gl.deleteFramebuffer(M.f)}M=edge.mask={W:W,H:H,tex:gl.createTexture(),f:gl.createFramebuffer()};
-gl.bindTexture(gl.TEXTURE_2D,M.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(function(x){gl.texParameteri(gl.TEXTURE_2D,x[0],x[1])});
-gl.bindFramebuffer(gl.FRAMEBUFFER,M.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,M.tex,0)}
-gl.bindFramebuffer(gl.FRAMEBUFFER,M.f);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);L.forEach(function(i){put(i.m,[1,1,1],1,i.t,i.r)});gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);L.forEach(function(i){put(i.m,rgb(i.c),1,i.t,i.r)});
-gl.useProgram(edge.pr);gl.disable(gl.DEPTH_TEST);gl.bindBuffer(gl.ARRAY_BUFFER,edge.corners);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindTexture(gl.TEXTURE_2D,M.tex);gl.uniform2f(edge.px,d/W,d/H);gl.uniform3fv(edge.ink,INK);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.useProgram(pr);gl.enable(gl.DEPTH_TEST)}
-function begin(W,H,vp,eye){if(glc.width!==W||glc.height!==H){glc.width=W;glc.height=H}gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniformMatrix4fv(loc.vp,false,vp);gl.uniform3fv(loc.eye,eye)}
-function draw(dt){var el=$('stage'),w=el.clientWidth,h=el.clientHeight,d=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return false;
-var k=Math.min(N-1,Math.floor(time)),f=time-k;if(k!==cur)enter(k);var act=playOf(k);now.s=act?Math.min(1,f/.97)*act.len:0;if(act)showPhase(act);
-var e=seq[k].kind==='step'&&!act?apart(f):0,moving=camera(w,h,dt);ride=lift();for(var vi=0;vi<4;vi++)now.vp[12+vi]-=ride*now.vp[8+vi];var W=Math.round(w*d),H=Math.round(h*d),T=now.T,mv=now.move,L=now.pieces=pieces(e),lit=hover||chosen;
-if(gl){begin(W,H,now.vp,now.eye);
-L.forEach(function(i){if(i.solid)put(i.m,rgb(i.c),1,i.t,i.r)});
-now.hw.forEach(function(x){var o=add(off(x,e),T),R=ZR(x.dir);x.pos.forEach(function(v){put(x.typ,rgb(D.col[x.typ]),1,add(v,o),R)})});
-now.old.forEach(function(x){var R=ZR(x.dir);x.pos.forEach(function(v,i){var o={t:add(v,T),r:R};if(mv)o=moved(x.mvs?{mv:x.mvs[i]}:x,o,T);put(x.typ,rgb(D.col[x.typ]),1,o.t,o.r)})});
-pane(L.filter(function(i){return i.pane}));
-gl.depthMask(false);L.forEach(function(i){if(!i.solid&&!i.pane)put(i.m,rgb(i.c),i.al,i.t,i.r,i.ghost)});gl.depthMask(true);
-outline(L.filter(function(i){return i.hot||lit&&i.id===lit}),W,H,d)}
-label(w,h,d,e,T);bubble();return moving}
-function label(w,h,d,e,T){var cv=$('lines'),x=cv.getContext('2d'),W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
-if(e>.03)now.hw.forEach(function(q){var o=off(q,e);q.pos.forEach(function(v){var a=pt(add(v,T),w,h),b=pt(add(add(v,o),T),w,h);x.setLineDash([4,4]);x.strokeStyle='#0008';x.lineWidth=1.2;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()})});x.setLineDash([]);
-$('tags').style.visibility=labels?'':'hidden';if(!labels)return;
-var L=tags.map(function(t){var q;if(t.p){var m=D.mesh[t.p.m],o;o=t.go?{t:t.p.t,r:t.p.r}:pose(t.p,e,T);q=add(mul(o.r,[0,1,2].map(function(i){return(m.lo[i]+m.hi[i])/2})),o.t)}
-else if(t.m)q=add(t.m,T);else if(t.h.at)q=add(t.h.at,T);else{var o=add(off(t.h,e),T),P=t.j<0?t.h.pos:[t.h.pos[t.j]],l=D.len[t.h.typ]/2;q=[0,0,0];P.forEach(function(v){for(var i=0;i<3;i++)q[i]+=(v[i]+o[i]+t.h.dir[i]*l)/P.length})}
-var s=pt(q,w,h);return{t:t,ax:s[0],ay:s[1],w:t.b.offsetWidth,h:t.b.offsetHeight}});
-L.forEach(function(l){l.x=l.ax+(l.ax>w/2?16:-16-l.w);l.y=l.ay-l.h/2});
-if(seq[cur].kind==='end'){var mid=w/2,m=Math.min(mid,520);L.slice().sort(function(a,b){return a.ax-b.ax}).forEach(function(l,i,s){l.x=i<s.length/2?mid-m+8:mid+m-l.w-8})}
-var top=$('tools').offsetHeight+20,bars=[$('drive'),$('act')].filter(function(b){return!b.hidden});
-function floor(l){var f=h-8;bars.forEach(function(b){if(l.x<b.offsetLeft+b.offsetWidth&&l.x+l.w>b.offsetLeft)f=Math.min(f,b.offsetTop-6)});return f}
-for(var it=0;it<60;it++){var mv=false;for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){var a=L[i],b=L[j],ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)+4;if(ox>0&&oy>0){var s=(a.y<=b.y?1:-1)*oy/2;a.y-=s;b.y+=s;mv=true}}
-L.forEach(function(l){l.x=Math.max(6,Math.min(w-l.w-6,l.x));l.y=Math.max(top,Math.min(floor(l)-l.h,l.y))});if(!mv)break}
-L.forEach(function(l){l.t.b.style.transform='translate('+l.x.toFixed(1)+'px,'+l.y.toFixed(1)+'px)';var cx=Math.max(l.x,Math.min(l.x+l.w,l.ax)),cy=Math.max(l.y,Math.min(l.y+l.h,l.ay));if(Math.hypot(cx-l.ax,cy-l.ay)>3){x.strokeStyle='#0009';x.lineWidth=1;x.beginPath();x.moveTo(cx,cy);x.lineTo(l.ax,l.ay);x.stroke();x.fillStyle='#000a';x.beginPath();x.arc(l.ax,l.ay,2.2,0,7);x.fill()}})}
-// ---- time: playing, and running forward or back to a chosen step
-var last=0,awake=false,goalSpeed=0,stopAt=null;
-function wake(){if(!awake){awake=true;last=0;requestAnimationFrame(frame)}}
-function frame(t){var dt=last?Math.min(.05,(t-last)/1000):.016;last=t;var busy=false;
-if(goal!==null){var d=goal-time,m=goalSpeed*dt;if(Math.abs(d)<=m||calm){time=goal;goal=null;if(!calm){playing=true;stopAt=Math.floor(time)+.97}else time=Math.floor(time)+.97}else time+=d<0?-m:m;busy=true}
-else if(spinning){phi+=dt*7;busy=true}
-else if(playing){var end=stopAt===null?N-1:stopAt,act=playOf(time);time=Math.min(end,time+dt/(act?act.len:STEP));if(time>=end){if(act&&stopAt!==null&&!calm)time=Math.floor(time)+.001;else{playing=false;stopAt=null}}busy=true}
-var mv=draw(dt);bar();if(busy||mv||drag){requestAnimationFrame(frame)}else awake=false}
-function go(k,quiet){if(matchMedia('(max-width:660px)').matches)scrollTo(0,0);k=Math.max(0,Math.min(N-1,k));playing=false;stopAt=null;goal=k+(seq[k].kind==='step'?.001:0);goalSpeed=Math.max(4,Math.abs(goal-time)/1.6);if(!quiet)history.replaceState(null,'','#'+name(k));wake()}
-function name(k){var q=seq[k];return q.kind==='step'?q.id+(q.i?'-'+(q.i+1):''):q.kind}
-// ---- the panel on the right
-var first={},rows=[];seq.forEach(function(q,k){if(q.kind==='step'&&first[q.id]===undefined)first[q.id]=k});
-function menu(){var m=$('menu');function row(k,text,cls){var b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=function(){go(k)};rows[k]=b;return b}
-m.appendChild(row(0,'Start','row top'));
-D.order.forEach(function(id,si){var s=D.scenes[id],g=document.createElement('div');g.className='group';g.dataset.id=id;var h=document.createElement('button');h.type='button';h.className='head';h.innerHTML='<i></i><b></b><span></span>';h.children[0].textContent=si+1;h.children[1].textContent=s.name;h.children[2].textContent=s.opt?'optional':'';h.setAttribute('aria-expanded','false');h.onclick=function(){go(first[id])};g.appendChild(h);
-var l=document.createElement('div');l.className='list';s.steps.forEach(function(q,i){l.appendChild(row(first[id]+i,q.t,'row'))});g.appendChild(l);m.appendChild(g)});
-m.appendChild(row(N-1,'Finished car','row top'))}
-function lines(list,text){list.textContent='';list.hidden=!text;if(text)text.split('\n').forEach(function(l){var i=document.createElement('li');i.textContent=l;list.appendChild(i)})}
-function card(k){var q=seq[k],s=q.kind==='step'?D.scenes[q.id]:null;$('count').textContent=s?'Step '+k+' of '+(N-2):q.kind==='start'?(N-2)+' steps':'Built';$('where').textContent=s?s.name+' · step '+(q.i+1)+' of '+s.steps.length:q.kind==='start'?'Start':'Done';$('title').textContent=q.title;lines($('text'),q.text);lines($('tips'),q.tips||'');$('more').innerHTML=q.more||'';$('more').hidden=!q.more;$('warn').textContent=q.warn||'';$('warn').hidden=!q.warn;
-$('need').hidden=!s;if(s){$('facts').innerHTML='';[['Print',s.plate.indexOf(' and ')<0?'Plate '+s.plate:'Plates '+s.plate],['Heat inserts',s.ins],['Screws',s.scr],['Nuts and more',s.extra?(s.nut==='None'?s.extra.charAt(0).toUpperCase()+s.extra.slice(1):s.nut+', '+s.extra):s.nut]].forEach(function(f){if(/^None$/.test(f[1]))return;var a=document.createElement('dt'),b=document.createElement('dd');a.textContent=f[0];b.textContent=f[1];$('facts').appendChild(a);$('facts').appendChild(b)});$('about').innerHTML=s.opt||'';$('need').open=false;$('sum').textContent=s.opt?'About this part, plates and screws':'Plates, screws and nuts for this part'}
-rows.forEach(function(b,i){b.classList.toggle('on',i===k);b.classList.toggle('done',i<k);if(i===k)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-document.querySelectorAll('.group').forEach(function(g){var on=q.kind==='step'&&g.dataset.id===q.id;g.classList.toggle('open',on);g.classList.toggle('done',D.order.indexOf(g.dataset.id)<(q.kind==='step'?q.si:q.kind==='end'?99:-1));g.firstChild.setAttribute('aria-expanded',on)});
-var b=rows[k],m=$('menu'),y=b.getBoundingClientRect().top-m.getBoundingClientRect().top;if(y<40||y>m.clientHeight-60)m.scrollTop+=y-m.clientHeight*.4;$('card').scrollTop=0;
-$('prev').disabled=k===0;$('next').disabled=k===N-1}
-function chapters(){var c=$('chapters');[['Start',1]].concat(D.order.map(function(id){return[D.scenes[id].name,D.scenes[id].steps.length]}),[['Finished car',1]]).forEach(function(x){var s=document.createElement('span');s.style.flexGrow=x[1];s.title=x[0];s.appendChild(document.createElement('i'));s.dataset.n=x[1];c.appendChild(s)})}
-function bar(){var a=0;[].forEach.call($('chapters').children,function(s){var n=+s.dataset.n,p=Math.max(0,Math.min(1,(time-a)/n));if(a+n===N&&time>=N-1)p=1;s.firstChild.style.width=(p*100).toFixed(1)+'%';a+=n});if(document.activeElement!==$('scrub')||playing||goal!==null)$('scrub').value=time;$('scrub').setAttribute('aria-valuetext',seq[Math.floor(Math.min(N-1,time))].title);
-var on=playing&&stopAt===null;$('play').classList.toggle('playing',on);$('play').setAttribute('aria-label',on?'Pause':'Play the build');$('actplay').textContent=playing?'Pause':'Play'}
-// ---- controls
-function spinNow(on){spinning=on;$('spin').setAttribute('aria-pressed',on);$('spin').textContent=on?'Stop':'Spin the wheels';if(on)wake()}
-$('spin').onclick=function(){playing=false;spinNow(!spinning)};$('xray').onchange=function(){xray=this.checked;wake()};$('steer').oninput=function(){steer=+this.value;wake()};$('susp').min=D.sus.lo;$('susp').max=D.sus.hi;$('susp').value=0;$('susp').oninput=function(){susp=+this.value;travel();wake()};
-// a played step: its phase and reading in words, a slider to move through it by hand, and a button to stop and start it
-function showPhase(act){var s=now.s,n=0;act.caps.forEach(function(c,i){if(s>=c[0])n=i});var text=(n+1)+' of '+act.caps.length+' · '+act.caps[n][1],read=act.read.label+' '+along(act.read.k,s).toFixed(1)+act.read.unit;
-if($('phase').textContent!==text)$('phase').textContent=text;if($('gauge').textContent!==read)$('gauge').textContent=read;if(document.activeElement!==$('hand')||playing)$('hand').value=s/act.len}
-$('hand').oninput=function(){goal=null;playing=false;stopAt=null;time=cur+this.value*.97;wake()};
-$('actplay').onclick=function(){goal=null;if(playing)playing=false;else{if(time-cur>=.96)time=cur+.001;playing=true;stopAt=cur+.97}wake()};
-// which wheel lies under the pointer
-function wheelAt(x,y){if(!now.move)return null;var b=$('stage').getBoundingClientRect(),best=null;D.drive.forEach(function(p){if(p.m!=='dr_tire')return;var c=add(p.t,mul(p.r,[15,0,0])),s=pt(add(c,[0,0,ride]),b.width,b.height),d=Math.hypot(s[0]-(x-b.left),s[1]-(y-b.top)),n=dot(c,now.eye);if(d<72/now.unit&&(!best||n>best.n))best={n:n,front:!!p.mv&&p.mv.charAt(0)==='h'}});return best}
-var drag=null,ptr={};function pan(dx,dy){user.pan=add(add(user.pan,now.A.r,-dx*now.unit),now.A.u,dy*now.unit)}
-var st=$('grab');var press=null,SLIP={mouse:6,pen:8,touch:12},BRIEF=600;      // a press that moves no more than SLIP pixels (a finger is less steady than a mouse) and ends within BRIEF milliseconds is a click, not a turn of the view
-st.addEventListener('pointerdown',function(ev){ptr[ev.pointerId]=[ev.clientX,ev.clientY];press=Object.keys(ptr).length===1&&ev.button===0?{x:ev.clientX,y:ev.clientY,at:ev.timeStamp,slip:SLIP[ev.pointerType]||SLIP.mouse}:null;st.setPointerCapture(ev.pointerId);pull=ev.button===0&&!ev.shiftKey?wheelAt(ev.clientX,ev.clientY):null;if(pull)spinNow(false);drag={pan:ev.button===2||ev.shiftKey};if(playing&&stopAt===null)playing=false;wake()});
-st.addEventListener('pointermove',function(ev){var p=ptr[ev.pointerId];if(!p)return;if(press&&Math.hypot(ev.clientX-press.x,ev.clientY-press.y)>press.slip)press=null;var ids=Object.keys(ptr),dx=ev.clientX-p[0],dy=ev.clientY-p[1];
-if(ids.length>1){var o=ptr[ids[0]===String(ev.pointerId)?ids[1]:ids[0]],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(ev.clientX-o[0],ev.clientY-o[1]);zoom(b/Math.max(20,a));pan(dx/2,dy/2)}else if(pull){if(pull.front){steer=Math.max(-20,Math.min(20,steer+dx*.16*(now.A.r[0]<0?-1:1)));$('steer').value=steer}phi-=dy*.035*(now.eye[1]<0?1:-1)*-1}else if(drag.pan)pan(dx,dy);else{user.az-=dx*.45;user.el=Math.max(-89-aim.el,Math.min(89-aim.el,user.el+dy*.45))}ptr[ev.pointerId]=[ev.clientX,ev.clientY];wake()});
-['pointerup','pointercancel'].forEach(function(n){st.addEventListener(n,function(ev){delete ptr[ev.pointerId];if(!Object.keys(ptr).length){drag=null;pull=null}if(n==='pointerup'&&press&&ev.timeStamp-press.at<BRIEF)pick(ev.clientX,ev.clientY);press=null})});st.addEventListener('contextmenu',function(e){e.preventDefault()});
-function zoom(f){user.zoom=Math.max(.35,Math.min(9,user.zoom*f));wake()}
-st.addEventListener('wheel',function(ev){ev.preventDefault();zoom(Math.exp(-ev.deltaY*.0011))},{passive:false});
-$('in').onclick=function(){zoom(1.3)};$('out').onclick=function(){zoom(1/1.3)};$('reset').onclick=function(){user={az:0,el:0,zoom:1,pan:[0,0,0]};wake()};
-$('prev').onclick=function(){go(Math.floor(time)-1)};$('next').onclick=function(){go(Math.floor(time)+1)};
-$('again').onclick=function(){var k=Math.floor(time);if(seq[k].kind==='step'){goal=null;time=k+.001;playing=true;stopAt=k+.97;wake()}};
-$('play').onclick=function(){goal=null;if(playing&&stopAt===null)playing=false;else{if(time>=N-1.01)time=0;playing=true;stopAt=null}wake()};
-$('scrub').max=N-1;$('scrub').oninput=function(){goal=null;playing=false;stopAt=null;time=+this.value;wake()};$('scrub').onchange=function(){history.replaceState(null,'','#'+name(Math.floor(time)))};
-$('keep').onchange=function(){keep=this.checked};$('labels').onchange=function(){labels=this.checked;wake()};
-document.querySelectorAll('[name=rest]').forEach(function(r){r.onchange=function(){rest=this.value;listBought();wake()}});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&chosen&&!$('viewer').open){choose(null);return}if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.body.dataset.page!=='guide')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(Math.floor(time)+(e.key==='ArrowRight'?1:-1))}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}});
-// ---- pages and links: #rail opens the rail's first step, #rail-3 its third, #list and the others a written page, #plate-15 a row of Print files, #part-… a row of the parts list
-function route(){var h=location.hash.slice(1),m=/^([a-z]+)(?:-(\d+))?$/.exec(h),part=/^part-/.test(h)&&$(h),rows=part?[part]:/^plate(-\d+)+$/.test(h)?h.split('-').slice(1).map(function(n){return $('plate-'+n)}).filter(Boolean):[],pg=part?'list':rows.length?'files':h&&$(h)&&$(h).classList.contains('page')?h:'guide';if($('viewer').open)$('viewer').close();choose(null);document.body.dataset.page=pg;document.querySelectorAll('header a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+pg)});
-document.querySelectorAll('.page').forEach(function(p){p.hidden=p.id!==pg});document.querySelectorAll('tr.hit').forEach(function(r){r.classList.remove('hit')});if(pg==='guide'){if(h==='end')go(N-1,true);else if(m&&first[m[1]]!==undefined)go(Math.min(first[m[1]]+(m[2]?m[2]-1:0),N-1),true);wake()}else if(rows.length){rows.forEach(function(r){r.classList.add('hit')});rows[0].scrollIntoView({block:'center'})}else scrollTo(0,0);if(pg==='acc')pictures()}
-// ---- bought parts. One is chosen by clicking it in the picture or by pressing its entry in the Bought parts list: either way it gets an outline, and a small bubble at the part gives its name and its links
-var chosen=null,hover=null,cpu={},spot=null;      // spot: what the bubble points at. A piece of the picture (its mesh, and which of that mesh's pieces in drawing order) and a point in the piece's own axes; without a point, the piece's middle
-function rowOf(id){return D.bought.filter(function(b){return b.id===id})[0]||null}
-function openList(on){var L=$('blist');L.hidden=!on;$('bbtn').setAttribute('aria-expanded',on);if(on)L.style.maxHeight=Math.max(120,$('stage').getBoundingClientRect().bottom-L.getBoundingClientRect().top-12)+'px';else hover=null}
-function listBought(){var have={};pieces(0).forEach(function(o){if(o.id)have[o.id]=1});var rows=D.bought.filter(function(b){return have[b.id]}),L=$('blist');$('bwrap').hidden=!rows.length;L.textContent='';hover=null;
-rows.forEach(function(b){var x=document.createElement('button');x.type='button';x.textContent=b.name;x.dataset.id=b.id;x.onmouseenter=function(){hover=b.id;wake()};x.onmouseleave=function(){hover=null;wake()};x.onclick=function(){openList(false);choose(b.id);if(chosen)$('bublinks').firstChild.focus();else $('bbtn').focus()};L.appendChild(x)});
-if(!rows.length)openList(false);if(chosen&&!have[chosen])choose(null);else mark()}
-function mark(){[].forEach.call($('blist').children,function(x){x.setAttribute('aria-pressed',x.dataset.id===chosen)})}
-function middle(i){var m=D.mesh[i.m];return[0,1,2].map(function(k){return(m.lo[k]+m.hi[k])/2})}
-// the piece of a row that is nearest the camera, for a part chosen from the list
-function nearest(id){var best=null,turn={};(now.pieces||[]).forEach(function(i){var n=turn[i.m]=(turn[i.m]||0)+1;if(i.id!==id)return;var d=dot(add(mul(i.r,middle(i)),i.t),now.eye);if(!best||d>best.d)best={m:i.m,n:n-1,p:null,d:d}});return best}
-function spotPiece(){var n=0,first=null,L=now.pieces||[];for(var j=0;j<L.length;j++){var i=L[j];if(i.id===chosen&&!first)first=i;if(spot&&i.m===spot.m&&n++===spot.n)return i.id===chosen?i:first}return first}
-function link(text,href,away){var a=document.createElement('a');a.textContent=text;a.href=href;if(away){a.target='_blank';a.rel='noopener'}return a}
-function choose(id,at){var b=id&&rowOf(id),B=$('bub'),held=B.contains(document.activeElement);chosen=b?b.id:null;spot=b?at||nearest(b.id):null;
-if(b){$('bubname').textContent=b.name;var K=$('bublinks');K.textContent='';K.append(link('Parts list','#'+b.id));b.links.forEach(function(l){K.append(link(l[0],l[1],true))})}
-B.hidden=!b;if(b)bubble();else if(held&&!$('bwrap').hidden)$('bbtn').focus();mark();wake()}
-// the bubble stands above its spot with a tail pointing at it, or below when there is no room above. It stays inside the picture and clear of the buttons at the top
-var TAIL=9,EDGE=8;
-function bubble(){if(!chosen)return;var i=spotPiece(),B=$('bub'),el=$('stage'),w=el.clientWidth,h=el.clientHeight;if(!i){choose(null);return}if(!w||!h||!now.vp)return;
-var a=pt(add(mul(i.r,spot&&spot.p||middle(i)),i.t),w,h),bw=B.offsetWidth,bh=B.offsetHeight,top=$('tools').offsetHeight+22,below=a[1]-TAIL-bh<top,x=Math.max(EDGE,Math.min(w-bw-EDGE,a[0]-bw/2)),y=Math.max(Math.min(top,h-bh-EDGE),Math.min(h-bh-EDGE,below?a[1]+TAIL:a[1]-TAIL-bh));
-B.classList.toggle('below',below);B.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';B.style.setProperty('--tail',Math.max(16,Math.min(bw-16,a[0]-x)).toFixed(1)+'px')}
-$('bbtn').onclick=function(){openList($('blist').hidden)};$('bwrap').addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('blist').hidden){e.stopPropagation();openList(false);$('bbtn').focus()}});
-// ---- which bought part a click in the picture lands on. Solid pieces hide what is behind them; faint ones are looked through, so a faint bought part can be clicked
-function rayAt(x,y){var b=$('stage').getBoundingClientRect(),A=now.A,nx=((x-b.left)/b.width*2-1)*b.width/b.height/FOCAL,ny=(1-(y-b.top)/b.height*2)/FOCAL;return{o:add(now.from,[0,0,ride]),d:add(add([-A.t[0],-A.t[1],-A.t[2]],A.r,nx),A.u,ny)}}
-// how far along a ray a piece is first met, in the ray's own lengths. The ray is taken into the mesh's stored numbers, so no corner has to be moved
-function reach(i,ray){var m=D.mesh[i.m],R=i.r||I3,back=[[R[0][0],R[1][0],R[2][0]],[R[0][1],R[1][1],R[2][1]],[R[0][2],R[1][2],R[2][2]]],o=add(mul(back,add(ray.o,i.t,-1)),m.lo,-1).map(function(v){return v/m.s}),d=mul(back,ray.d).map(function(v){return v/m.s}),near=0,far=1e30;
-for(var j=0;j<3;j++){var top=(m.hi[j]-m.lo[j])/m.s;if(Math.abs(d[j])<1e-12){if(o[j]<0||o[j]>top)return Infinity}else{var u=-o[j]/d[j],v=(top-o[j])/d[j];near=Math.max(near,Math.min(u,v));far=Math.min(far,Math.max(u,v))}}if(near>far)return Infinity;
-var V=cpu[i.m]||(cpu[i.m]=new Uint16Array(bytes(m.p))),best=Infinity,ox=o[0],oy=o[1],oz=o[2],dx=d[0],dy=d[1],dz=d[2];
-for(var n=0;n<V.length;n+=9){var ax=V[n],ay=V[n+1],az=V[n+2],ex=V[n+3]-ax,ey=V[n+4]-ay,ez=V[n+5]-az,fx=V[n+6]-ax,fy=V[n+7]-ay,fz=V[n+8]-az,px=dy*fz-dz*fy,py=dz*fx-dx*fz,pz=dx*fy-dy*fx,det=ex*px+ey*py+ez*pz;if(det>-1e-9&&det<1e-9)continue;
-var tx=ox-ax,ty=oy-ay,tz=oz-az,a=(tx*px+ty*py+tz*pz)/det;if(a<0||a>1)continue;var qx=ty*ez-tz*ey,qy=tz*ex-tx*ez,qz=tx*ey-ty*ex,b=(dx*qx+dy*qy+dz*qz)/det;if(b<0||a+b>1)continue;var t=(fx*qx+fy*qy+fz*qz)/det;if(t>0&&t<best)best=t}return best}
-function boughtAt(x,y){var ray=rayAt(x,y),wall=Infinity,front=null,seen=Infinity,through=null;(now.pieces||[]).forEach(function(i){if(!i.solid&&!i.id)return;var t=reach(i,ray);if(i.solid){if(t<wall){wall=t;front=i.id?i:null}}else if(t<seen){seen=t;through=i}});var i=seen<wall?through:front;return i&&{i:i,at:add(ray.o,ray.d,Math.min(seen,wall))}}
-// a click in the picture: the bought part under it is chosen, with the bubble's tail at the clicked point. A click on anything else lets go of the chosen part. Either way the list closes, so it does not cover the car
-function pick(x,y){var hit=boughtAt(x,y);openList(false);if(!hit){choose(null);return}var i=hit.i,R=i.r||I3,d=add(hit.at,i.t,-1),n=0;now.pieces.some(function(o){if(o===i)return true;if(o.m===i.m)n++;return false});
-choose(i.id,{m:i.m,n:n,p:[0,1,2].map(function(k){return R[0][k]*d[0]+R[1][k]*d[1]+R[2][k]*d[2]})})}
-// Bambu Studio's own link types: one on a Mac, another on Windows and Linux. Phones and tablets have no Bambu Studio
-(function(){var u=navigator.userAgent,touch=/Android|iPhone|iPad/.test(u)||(/Mac/.test(u)&&navigator.maxTouchPoints>1);if(touch)return;document.querySelectorAll('[data-bambu]').forEach(function(a){var f=encodeURIComponent(a.dataset.bambu);a.href=/Mac/.test(u)?'bambustudioopen://'+f:'bambustudio://open?file='+f;a.hidden=false});$('bnote').hidden=false})();
-// ---- accessories: a card for each, with a picture drawn from its own meshes, and a viewer that turns it alone. Both draw on the guide's canvas, which moves into the viewer while that is open
-var alone=null,repainting=false;
-function pointsOf(a){var P=[];a.parts.forEach(function(p){P=P.concat(boxOf(p))});return P}
-function drawAlone(a,cam,w,h,d){var L=lens(cam,cam.zoom,w,h);begin(Math.round(w*d),Math.round(h*d),L.vp,L.eye);a.parts.forEach(function(p){put(p.m,rgb(p.c),1,p.t,p.r)});
-a.hw.forEach(function(k){var x=D.hw[k],R=ZR(x.dir);x.pos.forEach(function(v){put(x.typ,rgb(D.col[x.typ]),1,v,R)})})}
-function cards(){D.acc.forEach(function(a,i){var b=document.createElement('button');b.type='button';b.className='acard';b.innerHTML='<span class="pic"><img alt="" hidden></span><b></b><span></span><span class="dim"></span><span class="dim"></span>';
-[a.name,a.what,a.facts,a.plate].forEach(function(t,n){b.children[n+1].textContent=t});b.onclick=function(){showAlone(i)};$('cards').appendChild(b)})}
-// a WebGL canvas keeps its picture only until the browser next paints, so each one is copied out right after it is drawn
-function pictures(){if(!gl||pictures.done)return;pictures.done=true;D.acc.forEach(function(a,i){var P=pointsOf(a),F=frameOf(P,a.az,a.el),W=snug(P,F,a.az,a.el,4/3),img=$('cards').children[i].querySelector('img');
-drawAlone(a,{c:F.c,w:W.w,h:W.h,az:a.az,el:a.el,zoom:1},400,300,2);img.src=glc.toDataURL();img.hidden=false})}
-// half the width and height a picture needs to hold the points: those nearer the camera look larger, so the flat measure F is grown until they fit
-function snug(P,F,az,el,asp){var A=axes(az,el),w=F.w,h=F.h;for(var n=0;n<4;n++){var dist=Math.max(h,w/asp)*FOCAL,mw=0,mh=0;P.forEach(function(v){var d=add(v,F.c,-1),k=dist/(dist-dot(d,A.t));mw=Math.max(mw,Math.abs(dot(d,A.r))*k);mh=Math.max(mh,Math.abs(dot(d,A.u))*k)});w=mw;h=mh}return{w:w*1.05,h:h*1.05}}
-function homeView(a){var F=frameOf(pointsOf(a),a.az,a.el);return{c:F.mid,w:F.R,h:F.R,az:a.az,el:a.el,zoom:1}}
-function showAlone(i){var a=D.acc[i];if(!gl){location.hash='#'+a.id;return}alone={a:a,cam:homeView(a)};$('vname').textContent=a.name;$('vsteps').href='#'+a.id;$('vplate').href='#plate-'+a.rows.join('-');$('vplate').textContent=a.plate+' in Print files';
-$('vstage').appendChild(glc);$('viewer').showModal();$('vstage').focus();repaint()}
-function repaint(){if(repainting)return;repainting=true;requestAnimationFrame(function(){repainting=false;var el=$('vstage'),w=el.clientWidth,h=el.clientHeight;if(alone&&w&&h)drawAlone(alone.a,alone.cam,w,h,Math.min(2,window.devicePixelRatio||1))})}
-function turnAlone(az,el){alone.cam.az+=az;alone.cam.el=Math.max(-89,Math.min(89,alone.cam.el+el));repaint()}
-function zoomAlone(f){alone.cam.zoom=Math.max(.5,Math.min(9,alone.cam.zoom*f));repaint()}
-$('viewer').addEventListener('close',function(){alone=null;$('stage').insertBefore(glc,$('stage').firstChild);wake()});
-$('vclose').onclick=function(){$('viewer').close()};$('vin').onclick=function(){zoomAlone(1.3)};$('vout').onclick=function(){zoomAlone(1/1.3)};$('vreset').onclick=function(){alone.cam=homeView(alone.a);repaint()};
-(function(){var el=$('vstage'),held={},KEY={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,10],ArrowDown:[0,-10]};
-el.addEventListener('pointerdown',function(ev){held[ev.pointerId]=[ev.clientX,ev.clientY];el.setPointerCapture(ev.pointerId)});
-el.addEventListener('pointermove',function(ev){var p=held[ev.pointerId];if(!p||!alone)return;var ids=Object.keys(held);
-if(ids.length>1){var o=held[ids[0]===String(ev.pointerId)?ids[1]:ids[0]];zoomAlone(Math.hypot(ev.clientX-o[0],ev.clientY-o[1])/Math.max(20,Math.hypot(p[0]-o[0],p[1]-o[1])))}else turnAlone(-(ev.clientX-p[0])*.45,(ev.clientY-p[1])*.45);held[ev.pointerId]=[ev.clientX,ev.clientY]});
-['pointerup','pointercancel'].forEach(function(n){el.addEventListener(n,function(ev){delete held[ev.pointerId]})});
-el.addEventListener('wheel',function(ev){ev.preventDefault();zoomAlone(Math.exp(-ev.deltaY*.0011))},{passive:false});
-el.addEventListener('keydown',function(ev){var k=KEY[ev.key];if(k){ev.preventDefault();turnAlone(k[0],k[1])}else if(ev.key==='+'||ev.key==='=')zoomAlone(1.3);else if(ev.key==='-')zoomAlone(1/1.3)});
-if('ResizeObserver' in window)new ResizeObserver(repaint).observe(el)})();
-menu();chapters();cards();window.addEventListener('hashchange',route);if('ResizeObserver' in window)new ResizeObserver(wake).observe($('stage'));window.addEventListener('resize',wake);
-route();wake();
-})();
+// The assembly guide's 3D picture and everything the page does: plain WebGL, no library.
+// It runs once the page is read, on the drawings that build.py put into the element "guide-data".
+//
+// The drawings' keys are short, because there are thousands of them:
+//   mesh      lo, hi: opposite corners of its box, in mm · s: mm per stored number
+//             p: the corners of its triangles · m: their normals · l: the ends of its edge lines (all base64)
+//             n, k: how many corners and line ends
+//   piece     m: mesh · c: color · t: place · r: rotation as three rows (none: as stored) · g: drawn faint
+//             lab: label · ex: where it is pulled to while a step shows its pieces apart
+//             sw: [point, axis, degrees] it swings in on
+//             steps: the steps of its chapter that show it · tk: its tracks in a step that plays a procedure
+//   on the car, a piece also has
+//             sec: the number of the chapter that fits it · until: the last chapter that still shows it
+//             id: that chapter's key · own: it is the car's own frame · sg: it stays faint in See through
+//             mv: the group it moves with when the car steers or springs
+//             sp: [point, axis, turns per turn of the motor] it spins on
+//   hardware  typ: mesh · pos: places · dir: the way it points · frm, out: the way and how far it is pulled out
+//             lab: label · first: only the first place is labeled · at: where the label points
+//             mvs: the group each place moves with
+//   step      t: title · d: lines · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
+//             hw: hardware going in · old: hardware already in · marks: [words, point] · at: where it is drawn
+//             play: the procedure it plays, with its length (len), captions (caps) and reading (read)
+//   tracks    a track is a list of [seconds, value]. A piece's tracks: a: degrees about ax, a [point, axis] · d: shift
+//             on, hot: the spans of seconds in which the piece is drawn, and outlined
+
+const guide = JSON.parse(document.getElementById('guide-data').textContent);
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+// ---- Numbers, vectors and rotations
+
+const IDENTITY = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+const AXES = [0, 1, 2];
+
+function clamp(value, low, high) {
+  return Math.max(low, Math.min(high, value));
+}
+
+function smoothStep(share) {
+  return share * share * (3 - 2 * share);
+}
+
+function add(a, b) {
+  return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+}
+
+function subtract(a, b) {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+}
+
+function addScaled(a, b, scale) {
+  return [a[0] + b[0] * scale, a[1] + b[1] * scale, a[2] + b[2] * scale];
+}
+
+function dot(a, b) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function cross(a, b) {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+// A piece without a rotation is drawn as its mesh is stored.
+function rotate(rotation, vector) {
+  if (!rotation) return vector;
+  return [dot(rotation[0], vector), dot(rotation[1], vector), dot(rotation[2], vector)];
+}
+
+function multiply(a, b) {
+  const entry = (row, column) => a[row][0] * b[0][column] + a[row][1] * b[1][column] + a[row][2] * b[2][column];
+  return AXES.map((row) => AXES.map((column) => entry(row, column)));
+}
+
+function transposed(rotation) {
+  return AXES.map((row) => AXES.map((column) => rotation[column][row]));
+}
+
+function rotationAbout(axis, radians) {
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const rest = 1 - cos;
+  const [x, y, z] = axis;
+  return [
+    [cos + x * x * rest, x * y * rest - z * sin, x * z * rest + y * sin],
+    [y * x * rest + z * sin, cos + y * y * rest, y * z * rest - x * sin],
+    [z * x * rest - y * sin, z * y * rest + x * sin, cos + z * z * rest],
+  ];
+}
+
+function turnedAbout(place, point, turn) {
+  return {
+    t: add(rotate(turn, subtract(place.t, point)), point),
+    r: multiply(turn, place.r || IDENTITY),
+  };
+}
+
+function radians(degrees) {
+  return (degrees * Math.PI) / 180;
+}
+
+function boxMiddle(mesh) {
+  return AXES.map((axis) => (mesh.lo[axis] + mesh.hi[axis]) / 2);
+}
+
+function colorOf(hex) {
+  return [1, 3, 5].map((start) => parseInt(hex.substr(start, 2), 16) / 255);
+}
+
+function bytesOf(base64) {
+  const text = atob(base64);
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return bytes.buffer;
+}
+
+// Hardware is stored pointing up. The six plain directions have their rotation written out;
+// any other is worked out once.
+const rotationsFromUp = {
+  '0,0,1': null,
+  '0,0,-1': [
+    [1, 0, 0],
+    [0, -1, 0],
+    [0, 0, -1],
+  ],
+  '1,0,0': [
+    [0, 0, 1],
+    [0, 1, 0],
+    [-1, 0, 0],
+  ],
+  '-1,0,0': [
+    [0, 0, -1],
+    [0, 1, 0],
+    [1, 0, 0],
+  ],
+  '0,1,0': [
+    [1, 0, 0],
+    [0, 0, 1],
+    [0, -1, 0],
+  ],
+  '0,-1,0': [
+    [1, 0, 0],
+    [0, 0, -1],
+    [0, 1, 0],
+  ],
+};
+
+function rotationFromUp(direction) {
+  const key = direction.join(',');
+  if (!(key in rotationsFromUp)) {
+    const alongY = Math.abs(direction[1]) >= 0.99;
+    const side = alongY ? [1, 0, 0] : [direction[2], 0, -direction[0]];
+    const length = Math.hypot(side[0], side[1], side[2]);
+    const across = side.map((value) => value / length);
+    const along = cross(direction, across);
+    rotationsFromUp[key] = AXES.map((row) => [across[row], along[row], direction[row]]);
+  }
+  return rotationsFromUp[key];
+}
+
+// ---- WebGL: one program draws every piece, a second one the outline round chosen pieces
+
+const PIECE_VERTEX_SHADER = `
+  attribute vec3 corner;
+  attribute vec3 normal;
+  uniform vec3 boxLow, shift;
+  uniform float mmPerStep;
+  uniform mat3 rotation;
+  uniform mat4 viewProjection;
+  varying vec3 turnedNormal;
+  void main() {
+    vec3 placed = rotation * (boxLow + corner * mmPerStep) + shift;
+    turnedNormal = rotation * normal;
+    gl_Position = viewProjection * vec4(placed, 1.);
+  }`;
+
+const PIECE_FRAGMENT_SHADER = `
+  precision mediump float;
+  varying vec3 turnedNormal;
+  uniform vec4 color;
+  uniform vec3 eye;
+  uniform float unlit;
+  void main() {
+    vec3 normal = normalize(turnedNormal);
+    float keyLight = max(dot(normal, normalize(eye + vec3(.35, .25, .9))), 0.);
+    float fillLight = max(dot(normal, normalize(eye + vec3(-.8, .3, -.2))), 0.);
+    float light = mix(.42 + .5 * keyLight + .18 * fillLight, 1., unlit);
+    gl_FragColor = vec4(color.rgb * light * color.a, color.a);
+  }`;
+
+const OUTLINE_VERTEX_SHADER = `
+  attribute vec2 corner;
+  varying vec2 uv;
+  void main() {
+    uv = corner * .5 + .5;
+    gl_Position = vec4(corner, 0., 1.);
+  }`;
+
+// The chosen pieces are drawn into a mask. Every point near the mask but not on it gets the ink, with a thin white rim.
+const OUTLINE_FRAGMENT_SHADER = `
+  precision mediump float;
+  uniform sampler2D mask;
+  uniform vec2 pixel;
+  uniform vec3 ink;
+  varying vec2 uv;
+  void main() {
+    float own = texture2D(mask, uv).a, ring = 0., rim = 0.;
+    for (int i = 0; i < 12; i++) {
+      float angle = float(i) * .5235988;
+      vec2 outward = vec2(cos(angle), sin(angle)) * pixel;
+      ring = max(ring, max(texture2D(mask, uv + outward * 3.).a, texture2D(mask, uv + outward * 1.5).a));
+      rim = max(rim, texture2D(mask, uv + outward * 4.5).a);
+    }
+    ring *= 1. - own;
+    rim = max(rim * (1. - own) - ring, 0.) * .85;
+    gl_FragColor = vec4(ink * ring + vec3(rim), ring + rim);
+  }`;
+
+const PIECE_UNIFORMS = ['boxLow', 'shift', 'mmPerStep', 'rotation', 'viewProjection', 'color', 'eye', 'unlit'];
+const OUTLINE_INK = [0.561, 0.298, 0.22];
+const EDGE_LINE_SHADE = 0.35;
+const GHOST_EDGE_COLOR = [0.3, 0.35, 0.4, 0.1];
+const MAX_PIXEL_RATIO = 2;
+const FULL_VIEW_CORNERS = [-1, -1, 1, -1, -1, 1, 1, 1];
+
+const pictureCanvas = byId('picture');
+const gl = pictureCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+const pieceShader = { program: null };
+let outlinePass = null;
+let meshBuffers = {};
+
+function compiledShader(type, source) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(shader);
+  return shader;
+}
+
+function linkedProgram(vertexSource, fragmentSource) {
+  const program = gl.createProgram();
+  gl.attachShader(program, compiledShader(gl.VERTEX_SHADER, vertexSource));
+  gl.attachShader(program, compiledShader(gl.FRAGMENT_SHADER, fragmentSource));
+  gl.bindAttribLocation(program, 0, 'corner');
+  gl.linkProgram(program);
+  return program;
+}
+
+function startOutlinePass() {
+  const program = linkedProgram(OUTLINE_VERTEX_SHADER, OUTLINE_FRAGMENT_SHADER);
+  const corners = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(FULL_VIEW_CORNERS), gl.STATIC_DRAW);
+  outlinePass = {
+    program,
+    corners,
+    mask: null,
+    pixel: gl.getUniformLocation(program, 'pixel'),
+    ink: gl.getUniformLocation(program, 'ink'),
+  };
+}
+
+function startPieceShader() {
+  const program = linkedProgram(PIECE_VERTEX_SHADER, PIECE_FRAGMENT_SHADER);
+  gl.useProgram(program);
+  pieceShader.program = program;
+  PIECE_UNIFORMS.forEach((name) => {
+    pieceShader[name] = gl.getUniformLocation(program, name);
+  });
+  pieceShader.corner = gl.getAttribLocation(program, 'corner');
+  pieceShader.normal = gl.getAttribLocation(program, 'normal');
+  gl.enableVertexAttribArray(pieceShader.corner);
+}
+
+// Also run again after the browser has taken the WebGL context away and given it back: every buffer is then gone.
+function startWebGL() {
+  startOutlinePass();
+  startPieceShader();
+  meshBuffers = {};
+}
+
+function buffersOf(meshName) {
+  if (meshBuffers[meshName]) return meshBuffers[meshName];
+  const mesh = guide.mesh[meshName];
+  const buffers = { cornerCount: mesh.n, lineEndCount: mesh.k };
+  [
+    ['corners', mesh.p],
+    ['normals', mesh.m],
+    ['lineEnds', mesh.l],
+  ].forEach(([name, base64]) => {
+    buffers[name] = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffers[name]);
+    gl.bufferData(gl.ARRAY_BUFFER, bytesOf(base64), gl.STATIC_DRAW);
+  });
+  meshBuffers[meshName] = buffers;
+  return buffers;
+}
+
+function columnsOf(rotation) {
+  const rows = rotation || IDENTITY;
+  return [rows[0][0], rows[1][0], rows[2][0], rows[0][1], rows[1][1], rows[2][1], rows[0][2], rows[1][2], rows[2][2]];
+}
+
+function drawFaces(buffers, color, opacity) {
+  gl.uniform1f(pieceShader.unlit, 0);
+  gl.uniform4f(pieceShader.color, color[0], color[1], color[2], opacity);
+  gl.enableVertexAttribArray(pieceShader.normal);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers.corners);
+  gl.vertexAttribPointer(pieceShader.corner, 3, gl.UNSIGNED_SHORT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers.normals);
+  gl.vertexAttribPointer(pieceShader.normal, 3, gl.BYTE, true, 0, 0);
+  // the faces stand a little back, so the edge lines drawn on them are not half hidden
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(1, 1);
+  gl.drawArrays(gl.TRIANGLES, 0, buffers.cornerCount);
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+}
+
+function drawEdgeLines(buffers, color) {
+  gl.uniform1f(pieceShader.unlit, 1);
+  gl.disableVertexAttribArray(pieceShader.normal);
+  gl.vertexAttrib3f(pieceShader.normal, 0, 0, 1);
+  gl.uniform4f(pieceShader.color, color[0], color[1], color[2], color[3]);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers.lineEnds);
+  gl.vertexAttribPointer(pieceShader.corner, 3, gl.UNSIGNED_SHORT, false, 0, 0);
+  gl.drawArrays(gl.LINES, 0, buffers.lineEndCount);
+}
+
+// place: {t, r}. edges: {ghost: true} for the pale lines of a faint piece, {opacity} for lines stronger than the faces.
+function drawMesh(meshName, color, opacity, place, edges = {}) {
+  const mesh = guide.mesh[meshName];
+  const buffers = buffersOf(meshName);
+  gl.uniform3fv(pieceShader.boxLow, mesh.lo);
+  gl.uniform1f(pieceShader.mmPerStep, mesh.s);
+  gl.uniform3fv(pieceShader.shift, place.t);
+  gl.uniformMatrix3fv(pieceShader.rotation, false, columnsOf(place.r));
+  drawFaces(buffers, color, opacity);
+  const lineColor = edges.ghost
+    ? GHOST_EDGE_COLOR
+    : [color[0] * EDGE_LINE_SHADE, color[1] * EDGE_LINE_SHADE, color[2] * EDGE_LINE_SHADE, edges.opacity || opacity];
+  drawEdgeLines(buffers, lineColor);
+}
+
+function beginPicture(widthPx, heightPx, lens) {
+  if (pictureCanvas.width !== widthPx || pictureCanvas.height !== heightPx) {
+    pictureCanvas.width = widthPx;
+    pictureCanvas.height = heightPx;
+  }
+  gl.viewport(0, 0, widthPx, heightPx);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clearDepth(1);
+  gl.depthMask(true);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniformMatrix4fv(pieceShader.viewProjection, false, lens.viewProjection);
+  gl.uniform3fv(pieceShader.eye, lens.eye);
+}
+
+function outlineMask(widthPx, heightPx) {
+  let mask = outlinePass.mask;
+  if (mask && mask.widthPx === widthPx && mask.heightPx === heightPx) return mask;
+  if (mask) {
+    gl.deleteTexture(mask.texture);
+    gl.deleteFramebuffer(mask.frame);
+  }
+  mask = { widthPx, heightPx, texture: gl.createTexture(), frame: gl.createFramebuffer() };
+  outlinePass.mask = mask;
+  gl.bindTexture(gl.TEXTURE_2D, mask.texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, widthPx, heightPx, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, mask.frame);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mask.texture, 0);
+  return mask;
+}
+
+// The chosen pieces again, on top of everything in their own colors, with an outline round them all.
+function drawOutlined(pieces, widthPx, heightPx, pixelRatio) {
+  if (!pieces.length) return;
+  const mask = outlineMask(widthPx, heightPx);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, mask.frame);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST);
+  pieces.forEach((piece) => drawMesh(piece.mesh, [1, 1, 1], 1, piece));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+  pieces.forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece));
+  gl.useProgram(outlinePass.program);
+  gl.disable(gl.DEPTH_TEST);
+  gl.bindBuffer(gl.ARRAY_BUFFER, outlinePass.corners);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, mask.texture);
+  gl.uniform2f(outlinePass.pixel, pixelRatio / widthPx, pixelRatio / heightPx);
+  gl.uniform3fv(outlinePass.ink, OUTLINE_INK);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.useProgram(pieceShader.program);
+  gl.enable(gl.DEPTH_TEST);
+}
+
+// ---- The build as one timeline: a start, every step in order, and the finished car
+
+const FINISHED_CAR_TIPS = [
+  'Click a name in the picture to go to that part.',
+  'Steer it, press its suspension in or spin its wheels with the controls below the car, or pull a wheel.',
+  'Turn on See through to watch the shafts and gears.',
+  'The wheel speed is approximate.',
+].join('\n');
+
+function timelineOf(drawings) {
+  const entries = [{ kind: 'start', title: drawings.start[0], text: drawings.start[1] }];
+  drawings.order.forEach((chapterId, chapterNumber) => {
+    const chapter = drawings.scenes[chapterId];
+    chapter.steps.forEach((step, stepNumber) => {
+      entries.push({
+        kind: 'step',
+        chapterId,
+        chapterNumber,
+        chapter,
+        stepNumber,
+        step,
+        title: step.t,
+        text: step.d,
+        warning: step.warn,
+      });
+    });
+  });
+  entries.push({
+    kind: 'end',
+    title: drawings.finished[0],
+    text: drawings.finished[1],
+    more: drawings.speed,
+    tips: FINISHED_CAR_TIPS,
+  });
+  return entries;
+}
+
+function firstEntryOfEachChapter(entries) {
+  const first = {};
+  entries.forEach((entry, index) => {
+    if (entry.kind === 'step' && first[entry.chapterId] === undefined) first[entry.chapterId] = index;
+  });
+  return first;
+}
+
+const timeline = timelineOf(guide);
+const LAST = timeline.length - 1;
+const STEP_COUNT = timeline.length - 2;
+const firstEntryOf = firstEntryOfEachChapter(timeline);
+
+// Time counts entries: its whole part is the entry shown, the rest is how far that step has come.
+const STEP_BEGUN = 0.001;
+const STEP_DONE = 0.97;
+const STEP_SECONDS = 4.2;
+const AFTER_EVERY_CHAPTER = 1e3;
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const playback = {
+  time: 0,
+  goal: null, // the time it is running to after a step was chosen
+  goalSpeed: 0,
+  playing: false,
+  stopAt: null, // where playing ends. None: at the finished car
+};
+
+// What the picture shows now. Filled in when an entry is entered and when a frame is drawn.
+const shown = {
+  index: -1,
+  parts: [],
+  hardware: [],
+  earlierHardware: [],
+  restOfCar: [],
+  origin: [0, 0, 0], // where the chapter's own axes sit
+  carMoves: false,
+  seconds: 0, // how far a played procedure has come
+  lens: null,
+  pieces: null,
+};
+
+let restOfCar = 'ghost'; // or 'hide', or 'solid'
+
+function entryAt(time) {
+  return timeline[clamp(Math.floor(time), 0, LAST)];
+}
+
+function isStep(entry) {
+  return entry.kind === 'step';
+}
+
+function originOf(entry) {
+  return entry.step.at || entry.chapter.at;
+}
+
+function partsOfEntry(index) {
+  const entry = timeline[index];
+  if (!isStep(entry)) return [];
+  return entry.chapter.parts.filter((part) => !part.steps || part.steps.indexOf(entry.stepNumber) >= 0);
+}
+
+function hardwareOfEntry(index) {
+  const entry = timeline[index];
+  if (!isStep(entry)) return [];
+  return (entry.step.hw || []).map((key) => guide.hw[key]);
+}
+
+function chapterNumberAt(entry) {
+  if (isStep(entry)) return entry.chapterNumber;
+  return entry.kind === 'end' ? AFTER_EVERY_CHAPTER : -1;
+}
+
+// The pieces of the car that earlier chapters have fitted, without those the step draws itself.
+function restOfCarAt(index) {
+  const entry = timeline[index];
+  const chapterNumber = chapterNumberAt(entry);
+  const drawnByStep = {};
+  partsOfEntry(index).forEach((part) => {
+    drawnByStep[part.m] = true;
+  });
+  if (isStep(entry)) {
+    entry.chapter.hide.forEach((meshName) => {
+      drawnByStep[meshName] = true;
+    });
+  }
+  return guide.car.filter((piece) => {
+    const fitted = piece.sec < chapterNumber;
+    const stillThere = piece.until === undefined || (chapterNumber <= piece.until && entry.kind !== 'end');
+    return fitted && stillThere && !(isStep(entry) && drawnByStep[piece.m]);
+  });
+}
+
+// 1: pulled apart, 0: fitted. A step starts apart, comes together and then rests.
+function pulledApart(stepShare) {
+  const APART_UNTIL = 0.3;
+  const COMING_TOGETHER = 0.5;
+  return 1 - smoothStep(clamp((stepShare - APART_UNTIL) / COMING_TOGETHER, 0, 1));
+}
+
+function pulledOut(hardware, apart) {
+  return hardware.frm.map((way) => way * hardware.out * apart);
+}
+
+// Where a piece of a step is drawn while the step's pieces are this far apart.
+function placeInStep(piece, apart, origin) {
+  let place = { t: addScaled(piece.t, piece.ex, apart), r: piece.r };
+  if (piece.sw && apart) {
+    const [point, axis, degrees] = piece.sw;
+    place = turnedAbout(place, point, rotationAbout(axis, radians(degrees * apart)));
+  }
+  return { t: add(place.t, origin), r: place.r };
+}
+
+// ---- The car that moves: steering, suspension travel and turning wheels
+
+const MAX_STEER_DEGREES = 20;
+const SPIN_RADIANS_PER_SECOND = 7;
+const TIRE_MESH = 'dr_tire';
+const TIRE_MIDDLE = [15, 0, 0];
+const FRONT_HUB_GROUPS = 'h';
+// The steering chapter draws its own wheels. The moving car has the drive train's wheels instead.
+const STEERING_CHAPTER_WHEEL_MESH = 'sx_wheel';
+
+const car = {
+  steerDegrees: 0,
+  travelMm: 0, // suspension travel, pressed in is positive
+  motorTurn: 0, // radians the motor has turned
+  spinning: false,
+  seeThrough: false,
+  bodyLift: 0,
+};
+
+function carCanMove(entry) {
+  if (entry.kind === 'end') return true;
+  const steering = guide.scenes.steering;
+  return isStep(entry) && entry.chapterId === 'steering' && entry.stepNumber === steering.steps.length - 1;
+}
+
+// A table has an entry for each of some evenly spread values.
+// Returns the two entries around a share of the way through it.
+function entriesAround(table, share) {
+  const position = share * (table.length - 1);
+  const index = clamp(Math.floor(position), 0, table.length - 2);
+  return { lower: table[index], upper: table[Math.min(table.length - 1, index + 1)], share: position - index };
+}
+
+function travelShare() {
+  return (car.travelMm - guide.sus.lo) / (guide.sus.hi - guide.sus.lo);
+}
+
+function steerShare() {
+  return (car.steerDegrees + MAX_STEER_DEGREES) / (2 * MAX_STEER_DEGREES);
+}
+
+// A pose in the tables is [rotation as nine numbers, shift].
+function blendedPose(a, b, share) {
+  return [0, 1].map((part) => a[part].map((value, i) => value + (b[part][i] - value) * share));
+}
+
+// A group's table has a row for each wheel travel and, in a row, a pose for each steering angle.
+// A table with one row, or a row with one pose, does not depend on that.
+function poseOfGroup(group) {
+  const atSteer = (row) => {
+    const poses = entriesAround(row, steerShare());
+    return blendedPose(poses.lower, poses.upper, poses.share);
+  };
+  const rows = entriesAround(guide.move[group], travelShare());
+  const [turn, shift] = blendedPose(atSteer(rows.lower), atSteer(rows.upper), rows.share);
+  return { rotation: [turn.slice(0, 3), turn.slice(3, 6), turn.slice(6, 9)], shift };
+}
+
+// Where a piece sits on the moving car. place: where it is drawn at rest. origin: where the car's own axes sit.
+function placeOnMovingCar(piece, place, origin) {
+  let moved = place;
+  if (piece.sp && car.motorTurn) {
+    const [point, axis, turnsPerMotorTurn] = piece.sp;
+    moved = turnedAbout(moved, point, rotationAbout(axis, car.motorTurn * turnsPerMotorTurn));
+  }
+  if (piece.mv && (car.steerDegrees || car.travelMm)) {
+    const pose = poseOfGroup(piece.mv);
+    moved = {
+      t: add(add(rotate(pose.rotation, subtract(moved.t, origin)), pose.shift), origin),
+      r: multiply(pose.rotation, moved.r || IDENTITY),
+    };
+  }
+  return { t: moved.t, r: moved.r };
+}
+
+function tireMiddle(tire) {
+  return add(tire.t, rotate(tire.r, TIRE_MIDDLE));
+}
+
+function movingTires() {
+  return guide.drive.filter((piece) => piece.m === TIRE_MESH);
+}
+
+// The wheels stand on the road, so the car's body sinks and rises instead:
+// how far the wheels' middles have moved against the body.
+function bodyLiftNow() {
+  if (!shown.carMoves || !car.travelMm) return 0;
+  const origin = guide.ch;
+  let sum = 0;
+  let count = 0;
+  movingTires().forEach((tire) => {
+    if (!tire.mv) return;
+    const middle = tireMiddle(tire);
+    const pose = poseOfGroup(tire.mv);
+    sum += dot(pose.rotation[2], subtract(middle, origin)) + pose.shift[2] + origin[2] - middle[2];
+    count++;
+  });
+  return count ? sum / count : 0;
+}
+
+function shockChangeMm(perTravel) {
+  const lengths = entriesAround(perTravel, travelShare());
+  return lengths.lower + (lengths.upper - lengths.lower) * lengths.share;
+}
+
+function showTravelReading() {
+  const millimeters = (value) => Math.abs(value).toFixed(1);
+  const front = shockChangeMm(guide.sus.f);
+  const rear = shockChangeMm(guide.sus.r);
+  const body = `Body ${millimeters(bodyLiftNow())} mm ${car.travelMm > 0 ? 'lower' : 'higher'}`;
+  const frontShocks = `shocks ${millimeters(front)} mm ${front < 0 ? 'shorter' : 'longer'} in front`;
+  const rearShocks = `${millimeters(rear)} mm at the rear`;
+  byId('travel-reading').textContent = car.travelMm ? `${body} · ${frontShocks}, ${rearShocks}` : '';
+}
+
+function setSpinning(on) {
+  car.spinning = on;
+  byId('spin').setAttribute('aria-pressed', on);
+  byId('spin').textContent = on ? 'Stop' : 'Spin the wheels';
+  if (on) wake();
+}
+
+function straightenCar() {
+  car.steerDegrees = 0;
+  car.travelMm = 0;
+  byId('steer').value = 0;
+  byId('suspension').value = 0;
+  showTravelReading();
+  setSpinning(false);
+}
+
+// ---- A step that plays a procedure: its pieces follow tracks over the step's own seconds
+
+function procedureAt(time) {
+  const entry = entryAt(time);
+  return (isStep(entry) && entry.step.play) || null;
+}
+
+function valueAlong(track, seconds) {
+  if (seconds <= track[0][0]) return track[0][1];
+  for (let i = 1; i < track.length; i++) {
+    if (seconds >= track[i][0]) continue;
+    const [fromSeconds, from] = track[i - 1];
+    const [toSeconds, to] = track[i];
+    const share = smoothStep((seconds - fromSeconds) / (toSeconds - fromSeconds));
+    if (typeof from === 'number') return from + (to - from) * share;
+    return from.map((value, axis) => value + (to[axis] - value) * share);
+  }
+  return track[track.length - 1][1];
+}
+
+function insideAnySpan(spans, seconds) {
+  return Boolean(spans) && spans.some(([from, to]) => seconds >= from && seconds < to);
+}
+
+function placeInProcedure(tracks, place, seconds, origin) {
+  let played = place;
+  if (tracks.a) {
+    const [point, axis] = tracks.ax;
+    played = turnedAbout(played, add(point, origin), rotationAbout(axis, radians(valueAlong(tracks.a, seconds))));
+  }
+  return { t: tracks.d ? add(played.t, valueAlong(tracks.d, seconds)) : played.t, r: played.r };
+}
+
+// ---- The pieces of one frame, in drawing order
+
+const FRAME_PANE_OPACITY = 0.6; // the car's own frame is a tinted pane: this much of it covers what lies behind
+const FRAME_PANE_EDGE_OPACITY = 0.95;
+const FAINT_CAR_OPACITY = 0.065;
+const FAINT_CAR_MARKED_OPACITY = 0.16;
+const FAINT_DRIVE_TRAIN_OPACITY = 0.34;
+const FAINT_PART_OPACITY = 0.22;
+
+// look: solid, or its opacity with ghost (pale edge lines) or pane (the tinted frame).
+function drawnPiece(piece, place, look) {
+  return {
+    mesh: piece.m,
+    color: piece.c,
+    t: place.t,
+    r: place.r,
+    solid: Boolean(look.solid),
+    opacity: look.solid ? 1 : look.opacity,
+    ghost: Boolean(look.ghost),
+    pane: Boolean(look.pane),
+    boughtRow: guide.drawn[piece.m],
+    outlined: Boolean(piece.tk) && insideAnySpan(piece.tk.hot, shown.seconds),
+  };
+}
+
+function placeOnCar(piece) {
+  return shown.carMoves ? placeOnMovingCar(piece, piece, guide.ch) : piece;
+}
+
+function lookOfCarPiece(piece) {
+  const entry = timeline[shown.index];
+  const everythingWhole = !isStep(entry) || restOfCar === 'solid';
+  const faintOnesShown = restOfCar !== 'hide' || !isStep(entry);
+  const seeThrough = shown.carMoves && car.seeThrough;
+  const whole = seeThrough ? Boolean(piece.sp || (piece.mv && !piece.sg)) : everythingWhole;
+  if (whole && piece.own) return { opacity: FRAME_PANE_OPACITY, pane: true };
+  if (whole && !piece.g) return { solid: true };
+  if (faintOnesShown) return { opacity: piece.g ? FAINT_CAR_MARKED_OPACITY : FAINT_CAR_OPACITY, ghost: true };
+  return null;
+}
+
+function restOfCarPieces() {
+  const pieces = [];
+  shown.restOfCar.forEach((piece) => {
+    const look = lookOfCarPiece(piece);
+    if (look) pieces.push(drawnPiece(piece, placeOnCar(piece), look));
+  });
+  return pieces;
+}
+
+function driveTrainPieces() {
+  if (!shown.carMoves) return [];
+  return guide.drive.map((piece) => {
+    const look = piece.g ? { opacity: FAINT_DRIVE_TRAIN_OPACITY } : { solid: true };
+    return drawnPiece(piece, placeOnCar(piece), look);
+  });
+}
+
+// A faint part of a step shows where things go. It is left out when the rest of the car already draws the same mesh.
+function placeOfStepPart(part, apart) {
+  const origin = shown.origin;
+  if (!part.g) {
+    const place = placeInStep(part, apart, origin);
+    return shown.carMoves ? placeOnMovingCar(part, place, origin) : place;
+  }
+  const alreadyDrawn = restOfCar !== 'hide' && shown.restOfCar.some((piece) => piece.m === part.m);
+  if (alreadyDrawn) return null;
+  return { t: add(addScaled(part.t, part.ex, apart), origin), r: part.r };
+}
+
+function stepPieces(apart) {
+  const pieces = [];
+  shown.parts.forEach((part) => {
+    const tracks = part.tk;
+    if (shown.carMoves && part.m === STEERING_CHAPTER_WHEEL_MESH) return;
+    if (tracks && tracks.on && !insideAnySpan(tracks.on, shown.seconds)) return;
+    const place = placeOfStepPart(part, apart);
+    if (!place) return;
+    const played = tracks ? placeInProcedure(tracks, place, shown.seconds, shown.origin) : place;
+    const look = part.g ? { opacity: FAINT_PART_OPACITY, ghost: true } : { solid: true };
+    pieces.push(drawnPiece(part, played, look));
+  });
+  return pieces;
+}
+
+function piecesToDraw(apart) {
+  return [...restOfCarPieces(), ...driveTrainPieces(), ...stepPieces(apart)];
+}
+
+// ---- Camera
+
+// A framing says what a camera shows: the point it looks at (center), half the height and width
+// that must fit, and its angles in degrees.
+const FOCAL = 3.6;
+const NEAR_PLANE_BEFORE_CENTER_MM = 520;
+const FAR_PLANE_BEHIND_CENTER_MM = 700;
+const STEEPEST_DEGREES = 89;
+const START_FRAMING = { center: [0, 130, -40], halfHeight: 150, halfWidth: 170, azimuth: -38, elevation: 44 };
+const FINISHED_CAR_FRAMING = { center: [0, 136, -14], halfHeight: 205, halfWidth: 232, azimuth: -38, elevation: 34 };
+const CAMERA_EASE_PER_SECOND = 5;
+const CAMERA_EASE_PER_SECOND_ON_THE_WAY = 9;
+const CAMERA_AT_REST = 0.05;
+
+const camera = {
+  shown: { center: [0, 125, -8], halfHeight: 150, halfWidth: 150, azimuth: -38, elevation: 38 },
+  aim: null, // the framing of the entry shown; the shown framing eases towards it
+  byHand: { azimuth: 0, elevation: 0, zoom: 1, pan: [0, 0, 0] }, // what the viewer has added to the aim
+  keepAngle: false,
+};
+
+function cameraAxes(azimuth, elevation) {
+  const turn = radians(azimuth);
+  const height = radians(elevation);
+  const toCamera = [Math.cos(height) * Math.cos(turn), Math.cos(height) * Math.sin(turn), Math.sin(height)];
+  const right = [-Math.sin(turn), Math.cos(turn), 0];
+  return { toCamera, right, up: cross(toCamera, right) };
+}
+
+function boxCorners(piece) {
+  const mesh = guide.mesh[piece.m];
+  const corners = [];
+  for (let i = 0; i < 8; i++) {
+    const corner = AXES.map((axis) => (i & (1 << axis) ? mesh.hi[axis] : mesh.lo[axis]));
+    corners.push(add(rotate(piece.r, corner), piece.t));
+  }
+  return corners;
+}
+
+function boxAround(points) {
+  const low = [1e9, 1e9, 1e9];
+  const high = [-1e9, -1e9, -1e9];
+  points.forEach((point) => {
+    AXES.forEach((axis) => {
+      low[axis] = Math.min(low[axis], point[axis]);
+      high[axis] = Math.max(high[axis], point[axis]);
+    });
+  });
+  return { low, high, middle: AXES.map((axis) => (low[axis] + high[axis]) / 2) };
+}
+
+// Some points seen from an angle: the middle of the picture they make and half its width and height.
+// boxMiddle and boxRadius: the middle of their box and half its diagonal.
+function frameAround(points, azimuth, elevation) {
+  const box = boxAround(points);
+  const axes = cameraAxes(azimuth, elevation);
+  let [left, right, bottom, top] = [1e9, -1e9, 1e9, -1e9];
+  points.forEach((point) => {
+    const fromMiddle = subtract(point, box.middle);
+    const across = dot(fromMiddle, axes.right);
+    const upward = dot(fromMiddle, axes.up);
+    left = Math.min(left, across);
+    right = Math.max(right, across);
+    bottom = Math.min(bottom, upward);
+    top = Math.max(top, upward);
+  });
+  return {
+    center: addScaled(addScaled(box.middle, axes.right, (left + right) / 2), axes.up, (bottom + top) / 2),
+    halfWidth: (right - left) / 2,
+    halfHeight: (top - bottom) / 2,
+    boxMiddle: box.middle,
+    boxRadius: Math.hypot(box.high[0] - box.low[0], box.high[1] - box.low[1], box.high[2] - box.low[2]) / 2,
+  };
+}
+
+function pointsOfStep(index) {
+  let points = [];
+  partsOfEntry(index).forEach((part) => {
+    if (!part.g) points = points.concat(boxCorners(part));
+  });
+  hardwareOfEntry(index).forEach((hardware) => {
+    hardware.pos.forEach((place) => points.push(add(place, pulledOut(hardware, 1))));
+  });
+  return points;
+}
+
+function framingOf(index) {
+  const entry = timeline[index];
+  if (entry.kind === 'start') return START_FRAMING;
+  if (entry.kind === 'end') return FINISHED_CAR_FRAMING;
+  const [azimuth, elevation] = entry.step.cam;
+  const origin = originOf(entry);
+  const ball = entry.step.fit;
+  if (ball) return { center: add(ball.c, origin), halfHeight: ball.r, halfWidth: ball.r, azimuth, elevation };
+  const frame = frameAround(pointsOfStep(index), azimuth, elevation);
+  const MARGIN_MM = 8;
+  return {
+    center: add(frame.center, origin),
+    halfWidth: frame.halfWidth * 1.2 + MARGIN_MM,
+    halfHeight: frame.halfHeight * 1.3 + MARGIN_MM,
+    azimuth,
+    elevation,
+  };
+}
+
+function shortestTurn(fromDegrees, toDegrees) {
+  const turn = (toDegrees - fromDegrees) % 360;
+  if (turn > 180) return turn - 360;
+  return turn < -180 ? turn + 360 : turn;
+}
+
+function multiply4(projection, view) {
+  const product = [];
+  for (let column = 0; column < 4; column++) {
+    for (let row = 0; row < 4; row++) {
+      let sum = 0;
+      for (let k = 0; k < 4; k++) sum += projection[k * 4 + row] * view[column * 4 + k];
+      product[column * 4 + row] = sum;
+    }
+  }
+  return product;
+}
+
+// What a camera with this framing sees in a picture of this size: the matrix for WebGL, where the camera
+// stands, and how many mm one pixel is at the point it looks at.
+function lensOf(framing, zoom, width, height) {
+  const axes = cameraAxes(framing.azimuth, framing.elevation);
+  const { toCamera, right, up } = axes;
+  const aspect = width / height;
+  const distance = (Math.max(framing.halfHeight, framing.halfWidth / aspect) * FOCAL) / zoom;
+  const near = Math.max(1, distance - NEAR_PLANE_BEFORE_CENTER_MM);
+  const far = distance + FAR_PLANE_BEHIND_CENTER_MM;
+  const position = addScaled(framing.center, toCamera, distance);
+  const view = [
+    right[0], up[0], toCamera[0], 0,
+    right[1], up[1], toCamera[1], 0,
+    right[2], up[2], toCamera[2], 0,
+    -dot(right, position), -dot(up, position), -dot(toCamera, position), 1,
+  ];
+  const projection = [
+    FOCAL / aspect, 0, 0, 0,
+    0, FOCAL, 0, 0,
+    0, 0, (far + near) / (near - far), -1,
+    0, 0, (2 * far * near) / (near - far), 0,
+  ];
+  return {
+    viewProjection: multiply4(projection, view),
+    eye: toCamera,
+    position,
+    mmPerPixel: (distance / FOCAL / height) * 2,
+    axes,
+  };
+}
+
+// Moves the shown framing a share of the way to its aim. Returns whether it is still on its way.
+function easeCamera(width, height, dt) {
+  const { aim, byHand, shown: view } = camera;
+  const rate = playback.goal === null ? CAMERA_EASE_PER_SECOND : CAMERA_EASE_PER_SECOND_ON_THE_WAY;
+  const share = reducedMotion ? 1 : 1 - Math.exp(-dt * rate);
+  const azimuth = aim.azimuth + byHand.azimuth;
+  const elevation = clamp(aim.elevation + byHand.elevation, -STEEPEST_DEGREES, STEEPEST_DEGREES);
+  const center = add(aim.center, byHand.pan);
+  let left = 0;
+  view.center = view.center.map((value, axis) => {
+    left = Math.max(left, Math.abs(center[axis] - value));
+    return value + (center[axis] - value) * share;
+  });
+  ['halfHeight', 'halfWidth'].forEach((size) => {
+    left = Math.max(left, Math.abs(aim[size] - view[size]));
+    view[size] += (aim[size] - view[size]) * share;
+  });
+  // a view being dragged follows the hand at once
+  const angleShare = dragging ? 1 : share;
+  const azimuthLeft = shortestTurn(view.azimuth, azimuth);
+  const elevationLeft = elevation - view.elevation;
+  left = Math.max(left, Math.abs(azimuthLeft), Math.abs(elevationLeft));
+  view.azimuth += azimuthLeft * angleShare;
+  view.elevation += elevationLeft * angleShare;
+  shown.lens = lensOf(view, byHand.zoom, width, height);
+  return left > CAMERA_AT_REST;
+}
+
+function aimCameraAt(index) {
+  const previousAim = camera.aim;
+  const byHand = camera.byHand;
+  camera.aim = framingOf(index);
+  if (camera.keepAngle && previousAim) {
+    byHand.azimuth = shortestTurn(camera.aim.azimuth, previousAim.azimuth + byHand.azimuth);
+    byHand.elevation = previousAim.elevation + byHand.elevation - camera.aim.elevation;
+  } else {
+    byHand.azimuth = 0;
+    byHand.elevation = 0;
+  }
+  byHand.zoom = 1;
+  byHand.pan = [0, 0, 0];
+}
+
+function resetView() {
+  camera.byHand = { azimuth: 0, elevation: 0, zoom: 1, pan: [0, 0, 0] };
+  wake();
+}
+
+function toScreen(point, width, height) {
+  const matrix = shown.lens.viewProjection;
+  const [x, y, z] = point;
+  const depth = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
+  const across = (matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12]) / depth;
+  const upward = (matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13]) / depth;
+  return [((1 + across) * width) / 2, ((1 - upward) * height) / 2];
+}
+
+// The body sinks by its lift, so the whole picture is drawn that much lower along z.
+function lowerPicture(lens, lift) {
+  for (let row = 0; row < 4; row++) lens.viewProjection[12 + row] -= lift * lens.viewProjection[8 + row];
+}
+
+// ---- Labels in the picture
+
+// A label has its element and what it points at: a piece, a hardware (all its places, or one), or a point.
+// A label of the finished car also has the chapter it jumps to.
+let labels = [];
+let labelsOn = true;
+
+const LABEL_GAP = 4;
+const LABEL_BESIDE_ANCHOR = 16;
+const LABEL_FROM_EDGE = 6;
+const LABEL_COLUMN_HALF_WIDTH = 520;
+const SPREAD_ROUNDS = 60;
+const LEADER_FROM = 3; // no leader line for a label that sits on its anchor
+const PULL_LINES_FROM = 0.03;
+
+function labelElement(text, kind, color) {
+  const element = document.createElement(kind === 'jump' ? 'button' : 'span');
+  element.className = `picture-label ${kind}`;
+  element.textContent = text;
+  if (color) element.style.borderLeftColor = color;
+  byId('label-layer').appendChild(element);
+  return element;
+}
+
+function chapterLabels() {
+  const made = [];
+  guide.car.forEach((piece) => {
+    if (!piece.id || made.some((label) => label.chapterId === piece.id)) return;
+    const element = labelElement(guide.scenes[piece.id].name, 'jump');
+    element.onclick = () => goTo(firstEntryOf[piece.id]);
+    made.push({ element, piece, chapterId: piece.id });
+  });
+  return made;
+}
+
+// A label that starts with a count ("4 × M3×12") stands for all places at once.
+function hardwareLabels(hardware) {
+  if (!hardware.lab) return [];
+  const forAll = /^\d+ ×/.test(hardware.lab);
+  const count = forAll || hardware.first ? 1 : hardware.pos.length;
+  const made = [];
+  for (let placeNumber = 0; placeNumber < count; placeNumber++) {
+    const element = labelElement(hardware.lab, 'screw', guide.col[hardware.typ]);
+    made.push({ element, hardware, placeNumber: forAll ? -1 : placeNumber });
+  }
+  return made;
+}
+
+function stepLabels(entry) {
+  const made = [];
+  shown.hardware.forEach((hardware) => made.push(...hardwareLabels(hardware)));
+  const marks = (isStep(entry) && entry.step.marks) || [];
+  marks.forEach(([words, point]) => made.push({ element: labelElement(words, 'mark'), point }));
+  shown.parts.forEach((piece) => {
+    if (piece.lab) made.push({ element: labelElement(piece.lab, 'mark'), piece });
+  });
+  return made;
+}
+
+function makeLabels(entry) {
+  byId('label-layer').textContent = '';
+  labels = entry.kind === 'end' ? chapterLabels() : stepLabels(entry);
+}
+
+function hardwareAnchor(label, apart) {
+  const hardware = label.hardware;
+  const shift = add(pulledOut(hardware, apart), shown.origin);
+  const places = label.placeNumber < 0 ? hardware.pos : [hardware.pos[label.placeNumber]];
+  const halfLength = guide.len[hardware.typ] / 2;
+  const anchor = [0, 0, 0];
+  places.forEach((place) => {
+    AXES.forEach((axis) => {
+      anchor[axis] += (place[axis] + shift[axis] + hardware.dir[axis] * halfLength) / places.length;
+    });
+  });
+  return anchor;
+}
+
+// The point in space a label points at.
+function anchorOf(label, apart) {
+  if (label.piece) {
+    const piece = label.piece;
+    const place = label.chapterId ? piece : placeInStep(piece, apart, shown.origin);
+    return add(rotate(place.r, boxMiddle(guide.mesh[piece.m])), place.t);
+  }
+  if (label.point) return add(label.point, shown.origin);
+  if (label.hardware.at) return add(label.hardware.at, shown.origin);
+  return hardwareAnchor(label, apart);
+}
+
+// Each label as a box beside its anchor: on the side of the picture the anchor is in.
+function labelBoxes(apart, width, height) {
+  return labels.map((label) => {
+    const [anchorX, anchorY] = toScreen(anchorOf(label, apart), width, height);
+    const boxWidth = label.element.offsetWidth;
+    const boxHeight = label.element.offsetHeight;
+    return {
+      label,
+      anchorX,
+      anchorY,
+      width: boxWidth,
+      height: boxHeight,
+      x: anchorX + (anchorX > width / 2 ? LABEL_BESIDE_ANCHOR : -LABEL_BESIDE_ANCHOR - boxWidth),
+      y: anchorY - boxHeight / 2,
+    };
+  });
+}
+
+// The finished car's labels stand in two columns, left and right of the car.
+function alignInColumns(boxes, width) {
+  const middle = width / 2;
+  const reach = Math.min(middle, LABEL_COLUMN_HALF_WIDTH);
+  const byAnchor = boxes.slice().sort((a, b) => a.anchorX - b.anchorX);
+  byAnchor.forEach((box, i) => {
+    box.x = i < byAnchor.length / 2 ? middle - reach + 8 : middle + reach - box.width - 8;
+  });
+}
+
+function pushApart(a, b) {
+  const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) + LABEL_GAP;
+  if (overlapX <= 0 || overlapY <= 0) return false;
+  const half = ((a.y <= b.y ? 1 : -1) * overlapY) / 2;
+  a.y -= half;
+  b.y += half;
+  return true;
+}
+
+// Labels that overlap push each other apart, and all stay inside the picture: below the buttons at the top
+// and above the bars of controls at the bottom.
+function spreadLabels(boxes, width, height) {
+  const top = byId('view-tools').offsetHeight + 20;
+  const bars = [byId('car-controls'), byId('procedure-controls')].filter((bar) => !bar.hidden);
+  const floorOf = (box) => {
+    let floor = height - 8;
+    bars.forEach((bar) => {
+      const overBar = box.x < bar.offsetLeft + bar.offsetWidth && box.x + box.width > bar.offsetLeft;
+      if (overBar) floor = Math.min(floor, bar.offsetTop - 6);
+    });
+    return floor;
+  };
+  for (let round = 0; round < SPREAD_ROUNDS; round++) {
+    let pushed = false;
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        if (pushApart(boxes[i], boxes[j])) pushed = true;
+      }
+    }
+    boxes.forEach((box) => {
+      box.x = clamp(box.x, LABEL_FROM_EDGE, width - box.width - LABEL_FROM_EDGE);
+      box.y = clamp(box.y, top, floorOf(box) - box.height);
+    });
+    if (!pushed) break;
+  }
+}
+
+function drawLeader(context, box) {
+  const nearestX = clamp(box.anchorX, box.x, box.x + box.width);
+  const nearestY = clamp(box.anchorY, box.y, box.y + box.height);
+  if (Math.hypot(nearestX - box.anchorX, nearestY - box.anchorY) <= LEADER_FROM) return;
+  context.strokeStyle = '#0009';
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(nearestX, nearestY);
+  context.lineTo(box.anchorX, box.anchorY);
+  context.stroke();
+  context.fillStyle = '#000a';
+  context.beginPath();
+  context.arc(box.anchorX, box.anchorY, 2.2, 0, 7);
+  context.fill();
+}
+
+// A dashed line from each screw's hole to where the screw hangs while the step's pieces are apart.
+function drawPullLines(context, apart, width, height) {
+  if (apart <= PULL_LINES_FROM) return;
+  shown.hardware.forEach((hardware) => {
+    const out = pulledOut(hardware, apart);
+    hardware.pos.forEach((place) => {
+      const hole = toScreen(add(place, shown.origin), width, height);
+      const hanging = toScreen(add(add(place, out), shown.origin), width, height);
+      context.setLineDash([4, 4]);
+      context.strokeStyle = '#0008';
+      context.lineWidth = 1.2;
+      context.beginPath();
+      context.moveTo(hole[0], hole[1]);
+      context.lineTo(hanging[0], hanging[1]);
+      context.stroke();
+    });
+  });
+}
+
+function clearedLineCanvas(width, height, pixelRatio) {
+  const canvas = byId('leader-lines');
+  const context = canvas.getContext('2d');
+  const widthPx = Math.round(width * pixelRatio);
+  const heightPx = Math.round(height * pixelRatio);
+  if (canvas.width !== widthPx || canvas.height !== heightPx) {
+    canvas.width = widthPx;
+    canvas.height = heightPx;
+  }
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  context.clearRect(0, 0, width, height);
+  return context;
+}
+
+function placeLabels(width, height, pixelRatio, apart) {
+  const context = clearedLineCanvas(width, height, pixelRatio);
+  drawPullLines(context, apart, width, height);
+  context.setLineDash([]);
+  byId('label-layer').style.visibility = labelsOn ? '' : 'hidden';
+  if (!labelsOn) return;
+  const boxes = labelBoxes(apart, width, height);
+  if (timeline[shown.index].kind === 'end') alignInColumns(boxes, width);
+  spreadLabels(boxes, width, height);
+  boxes.forEach((box) => {
+    box.label.element.style.transform = `translate(${box.x.toFixed(1)}px,${box.y.toFixed(1)}px)`;
+    drawLeader(context, box);
+  });
+}
+
+// ---- Entering an entry of the timeline, and drawing one frame
+
+function enterEntry(index) {
+  const entry = timeline[index];
+  shown.index = index;
+  shown.parts = partsOfEntry(index);
+  shown.hardware = hardwareOfEntry(index);
+  shown.earlierHardware = isStep(entry) ? (entry.step.old || []).map((key) => guide.hw[key]) : [];
+  shown.restOfCar = restOfCarAt(index);
+  shown.origin = isStep(entry) ? originOf(entry) : [0, 0, 0];
+  shown.carMoves = carCanMove(entry);
+  byId('car-controls').hidden = !shown.carMoves;
+  if (!shown.carMoves) straightenCar();
+  aimCameraAt(index);
+  makeLabels(entry);
+  shown.seconds = 0;
+  byId('procedure-controls').hidden = !procedureAt(index);
+  showCard(index);
+  choosePart(null);
+  listBoughtParts();
+}
+
+function drawHardware(apart) {
+  shown.hardware.forEach((hardware) => {
+    const shift = add(pulledOut(hardware, apart), shown.origin);
+    const rotation = rotationFromUp(hardware.dir);
+    const color = colorOf(guide.col[hardware.typ]);
+    hardware.pos.forEach((place) => drawMesh(hardware.typ, color, 1, { t: add(place, shift), r: rotation }));
+  });
+}
+
+function drawEarlierHardware() {
+  shown.earlierHardware.forEach((hardware) => {
+    const rotation = rotationFromUp(hardware.dir);
+    const color = colorOf(guide.col[hardware.typ]);
+    hardware.pos.forEach((position, i) => {
+      let place = { t: add(position, shown.origin), r: rotation };
+      if (shown.carMoves) {
+        const mover = hardware.mvs ? { mv: hardware.mvs[i] } : hardware;
+        place = placeOnMovingCar(mover, place, shown.origin);
+      }
+      drawMesh(hardware.typ, color, 1, place);
+    });
+  });
+}
+
+// The car's own frame as a tinted pane: its depth goes down first, so only its nearest surface is tinted
+// and it reads as one plate.
+function drawFramePane(pieces) {
+  if (!pieces.length) return;
+  gl.colorMask(false, false, false, false);
+  pieces.forEach((piece) => drawMesh(piece.mesh, [0, 0, 0], 1, piece));
+  gl.colorMask(true, true, true, true);
+  pieces.forEach((piece) => {
+    drawMesh(piece.mesh, colorOf(piece.color), piece.opacity, piece, { opacity: FRAME_PANE_EDGE_OPACITY });
+  });
+}
+
+function drawFaintPieces(pieces) {
+  gl.depthMask(false);
+  pieces.forEach((piece) => {
+    drawMesh(piece.mesh, colorOf(piece.color), piece.opacity, piece, { ghost: piece.ghost });
+  });
+  gl.depthMask(true);
+}
+
+function drawPicture(apart, widthPx, heightPx, pixelRatio) {
+  const pieces = shown.pieces;
+  const chosenRow = hoveredPart || chosenPart;
+  beginPicture(widthPx, heightPx, shown.lens);
+  pieces.filter((piece) => piece.solid).forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece));
+  drawHardware(apart);
+  drawEarlierHardware();
+  drawFramePane(pieces.filter((piece) => piece.pane));
+  drawFaintPieces(pieces.filter((piece) => !piece.solid && !piece.pane));
+  const outlined = pieces.filter((piece) => piece.outlined || (chosenRow && piece.boughtRow === chosenRow));
+  drawOutlined(outlined, widthPx, heightPx, pixelRatio);
+}
+
+// Returns whether the camera is still moving.
+function drawFrame(dt) {
+  const stage = byId('stage');
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  const pixelRatio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
+  if (!width || !height) return false;
+  const index = Math.min(LAST, Math.floor(playback.time));
+  const stepShare = playback.time - index;
+  if (index !== shown.index) enterEntry(index);
+  const procedure = procedureAt(index);
+  shown.seconds = procedure ? Math.min(1, stepShare / STEP_DONE) * procedure.len : 0;
+  if (procedure) showProcedureReading(procedure);
+  const apart = isStep(timeline[index]) && !procedure ? pulledApart(stepShare) : 0;
+  const cameraMoving = easeCamera(width, height, dt);
+  car.bodyLift = bodyLiftNow();
+  lowerPicture(shown.lens, car.bodyLift);
+  shown.pieces = piecesToDraw(apart);
+  if (gl) drawPicture(apart, Math.round(width * pixelRatio), Math.round(height * pixelRatio), pixelRatio);
+  placeLabels(width, height, pixelRatio, apart);
+  placeBubble();
+  return cameraMoving;
+}
+
+// ---- The clock: playing, and running forward or back to a chosen step
+
+const SLOWEST_RUN_ENTRIES_PER_SECOND = 4;
+const LONGEST_RUN_SECONDS = 1.6;
+const LONGEST_FRAME_SECONDS = 0.05;
+const FIRST_FRAME_SECONDS = 0.016;
+const PHONE_LAYOUT = '(max-width:660px)'; // the width below which the stylesheet stacks the page
+
+let awake = false;
+let lastFrameAt = 0;
+
+function wake() {
+  if (awake) return;
+  awake = true;
+  lastFrameAt = 0;
+  requestAnimationFrame(tick);
+}
+
+function stopPlayback() {
+  playback.goal = null;
+  playback.playing = false;
+  playback.stopAt = null;
+}
+
+function playStepOnce(index) {
+  playback.playing = true;
+  playback.stopAt = index + STEP_DONE;
+}
+
+function runTowardsGoal(dt) {
+  const left = playback.goal - playback.time;
+  const stride = playback.goalSpeed * dt;
+  if (Math.abs(left) > stride && !reducedMotion) {
+    playback.time += left < 0 ? -stride : stride;
+    return;
+  }
+  playback.time = playback.goal;
+  playback.goal = null;
+  if (reducedMotion) playback.time = Math.floor(playback.time) + STEP_DONE;
+  else playStepOnce(Math.floor(playback.time));
+}
+
+// A procedure that was started on its own step plays again and again.
+function playOn(dt) {
+  const end = playback.stopAt === null ? LAST : playback.stopAt;
+  const procedure = procedureAt(playback.time);
+  playback.time = Math.min(end, playback.time + dt / (procedure ? procedure.len : STEP_SECONDS));
+  if (playback.time < end) return;
+  if (procedure && playback.stopAt !== null && !reducedMotion) {
+    playback.time = Math.floor(playback.time) + STEP_BEGUN;
+  } else {
+    playback.playing = false;
+    playback.stopAt = null;
+  }
+}
+
+// Returns whether time is running.
+function advanceTime(dt) {
+  if (playback.goal !== null) runTowardsGoal(dt);
+  else if (car.spinning) car.motorTurn += dt * SPIN_RADIANS_PER_SECOND;
+  else if (playback.playing) playOn(dt);
+  else return false;
+  return true;
+}
+
+function tick(timestamp) {
+  const dt = lastFrameAt ? Math.min(LONGEST_FRAME_SECONDS, (timestamp - lastFrameAt) / 1000) : FIRST_FRAME_SECONDS;
+  lastFrameAt = timestamp;
+  const timeRuns = advanceTime(dt);
+  const cameraMoving = drawFrame(dt);
+  showProgress();
+  if (timeRuns || cameraMoving || dragging) requestAnimationFrame(tick);
+  else awake = false;
+}
+
+function hashOf(index) {
+  const entry = timeline[index];
+  if (!isStep(entry)) return entry.kind;
+  return entry.chapterId + (entry.stepNumber ? `-${entry.stepNumber + 1}` : '');
+}
+
+// quiet: the address already names the entry.
+function goTo(index, quiet) {
+  if (matchMedia(PHONE_LAYOUT).matches) scrollTo(0, 0);
+  const target = clamp(index, 0, LAST);
+  playback.playing = false;
+  playback.stopAt = null;
+  playback.goal = target + (isStep(timeline[target]) ? STEP_BEGUN : 0);
+  const entriesToRun = Math.abs(playback.goal - playback.time);
+  playback.goalSpeed = Math.max(SLOWEST_RUN_ENTRIES_PER_SECOND, entriesToRun / LONGEST_RUN_SECONDS);
+  if (!quiet) history.replaceState(null, '', `#${hashOf(target)}`);
+  wake();
+}
+
+// ---- The step card, the list of steps and the progress bar
+
+const menuRows = [];
+
+function menuRow(index, text, className) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = className;
+  row.textContent = text;
+  row.onclick = () => goTo(index);
+  menuRows[index] = row;
+  return row;
+}
+
+function chapterHead(chapterId, chapterNumber) {
+  const chapter = guide.scenes[chapterId];
+  const head = document.createElement('button');
+  head.type = 'button';
+  head.className = 'chapter-head';
+  const number = document.createElement('i');
+  const name = document.createElement('b');
+  const optional = document.createElement('span');
+  number.textContent = chapterNumber + 1;
+  name.textContent = chapter.name;
+  optional.textContent = chapter.opt ? 'optional' : '';
+  head.append(number, name, optional);
+  head.setAttribute('aria-expanded', 'false');
+  head.onclick = () => goTo(firstEntryOf[chapterId]);
+  return head;
+}
+
+function chapterGroup(chapterId, chapterNumber) {
+  const group = document.createElement('div');
+  group.className = 'chapter';
+  group.dataset.id = chapterId;
+  const steps = document.createElement('div');
+  steps.className = 'chapter-steps';
+  guide.scenes[chapterId].steps.forEach((step, stepNumber) => {
+    steps.appendChild(menuRow(firstEntryOf[chapterId] + stepNumber, step.t, 'row'));
+  });
+  group.append(chapterHead(chapterId, chapterNumber), steps);
+  return group;
+}
+
+function buildMenu() {
+  const menu = byId('menu');
+  menu.appendChild(menuRow(0, 'Start', 'row top'));
+  guide.order.forEach((chapterId, chapterNumber) => menu.appendChild(chapterGroup(chapterId, chapterNumber)));
+  menu.appendChild(menuRow(LAST, 'Finished car', 'row top'));
+}
+
+function fillList(list, text) {
+  list.textContent = '';
+  list.hidden = !text;
+  if (!text) return;
+  text.split('\n').forEach((line) => {
+    const item = document.createElement('li');
+    item.textContent = line;
+    list.appendChild(item);
+  });
+}
+
+function capitalized(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function nutsAndMore(chapter) {
+  if (!chapter.extra) return chapter.nut;
+  return chapter.nut === 'None' ? capitalized(chapter.extra) : `${chapter.nut}, ${chapter.extra}`;
+}
+
+function showChapterNeeds(chapter) {
+  const facts = byId('card-facts');
+  const severalPlates = chapter.plate.indexOf(' and ') >= 0;
+  facts.innerHTML = '';
+  [
+    ['Print', `${severalPlates ? 'Plates' : 'Plate'} ${chapter.plate}`],
+    ['Heat inserts', chapter.ins],
+    ['Screws', chapter.scr],
+    ['Nuts and more', nutsAndMore(chapter)],
+  ].forEach(([name, value]) => {
+    if (/^None$/.test(value)) return;
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    term.textContent = name;
+    detail.textContent = value;
+    facts.append(term, detail);
+  });
+  byId('card-about').innerHTML = chapter.opt || '';
+  byId('card-needs').open = false;
+  byId('card-needs-summary').textContent = chapter.opt
+    ? 'About this part, plates and screws'
+    : 'Plates, screws and nuts for this part';
+}
+
+function cardHeading(index) {
+  const entry = timeline[index];
+  if (entry.kind === 'start') return { count: `${STEP_COUNT} steps`, chapter: 'Start' };
+  if (entry.kind === 'end') return { count: 'Built', chapter: 'Done' };
+  const chapter = entry.chapter;
+  return {
+    count: `Step ${index} of ${STEP_COUNT}`,
+    chapter: `${chapter.name} · step ${entry.stepNumber + 1} of ${chapter.steps.length}`,
+  };
+}
+
+function showCardText(index) {
+  const entry = timeline[index];
+  const chapter = isStep(entry) ? entry.chapter : null;
+  const heading = cardHeading(index);
+  byId('step-count').textContent = heading.count;
+  byId('card-chapter').textContent = heading.chapter;
+  byId('card-title').textContent = entry.title;
+  fillList(byId('card-lines'), entry.text);
+  fillList(byId('card-tips'), entry.tips || '');
+  byId('card-more').innerHTML = entry.more || '';
+  byId('card-more').hidden = !entry.more;
+  byId('card-warning').textContent = entry.warning || '';
+  byId('card-warning').hidden = !entry.warning;
+  byId('card-needs').hidden = !chapter;
+  if (chapter) showChapterNeeds(chapter);
+}
+
+function markMenu(index) {
+  const entry = timeline[index];
+  menuRows.forEach((row, rowIndex) => {
+    row.classList.toggle('current', rowIndex === index);
+    row.classList.toggle('done', rowIndex < index);
+    if (rowIndex === index) row.setAttribute('aria-current', 'step');
+    else row.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.chapter').forEach((group) => {
+    const open = isStep(entry) && group.dataset.id === entry.chapterId;
+    group.classList.toggle('open', open);
+    group.classList.toggle('done', guide.order.indexOf(group.dataset.id) < chapterNumberAt(entry));
+    group.firstChild.setAttribute('aria-expanded', open);
+  });
+}
+
+function scrollMenuTo(row) {
+  const menu = byId('menu');
+  const fromTop = row.getBoundingClientRect().top - menu.getBoundingClientRect().top;
+  const inView = fromTop >= 40 && fromTop <= menu.clientHeight - 60;
+  if (!inView) menu.scrollTop += fromTop - menu.clientHeight * 0.4;
+}
+
+function showCard(index) {
+  showCardText(index);
+  markMenu(index);
+  scrollMenuTo(menuRows[index]);
+  byId('card').scrollTop = 0;
+  byId('previous').disabled = index === 0;
+  byId('next').disabled = index === LAST;
+}
+
+// The progress bar has a piece for the start, one for each chapter as wide as its steps, and one for the end.
+function buildProgressBar() {
+  const pieces = [['Start', 1]];
+  guide.order.forEach((chapterId) => {
+    pieces.push([guide.scenes[chapterId].name, guide.scenes[chapterId].steps.length]);
+  });
+  pieces.push(['Finished car', 1]);
+  pieces.forEach(([name, entryCount]) => {
+    const piece = document.createElement('span');
+    piece.style.flexGrow = entryCount;
+    piece.title = name;
+    piece.appendChild(document.createElement('i'));
+    piece.dataset.entries = entryCount;
+    byId('chapter-bars').appendChild(piece);
+  });
+}
+
+function showProgress() {
+  const time = playback.time;
+  let before = 0;
+  Array.from(byId('chapter-bars').children).forEach((piece) => {
+    const entryCount = Number(piece.dataset.entries);
+    let filled = clamp((time - before) / entryCount, 0, 1);
+    if (before + entryCount === timeline.length && time >= LAST) filled = 1;
+    piece.firstChild.style.width = `${(filled * 100).toFixed(1)}%`;
+    before += entryCount;
+  });
+  const scrubber = byId('scrubber');
+  const scrubbing = document.activeElement === scrubber && !playback.playing && playback.goal === null;
+  if (!scrubbing) scrubber.value = time;
+  scrubber.setAttribute('aria-valuetext', timeline[Math.floor(Math.min(LAST, time))].title);
+  const playingBuild = playback.playing && playback.stopAt === null;
+  byId('play').classList.toggle('playing', playingBuild);
+  byId('play').setAttribute('aria-label', playingBuild ? 'Pause' : 'Play the build');
+  byId('procedure-play').textContent = playback.playing ? 'Pause' : 'Play';
+}
+
+// ---- Controls: playing, the scrubber, the view's buttons, the moving car's sliders and the keyboard
+
+const ZOOM_STEP = 1.3;
+const ZOOM_PER_WHEEL_UNIT = 0.0011;
+const CLOSEST_ZOOM = 9;
+const WIDEST_ZOOM = 0.35;
+const NEARLY_AT_THE_END = timeline.length - 1.01; // playing from here starts the build again
+
+function shownEntryIndex() {
+  return Math.floor(playback.time);
+}
+
+function zoomView(factor) {
+  camera.byHand.zoom = clamp(camera.byHand.zoom * factor, WIDEST_ZOOM, CLOSEST_ZOOM);
+  wake();
+}
+
+function replayStep() {
+  const index = shownEntryIndex();
+  if (!isStep(timeline[index])) return;
+  playback.goal = null;
+  playback.time = index + STEP_BEGUN;
+  playStepOnce(index);
+  wake();
+}
+
+function togglePlayingTheBuild() {
+  playback.goal = null;
+  if (playback.playing && playback.stopAt === null) {
+    playback.playing = false;
+  } else {
+    if (playback.time >= NEARLY_AT_THE_END) playback.time = 0;
+    playback.playing = true;
+    playback.stopAt = null;
+  }
+  wake();
+}
+
+function scrubTo(time) {
+  stopPlayback();
+  playback.time = time;
+  wake();
+}
+
+function wirePlaybackControls() {
+  const scrubber = byId('scrubber');
+  byId('previous').onclick = () => goTo(shownEntryIndex() - 1);
+  byId('next').onclick = () => goTo(shownEntryIndex() + 1);
+  byId('replay').onclick = replayStep;
+  byId('play').onclick = togglePlayingTheBuild;
+  scrubber.max = LAST;
+  scrubber.oninput = () => scrubTo(Number(scrubber.value));
+  scrubber.onchange = () => history.replaceState(null, '', `#${hashOf(shownEntryIndex())}`);
+}
+
+function wireViewControls() {
+  byId('zoom-in').onclick = () => zoomView(ZOOM_STEP);
+  byId('zoom-out').onclick = () => zoomView(1 / ZOOM_STEP);
+  byId('reset-view').onclick = resetView;
+  byId('keep-angle').onchange = (event) => {
+    camera.keepAngle = event.target.checked;
+  };
+  byId('show-labels').onchange = (event) => {
+    labelsOn = event.target.checked;
+    wake();
+  };
+  document.querySelectorAll('[name=rest]').forEach((choice) => {
+    choice.onchange = () => {
+      restOfCar = choice.value;
+      listBoughtParts();
+      wake();
+    };
+  });
+}
+
+function wireCarControls() {
+  const steer = byId('steer');
+  const suspension = byId('suspension');
+  suspension.min = guide.sus.lo;
+  suspension.max = guide.sus.hi;
+  suspension.value = 0;
+  steer.oninput = () => {
+    car.steerDegrees = Number(steer.value);
+    wake();
+  };
+  suspension.oninput = () => {
+    car.travelMm = Number(suspension.value);
+    showTravelReading();
+    wake();
+  };
+  byId('see-through').onchange = (event) => {
+    car.seeThrough = event.target.checked;
+    wake();
+  };
+  byId('spin').onclick = () => {
+    playback.playing = false;
+    setSpinning(!car.spinning);
+  };
+}
+
+// A played step: its phase and reading in words, a slider to move through it by hand,
+// and a button to stop and start it.
+function showProcedureReading(procedure) {
+  const seconds = shown.seconds;
+  let phase = 0;
+  procedure.caps.forEach(([fromSeconds], number) => {
+    if (seconds >= fromSeconds) phase = number;
+  });
+  const phaseText = `${phase + 1} of ${procedure.caps.length} · ${procedure.caps[phase][1]}`;
+  const reading = procedure.read;
+  const gaugeText = `${reading.label} ${valueAlong(reading.k, seconds).toFixed(1)}${reading.unit}`;
+  const slider = byId('procedure-slider');
+  if (byId('procedure-phase').textContent !== phaseText) byId('procedure-phase').textContent = phaseText;
+  if (byId('procedure-gauge').textContent !== gaugeText) byId('procedure-gauge').textContent = gaugeText;
+  if (document.activeElement !== slider || playback.playing) slider.value = seconds / procedure.len;
+}
+
+function toggleProcedure() {
+  const NEARLY_DONE = 0.96;
+  playback.goal = null;
+  if (playback.playing) {
+    playback.playing = false;
+  } else {
+    if (playback.time - shown.index >= NEARLY_DONE) playback.time = shown.index + STEP_BEGUN;
+    playStepOnce(shown.index);
+  }
+  wake();
+}
+
+function wireProcedureControls() {
+  const slider = byId('procedure-slider');
+  slider.oninput = () => scrubTo(shown.index + slider.value * STEP_DONE);
+  byId('procedure-play').onclick = toggleProcedure;
+}
+
+function onKeyDown(event) {
+  if (event.key === 'Escape' && chosenPart && !byId('viewer').open) {
+    choosePart(null);
+    return;
+  }
+  const typing = /INPUT|SELECT|TEXTAREA/.test(event.target.tagName);
+  if (typing || document.body.dataset.page !== 'guide') return;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault();
+    goTo(shownEntryIndex() + (event.key === 'ArrowRight' ? 1 : -1));
+  } else if (event.key === ' ' && event.target.tagName !== 'BUTTON') {
+    event.preventDefault();
+    byId('play').click();
+  }
+}
+
+// ---- The pointer in the picture: turning, panning and zooming the view, pulling a wheel, clicking a part
+
+// A press that moves no more than this many pixels (a finger is less steady than a mouse) and ends within
+// CLICK_WITHIN_MS is a click, not a turn of the view.
+const CLICK_SLIP_PIXELS = { mouse: 6, pen: 8, touch: 12 };
+const CLICK_WITHIN_MS = 600;
+const DEGREES_PER_PIXEL = 0.45;
+const STEER_DEGREES_PER_PIXEL = 0.16;
+const WHEEL_RADIANS_PER_PIXEL = 0.035;
+const WHEEL_GRAB_MM = 72;
+const SHORTEST_PINCH_PIXELS = 20;
+const RIGHT_BUTTON = 2;
+
+const grabArea = byId('grab-area');
+const pointers = {}; // where each pointer that is down was last seen
+let dragging = null; // while a pointer is down: {pan}
+let press = null; // a press that may still become a click
+let pulledWheel = null;
+
+// Which wheel lies under the pointer: the nearest one to the camera, with whether it is a front wheel.
+function wheelAt(clientX, clientY) {
+  if (!shown.carMoves) return null;
+  const box = byId('stage').getBoundingClientRect();
+  let best = null;
+  movingTires().forEach((tire) => {
+    const middle = tireMiddle(tire);
+    const onScreen = toScreen(add(middle, [0, 0, car.bodyLift]), box.width, box.height);
+    const pixelsAway = Math.hypot(onScreen[0] - (clientX - box.left), onScreen[1] - (clientY - box.top));
+    const nearness = dot(middle, shown.lens.eye);
+    if (pixelsAway < WHEEL_GRAB_MM / shown.lens.mmPerPixel && (!best || nearness > best.nearness)) {
+      best = { nearness, front: Boolean(tire.mv) && tire.mv.charAt(0) === FRONT_HUB_GROUPS };
+    }
+  });
+  return best;
+}
+
+function panView(pixelsRight, pixelsDown) {
+  const { axes, mmPerPixel } = shown.lens;
+  const sideways = addScaled(camera.byHand.pan, axes.right, -pixelsRight * mmPerPixel);
+  camera.byHand.pan = addScaled(sideways, axes.up, pixelsDown * mmPerPixel);
+}
+
+function turnView(pixelsRight, pixelsDown) {
+  const byHand = camera.byHand;
+  const aimElevation = camera.aim.elevation;
+  byHand.azimuth -= pixelsRight * DEGREES_PER_PIXEL;
+  byHand.elevation = clamp(
+    byHand.elevation + pixelsDown * DEGREES_PER_PIXEL,
+    -STEEPEST_DEGREES - aimElevation,
+    STEEPEST_DEGREES - aimElevation,
+  );
+}
+
+// Sideways steers a front wheel, up and down turns the drive train.
+// The signs make the wheel follow the hand from whichever side the car is seen.
+function pullWheel(pixelsRight, pixelsDown) {
+  if (pulledWheel.front) {
+    const steerSign = shown.lens.axes.right[0] < 0 ? -1 : 1;
+    const steer = car.steerDegrees + pixelsRight * STEER_DEGREES_PER_PIXEL * steerSign;
+    car.steerDegrees = clamp(steer, -MAX_STEER_DEGREES, MAX_STEER_DEGREES);
+    byId('steer').value = car.steerDegrees;
+  }
+  const rollSign = shown.lens.eye[1] < 0 ? 1 : -1;
+  car.motorTurn -= pixelsDown * WHEEL_RADIANS_PER_PIXEL * rollSign * -1;
+}
+
+function pinch(event, last) {
+  const ids = Object.keys(pointers);
+  const other = pointers[ids[0] === String(event.pointerId) ? ids[1] : ids[0]];
+  const spreadBefore = Math.hypot(last[0] - other[0], last[1] - other[1]);
+  const spreadNow = Math.hypot(event.clientX - other[0], event.clientY - other[1]);
+  zoomView(spreadNow / Math.max(SHORTEST_PINCH_PIXELS, spreadBefore));
+  panView((event.clientX - last[0]) / 2, (event.clientY - last[1]) / 2);
+}
+
+function onPointerDown(event) {
+  pointers[event.pointerId] = [event.clientX, event.clientY];
+  const onlyPointer = Object.keys(pointers).length === 1;
+  press = null;
+  if (onlyPointer && event.button === 0) {
+    const slip = CLICK_SLIP_PIXELS[event.pointerType] || CLICK_SLIP_PIXELS.mouse;
+    press = { x: event.clientX, y: event.clientY, at: event.timeStamp, slip };
+  }
+  grabArea.setPointerCapture(event.pointerId);
+  pulledWheel = event.button === 0 && !event.shiftKey ? wheelAt(event.clientX, event.clientY) : null;
+  if (pulledWheel) setSpinning(false);
+  dragging = { pan: event.button === RIGHT_BUTTON || event.shiftKey };
+  if (playback.playing && playback.stopAt === null) playback.playing = false;
+  wake();
+}
+
+function onPointerMove(event) {
+  const last = pointers[event.pointerId];
+  if (!last) return;
+  if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > press.slip) press = null;
+  const pixelsRight = event.clientX - last[0];
+  const pixelsDown = event.clientY - last[1];
+  if (Object.keys(pointers).length > 1) pinch(event, last);
+  else if (pulledWheel) pullWheel(pixelsRight, pixelsDown);
+  else if (dragging.pan) panView(pixelsRight, pixelsDown);
+  else turnView(pixelsRight, pixelsDown);
+  pointers[event.pointerId] = [event.clientX, event.clientY];
+  wake();
+}
+
+function onPointerUp(event) {
+  delete pointers[event.pointerId];
+  if (!Object.keys(pointers).length) {
+    dragging = null;
+    pulledWheel = null;
+  }
+  const clicked = event.type === 'pointerup' && press && event.timeStamp - press.at < CLICK_WITHIN_MS;
+  if (clicked) clickPicture(event.clientX, event.clientY);
+  press = null;
+}
+
+function onWheel(event) {
+  event.preventDefault();
+  zoomView(Math.exp(-event.deltaY * ZOOM_PER_WHEEL_UNIT));
+}
+
+function wirePointer() {
+  grabArea.addEventListener('pointerdown', onPointerDown);
+  grabArea.addEventListener('pointermove', onPointerMove);
+  grabArea.addEventListener('pointerup', onPointerUp);
+  grabArea.addEventListener('pointercancel', onPointerUp);
+  grabArea.addEventListener('contextmenu', (event) => event.preventDefault());
+  grabArea.addEventListener('wheel', onWheel, { passive: false });
+}
+
+// ---- Pages and links
+// #rail opens the rail's first step and #rail-3 its third; #end the finished car; #list and the others a written
+// page; #plate-15 a row of Print files (#plate-15-16 two rows); #part-… a row of the parts list.
+
+function rowsNamedBy(hash) {
+  const partRow = /^part-/.test(hash) && byId(hash);
+  if (partRow) return [partRow];
+  if (!/^plate(-\d+)+$/.test(hash)) return [];
+  const plateNumbers = hash.split('-').slice(1);
+  return plateNumbers.map((number) => byId(`plate-${number}`)).filter(Boolean);
+}
+
+function pageNamedBy(hash, rows) {
+  if (rows.length) return /^part-/.test(hash) ? 'list' : 'files';
+  const isWrittenPage = hash && byId(hash) && byId(hash).classList.contains('page');
+  return isWrittenPage ? hash : 'guide';
+}
+
+function showPage(page) {
+  document.body.dataset.page = page;
+  document.querySelectorAll('header a').forEach((link) => {
+    link.classList.toggle('current', link.getAttribute('href') === `#${page}`);
+  });
+  document.querySelectorAll('.page').forEach((section) => {
+    section.hidden = section.id !== page;
+  });
+}
+
+function goToStepNamedBy(hash) {
+  const named = /^([a-z]+)(?:-(\d+))?$/.exec(hash);
+  if (hash === 'end') {
+    goTo(LAST, true);
+  } else if (named && firstEntryOf[named[1]] !== undefined) {
+    const stepNumber = named[2] ? named[2] - 1 : 0;
+    goTo(Math.min(firstEntryOf[named[1]] + stepNumber, LAST), true);
+  }
+}
+
+function showWhatTheAddressNames() {
+  const hash = location.hash.slice(1);
+  const rows = rowsNamedBy(hash);
+  const page = pageNamedBy(hash, rows);
+  if (byId('viewer').open) byId('viewer').close();
+  choosePart(null);
+  showPage(page);
+  document.querySelectorAll('tr.highlighted').forEach((row) => row.classList.remove('highlighted'));
+  if (page === 'guide') {
+    goToStepNamedBy(hash);
+    wake();
+  } else if (rows.length) {
+    rows.forEach((row) => row.classList.add('highlighted'));
+    rows[0].scrollIntoView({ block: 'center' });
+  } else {
+    scrollTo(0, 0);
+  }
+  if (page === 'acc') drawAccessoryPictures();
+}
+
+// ---- Bought parts
+// One is chosen by clicking it in the picture or by pressing its entry in the Bought parts list. Either way it
+// gets an outline, and a small bubble at the part gives its name and its links.
+
+const BUBBLE_TAIL = 9;
+const BUBBLE_FROM_EDGE = 8;
+const BUBBLE_TAIL_FROM_CORNER = 16;
+const SHORTEST_LIST = 120;
+
+let chosenPart = null; // the row of the parts list that is chosen, by its id
+let hoveredPart = null;
+// What the bubble points at: a mesh, which of that mesh's pieces in drawing order (number), and a point in the
+// piece's own axes. Without a point: the piece's middle.
+let bubbleSpot = null;
+
+function boughtRow(id) {
+  return guide.bought.find((row) => row.id === id) || null;
+}
+
+function openBoughtList(open) {
+  const list = byId('bought-list');
+  list.hidden = !open;
+  byId('bought-button').setAttribute('aria-expanded', open);
+  if (!open) {
+    hoveredPart = null;
+    return;
+  }
+  const room = byId('stage').getBoundingClientRect().bottom - list.getBoundingClientRect().top - 12;
+  list.style.maxHeight = `${Math.max(SHORTEST_LIST, room)}px`;
+}
+
+function boughtListEntry(row) {
+  const entry = document.createElement('button');
+  entry.type = 'button';
+  entry.textContent = row.name;
+  entry.dataset.id = row.id;
+  entry.onmouseenter = () => {
+    hoveredPart = row.id;
+    wake();
+  };
+  entry.onmouseleave = () => {
+    hoveredPart = null;
+    wake();
+  };
+  entry.onclick = () => {
+    openBoughtList(false);
+    choosePart(row.id);
+    if (chosenPart) byId('bubble-links').firstChild.focus();
+    else byId('bought-button').focus();
+  };
+  return entry;
+}
+
+// The list names the bought parts that the picture shows now.
+function listBoughtParts() {
+  const inPicture = {};
+  piecesToDraw(0).forEach((piece) => {
+    if (piece.boughtRow) inPicture[piece.boughtRow] = true;
+  });
+  const rows = guide.bought.filter((row) => inPicture[row.id]);
+  const list = byId('bought-list');
+  byId('bought').hidden = !rows.length;
+  list.textContent = '';
+  hoveredPart = null;
+  rows.forEach((row) => list.appendChild(boughtListEntry(row)));
+  if (!rows.length) openBoughtList(false);
+  if (chosenPart && !inPicture[chosenPart]) choosePart(null);
+  else markChosenInList();
+}
+
+function markChosenInList() {
+  Array.from(byId('bought-list').children).forEach((entry) => {
+    entry.setAttribute('aria-pressed', entry.dataset.id === chosenPart);
+  });
+}
+
+function middleOnScreenDepth(piece) {
+  return dot(add(rotate(piece.r, boxMiddle(guide.mesh[piece.mesh])), piece.t), shown.lens.eye);
+}
+
+// The piece of a row that is nearest the camera, for a part chosen from the list.
+function nearestPieceOf(rowId) {
+  const seenOfMesh = {};
+  let best = null;
+  (shown.pieces || []).forEach((piece) => {
+    const number = seenOfMesh[piece.mesh] || 0;
+    seenOfMesh[piece.mesh] = number + 1;
+    if (piece.boughtRow !== rowId) return;
+    const nearness = middleOnScreenDepth(piece);
+    if (!best || nearness > best.nearness) best = { mesh: piece.mesh, number, point: null, nearness };
+  });
+  return best;
+}
+
+// The piece the bubble's spot names. When that one is gone or belongs to another row: the row's first piece.
+function pieceUnderBubble() {
+  const pieces = shown.pieces || [];
+  let firstOfRow = null;
+  let seenOfMesh = 0;
+  for (const piece of pieces) {
+    if (piece.boughtRow === chosenPart && !firstOfRow) firstOfRow = piece;
+    if (bubbleSpot && piece.mesh === bubbleSpot.mesh && seenOfMesh++ === bubbleSpot.number) {
+      return piece.boughtRow === chosenPart ? piece : firstOfRow;
+    }
+  }
+  return firstOfRow;
+}
+
+function linkTo(text, address, newTab) {
+  const link = document.createElement('a');
+  link.textContent = text;
+  link.href = address;
+  if (newTab) {
+    link.target = '_blank';
+    link.rel = 'noopener';
+  }
+  return link;
+}
+
+function fillBubble(row) {
+  const links = byId('bubble-links');
+  byId('bubble-name').textContent = row.name;
+  links.textContent = '';
+  links.append(linkTo('Parts list', `#${row.id}`));
+  row.links.forEach(([shop, address]) => links.append(linkTo(shop, address, true)));
+}
+
+// spot: where the bubble points, for a part clicked in the picture. id none: lets go of the chosen part.
+function choosePart(id, spot) {
+  const row = id && boughtRow(id);
+  const bubble = byId('bubble');
+  const focusWasInBubble = bubble.contains(document.activeElement);
+  chosenPart = row ? row.id : null;
+  bubbleSpot = row ? spot || nearestPieceOf(row.id) : null;
+  if (row) fillBubble(row);
+  bubble.hidden = !row;
+  if (row) placeBubble();
+  else if (focusWasInBubble && !byId('bought').hidden) byId('bought-button').focus();
+  markChosenInList();
+  wake();
+}
+
+// The bubble stands above its spot with a tail pointing at it, or below when there is no room above.
+// It stays inside the picture and clear of the buttons at the top.
+function placeBubble() {
+  if (!chosenPart) return;
+  const piece = pieceUnderBubble();
+  const bubble = byId('bubble');
+  const stage = byId('stage');
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  if (!piece) {
+    choosePart(null);
+    return;
+  }
+  if (!width || !height || !shown.lens) return;
+  const point = (bubbleSpot && bubbleSpot.point) || boxMiddle(guide.mesh[piece.mesh]);
+  const [spotX, spotY] = toScreen(add(rotate(piece.r, point), piece.t), width, height);
+  const bubbleWidth = bubble.offsetWidth;
+  const bubbleHeight = bubble.offsetHeight;
+  const top = byId('view-tools').offsetHeight + 22;
+  const lowest = height - bubbleHeight - BUBBLE_FROM_EDGE;
+  const below = spotY - BUBBLE_TAIL - bubbleHeight < top;
+  const x = clamp(spotX - bubbleWidth / 2, BUBBLE_FROM_EDGE, width - bubbleWidth - BUBBLE_FROM_EDGE);
+  const wanted = below ? spotY + BUBBLE_TAIL : spotY - BUBBLE_TAIL - bubbleHeight;
+  const y = clamp(wanted, Math.min(top, lowest), lowest);
+  const tail = clamp(spotX - x, BUBBLE_TAIL_FROM_CORNER, bubbleWidth - BUBBLE_TAIL_FROM_CORNER);
+  bubble.classList.toggle('below', below);
+  bubble.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  bubble.style.setProperty('--tail', `${tail.toFixed(1)}px`);
+}
+
+function wireBoughtParts() {
+  byId('bought-button').onclick = () => openBoughtList(byId('bought-list').hidden);
+  byId('bought').addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || byId('bought-list').hidden) return;
+    event.stopPropagation();
+    openBoughtList(false);
+    byId('bought-button').focus();
+  });
+}
+
+// ---- Which bought part a click in the picture lands on
+// Solid pieces hide what is behind them. Faint ones are looked through, so a faint bought part can be clicked.
+
+const cornersOfMesh = {}; // the stored corners of each mesh that a ray has been tried against
+
+function rayThrough(clientX, clientY) {
+  const box = byId('stage').getBoundingClientRect();
+  const { toCamera, right, up } = shown.lens.axes;
+  const across = ((((clientX - box.left) / box.width) * 2 - 1) * box.width) / box.height / FOCAL;
+  const upward = (1 - ((clientY - box.top) / box.height) * 2) / FOCAL;
+  const awayFromCamera = [-toCamera[0], -toCamera[1], -toCamera[2]];
+  return {
+    from: add(shown.lens.position, [0, 0, car.bodyLift]),
+    along: addScaled(addScaled(awayFromCamera, right, across), up, upward),
+  };
+}
+
+// The ray in a mesh's stored numbers, so that no corner of the mesh has to be moved.
+function rayInStoredNumbers(piece, ray) {
+  const mesh = guide.mesh[piece.mesh];
+  const back = transposed(piece.r || IDENTITY);
+  return {
+    from: subtract(rotate(back, subtract(ray.from, piece.t)), mesh.lo).map((value) => value / mesh.s),
+    along: rotate(back, ray.along).map((value) => value / mesh.s),
+  };
+}
+
+function missesBox(mesh, ray) {
+  let near = 0;
+  let far = 1e30;
+  for (const axis of AXES) {
+    const top = (mesh.hi[axis] - mesh.lo[axis]) / mesh.s;
+    if (Math.abs(ray.along[axis]) < 1e-12) {
+      if (ray.from[axis] < 0 || ray.from[axis] > top) return true;
+    } else {
+      const atLow = -ray.from[axis] / ray.along[axis];
+      const atHigh = (top - ray.from[axis]) / ray.along[axis];
+      near = Math.max(near, Math.min(atLow, atHigh));
+      far = Math.min(far, Math.max(atLow, atHigh));
+    }
+  }
+  return near > far;
+}
+
+// How far along the ray the nearest triangle is met, in the ray's own lengths. This is Möller and Trumbore's
+// test with their names: p is the ray's way crossed with the second edge, q the way to the ray's start crossed
+// with the first. Written out in plain numbers because it runs for every triangle of every piece under a click.
+function nearestTriangleAlong(corners, ray) {
+  const [fromX, fromY, fromZ] = ray.from;
+  const [alongX, alongY, alongZ] = ray.along;
+  let nearest = Infinity;
+  for (let n = 0; n < corners.length; n += 9) {
+    const cornerX = corners[n];
+    const cornerY = corners[n + 1];
+    const cornerZ = corners[n + 2];
+    const edge1X = corners[n + 3] - cornerX;
+    const edge1Y = corners[n + 4] - cornerY;
+    const edge1Z = corners[n + 5] - cornerZ;
+    const edge2X = corners[n + 6] - cornerX;
+    const edge2Y = corners[n + 7] - cornerY;
+    const edge2Z = corners[n + 8] - cornerZ;
+    const pX = alongY * edge2Z - alongZ * edge2Y;
+    const pY = alongZ * edge2X - alongX * edge2Z;
+    const pZ = alongX * edge2Y - alongY * edge2X;
+    const determinant = edge1X * pX + edge1Y * pY + edge1Z * pZ;
+    if (determinant > -1e-9 && determinant < 1e-9) continue;
+    const toFromX = fromX - cornerX;
+    const toFromY = fromY - cornerY;
+    const toFromZ = fromZ - cornerZ;
+    const share1 = (toFromX * pX + toFromY * pY + toFromZ * pZ) / determinant;
+    if (share1 < 0 || share1 > 1) continue;
+    const qX = toFromY * edge1Z - toFromZ * edge1Y;
+    const qY = toFromZ * edge1X - toFromX * edge1Z;
+    const qZ = toFromX * edge1Y - toFromY * edge1X;
+    const share2 = (alongX * qX + alongY * qY + alongZ * qZ) / determinant;
+    if (share2 < 0 || share1 + share2 > 1) continue;
+    const distance = (edge2X * qX + edge2Y * qY + edge2Z * qZ) / determinant;
+    if (distance > 0 && distance < nearest) nearest = distance;
+  }
+  return nearest;
+}
+
+function distanceAlongRay(piece, ray) {
+  const mesh = guide.mesh[piece.mesh];
+  const stored = rayInStoredNumbers(piece, ray);
+  if (missesBox(mesh, stored)) return Infinity;
+  if (!cornersOfMesh[piece.mesh]) cornersOfMesh[piece.mesh] = new Uint16Array(bytesOf(mesh.p));
+  return nearestTriangleAlong(cornersOfMesh[piece.mesh], stored);
+}
+
+function boughtPieceAt(clientX, clientY) {
+  const ray = rayThrough(clientX, clientY);
+  let wallAt = Infinity; // the nearest solid piece
+  let wallPiece = null;
+  let faintAt = Infinity; // the nearest faint bought part
+  let faintPiece = null;
+  (shown.pieces || []).forEach((piece) => {
+    if (!piece.solid && !piece.boughtRow) return;
+    const distance = distanceAlongRay(piece, ray);
+    if (piece.solid && distance < wallAt) {
+      wallAt = distance;
+      wallPiece = piece.boughtRow ? piece : null;
+    } else if (!piece.solid && distance < faintAt) {
+      faintAt = distance;
+      faintPiece = piece;
+    }
+  });
+  const piece = faintAt < wallAt ? faintPiece : wallPiece;
+  return piece && { piece, point: addScaled(ray.from, ray.along, Math.min(faintAt, wallAt)) };
+}
+
+function numberAmongItsMesh(piece) {
+  let number = 0;
+  for (const other of shown.pieces) {
+    if (other === piece) break;
+    if (other.mesh === piece.mesh) number++;
+  }
+  return number;
+}
+
+// A click in the picture: the bought part under it is chosen, with the bubble's tail at the clicked point.
+// A click on anything else lets go of the chosen part. Either way the list closes, so it does not cover the car.
+function clickPicture(clientX, clientY) {
+  const hit = boughtPieceAt(clientX, clientY);
+  openBoughtList(false);
+  if (!hit) {
+    choosePart(null);
+    return;
+  }
+  const piece = hit.piece;
+  const inOwnAxes = rotate(transposed(piece.r || IDENTITY), subtract(hit.point, piece.t));
+  choosePart(piece.boughtRow, { mesh: piece.mesh, number: numberAmongItsMesh(piece), point: inOwnAxes });
+}
+
+// ---- Links that open a print file in Bambu Studio
+// Its own link types: one on a Mac, another on Windows and Linux. Phones and tablets have no Bambu Studio.
+
+function showBambuStudioLinks() {
+  const agent = navigator.userAgent;
+  const onMac = /Mac/.test(agent);
+  const handheld = /Android|iPhone|iPad/.test(agent) || (onMac && navigator.maxTouchPoints > 1);
+  if (handheld) return;
+  document.querySelectorAll('[data-bambu]').forEach((link) => {
+    const file = encodeURIComponent(link.dataset.bambu);
+    link.href = onMac ? `bambustudioopen://${file}` : `bambustudio://open?file=${file}`;
+    link.hidden = false;
+  });
+  byId('bambu-note').hidden = false;
+}
+
+// ---- Accessories
+// A card for each, with a picture drawn from its own meshes, and a viewer that turns it alone. Both draw on
+// the guide's canvas, which moves into the viewer while that is open.
+
+const CARD_PICTURE = { width: 400, height: 300, pixelRatio: 2 };
+const CARD_PICTURE_MARGIN = 1.05;
+const VIEWER_WIDEST_ZOOM = 0.5;
+const VIEWER_DEGREES_PER_KEY = 10;
+const VIEWER_TURN_OF_KEY = {
+  ArrowLeft: [VIEWER_DEGREES_PER_KEY, 0],
+  ArrowRight: [-VIEWER_DEGREES_PER_KEY, 0],
+  ArrowUp: [0, VIEWER_DEGREES_PER_KEY],
+  ArrowDown: [0, -VIEWER_DEGREES_PER_KEY],
+};
+
+const viewerStage = byId('viewer-stage');
+const viewerPointers = {};
+let viewed = null; // the accessory in the viewer, with the framing it is seen in: {accessory, framing, zoom}
+let repaintAsked = false;
+let cardPicturesDrawn = false;
+
+function cornersOfAccessory(accessory) {
+  let corners = [];
+  accessory.parts.forEach((part) => {
+    corners = corners.concat(boxCorners(part));
+  });
+  return corners;
+}
+
+function drawAccessory(accessory, framing, zoom, width, height, pixelRatio) {
+  const lens = lensOf(framing, zoom, width, height);
+  beginPicture(Math.round(width * pixelRatio), Math.round(height * pixelRatio), lens);
+  accessory.parts.forEach((part) => drawMesh(part.m, colorOf(part.c), 1, part));
+  accessory.hw.forEach((key) => {
+    const hardware = guide.hw[key];
+    const rotation = rotationFromUp(hardware.dir);
+    const color = colorOf(guide.col[hardware.typ]);
+    hardware.pos.forEach((place) => drawMesh(hardware.typ, color, 1, { t: place, r: rotation }));
+  });
+}
+
+function accessoryCard(accessory, number) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'accessory-card';
+  const picture = document.createElement('span');
+  picture.className = 'accessory-picture';
+  const image = document.createElement('img');
+  image.alt = '';
+  image.hidden = true;
+  picture.appendChild(image);
+  const name = document.createElement('b');
+  const what = document.createElement('span');
+  const facts = document.createElement('span');
+  const plate = document.createElement('span');
+  facts.className = 'dim';
+  plate.className = 'dim';
+  name.textContent = accessory.name;
+  what.textContent = accessory.what;
+  facts.textContent = accessory.facts;
+  plate.textContent = accessory.plate;
+  card.append(picture, name, what, facts, plate);
+  card.onclick = () => openViewer(number);
+  return card;
+}
+
+function buildAccessoryCards() {
+  guide.acc.forEach((accessory, number) => {
+    byId('accessory-cards').appendChild(accessoryCard(accessory, number));
+  });
+}
+
+// Half the width and height a picture needs to hold the points. Those nearer the camera look larger,
+// so the flat measure is grown until they fit.
+function snugSize(points, frame, azimuth, elevation, aspect) {
+  const axes = cameraAxes(azimuth, elevation);
+  const ROUNDS = 4;
+  let halfWidth = frame.halfWidth;
+  let halfHeight = frame.halfHeight;
+  for (let round = 0; round < ROUNDS; round++) {
+    const distance = Math.max(halfHeight, halfWidth / aspect) * FOCAL;
+    let widest = 0;
+    let tallest = 0;
+    points.forEach((point) => {
+      const fromCenter = subtract(point, frame.center);
+      const larger = distance / (distance - dot(fromCenter, axes.toCamera));
+      widest = Math.max(widest, Math.abs(dot(fromCenter, axes.right)) * larger);
+      tallest = Math.max(tallest, Math.abs(dot(fromCenter, axes.up)) * larger);
+    });
+    halfWidth = widest;
+    halfHeight = tallest;
+  }
+  return { halfWidth: halfWidth * CARD_PICTURE_MARGIN, halfHeight: halfHeight * CARD_PICTURE_MARGIN };
+}
+
+// A WebGL canvas keeps its picture only until the browser next paints, so each one is copied out right after
+// it is drawn.
+function drawAccessoryPictures() {
+  if (!gl || cardPicturesDrawn) return;
+  cardPicturesDrawn = true;
+  const { width, height, pixelRatio } = CARD_PICTURE;
+  guide.acc.forEach((accessory, number) => {
+    const corners = cornersOfAccessory(accessory);
+    const frame = frameAround(corners, accessory.az, accessory.el);
+    const size = snugSize(corners, frame, accessory.az, accessory.el, width / height);
+    const framing = { center: frame.center, ...size, azimuth: accessory.az, elevation: accessory.el };
+    const image = byId('accessory-cards').children[number].querySelector('img');
+    drawAccessory(accessory, framing, 1, width, height, pixelRatio);
+    image.src = pictureCanvas.toDataURL();
+    image.hidden = false;
+  });
+}
+
+// The viewer frames the ball round the accessory, so nothing leaves the picture while it turns.
+function viewerFraming(accessory) {
+  const frame = frameAround(cornersOfAccessory(accessory), accessory.az, accessory.el);
+  return {
+    center: frame.boxMiddle,
+    halfWidth: frame.boxRadius,
+    halfHeight: frame.boxRadius,
+    azimuth: accessory.az,
+    elevation: accessory.el,
+  };
+}
+
+function repaintViewer() {
+  if (repaintAsked) return;
+  repaintAsked = true;
+  requestAnimationFrame(() => {
+    repaintAsked = false;
+    const width = viewerStage.clientWidth;
+    const height = viewerStage.clientHeight;
+    if (!viewed || !width || !height) return;
+    const pixelRatio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
+    drawAccessory(viewed.accessory, viewed.framing, viewed.zoom, width, height, pixelRatio);
+  });
+}
+
+function openViewer(number) {
+  const accessory = guide.acc[number];
+  if (!gl) {
+    location.hash = `#${accessory.id}`;
+    return;
+  }
+  viewed = { accessory, framing: viewerFraming(accessory), zoom: 1 };
+  byId('viewer-name').textContent = accessory.name;
+  byId('viewer-steps').href = `#${accessory.id}`;
+  byId('viewer-plate').href = `#plate-${accessory.rows.join('-')}`;
+  byId('viewer-plate').textContent = `${accessory.plate} in Print files`;
+  viewerStage.appendChild(pictureCanvas);
+  byId('viewer').showModal();
+  viewerStage.focus();
+  repaintViewer();
+}
+
+function closeViewer() {
+  viewed = null;
+  byId('stage').insertBefore(pictureCanvas, byId('stage').firstChild);
+  wake();
+}
+
+function turnViewer(azimuth, elevation) {
+  viewed.framing.azimuth += azimuth;
+  viewed.framing.elevation = clamp(viewed.framing.elevation + elevation, -STEEPEST_DEGREES, STEEPEST_DEGREES);
+  repaintViewer();
+}
+
+function zoomViewer(factor) {
+  viewed.zoom = clamp(viewed.zoom * factor, VIEWER_WIDEST_ZOOM, CLOSEST_ZOOM);
+  repaintViewer();
+}
+
+function resetViewer() {
+  viewed.framing = viewerFraming(viewed.accessory);
+  viewed.zoom = 1;
+  repaintViewer();
+}
+
+function onViewerPointerMove(event) {
+  const last = viewerPointers[event.pointerId];
+  if (!last || !viewed) return;
+  const ids = Object.keys(viewerPointers);
+  if (ids.length > 1) {
+    const other = viewerPointers[ids[0] === String(event.pointerId) ? ids[1] : ids[0]];
+    const spreadBefore = Math.hypot(last[0] - other[0], last[1] - other[1]);
+    const spreadNow = Math.hypot(event.clientX - other[0], event.clientY - other[1]);
+    zoomViewer(spreadNow / Math.max(SHORTEST_PINCH_PIXELS, spreadBefore));
+  } else {
+    const pixelsRight = event.clientX - last[0];
+    const pixelsDown = event.clientY - last[1];
+    turnViewer(-pixelsRight * DEGREES_PER_PIXEL, pixelsDown * DEGREES_PER_PIXEL);
+  }
+  viewerPointers[event.pointerId] = [event.clientX, event.clientY];
+}
+
+function onViewerKeyDown(event) {
+  const turn = VIEWER_TURN_OF_KEY[event.key];
+  if (turn) {
+    event.preventDefault();
+    turnViewer(turn[0], turn[1]);
+  } else if (event.key === '+' || event.key === '=') {
+    zoomViewer(ZOOM_STEP);
+  } else if (event.key === '-') {
+    zoomViewer(1 / ZOOM_STEP);
+  }
+}
+
+function forgetViewerPointer(event) {
+  delete viewerPointers[event.pointerId];
+}
+
+function wireViewer() {
+  byId('viewer').addEventListener('close', closeViewer);
+  byId('viewer-close').onclick = () => byId('viewer').close();
+  byId('viewer-zoom-in').onclick = () => zoomViewer(ZOOM_STEP);
+  byId('viewer-zoom-out').onclick = () => zoomViewer(1 / ZOOM_STEP);
+  byId('viewer-reset').onclick = resetViewer;
+  viewerStage.addEventListener('pointerdown', (event) => {
+    viewerPointers[event.pointerId] = [event.clientX, event.clientY];
+    viewerStage.setPointerCapture(event.pointerId);
+  });
+  viewerStage.addEventListener('pointermove', onViewerPointerMove);
+  viewerStage.addEventListener('pointerup', forgetViewerPointer);
+  viewerStage.addEventListener('pointercancel', forgetViewerPointer);
+  viewerStage.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    zoomViewer(Math.exp(-event.deltaY * ZOOM_PER_WHEEL_UNIT));
+  }, { passive: false });
+  viewerStage.addEventListener('keydown', onViewerKeyDown);
+  if ('ResizeObserver' in window) new ResizeObserver(repaintViewer).observe(viewerStage);
+}
+
+// ---- Start
+
+function startPicture() {
+  if (!gl) {
+    byId('no-webgl').hidden = false;
+    return;
+  }
+  startWebGL();
+  pictureCanvas.addEventListener('webglcontextlost', (event) => event.preventDefault());
+  pictureCanvas.addEventListener('webglcontextrestored', () => {
+    startWebGL();
+    wake();
+  });
+}
+
+function start() {
+  startPicture();
+  wirePlaybackControls();
+  wireViewControls();
+  wireCarControls();
+  wireProcedureControls();
+  wirePointer();
+  wireBoughtParts();
+  wireViewer();
+  document.addEventListener('keydown', onKeyDown);
+  showBambuStudioLinks();
+  buildMenu();
+  buildProgressBar();
+  buildAccessoryCards();
+  window.addEventListener('hashchange', showWhatTheAddressNames);
+  if ('ResizeObserver' in window) new ResizeObserver(wake).observe(byId('stage'));
+  window.addEventListener('resize', wake);
+  showWhatTheAddressNames();
+  wake();
+}
+
+start();

@@ -1,50 +1,72 @@
 # Lists, layer by layer, the printed lines inside a window of a sliced plate and where each has nothing under it.
-# python3 -I roofcheck.py PLATE.gcode X Y HALF_WIDTH Z_FROM Z_TO     (window centre and half width in mm on the plate, heights in mm)
-import sys,math
-f,X0,Y0,W,Z0,Z1=sys.argv[1],*[float(a) for a in sys.argv[2:7]]; G=.15; REACH=2      # a point is held up if plastic of the layer below lies within REACH cells of G mm
-x=y=0.; z=0.; feat=''; layers={}; cur=None
-for l in open(f):
-    if l.startswith(';'):
-        if l.startswith('; CHANGE_LAYER'): cur=None
-        elif l.startswith('; Z_HEIGHT'): z=float(l.split(':')[1]); layers.setdefault(z,[])
-        elif l.startswith('; FEATURE:'): feat=l[10:].strip()      # a wall goes on under a new name where it overhangs, so the name does not end a line
-        continue
-    if l[:3] not in('G1 ','G2 ','G3 '): continue
-    d={}
-    for q in l.split(';')[0].split()[1:]:
-        if q[0] in 'XYEIJ':
-            try: d[q[0]]=float(q[1:])
-            except ValueError: pass
-    nx,ny=d.get('X',x),d.get('Y',y)
-    if d.get('E',0)>0 and (nx!=x or ny!=y) and feat not in('Custom','Flush','Prime tower'):
-        if 'I' in d or 'J' in d:
-            cx,cy=x+d.get('I',0),y+d.get('J',0); r=math.hypot(x-cx,y-cy); a0=math.atan2(y-cy,x-cx); a1=math.atan2(ny-cy,nx-cx)
-            if l[1]=='2':
-                if a1>=a0-1e-9: a1-=2*math.pi
-            elif a1<=a0+1e-9: a1+=2*math.pi
-            n=max(2,int(abs(a1-a0)*r/.1)); pts=[(cx+r*math.cos(a0+(a1-a0)*i/n),cy+r*math.sin(a0+(a1-a0)*i/n)) for i in range(n+1)]
-        else:
-            n=max(1,int(math.hypot(nx-x,ny-y)/.1)); pts=[(x+(nx-x)*i/n,y+(ny-y)*i/n) for i in range(n+1)]
-        if cur is None: cur=[[],[]]; layers.setdefault(z,[]).append(cur)
-        cur[0]+=[feat]*len(pts); cur[1]+=pts
-    elif nx!=x or ny!=y: cur=None
-    x,y=nx,ny
-cell=lambda p:(int(p[0]/G),int(p[1]/G)); zs=sorted(layers); inside=lambda p:abs(p[0]-X0)<=W and abs(p[1]-Y0)<=W
-for k,zz in enumerate(zs):
-    if not Z0-1e-6<=zz<=Z1+1e-6: continue
-    below={cell(p) for ft,pt in layers[zs[k-1]] for p in pt} if k else set()
-    held=lambda p:any((cell(p)[0]+u,cell(p)[1]+v) in below for u in range(-REACH,REACH+1) for v in range(-REACH,REACH+1))
-    print('z %.1f'%zz)
-    for ft,pt in layers[zz]:
-        if not any(inside(p) for p in pt): continue
-        s=[held(p) for p in pt]; i=0; n=len(pt); gaps=[]
-        while i<n:
-            if s[i]: i+=1; continue
-            j=i
-            while j<n and not s[j]: j+=1
-            q=pt[i:j]; ln=sum(math.dist(q[t],q[t+1]) for t in range(len(q)-1))
-            if inside(q[len(q)//2]) and ln>.3: gaps.append('%s, %.1f mm in the air at x %.1f y %.1f, %s, %s'%(ft[i+len(q)//2],ln,q[len(q)//2][0]-X0,q[len(q)//2][1]-Y0,'straight' if math.dist(q[0],q[-1])>.95*ln else 'bent (ends %.1f mm apart)'%math.dist(q[0],q[-1]),'held at both ends' if i>0 and j<n else 'STARTS OR ENDS IN THE AIR'))
-            i=j
-        w=[p for p in pt if inside(p)]
-        if gaps: print('  line of %.0f mm, here x %.1f to %.1f, y %.1f to %.1f: '%(sum(math.dist(pt[t],pt[t+1]) for t in range(n-1)),min(p[0] for p in w)-X0,max(p[0] for p in w)-X0,min(p[1] for p in w)-Y0,max(p[1] for p in w)-Y0)+'; '.join(gaps))
-    print('  lines in the window: %d'%sum(1 for ft,pt in layers[zz] if any(inside(p) for p in pt)))
+# python3 roofcheck.py PLATE.gcode X Y HALF_WIDTH Z_FROM Z_TO
+#   X, Y, HALF_WIDTH: the window's middle and half its width, in mm on the plate. Z_FROM, Z_TO: heights in mm
+import math
+import sys
+from collections import namedtuple
+
+from gcode import cells_of
+from gcode import is_near
+from gcode import length
+from gcode import read_layers
+from gcode import runs_in_the_air
+
+POINT_SPACING_MM = .1
+HELD_WITHIN_CELLS = 2
+SHORTEST_GAP_MM = .3
+STRAIGHT_SHARE = .95        # a stretch is straight when its ends are at least this share of its length apart
+SAME_HEIGHT_MM = 1e-6
+
+
+class Window(namedtuple('Window', 'x y half_width')):
+    def holds(self, point):
+        return abs(point[0] - self.x) <= self.half_width and abs(point[1] - self.y) <= self.half_width
+
+
+def described_gap(line, first, end, window):
+    stretch = line.points[first:end]
+    middle = len(stretch) // 2
+    stretch_length, ends_apart = length(stretch), math.dist(stretch[0], stretch[-1])
+    is_straight = ends_apart > STRAIGHT_SHARE * stretch_length
+    is_held = first > 0 and end < len(line.points)
+    return '%s, %.1f mm in the air at x %.1f y %.1f, %s, %s' % (
+        line.features[first + middle], stretch_length, stretch[middle][0] - window.x, stretch[middle][1] - window.y,
+        'straight' if is_straight else 'bent (ends %.1f mm apart)' % ends_apart,
+        'held at both ends' if is_held else 'STARTS OR ENDS IN THE AIR')
+
+
+def gaps_in(line, below, window):
+    held = [is_near(point, below, HELD_WITHIN_CELLS) for point in line.points]
+    gaps = []
+    for first, end in runs_in_the_air(line.points, held):
+        stretch = line.points[first:end]
+        if window.holds(stretch[len(stretch) // 2]) and length(stretch) > SHORTEST_GAP_MM:
+            gaps.append(described_gap(line, first, end, window))
+    return gaps
+
+
+def print_layer(layer, below, window):
+    print('z %.1f' % layer.height)
+    lines = [line for line in layer.lines if any(window.holds(point) for point in line.points)]
+    for line in lines:
+        gaps = gaps_in(line, below, window)
+        if gaps:
+            across = [point[0] - window.x for point in line.points if window.holds(point)]
+            along = [point[1] - window.y for point in line.points if window.holds(point)]
+            print('  line of %.0f mm, here x %.1f to %.1f, y %.1f to %.1f: %s'
+                  % (length(line.points), min(across), max(across), min(along), max(along), '; '.join(gaps)))
+    print('  lines in the window: %d' % len(lines))
+
+
+def main(path, *numbers):
+    x, y, half_width, lowest, highest = (float(number) for number in numbers)
+    window = Window(x, y, half_width)
+    layers = sorted(read_layers(path, POINT_SPACING_MM), key=lambda layer: layer.height)
+    for index, layer in enumerate(layers):
+        if lowest - SAME_HEIGHT_MM <= layer.height <= highest + SAME_HEIGHT_MM:
+            below = cells_of(layers[index - 1].lines) if index else set()
+            print_layer(layer, below, window)
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:7])

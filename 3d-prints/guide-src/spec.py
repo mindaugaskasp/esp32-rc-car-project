@@ -1,116 +1,137 @@
-# One list of all hardware, in each part's own axes. Drawings, text and checks all use it.
-import json
-X,Y,Z=(1,0,0),(0,1,0),(0,0,1); neg=lambda v: tuple(-a for a in v)
-UP,DN=Z,neg(Z)
-# positions worked out from the part files
-IN_X=25.4/2*1.003+.3; END=62.74/2*1.003+.3; Y0=-END-1.5-.6; Y1=62.74/2+17.2
-SX=IN_X+1.6-4.3-2.3; T0=Y0-1.6-3.4-3.8-4.3; T1=Y1+1.6+3.4+3.8+4.3
-BOSS=29.4-4.2+.35; LUG=29.4-4.2+.4+6
-BOXY=234.5-(T1+4.3+2.3); TOP=12.6; ESCY=58.5
-CH=(0,119,-50)   # the car's axes (top of the frame) seen from the brace
-MX=27.65         # motor's shaft from the car's middle
-H={}
-def hw(k,typ,pos,d,out=None,frm=None,lab=None,**x): H[k]=dict(typ=typ,pos=[tuple(round(c,3) for c in p) for p in pos],dir=d,out=out,frm=frm,lab=lab,**x)
-# brace
-hw('br_ins_box','i_m4',[(-SX,BOXY+T0,TOP),(SX,BOXY+T1,TOP)],DN,lab='M4 insert')
-hw('br_ins_esc','i_m4',[(-8,ESCY-18,TOP),(8,ESCY+18,TOP)],DN,lab='M4 insert')
-hw('br_bolt_m','s_m3x16',[(x,y,9.6) for x in(-10,10) for y in(5,15)],DN,lab='4 × M3×16')
-hw('br_bolt_s','s_m3x16',[(x,y,9.6) for x in(-10,10) for y in(249,259)],DN,lab='4 × M3×16')
-# box
-hw('bx_ins','i_m3',[(0,Y1+6.4,BOSS),(0,Y0-6.4,BOSS)],DN,lab='M3 insert')
-hw('bx_scr','s_m4x12',[(-SX,T0,4),(SX,T1,4)],DN,lab='M4×12')
-# lid
-hw('ld_scr','s_m3x12',[(0,Y1+6.4,LUG),(0,Y0-6.4,LUG)],DN,lab='M3×12')
-# ESC holder
-hw('es_scr','s_m4x12',[(-8,-18,5),(8,18,5)],DN,lab='M4×12')
-# rail
-hw('ra_ins_low','i_m3',[(-55,y,0) for y in(-67,-17,23,73)],UP,lab='M3 insert')
-hw('ra_ins_top','i_m3',[(-70.5,y,37.6) for y in(48,-42)],DN,lab='M3 insert')
-hw('ra_nut','n_m3',[(-41.5,-74.6,19)],UP,frm=neg(Y),out=22,lab='lock nut')
-hw('ra_post','s_m3x20',[(-41.5,-74.6,3.3)],UP,lab='M3×20')
-hw('ra_edge','s_m3x12',[(-72,y,-7) for y in(-44,6,20,65)],UP,lab='M3×12')
-hw('ra_floor','s_m3x16',[(-55,y,-10) for y in(-67,-17,23,73)],UP,lab='M3×16')
-hw('ra_cover','s_m3x12',[(-78.1,y,5.4) for y in(-53,-12,28,56)],X,lab='M3×12')
-# battery frame
-hw('fr_scr','s_m3x12',[(-70.5,48,6.2),(-70.5,-42,6.2)],DN,lab='M3×12')
-# motor mount
-hw('mo_nut_rear','n_m3',[(-14.2,-78.5,4),(5,-78.5,4)],UP,frm=neg(Y),out=14,lab='lock nut')
-hw('mo_nut_side','n_m3',[(-14.2,-43.5,4)],UP,frm=neg(X),out=18,lab='lock nut')
-hw('mo_nut_low','n_m3',[(5,-43.5,3)],UP,frm=UP,out=20,lab='lock nut')
-hw('mo_face','s_m3x8',[(-12.5,-79,25.5),(12.5,-79,25.5)],Y,lab='M3×8, into the motor')
-hw('mo_slot20','s_m3x20',[(-14.2,-78.5,-11.6),(5,-78.5,-11.6),(-14.2,-43.5,-11.6)],UP,lab='M3×20')
-hw('mo_slot18','s_m3x18',[(5,-43.5,-11.6)],UP,lab='M3×18, under the motor')
-hw('mo_wash','w_m3',[(x,y,z) for x,y in((-14.2,-78.5),(5,-78.5),(-14.2,-43.5),(5,-43.5)) for z in(-10.8,-11.6)],UP,out=8,lab=None,name='8 large washers')
-hw('mo_clamp','clamp',[(0,0,0)],UP,out=0,lab='2 cable ties',at=(6,-52,45))
-# guard
-hw('gu_nut','n_m3',[(72,-44,10.9),(72,6,10.9),(72,65,10.9),(55,-67,10.9),(55,-17,10.9)],UP,frm=UP,out=26,lab='lock nut')
-hw('gu_adjnut','n_m3',[(61,-58.5,7)],neg(X),frm=UP,out=26,lab='lock nut')
-hw('gu_adj','s_m3x25',[(68.65,-58.5,7)],neg(X),lab='M3×25, adjuster')
-hw('gu_edge','s_m3x25',[(72,-44,-7),(72,6,-7),(72,65,-7)],UP,lab='M3×25')
-hw('gu_floor','s_m3x25',[(55,-67,-10),(55,-17,-10)],UP,lab='M3×25')
-# phone holder: the rail's own axes (the brace's motor end, on top of the brace), the holder upright
-PZ=28; PY=6; HINGE=(0,PY,PZ); PW=78                     # pivot above the brace, and the phone's width as drawn
-LOCK=(29,1.65); FOOT_TOP=11.6; KNOB_Z=12                # the hand screw, the top of the base's foot, the knob's underside
-hw('ph_ins','i_m3',[(LOCK[0],LOCK[1],8.6)],DN,lab='M3 insert')
-hw('ph_base','s_m3x25',[(x,y,5.4) for x in(-10,10) for y in(5,15)],DN,lab='4 × M3×25')
-hw('ph_knut','n_m3',[(LOCK[0],LOCK[1],FOOT_TOP)],UP,frm=UP,out=14,lab='lock nut')
-hw('ph_lock','s_m3x16',[(LOCK[0],LOCK[1],KNOB_Z+6.6)],DN,out=44,lab='M3×16')
-hw('ph_jnut','n_m3',[(x,PY+4+5.7,PZ+65) for x in(-15,15)],neg(Y),frm=neg(Y),out=24,lab='lock nut')
-hw('ph_jaw','s_m3x12',[(x,PY+12+5.5,PZ+65) for x in(-15,15)],neg(Y),lab='M3×12')
-hw('ph_hin1','s_m3x16',[(19.1,PY,PZ),(19.1,PY,PZ+14)],neg(X),lab='M3×16')
-hw('ph_hin2','s_m3x16',[(-19.1,PY,PZ),(-19.1,PY,PZ+14)],X,lab='M3×16')
-hw('ph_hnut1','n_m3',[(7.4,PY,PZ),(7.4,PY,PZ+14)],neg(X),frm=neg(X),out=5,lab='lock nut')
-hw('ph_hnut2','n_m3',[(-7.4,PY,PZ),(-7.4,PY,PZ+14)],X,frm=X,out=5,lab=None,name='lock nuts')
-# steering. The links in their own axes, side by side, then the rest in the car's axes
-import math
-SB=(40+28*math.sin(math.radians(11.5)),98+28*math.cos(math.radians(11.5))); HX=102.4; KZ=-.8; SC=(HX,129.3); SS=(40+21*math.cos(math.radians(25)),98-21*math.sin(math.radians(25)))
-hw('sl_scr1','s_m3x16',[(x+3.2,-3.97,5) for x in(-34,0,34)],neg(Y),out=30,lab='M3×16')
-hw('sl_scr2','s_m3x16',[(x-3.2,3.97,5) for x in(-34,0,34)],Y,out=30,lab='M3×16')
-hw('st_bar','s_m3x12',[(x,112.5,40.6) for x in(-40,40)],DN,out=62,lab='M3×12')
-hw('st_arm','s_m3x25',[(s*SB[0],SB[1],14.5) for s in(-1,1)],UP,lab='M3×25')
-hw('st_armn','n_m3',[(s*SB[0],SB[1],35) for s in(-1,1)],UP,frm=UP,out=14,lab='lock nut')
-hw('st_hub','s_m3x16',[(s*SC[0],SC[1],KZ+10.8) for s in(-1,1)],DN,lab='M3×16, into the hub')
-hw('st_srv','s_m3x20',[(SS[0],SS[1],42.5)],DN,lab='M3×20')
-hw('st_srvn','n_m3',[(SS[0],SS[1],29)],DN,frm=DN,out=12,lab='lock nut')
-hw('st_horn','s_m3x16',[(56.7,32.4-24*math.sin(math.radians(3.1)),10+24*math.cos(math.radians(3.1)))],(1,0,0),lab='M3×16')
-hw('st_hornn','n_m3',[(67.2,32.4-24*math.sin(math.radians(3.1)),10+24*math.cos(math.radians(3.1)))],(1,0,0),frm=(1,0,0),out=14,lab='lock nut')
-hw('ge_front','s_m4x20',[(x,153+20.3,45) for x in(-21,21)],neg(Y),out=34,lab='M4×20')
-hw('ge_rear','s_m4x20',[(x,153-20.3,45) for x in(-21,21)],Y,out=34,lab='M4×20')
-# what a picture shows once, though the car has it on both sides or on every link
-hw('sl_scr1','s_m3x16',[(3.2,-3.97,5)],neg(Y),out=30,lab='M3×16',n=3); hw('sl_scr2','s_m3x16',[(-3.2,3.97,5)],Y,out=30,lab='M3×16',n=3)
-hw('st_arm','s_m3x25',[(SB[0],SB[1],14.5)],UP,out=44,lab='M3×25 from below',n=2); hw('st_armn','n_m3',[(SB[0],SB[1],35)],UP,frm=UP,out=14,lab='lock nut on top',n=2)
-hw('st_hub','s_m3x16',[(SC[0],SC[1],KZ+10.8)],DN,out=38,lab='M3×16 from above',n=2)
-hw('st_srv','s_m3x20',[(SS[0],SS[1],42.5)],DN,out=42,lab='M3×20'); hw('st_horn','s_m3x16',[(56.7,32.4-24*math.sin(math.radians(3.1)),10+24*math.cos(math.radians(3.1)))],(1,0,0),out=30,lab='M3×16')
-# the steering's screws on both sides, with a label only on the right
-hw('st_arm','s_m3x25',[(s*SB[0],SB[1],14.5) for s in(1,-1)],UP,out=46,lab='M3×25 from below',first=1); hw('st_armn','n_m3',[(s*SB[0],SB[1],35) for s in(1,-1)],UP,frm=UP,out=14,lab='lock nut on top',first=1)
-hw('st_hub','s_m3x16',[(s*SC[0],SC[1],KZ+10.8) for s in(1,-1)],DN,out=44,lab='M3×16 from above',first=1)
-hw('st_king','s_m3x16',[(HX,152.8,KZ+28.8),(-HX,152.8,KZ+28.8)],DN,out=26,lab='old screw',first=1,n=0); hw('st_king2','s_m3x16',[(HX,152.8,KZ-28.8),(-HX,152.8,KZ-28.8)],UP,out=26,lab='old screw',first=1,n=0)
-# bumper: washer and screw drop into the open cell, then go in from the front
-hw('bu_wash','w_m4',[(x,190.2,15) for x in(-20,20)],Y,frm=UP,out=30,lab='M4 washer')
-hw('bu_scr','s_m4x16',[(x,191,15) for x in(-20,20)],neg(Y),frm=UP,out=44,lab='M4×16')
-# V snow shovel: the same two holes as the bumper. Each screw carries a printed knob
-hw('sv_wash','w_m4',[(x,190.2,15) for x in(-20,20)],Y,frm=UP,out=44,lab='M4 washer')
-hw('sv_scr','s_m4x16',[(x,191,15) for x in(-20,20)],neg(Y),frm=UP,out=44,lab='M4×16')
-# snow plow, in the bumper's place. The swivel and the push frame share one origin, the hinge: (0, 233.6, -35.8) with the blade straight
-hw('pl_ins','i_m3',[(x,252.756,-26.5) for x in(-25.973,25.973)],DN,lab='M3 insert')
-hw('pl_ton','s_m3x20',[(x,304.6,-32.6) for x in(-105,-15,15,105)],DN,out=34,lab='M3×20')
-hw('pl_tonn','n_m3',[(x,304.6,-46) for x in(-105,-15,15,105)],DN,frm=DN,out=14,lab='lock nut')
-hw('pl_hin1','s_m3x20',[(39.3,233.6,-35.8)],neg(X),out=34,lab='M3×20'); hw('pl_hin2','s_m3x20',[(-39.3,233.6,-35.8)],X,out=34,lab='M3×20')
-hw('pl_hnut1','n_m3',[(25.9,233.6,-35.8)],neg(X),frm=neg(X),out=7,lab='lock nut'); hw('pl_hnut2','n_m3',[(-25.9,233.6,-35.8)],X,frm=X,out=7,lab=None,name='lock nuts')
-hw('pl_wash','w_m4',[(x,190.2,15) for x in(-20,20)],Y,frm=Y,out=30,lab='M4 washer')
-hw('pl_scr','s_m4x16',[(x,191,15) for x in(-20,20)],neg(Y),out=44,lab='M4×16')
-hw('pl_ang','s_m3x12',[(x,214.444,-16.3) for x in(-25.973,25.973)],DN,out=30,lab='M3×12')
-# the same two screws again, in the two holes on the car's left
-hw('pl_ang_r','s_m3x12',[(-25.973,214.444,-16.3),(-73.051,236.398,-16.3)],DN,out=30,lab='M3×12',n=0)
-# the height screw hangs in the swivel's tab by its head, and its lock nut slides into the push frame's slot from the blade's side. Drawn with the head touching the tab
-hw('pl_hnut','n_m3',[(0,247.6,-34.65)],DN,frm=Y,out=16,lab='lock nut')
-hw('pl_hscr','s_m3x20',[(0,247.6,-21.3)],DN,out=34,lab='M3×20')
-# the same screw again, with the blade turned to the car's right
-hw('pl_hscr_r','s_m3x20',[(-35.5,255.47,-21.3)],DN,out=0,lab='height screw',n=0)
-hw('sp_wash','w_m4',[(x,-164.2,15) for x in(-20,20)],neg(Y),out=30,lab='M4 washer')
-hw('sp_scr','s_m4x16',[(x,-165,15) for x in(-20,20)],Y,out=44,lab='M4×16')
-LEN={'s_m3x8':8,'s_m3x12':12,'s_m3x16':16,'s_m3x18':18,'s_m3x20':20,'s_m3x25':25,'s_m3x25cap':25,'s_m4x12':12,'s_m4x20':20,'s_m4x16':16,'w_m4':.8,'i_m3':5.7,'i_m4':8.1,'n_m3':4,'w_m3':.8,'clamp':0}
-if __name__=='__main__':
-    import collections; c=collections.Counter()
-    for k,h in H.items(): c[h['typ']]+=len(h['pos'])
-    print(dict(c)); print(dict(SX=SX,T0=T0,T1=T1,BOXY=BOXY,Y0=Y0,Y1=Y1,BOSS=BOSS,LUG=LUG))
+# Directions, sizes and places that more than one file of the guide draws from, worked out from the part files.
+# Millimeters and radians. A part's place is in its chapter's own axes unless its name says otherwise.
+from math import cos
+from math import radians
+from math import sin
+
+# ---- directions: x to the car's right, y to its front, z up
+TO_RIGHT = (1, 0, 0)
+TO_LEFT = (-1, 0, 0)
+TO_FRONT = (0, 1, 0)
+TO_REAR = (0, -1, 0)
+UP = (0, 0, 1)
+DOWN = (0, 0, -1)
+RIGHT = 1                   # the sign of x on each side of the car
+LEFT = -1
+RIGHT_AND_LEFT = ((RIGHT, 'R'), (LEFT, 'L'))      # with the letter that ends the names of each side's moving groups
+
+# ---- the brace, and the car's axes (the top of the frame) seen from the brace
+BRACE_TOP = 12.6
+CAR_ORIGIN = (0, 119, -50)
+
+# ---- the ESP32 box and its lid
+BOX_INNER_X = 25.4 / 2 * 1.003 + .3
+BOX_INNER_END = 62.74 / 2 * 1.003 + .3
+BOX_MOTOR_END_Y = -BOX_INNER_END - 1.5 - .6
+BOX_STEERING_END_Y = 62.74 / 2 + 17.2
+BOX_SCREW_X = BOX_INNER_X + 1.6 - 4.3 - 2.3
+BOX_SCREW_MOTOR_END_Y = BOX_MOTOR_END_Y - 1.6 - 3.4 - 3.8 - 4.3
+BOX_SCREW_STEERING_END_Y = BOX_STEERING_END_Y + 1.6 + 3.4 + 3.8 + 4.3
+BOX_INSERT_FROM_END = 6.4
+BOX_BOSS_TOP = 29.4 - 4.2 + .35
+LID_LUG_TOP = 29.4 - 4.2 + .4 + 6
+BOX_ON_BRACE_Y = 234.5 - (BOX_SCREW_STEERING_END_Y + 4.3 + 2.3)
+BOX_ON_BRACE = (0, BOX_ON_BRACE_Y, BRACE_TOP)
+ANTENNA_JACK = (0, 41.2, 40.4)
+# the antenna's nut takes up 5.5 of the jack's 11 mm thread, which leaves it 3.1 above the lid
+ANTENNA = (ANTENNA_JACK[0], ANTENNA_JACK[1], ANTENNA_JACK[2] + 5.5)
+ANTENNA_NUT = (0, 41.2, 42.8)
+BOARD_IN_BOX = (0, 0, 31.9)
+
+# ---- the ESC holder
+ESC_HOLDER_ON_BRACE_Y = 58.5
+ESC_HOLDER_ON_BRACE = (0, ESC_HOLDER_ON_BRACE_Y, BRACE_TOP)
+ESC_HOLDER_SCREWS = ((-8, -18), (8, 18))
+ESC_IN_HOLDER = (0, 0, 10.3)
+
+# ---- the battery rail, in the car's axes, and the battery frame on top of it
+BATTERY_FRAME_ON_RAIL = (0, 0, 37.6)
+BATTERY_IN_RAIL = (-41.5, 0, 11.6)
+
+# ---- the motor mount, in the car's axes
+MOTOR_SHAFT_X = 27.65       # the motor's shaft from the car's middle
+MOTOR_MOUNT_ON_CAR = (MOTOR_SHAFT_X, 0, 0)
+MOTOR_IN_MOUNT = (0, -75, 25.5)
+SPUR_ON_CAR = (0, -91, 25)
+
+# ---- the phone stand, in the accessory rail's axes: the brace's motor end, on top of the brace, the holder upright
+PHONE_HINGE_Y = 6
+PHONE_HINGE_Z = 28          # the pivot above the brace
+PHONE_HINGE = (0, PHONE_HINGE_Y, PHONE_HINGE_Z)
+PHONE_WIDTH = 78            # the phone's width as drawn
+PHONE_REST_Z = PHONE_HINGE_Z + 27.5
+HAND_SCREW = (29, 1.65)
+PHONE_FOOT_TOP = 11.6       # the top of the base's foot
+KNOB_UNDERSIDE = 12
+PHONE_STAND_ON_BRACE = (0, 0, BRACE_TOP)
+KNOB_IN_STAND = (HAND_SCREW[0], HAND_SCREW[1], KNOB_UNDERSIDE)
+PHONE_JAW_IN_STAND = (0, PHONE_HINGE_Y + 12, PHONE_REST_Z + PHONE_WIDTH)
+PHONE_IN_STAND = (0, PHONE_HINGE_Y + 4, PHONE_REST_Z)
+
+# ---- the front end, in the car's axes
+GEARBOX_TOP_ON_CAR = (0, 153, 25)
+BUMPER_HOLES_X = (-20, 20)
+BUMPER_ON_CAR = (0, 183, 15)
+SPOILER_ON_CAR = (0, -157, 50)
+PLOW_HINGE = (0, 233.6, -35.8)      # where the plow's swivel and push frame hinge, with the blade straight
+POST_X = 40                 # the steering posts turn on pins at (±40, 98)
+POST_Y = 98
+POST_Z = 29
+BAR_Y = 112.5
+BAR_Z = 35
+HUB_X = 102.4               # the front hubs turn on the line through (±102.4, 152.8)
+HUB_Y = 152.8
+HUB_Z = -.8                 # the height of the wheels' axles
+REAR_AXLE_Y = HUB_Y - 279.6
+ARM_HINGE_X = 21            # the suspension arms swing on lines along y at x = ±21
+UPPER_ARM_HINGE_Z = 45
+LOWER_ARM_HINGE_Z = -5
+UPPER_ARM_BALL_Z = HUB_Z + 24.75
+LOWER_ARM_BALL_Z = HUB_Z - 24.75
+FRONT_UPPER_ARM_LENGTH = 83
+FRONT_LOWER_ARM_LENGTH = 85
+
+# ---- the steering's joints
+# the ball under the front arm of each post, where its wheel link starts:
+# the arm is 28 long and leans 11.5 degrees outward
+POST_FRONT_ARM_BALL = (POST_X + 28 * sin(radians(11.5)), POST_Y + 28 * cos(radians(11.5)))
+POST_FRONT_ARM_BALL_Z = 19.
+# the end of the right post's outer arm, where the servo link starts: 21 long, 25 degrees behind straight out
+POST_OUTER_ARM_END = (POST_X + 21 * cos(radians(25)), POST_Y - 21 * sin(radians(25)))
+HUB_ARM_BEHIND_AXLE = 23.5      # the ball on each hub's arm sits this far behind the hub's turning line
+HUB_ARM_BALL_ABOVE_AXLE = 6.3
+POST_SCREW_LEAN = radians(10)   # the screws through the balls lean outward, at the posts and at the hubs
+HUB_SCREW_LEAN = radians(12)
+SERVO_SHAFT_Y = 32.4
+SERVO_SHAFT_Z = 10
+SERVO_ARM_X = 64.2
+SERVO_ARM_LENGTH = 24           # from the shaft to the hole the servo link uses
+SERVO_ARM_LEAN = radians(3.1)   # the arm stands this far back from upright
+SERVO_LINK_AT_POST = (POST_OUTER_ARM_END[0], POST_OUTER_ARM_END[1], 39.5)
+SERVO_LINK_AT_ARM = (59.7,
+                     SERVO_SHAFT_Y - SERVO_ARM_LENGTH * sin(SERVO_ARM_LEAN),
+                     SERVO_SHAFT_Z + SERVO_ARM_LENGTH * cos(SERVO_ARM_LEAN))
+
+
+def post_ball(side):
+    """The middle of the ball that joins a wheel link to its post. side: 1 right, -1 left."""
+    return [side * POST_FRONT_ARM_BALL[0], POST_FRONT_ARM_BALL[1], POST_FRONT_ARM_BALL_Z]
+
+
+def hub_ball(side):
+    """The middle of the ball that joins a wheel link to its hub."""
+    return [side * HUB_X, HUB_Y - HUB_ARM_BEHIND_AXLE, HUB_Z + HUB_ARM_BALL_ABOVE_AXLE]
+
+
+def post_screw_axis(side):
+    """The way the screw through a post's ball points, from below to above."""
+    return [side * sin(POST_SCREW_LEAN), 0, cos(POST_SCREW_LEAN)]
+
+
+def hub_screw_axis(side):
+    return [side * sin(HUB_SCREW_LEAN), 0, cos(HUB_SCREW_LEAN)]
+
+
+def drive_shaft_ends(side, axle_y):
+    """The joints of a wheel's drive shaft: at the differential, and in the cup of the wheel's axle."""
+    return [side * 22, axle_y, 25], [side * (HUB_X - 5), axle_y, HUB_Z]
