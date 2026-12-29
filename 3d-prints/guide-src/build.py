@@ -304,7 +304,6 @@ def build():
         BUY=screw_table,
         BOUGHT=bought_table,
         CURRENCY=currency,
-        BOM=markup.attribute(bought.ORIGINAL_CAR_PARTS_LIST_URL),
         ORIGINAL=markup.attribute(texts.ORIGINAL_CAR_URL),
         PLATES=plate_rows(named_plates, scenes),
         PLATE_TOTALS=plate_total_rows(named_plates, scenes),

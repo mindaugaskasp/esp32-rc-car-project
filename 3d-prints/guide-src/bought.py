@@ -6,8 +6,6 @@ import os
 import re
 
 PARTS_TXT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'parts.txt')
-ORIGINAL_CAR_PARTS_LIST_URL = ('https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car/blob/main/'
-                           'BOM%20For%203d%20Printed%20RC%20Car.csv')
 
 # what the page shows of parts.txt: whole groups, single rows of other groups,
 # and whether the lines outside any group ("Miscellaneous and shipping") are shown
