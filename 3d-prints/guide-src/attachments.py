@@ -1,16 +1,15 @@
-# The drawings of the chapters that bolt onto the two inserts in a gearbox's end face: bumper, V snow shovel, snow plow
-# and spoiler.
-# In the car's axes. The shovel and the plow take the bumper's place, so the bumper is not drawn in their steps.
+# The drawings of the accessories: bumper, V snow shovel and snow plow on the front quick connect, and the spoiler on the
+# rear gearbox. The front ones are drawn from their own place, see quick_connect.py. The shovel and the plow take the bumper's place, so the bumper is not drawn in their steps.
 from math import cos
 from math import radians
 from math import sin
 
-from chassis import FRONT
 from chassis import FRONT_TO_REAR_Y
 from chassis import GEARBOX
 from chassis import REAR
 from chassis import SHOCK_MOUNT
 from chassis import as_context
+from drawing import CONTEXT
 from drawing import PRINTED
 from drawing import STEEL
 from drawing import TPU
@@ -23,6 +22,9 @@ from drawing import step
 from geometry import HALF_TURN_ABOUT_Z
 from geometry import IDENTITY
 from geometry import Y_DOWN_Z_TO_FRONT
+from quick_connect import ON_ADAPTER
+from quick_connect import adapter
+from quick_connect import slid_on
 from spec import BUMPER_HOLES_X
 from spec import BUMPER_ON_CAR
 from spec import PLOW_HINGE
@@ -36,22 +38,29 @@ KNOB_Y = 191.3
 KNOB_ON_ITS_SCREW = Y_DOWN_Z_TO_FRONT
 
 
-def _front_gearbox(steps=None):
-    return shown_in(as_context(GEARBOX[FRONT]), steps)
-
+# the steps of the bumper and of the shovel
+PRINT, INSERTS, HANG_SCREWS, BOLT, SLIDE_ON = range(5)
+# the front accessory that the car around a step wears
+WORN_IN_FRONT = ['bumper', 'front_adapter', 'knob']
 
 BUMPER = chapter(
     'bumper', 'Front bumper',
+    at=ON_ADAPTER,
+    hidden=['knob'],
     parts=[
-        *_front_gearbox(),
-        part('bumper', TPU, BUMPER_ON_CAR, apart=(0, 46, 0), steps=[0]),
-        part('bumper', TPU, BUMPER_ON_CAR, steps=[1, 2]),
-        labeled(part('x_key', STEEL, (HEX_KEY_X, HEX_KEY_Y, HEX_KEY_Z), apart=(0, 60, 0), steps=[2]), '3 mm hex key'),
+        *adapter([INSERTS]),
+        *adapter([BOLT], CONTEXT),
+        part('bumper', TPU, BUMPER_ON_CAR, steps=[PRINT, HANG_SCREWS]),
+        part('bumper', TPU, BUMPER_ON_CAR, apart=(0, 46, 0), steps=[BOLT]),
+        labeled(part('x_key', STEEL, (HEX_KEY_X, HEX_KEY_Y, HEX_KEY_Z), apart=(0, 106, 0), steps=[BOLT]), '3 mm hex key'),
+        *slid_on(SLIDE_ON, [part('bumper', TPU, BUMPER_ON_CAR)]),
     ],
     steps=[
         step((150, 40), fit=around([0, 214, 8], 176)),
-        step((150, 40), ['bu_wash', 'bu_scr'], fit=around([0, 200, 18], 52)),
-        step((150, 40), fit=around([0, 222, 14], 176)),
+        step((52, 34), ['bu_ains'], fit=around([0, 176, 15], 50), old=[]),
+        step((150, 40), ['bu_wash', 'bu_scr'], fit=around([0, 200, 18], 52), old=[]),
+        step((150, 40), fit=around([0, 222, 14], 176), old=[]),
+        step((58, 30), fit=around([0, 205, 40], 170), old=[]),
     ])
 
 
@@ -61,20 +70,25 @@ def _knob(x, steps, apart=(0, 0, 0)):
 
 SHOVEL = chapter(
     'shovel', 'V snow shovel',
-    hidden=['bumper'],
+    at=ON_ADAPTER,
+    hidden=WORN_IN_FRONT,
     parts=[
-        *_front_gearbox(),
-        part('shovel_v', TPU, BUMPER_ON_CAR, apart=(0, 70, 0), steps=[0]),
-        part('shovel_v', TPU, BUMPER_ON_CAR, steps=[1, 2]),
-        labeled(_knob(BUMPER_HOLES_X[0], [1], apart=(0, 0, 44)), None),
-        labeled(_knob(BUMPER_HOLES_X[1], [1], apart=(0, 0, 44)), 'knob'),
-        _knob(BUMPER_HOLES_X[0], [2]),
-        _knob(BUMPER_HOLES_X[1], [2]),
+        *adapter([INSERTS]),
+        *adapter([BOLT], CONTEXT),
+        part('shovel_v', TPU, BUMPER_ON_CAR, steps=[PRINT, HANG_SCREWS]),
+        part('shovel_v', TPU, BUMPER_ON_CAR, apart=(0, 70, 0), steps=[BOLT]),
+        labeled(_knob(BUMPER_HOLES_X[0], [HANG_SCREWS], apart=(0, 0, 44)), None),
+        labeled(_knob(BUMPER_HOLES_X[1], [HANG_SCREWS], apart=(0, 0, 44)), 'knob'),
+        _knob(BUMPER_HOLES_X[0], [BOLT], apart=(0, 70, 0)),
+        _knob(BUMPER_HOLES_X[1], [BOLT], apart=(0, 70, 0)),
+        *slid_on(SLIDE_ON, [part('shovel_v', TPU, BUMPER_ON_CAR), *[_knob(x, None) for x in BUMPER_HOLES_X]]),
     ],
     steps=[
         step((150, 32), fit=around([0, 262, 6], 215)),
-        step((125, 56), ['sv_wash', 'sv_scr'], fit=around([0, 208, 24], 74)),
-        step((150, 32), fit=around([0, 240, 6], 200)),
+        step((52, 34), ['sv_ains'], fit=around([0, 176, 15], 50), old=[]),
+        step((125, 56), ['sv_wash', 'sv_scr'], fit=around([0, 208, 24], 74), old=[]),
+        step((150, 32), fit=around([0, 240, 6], 200), old=[]),
+        step((128, 36), fit=around([0, 225, 40], 195), old=[]),
     ])
 
 # ---- the snow plow. Its blade turns about an upright line through the middle of its edge
@@ -122,11 +136,15 @@ MOUNT_SCREWS = ['pl_wash', 'pl_scr']
 # hardware stays drawn (old) only where the piece it sits in is drawn at rest in the same place
 PLOW = chapter(
     'plow', 'Snow plow',
-    hidden=['bumper'],
+    at=ON_ADAPTER,
+    hidden=WORN_IN_FRONT,
     parts=[
-        *_front_gearbox(steps=[0, 6, 7, 8]),
-        part('plough_mount', PRINTED, BUMPER_ON_CAR, steps=[0, 7, 8]),
-        part('plough_mount', PRINTED, BUMPER_ON_CAR, apart=(0, 60, 0), steps=[6]),
+        *adapter([0, 9, 10], CONTEXT),
+        *adapter([6]),
+        *adapter([7], CONTEXT),
+        part('plough_mount', PRINTED, BUMPER_ON_CAR, steps=[0, 9, 10]),
+        part('plough_mount', PRINTED, BUMPER_ON_CAR, apart=(0, 60, 0), steps=[7]),
+        *slid_on(8, [part('plough_mount', PRINTED, BUMPER_ON_CAR)]),
         part('plough_swivel', PRINTED, SWIVEL_ON_THE_BENCH, turn=EARS_UP, steps=[1]),
         part('plough_swivel', PRINTED, PLOW_HINGE, apart=(0, 0, 30), steps=[4]),
         part('plough_frame', PRINTED, PLOW_HINGE, steps=[3, 4]),
@@ -135,8 +153,8 @@ PLOW = chapter(
         *_blade([3], apart=(0, 45, 0)),
         *_blade([4]),
         *_hung_blade([5]),
-        *_hung_blade([7], apart=(0, 70, 0)),
-        *[_facing_aside(a_part) for a_part in _hung_blade([8])],
+        *_hung_blade([9], apart=(0, 70, 0)),
+        *[_facing_aside(a_part) for a_part in _hung_blade([10])],
     ],
     steps=[
         step((150, 30), fit=around([0, 285, -20], 215), old=[]),
@@ -145,7 +163,9 @@ PLOW = chapter(
         step((-55, 40), BLADE_SCREWS, fit=around([0, 300, -30], 190), old=[]),
         step((-55, 44), HINGE_SCREWS, fit=around([0, 246, -28], 104), old=BLADE_SCREWS),
         step((-62, 40), ['pl_hnut', 'pl_hscr'], fit=around([0, 250, -24], 64), old=BLADE_SCREWS + HINGE_SCREWS),
+        step((52, 34), ['pl_ains'], fit=around([0, 176, 15], 50), old=[]),
         step((150, 34), MOUNT_SCREWS, fit=around([0, 215, -6], 120), old=[]),
+        step((58, 30), fit=around([0, 200, 30], 120), old=[]),
         step((150, 44), ['pl_ang'], fit=around([0, 270, -25], 215), old=MOUNT_SCREWS),
         step((180, 62), ['pl_ang_r', 'pl_hscr_r'], fit=around([0, 270, -25], 215), old=MOUNT_SCREWS),
     ])

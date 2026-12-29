@@ -34,7 +34,7 @@ GRAMS = {
     'floor_front': 106,
     'floor_rear': 119,
     'gearbox_bottom': 56,
-    'gearbox_top': 49,
+    'gearbox_top': 51,
     'gearbox_top_rear': 51,
     'arm_front_low_right': 23.7,
     'arm_front_low_left': 23.7,
@@ -68,6 +68,7 @@ DIFFERENTIAL = 60
 DRIVE_SHAFTS_PER_END = 20
 CENTER_SHAFT_WITH_COUPLERS = 37
 GEARS_Z = 25
+QUICK_CONNECT = 50                      # the socket, one adapter, the hand screw and two more M4 screws
 
 Piece = namedtuple('Piece', 'grams middle')
 Group = namedtuple('Group', 'name grams middle')
@@ -151,7 +152,7 @@ def weigh(bumper_grams):
     known_grams_when_weighed = known.grams - structure_grams + STRUCTURE_GRAMS_WHEN_WEIGHED
     rest = Group('Screws, wires, straps', CAR_GRAMS - known_grams_when_weighed, known.middle)
     assert 50 < rest.grams < 250, 'the parts leave %.0f g of the weighed car for screws and wires' % rest.grams
-    bumper = Group('Front bumper', bumper_grams, (0, 230, 14))
+    bumper = Group('Front bumper on its quick connect', bumper_grams + QUICK_CONNECT, (0, 242, 14))
     groups = sorted(groups + [bumper], key=lambda group: -group.grams)
     everything = groups + [rest] + WHEELS
     # what the owner may add

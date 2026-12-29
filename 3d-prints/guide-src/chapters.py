@@ -4,12 +4,12 @@ import attachments
 import chassis_chapters
 import geargap
 import metal_links
+import quick_connect
 import steering_chapter
 from chassis import BOTTOM_PLATE
 from chassis import CLAMP_BARS
 from chassis import FRONT
 from chassis import GEARBOX
-from chassis import MOTOR_STOP
 from chassis import REAR
 from chassis import as_context
 from drawing import ANTENNA_BLACK
@@ -111,17 +111,6 @@ RAIL = chapter(
         step((172, -22), ['ra_edge', 'ra_floor']),
     ])
 
-COVER = chapter(
-    'cover', 'Edge cover',
-    marks=[['Motor end', [-78, -68, 0]], ['Steering end', [-78, 69, 0]]],
-    parts=[
-        part('cover', PRINTED),
-        part('rail', CONTEXT, faint=1),
-    ],
-    steps=[
-        step((-155, 22), ['ra_cover']),
-    ])
-
 MOTOR_MOUNT = chapter(
     'motor', 'Motor mount',
     at=add(CAR_ORIGIN, MOTOR_MOUNT_ON_CAR),
@@ -142,24 +131,26 @@ MOTOR_MOUNT = chapter(
         step((-60, -30), ['mo_slot16', 'mo_slot12', 'mo_wash'], fit=around([0, -60, -14], 66)),
     ])
 
-GUARD = chapter(
-    'guard', 'Servo-side guard',
+# last, so that nothing it covers has to be reached past it
+SIDE_GUARDS = chapter(
+    'guard', 'Side guards',
     marks=[['Motor end', [66, -75, 8]], ['Steering end', [74, 73, 8]]],
     parts=[
         part('guard', PRINTED, steps=[0, 1, 2]),
-        part('guard', PRINTED, faint=1, steps=[3]),
         *_faint_bottom_plate(steps=[2]),
-        *geargap.parts(steps=[3]),
-        part('guard', PRINTED, faint=1, steps=[4]),
-        part('mount', CONTEXT, MOTOR_MOUNT_ON_CAR, steps=[4]),
-        labeled(dict(MOTOR_STOP, steps=[4], ex=[0, 0, 24]), 'motor stop'),
+        part('guard', PRINTED, faint=1, steps=[3]),
+        part('mount', CONTEXT, MOTOR_MOUNT_ON_CAR, steps=[3]),
+        *geargap.adjuster_parts(steps=[3]),
+        part('cover', PRINTED, steps=[4]),
+        part('rail', CONTEXT, faint=1, steps=[4]),
     ],
     steps=[
-        step((155, 42), ['gu_nut']),
+        step((165, 68), ['gu_nut']),
         step((-55, 34), ['gu_adjnut', 'gu_adj'], fit=around([70, -56, 10], 44)),
         step((-40, -30), ['gu_edge', 'gu_floor']),
-        geargap.STEP,
-        step((-140, 34), ['gu_stop_ins', 'gu_stop'], fit=around([4, -60, 6], 46), old=[]),
+        geargap.ADJUSTER_STEP,
+        step((-155, 22), ['ra_cover'], old=[],
+             marks=[['Motor end', [-78, -68, 0]], ['Steering end', [-78, 69, 0]]]),
     ])
 
 BOX_ON_THE_BRACE = chapter(
@@ -276,20 +267,22 @@ CHAPTERS = [
     steering_chapter.STEERING,
     CENTER_SHAFT,
     MOTOR_MOUNT,
-    GUARD,
+    geargap.CHAPTER,
     RAIL,
-    COVER,
     BRACE,
+    ESC_HOLDER,
     BOX_ON_THE_BRACE,
     LID_AND_BOARD,
-    ESC_HOLDER,
     BATTERY_FRAME,
     WHEELS,
     steering_chapter.SERVO_LINK_CHAPTER,
     metal_links.CHAPTER,
+    SIDE_GUARDS,
+    quick_connect.CHAPTER,
     attachments.BUMPER,
     attachments.SHOVEL,
     attachments.PLOW,
     attachments.SPOILER,
     PHONE_STAND,
+    quick_connect.WALL_CHAPTER,
 ]

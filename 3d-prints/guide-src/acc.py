@@ -7,7 +7,7 @@ from collections import namedtuple
 # shown     the chapter's printed pieces that belong to it
 # step      the step whose pieces are drawn, where the chapter's last step would be wrong
 # hardware  the hardware drawn with them, where all the chapter's hardware would be wrong
-Accessory = namedtuple('Accessory', 'chapter name what material plates view shown step hardware', defaults=(None, None))
+Accessory = namedtuple('Accessory', 'chapter name what material view shown step hardware', defaults=(None, None))
 
 ACCESSORIES = [
     Accessory(
@@ -15,7 +15,6 @@ ACCESSORIES = [
         name='Phone stand',
         what='Holds a phone for filming. The stand slides out of the rail on the brace.',
         material='PETG',
-        plates=[17, 9],
         view=(-52, 24),
         shown=['acc_rail', 'phone_base', 'knob', 'phone_holder', 'phone_jaw']),
     Accessory(
@@ -23,15 +22,22 @@ ACCESSORIES = [
         name='Rear spoiler',
         what='A wing on the rear gearbox.',
         material='PETG',
-        plates=[16],
         view=(-58, 22),
         shown=['spoiler']),
     Accessory(
+        chapter='quick',
+        name='Front quick connect',
+        what='A socket for the front gearbox. The bumper, the V snow shovel and the snow plow slide onto it, each on its own adapter.',
+        material='PETG',
+        view=(52, 34),
+        shown=['front_socket'],
+        step=1,
+        hardware=[]),
+    Accessory(
         chapter='bumper',
         name='Front bumper',
-        what='Folds up in a crash and springs back. Its ends reach past the front tires.',
+        what='Folds up in a crash and springs back. Its ends reach past the front tires. Slides onto the front quick connect.',
         material='TPU 95A',
-        plates=[15],
         view=(128, 38),
         shown=['bumper']),
     Accessory(
@@ -39,7 +45,6 @@ ACCESSORIES = [
         name='V snow shovel',
         what='Parts snow to both sides. Goes on in place of the front bumper.',
         material='TPU 95A',
-        plates=[19],
         view=(128, 26),
         shown=['shovel_v', 'screw_knob']),
     Accessory(
@@ -47,12 +52,20 @@ ACCESSORIES = [
         name='Snow plow',
         what='Clears a strip of fresh snow, straight or to either side. Goes on in place of the front bumper.',
         material='PETG and TPU 95A',
-        plates=[20, 21, 22],
         view=(128, 26),
         shown=['plough_mount', 'plough_swivel', 'plough_frame', 'plough_blade', 'plough_edge'],
-        step=7,
+        step=9,
         hardware=['pl_wash', 'pl_scr', 'pl_ton', 'pl_tonn', 'pl_hin1', 'pl_hin2', 'pl_hnut1', 'pl_hnut2',
                   'pl_hnut', 'pl_hscr', 'pl_ang']),
+    Accessory(
+        chapter='wall',
+        name='Wall bracket',
+        what='Holds the car nose up on a wall, by the front quick connect’s socket.',
+        material='PETG',
+        view=(-58, 24),
+        shown=['wall_bracket'],
+        step=0,
+        hardware=[]),
 ]
 
 
@@ -61,14 +74,12 @@ def accessories(scenes, plates):
 
     scenes: the chapters as the page reads them. plates: what plates.named_plates() returns.
     """
-    plate_by_number = {plate.number: plate for plate in plates}
-    return [_entry(accessory, scenes[accessory.chapter], plate_by_number) for accessory in ACCESSORIES]
+    return [_entry(accessory, scenes[accessory.chapter], [plate for plate in plates if accessory.chapter in plate.chapters])
+            for accessory in ACCESSORIES]
 
 
-def _entry(accessory, scene, plate_by_number):
-    numbers = sorted(accessory.plates)
-    its_plates = [plate_by_number[number] for number in numbers]
-    assert all(accessory.chapter in plate.chapters for plate in its_plates), accessory.chapter
+def _entry(accessory, scene, its_plates):
+    numbers = [plate.number for plate in its_plates]
     return dict(
         id=accessory.chapter,
         name=accessory.name,

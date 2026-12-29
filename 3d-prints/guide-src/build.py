@@ -7,6 +7,8 @@ import acc
 import bought
 import car
 import chapters
+import crash
+import crash_scenes
 import drivetrain
 import hardware
 import markup
@@ -25,8 +27,8 @@ TEMPLATE = os.path.join(HERE, 'template.html')
 APP = os.path.join(HERE, 'app.js')
 PAGE = os.path.join(HERE, '..', 'assembly-guide.html')
 
-# filament by material: every plate once. Plate 8 repeats plates 1 and 3 to 7 in one color, 23 is instead of 24, 26 of 25
-PLATES_NOT_COUNTED = (8, 23, 26)
+# filament by material: every plate once. Plate 2 is printed instead of 1, and 10 instead of 11
+PLATES_NOT_COUNTED = (2, 10)
 TPU_MARK = 'TPU 95A'
 MATERIALS = ('PETG', TPU_MARK)
 BUMPER_CHAPTER = 'bumper'
@@ -103,7 +105,7 @@ def hardware_row(kind, name, note, scenes, chapter_of):
     needed = sum(used for chapter, used in places.items() if not scenes[chapter]['opt'])
     icon = markup.hardware_icon(kind, hardware.LENGTH_MM[kind], hardware.COLOR[kind])
     return markup.hardware_row(count, icon, name, hardware_note(note, count, needed),
-                               [(chapter, scenes[chapter]['name'], used) for chapter, used in places.items()])
+                               [(chapter, scenes[chapter]['name'], places[chapter]) for chapter in scenes if chapter in places])
 
 
 def hardware_rows(scenes):
@@ -138,7 +140,7 @@ def plate_total_rows(named_plates, scenes):
     left_out = ', '.join(str(number) for number in PLATES_NOT_COUNTED[:-1]) + ' and %d' % PLATES_NOT_COUNTED[-1]
     return markup.rows([
         plate_total_row('The car without its add-ons', 'Only the plates of chapters that are not optional', needed),
-        plate_total_row('The car with every add-on', 'Without plates %s, which repeat others or are another version' % left_out,
+        plate_total_row('The car with every add-on', 'Without plates %s: each is the other version of a plate counted here' % left_out,
                         once),
         plate_total_row('All %d plates' % len(named_plates), 'Every plate once', named_plates),
     ])
@@ -245,22 +247,24 @@ def printed_guide(scenes, finished, speed):
 
 # ---- the page
 
-def drawn_meshes(scenes, whole_car):
+def drawn_meshes(scenes, whole_car, crashes):
     return ({a_part['m'] for scene in scenes.values() for a_part in scene['parts']}
             | {a_part['m'] for a_part in whole_car}
             | {pieces['typ'] for pieces in hardware.HARDWARE.values()}
-            | {piece['m'] for piece in drivetrain.DRIVE_TRAIN})
+            | {piece['m'] for piece in drivetrain.DRIVE_TRAIN}
+            | {thing['m'] for scene in crashes for thing in scene['things']})
 
 
 def page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes):
     """The page's data block. app.js reads these keys."""
+    crashes = crash_scenes.for_page(whole_car)
     return dict(
         start=list(texts.START),
         finished=list(finished),
         speed=speed,
         bought=bought_rows,
         drawn=bought_meshes,
-        mesh={name: packed_meshes[name] for name in sorted(drawn_meshes(scenes, whole_car))},
+        mesh={name: packed_meshes[name] for name in sorted(drawn_meshes(scenes, whole_car, crashes))},
         acc=acc.accessories(scenes, named_plates),
         scenes=scenes,
         order=list(scenes),
@@ -271,7 +275,8 @@ def page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, b
         sus=motion.SUSPENSION,
         ch=list(CAR_ORIGIN),
         col=hardware.COLOR,
-        len=hardware.LENGTH_MM)
+        len=hardware.LENGTH_MM,
+        crash=crashes)
 
 
 def checked_plates(scenes):
@@ -297,7 +302,8 @@ def build():
     filament = filament_by_material(named_plates)
     bought_table, currency, bought_rows, bought_meshes = bought.bought(filament)
     print('filament', filament)
-    speed = speed_table() + weight_map(weighed)
+    speed = speed_table() + weight_map(weighed) + markup.crash_list(
+        texts.CRASH_TITLE, crash.rows_in_words(), texts.CRASH_NOTES)
     data = page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes)
     page = markup.fill(open(TEMPLATE).read(), dict(
         TPU=tpu_words(named_plates, grams),

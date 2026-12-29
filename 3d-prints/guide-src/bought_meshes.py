@@ -265,6 +265,30 @@ def paper_strip():
     return box((-.05, -3.5, -14), (.05, 3.5, 50))
 
 
+# ---- what the crashes of the finished car hit. Each touches the car at its own zero
+
+def ground():
+    return box((-420, -480, -6), (420, 480, 0))
+
+
+def curb():
+    """As high as a wheel's axle. Its face looks to -y."""
+    return box((-70, 0, -65), (70, 60, 4))
+
+
+def low_curb():
+    return box((-110, 0, -12), (110, 60, 14))
+
+
+def post():
+    return box((-28, 0, -88), (28, 50, 90))
+
+
+def wall():
+    """Behind the hanging car. Its face looks to -y."""
+    return box((-175, 0, -245), (175, 8, 285))
+
+
 MESHES = {
     'dr_bone': drive_shaft,
     'dr_shaft': lambda: center_shaft(shaftline.ROD_LENGTH_MM),
@@ -292,6 +316,11 @@ MESHES = {
     'motor': motor,
     'x_key25': hex_key_2_5,
     'paper': paper_strip,
+    'x_wall': wall,
+    'cr_ground': ground,
+    'cr_curb': curb,
+    'cr_low_curb': low_curb,
+    'cr_post': post,
 }
 
 if __name__ == '__main__':

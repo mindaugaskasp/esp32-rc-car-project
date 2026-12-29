@@ -177,6 +177,14 @@ def weight_map(title, lines, groups, rest, balance, wheels):
                ''.join('<p>%s</p>' % escape(line) for line in lines)))
 
 
+def crash_list(title, rows, notes):
+    """rows: (crash, what gives first, what comes next). It travels inside the data block, so it stays on one line."""
+    items = ''.join('<dt>%s</dt>%s' % (escape(name), ''.join(
+        '<dd>%s%s</dd>' % ('<b>First:</b> ' if part in first else '', escape(part)) for part in first + later))
+                    for name, first, later in rows)
+    return '<h3>%s</h3><dl class="crash-list">%s</dl>%s' % (escape(title), items, ''.join('<p>%s</p>' % escape(note) for note in notes))
+
+
 # ---- the guide as plain text, for printing
 
 def printed_note(title, text, more_html=''):

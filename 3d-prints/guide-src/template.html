@@ -328,7 +328,23 @@ body:not([data-page="guide"]) #step-count {
   gap: 8px;
 }
 
+/* while a crash is shown, only its own controls */
+#car-controls:not(.crashing) .when-crashing,
+#car-controls.crashing > :not(.crash-control) {
+  display: none;
+}
+
+#crash-choice {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  max-width: 210px;
+  cursor: pointer;
+}
+
 #travel-reading,
+#crash-reading,
 #procedure-phase {
   font-weight: 600;
 }
@@ -783,6 +799,16 @@ aside {
 
 .speed td:first-child {
   font-weight: 600;
+}
+
+/* what gives first in a crash */
+.crash-list dt {
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.crash-list dd {
+  margin: 0;
 }
 
 /* the finished car's weight map */
@@ -1645,8 +1671,19 @@ button.button {
         </label>
         <label class="chip"><input type="checkbox" id="see-through">See through</label>
         <button type="button" class="chip" id="spin" aria-pressed="false">Spin the wheels</button>
+        <label class="chip crash-control" id="crash-chip">
+          <span>Crash</span>
+          <select id="crash-choice"><option value="-1">None</option></select>
+        </label>
+        <button type="button" class="chip crash-control when-crashing" id="crash-replay">Play again</button>
+        <label class="chip crash-control when-crashing">
+          <span>By hand</span>
+          <input type="range" id="crash-slider" min="0" max="1" step="0.002" value="0" aria-label="Point in this crash">
+        </label>
+        <p class="crash-control when-crashing" id="crash-reading"></p>
+        <p class="crash-control when-crashing">Red gives first, then orange, then yellow. Purple is a bought part.</p>
         <p id="travel-reading"></p>
-        <p>Or pull a wheel: sideways steers, up and down spins it.</p>
+        <p class="wide">Or pull a wheel: sideways steers, up and down spins it.</p>
       </div>
 
       <!-- shown on a step that plays a procedure -->
@@ -1816,9 +1853,10 @@ button.button {
 
     <h3>Print plates</h3>
     <ul>
-      <li>Plate 8 holds everything from plates 1 and 3 to 7 in one color. Print it instead of those plates.</li>
-      <li>Plate 10 has printed washers and spare antenna nuts.</li>
-      <li>Print plate 25 or 26, and plate 23 or 24: each pair is a choice of two versions.</li>
+      <li>The plates are numbered in the order of the build. From plate 23 on they are optional.</li>
+      <li>Plate 23 has the front socket and three adapters: one each for the bumper, the V snow shovel and the snow plow.</li>
+      <li>Print plate 1 or 2, and plate 10 or 11: each pair is a choice of two versions.</li>
+      <li>Plate 15 has printed M3 washers, plate 20 spare antenna nuts.</li>
     </ul>
   </div>
 </main>

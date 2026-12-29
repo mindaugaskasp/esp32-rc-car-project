@@ -79,6 +79,7 @@ LENGTH_MM = {
     's_m4x25': 25,
     's_m4x30': 30,
     's_m4x35': 35,
+    's_wood45x50': 50,
     'w_m4': .8,
     'i_m3': 5.7,
     'i_m4': 8.1,
@@ -105,6 +106,7 @@ COLOR = {
     's_m4x25': '#1e3a8a',
     's_m4x30': '#0f766e',
     's_m4x35': '#4d7c0f',
+    's_wood45x50': '#57606a',
     'w_m4': '#94a3b8',
     'i_m3': '#c8962e',
     'i_m4': '#a16207',
@@ -131,9 +133,10 @@ TO_BUY = [
     ('s_m3x16', 'M3×16 screw', ''),
     ('s_m3x20', 'M3×20 screw', ''),
     ('s_m3x25', 'M3×25 screw', ''),
+    ('s_wood45x50', 'Wood screw 4.5 × 50 mm, countersunk', 'With a plug that suits the wall'),
     ('n_m3', 'M3 lock nut with nylon ring', 'DIN 985'),
     ('n_m4', 'M4 lock nut with nylon ring', 'DIN 985'),
-    ('w_m3', 'M3 large washer, 9 mm across', 'DIN 9021, or the printed ones from plate 10'),
+    ('w_m3', 'M3 large washer, 9 mm across', 'DIN 9021, or the printed ones from plate 15'),
     ('w_m4', 'M4 washer, metal, 9 mm across', ''),
 ]
 
@@ -314,7 +317,12 @@ HARDWARE = {
         + [(*MOTOR_MOUNT_SCREWS[3], MOTOR_LAST_SCREW_HEAD_Z)], UP, stands_off=26),
     'mo_clamp': hardware('clamp', [(0, 0, 0)], UP, '2 cable ties', stands_off=0, at=(6, -52, 45)),
 
-    # ---- servo-side guard
+    # ---- gear gap
+    'gap_stop_ins': hardware(
+        'i_m3', [add(MOTOR_STOP_ON_CAR, (0, 0, MOTOR_STOP_MM))], DOWN, 'M3 insert', stands_off=30),
+    'gap_stop': hardware('s_m3x12', [add(MOTOR_STOP_ON_CAR, (0, 0, -6))], UP, 'M3×12'),
+
+    # ---- side guards
     'gu_nut': hardware(
         'n_m3',
         [(72, -44, 10.9), (72, 6, 10.9), (72, 65, 10.9), (55, -67, 10.9), (55, -17, 10.9)],
@@ -323,9 +331,6 @@ HARDWARE = {
     'gu_adj': hardware('s_m3x25', [(68.65, -58.5, 7)], TO_LEFT, 'M3×25, adjuster'),
     'gu_edge': hardware('s_m3x25', [(72, -44, -7), (72, 6, -7), (72, 65, -7)], UP, 'M3×25'),
     'gu_floor': hardware('s_m3x20', [(55, -67, -5), (55, -17, -5)], UP, 'M3×20'),
-    'gu_stop_ins': hardware(
-        'i_m3', [add(MOTOR_STOP_ON_CAR, (0, 0, MOTOR_STOP_MM))], DOWN, 'M3 insert', stands_off=30),
-    'gu_stop': hardware('s_m3x12', [add(MOTOR_STOP_ON_CAR, (0, 0, -6))], UP, 'M3×12'),
 
     # ---- phone stand
     'ph_ins': hardware('i_m3', [(*HAND_SCREW, 8.6)], DOWN, 'M3 insert'),
@@ -373,6 +378,19 @@ HARDWARE = {
     'st_king2': hardware(
         's_m3x16', [(x, HUB_Y, HUB_Z - KINGPIN_FROM_AXLE) for x in (HUB_X, -HUB_X)],
         UP, 'M3×16', stands_off=26, first=1, mvs=['hubR', 'hubL']),
+
+    # ---- front quick connect
+    'qc_ins': hardware('i_m3', [(0, 192, 26.6)], DOWN, 'M3 insert'),
+    'qc_wash': hardware('w_m4', [(x, 188, 15) for x in BUMPER_HOLES_X], TO_FRONT, 'M4 washer', stands_off=52),
+    'qc_scr': hardware('s_m4x16', [(x, 188.8, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4×16', stands_off=66),
+    'qc_nut': hardware('n_m3', [(0, 192, 36)], UP, 'lock nut', stands_off=16, comes_from=DOWN),
+    'qc_hand': hardware('s_m3x25', [(0, 192, 43)], DOWN, 'M3×25'),
+    # two in each accessory's adapter, in the accessory's own place
+    **{key + '_ains': hardware('i_m4', [(x, 183, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 insert')
+       for key in ('bu', 'sv', 'pl')},
+
+    # ---- wall bracket, with the car's front up
+    'wa_scr': hardware('s_wood45x50', [(x, 76, 192) for x in (-50, 50)], TO_FRONT, 'wood screw, 4.5 × 50'),
 
     # ---- bumper: washer and screw drop into the open cell, then go in from the front
     'bu_wash': hardware(

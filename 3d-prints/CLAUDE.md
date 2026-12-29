@@ -9,7 +9,7 @@ Each fact below is marked where it matters: **tested** (printed and tried by the
 
 | Thing | Where | Notes |
 |---|---|---|
-| Print file | `3d-prints/esp32-rc-car.3mf` | The one Bambu Studio project for every part of this project, one plate per part group. A 3MF is a zip: plate names are `plater_name` in `Metadata/model_settings.config`. |
+| Print file | `3d-prints/esp32-rc-car.3mf` | The one Bambu Studio project for every part of this project, one plate per part group, numbered in the order of the guide: the build first, optional parts from plate 23. A 3MF is a zip: plate names are `plater_name` in `Metadata/model_settings.config`. |
 | Assembly guide | `3d-prints/assembly-guide.html` | Generated from `3d-prints/guide-src/` (see Building the guide) and never edited by hand. Single page: 3D guide, Print files, Accessories, Parts List. Pushed to `main`, it is deployed to GitHub Pages by `.github/workflows/assembly-guide-pages.yml`. |
 | Bought parts | `parts.txt` (repo root) | Single source for names and prices. The guide's parts list reads it at build time and shows the CAR group only. One line per part and price, no prose. `*` = estimate, `-` = no price yet. |
 | CAD model | Private claude.ai 3D Builds artifact titled "ESP32-S3 rain case" | The title is historical: it holds the whole car. Parts, joints, poses, strength tests and build steps. Find it with the artifact tools; it is not in the repo. |
@@ -76,7 +76,17 @@ The owner also saves this file from Bambu Studio, sometimes from a window opened
    - motion: drive moving parts from their servo through the full range, move the suspension through its travel, and look for leverage, dead points and collisions. A steering design once passed a static check and bound on the car because it was never moved from the servo.
 4. Report what was calculated, what was simulated and what is only estimated, each as such.
 
+Weak links (the owner's rule, 2026-12-29): some printed parts are left weak on purpose, so a crash breaks a cheap part that is quick to replace and not an expensive one (servo, motor, ESC, board, differentials, shocks). Before making a part stronger, ask what breaks next if it holds. `guide-src/crash.py` holds each part's calculated strength and prints the order (`python3 crash.py`); a redesigned part gets its new figure there. All figures are calculated. What gives first, on purpose:
+- Servo link: a waist, 146 N along the link, against the servo's 102 N at stall. Keep this link printed when metal links go on: they would pass a hit straight to the servo.
+- Shock mounts: a groove across each end, about 170 N of shock push, as the base car's own mount. TPU bump stops do not suit them: with stops they would give from a drop of about 20 cm, so the stops stay off the plates.
+- Hubs, front and rear: necks that give at about 210 N at the wheel in a curb hit, before the arms (330 N) and the bottom plate (290 to 310 N). A broken hub lets the wheel go.
+- Front adapter: its jaw walls give before the gearbox bottom splits at its inserts (510 N on one screw).
+The gearbox tops hold 234 N (rear) and 272 N (front) of shock push, the lower arms 208 to 216 N.
+
 Settled decisions:
+- The side guards (servo-side guard, edge cover) go on last, so nothing they cover has to be reached past them. The gear gap is therefore set with paper and locked by the motor stop before the guard is on; the guard's adjuster only closes up to the mount and backs it while driving.
+- Front accessories slide onto one quick connect: a socket that stays on the front gearbox, and an adapter screwed to each accessory, locked by one hand screw. An accessory sits 19.35 mm further forward than on the gearbox itself. The wall bracket holds the car by the same socket; the car goes on and off it without a tool (the owner's wish).
+- The side guards stay solid. Checked on the sliced tool paths: with 6 walls and 25 or 40 % infill the servo-side guard keeps about 66 to 87 % of its bending strength at its weakest sections and about 60 % of the bonded area between layers.
 - The suspension arms turn on short M4 screws, one from each end of a hinge, in the redesigned bottom plate and gearbox tops.
 - The ESC holder fits either way round on the car (**tested**).
 - Redesigned versions of the base car's parts go into the repo like the project's other parts (the owner's decision, 2026-12-29), drawn from scratch in CAD and with the credit to HydranceAK kept. Its original files are not added.
@@ -108,6 +118,8 @@ Who holds what:
 - `texts.py`: every word of the chapters. `chapters.py`, `chassis_chapters.py`, `steering_chapter.py`, `metal_links.py`, `geargap.py`, `attachments.py`: their pictures, step for step.
 - `spec.py`, `hardware.py`: sizes and places; every screw, nut and insert. `chassis.py`: the printed structure in its place. `car.py`: the whole car, and which chapter fits each part. `motion.py`, `steering.py`, `suspension.py`, `drivetrain.py`: how it moves.
 - `plates.py`: what the print file cannot say: time, grams, chapters. `acc.py`: the Accessories cards. `bought.py`: links and notes for `parts.txt`, and `DRAWN`, which maps a drawn mesh to its row.
+- `quick_connect.py`: the front quick connect, the wall bracket, and the step that slides an accessory onto the socket.
+- `crash.py`, `crash_scenes.py`: what gives first in each crash, and how the finished car plays it.
 - `weights.py`: the weight map on the finished car's card, worked out from the drawn parts' places and each part's grams. A part that changes weight changes there.
 - `print-tools/`: edit and check the print file. Each file starts with what it does and how to run it.
 
@@ -130,7 +142,9 @@ Traps:
 - Steering: the wheel link's outer end clears the rim's inner lip by 0.6 mm at full lock in the model, and the lip's shape is a guess. The built car is the check.
 - V snow shovel: free wing ends may sway near the top of a 16 h TPU print.
 - Antenna: a 110 mm stand-in, not measured. It is the first thing to touch the ground in a roll-over; the lid's pocket is estimated to give at about 16 N at the tip.
-- Shock mounts: not printed yet. Calculated to give at about 310 N per shock against about 170 N for the car's own; a hard landing from 0.5 m may reach 400 N.
+- Shock mounts, servo link, front hubs and front gearbox top with their planned weak spots: calculated. The servo link has little to spare over the servo's own push.
+- Wall bracket: calculated about 10 times the car's weight at first and nearly 3 times after ten years, by extrapolated creep. A pull on the tail lifts the car out from about 30 degrees.
+- Speeds and drop heights in the crash view: rough, from an assumed tire stiffness and shock stroke.
 - Steering links from the owner's metal M3 ball ends and 42 mm of M3 steel rod: idea in the CAD model, not on the car. The wheel links need 20.5° of tilt; the ball ends' limit is unknown.
 - Accessory rail: rattle and knob reach untested.
 - Top-speed table in the guide: calculated, about ±10 km/h.

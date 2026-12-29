@@ -414,6 +414,7 @@ const FINISHED_CAR_TIPS = [
   'Click a name in the picture to go to that part.',
   'Steer it, press its suspension in or spin its wheels with the controls below the car, or pull a wheel.',
   'Turn on See through to watch the shafts and gears.',
+  'Choose a crash to see which parts give first: red, then orange, then yellow.',
   'The wheel speed is approximate.',
 ].join('\n');
 
@@ -708,13 +709,15 @@ function procedureAt(time) {
   return (isStep(entry) && entry.step.play) || null;
 }
 
-function valueAlong(track, seconds) {
+// even: at one speed between two points of the track, in place of starting and ending softly.
+function valueAlong(track, seconds, even) {
   if (seconds <= track[0][0]) return track[0][1];
   for (let i = 1; i < track.length; i++) {
     if (seconds >= track[i][0]) continue;
     const [fromSeconds, from] = track[i - 1];
     const [toSeconds, to] = track[i];
-    const share = smoothStep((seconds - fromSeconds) / (toSeconds - fromSeconds));
+    const evenShare = (seconds - fromSeconds) / (toSeconds - fromSeconds);
+    const share = even ? evenShare : smoothStep(evenShare);
     if (typeof from === 'number') return from + (to - from) * share;
     return from.map((value, axis) => value + (to[axis] - value) * share);
   }
@@ -729,9 +732,69 @@ function placeInProcedure(tracks, place, seconds, origin) {
   let played = place;
   if (tracks.a) {
     const [point, axis] = tracks.ax;
-    played = turnedAbout(played, add(point, origin), rotationAbout(axis, radians(valueAlong(tracks.a, seconds))));
+    played = turnedAbout(played, add(point, origin), rotationAbout(axis, radians(valueAlong(tracks.a, seconds, tracks.even))));
   }
-  return { t: tracks.d ? add(played.t, valueAlong(tracks.d, seconds)) : played.t, r: played.r };
+  return { t: tracks.d ? add(played.t, valueAlong(tracks.d, seconds, tracks.even)) : played.t, r: played.r };
+}
+
+// ---- A crash of the finished car: the whole car follows a track, hits something, and parts come loose.
+// Until the hit the car is drawn as it is. From then on it is pale, and the parts that give are colored by their rank.
+
+const CRASH_RANK_COLORS = ['#3f7fd0', '#d8261c', '#ee7f1a', '#eab70c', '#a8927f']; // rank 0 only bends
+const CRASH_BOUGHT_COLOR = '#8a35cf';
+const CRASHED_CAR_OPACITY = 0.1;
+const CRASHED_TIRE_OPACITY = 0.05; // the parts that give often stand behind a tire
+const HIT_THING_OPACITY = 0.4; // so a post does not hide what it broke
+const GROUND_MESH = 'cr_ground';
+const CRASH_ARROW_MM = 95;
+const CRASH_ARROW_SECONDS_BEFORE_HIT = 0.5;
+const NO_TURN = { t: [0, 0, 0], r: null };
+
+const crash = { scene: null, seconds: 0, playing: false };
+
+function colorOfMark(mark) {
+  return mark.bought ? CRASH_BOUGHT_COLOR : CRASH_RANK_COLORS[mark.rank];
+}
+
+function crashHasHit() {
+  return crash.seconds >= crash.scene.hitAt;
+}
+
+function advanceCrash(dt) {
+  if (!crash.scene) return;
+  if (crash.playing) crash.seconds = Math.min(crash.scene.len, crash.seconds + dt);
+  if (crash.seconds >= crash.scene.len) crash.playing = false;
+  if (crash.scene.steer) car.steerDegrees = valueAlong(crash.scene.steer, crash.seconds);
+}
+
+// Where a place on the car is in the scene now. list and number name the piece it belongs to.
+function placeInCrash(place, list, number) {
+  let moved = place;
+  crash.scene.loose.forEach((loose) => {
+    if (loose[list].indexOf(number) >= 0) moved = placeInProcedure(loose.tk, moved, crash.seconds, NO_TURN.t);
+  });
+  return placeInProcedure(crash.scene.car, moved, crash.seconds, NO_TURN.t);
+}
+
+function crashedPiece(piece, list, number) {
+  const scene = crash.scene;
+  const place = placeInCrash(placeOnCar(piece), list, number);
+  if (!crashHasHit()) return drawnPiece(piece, place, { solid: true });
+  const mark = list === 'car' && scene.marks.find((each) => each.car.indexOf(number) >= 0);
+  if (mark) return { ...drawnPiece(piece, place, { solid: true }), color: colorOfMark(mark) };
+  const opacity = piece.m === TIRE_MESH ? CRASHED_TIRE_OPACITY : CRASHED_CAR_OPACITY;
+  return drawnPiece(piece, place, { opacity, ghost: true });
+}
+
+function crashPieces() {
+  const scene = crash.scene;
+  const things = scene.things.map((thing) => {
+    const look = crashHasHit() && thing.m !== GROUND_MESH ? { opacity: HIT_THING_OPACITY } : { solid: true };
+    return drawnPiece(thing, thing, look);
+  });
+  const onCar = guide.car.map((piece, number) => crashedPiece(piece, 'car', number));
+  const turning = guide.drive.map((piece, number) => crashedPiece(piece, 'drive', number));
+  return [...things, ...onCar.filter((piece, number) => scene.hide.indexOf(number) < 0), ...turning];
 }
 
 // ---- The pieces of one frame, in drawing order
@@ -820,6 +883,7 @@ function stepPieces(apart) {
 }
 
 function piecesToDraw(apart) {
+  if (crash.scene) return crashPieces();
   return [...restOfCarPieces(), ...driveTrainPieces(), ...stepPieces(apart)];
 }
 
@@ -908,7 +972,15 @@ function pointsOfStep(index) {
   return points;
 }
 
+// On a phone the controls cover the lower part of the picture, so the car stands higher in it.
+function crashFraming(view) {
+  const LOWER_MM = 75;
+  if (!matchMedia(PHONE_LAYOUT).matches) return view;
+  return { ...view, center: add(view.center, [0, 0, -LOWER_MM]) };
+}
+
 function framingOf(index) {
+  if (crash.scene) return crashFraming(crash.scene.view);
   const entry = timeline[index];
   if (showsWholeCar(entry)) return WHOLE_CAR_FRAMING;
   const [azimuth, elevation] = entry.step.cam;
@@ -1019,7 +1091,7 @@ function aimCameraAt(index) {
 }
 
 function resetView() {
-  straightenCar();
+  if (!crash.scene) straightenCar();
   camera.byHand = { azimuth: 0, elevation: 0, zoom: 1, pan: [0, 0, 0] };
   wake();
 }
@@ -1097,8 +1169,16 @@ function stepLabels(entry) {
   return made;
 }
 
+function crashLabels() {
+  return crash.scene.marks.map((mark) => ({ element: labelElement(mark.words, 'screw', colorOfMark(mark)), mark }));
+}
+
 function makeLabels(entry) {
   byId('label-layer').textContent = '';
+  if (crash.scene) {
+    labels = crashLabels();
+    return;
+  }
   labels = entry.kind === 'end' ? chapterLabels() : stepLabels(entry);
 }
 
@@ -1118,6 +1198,7 @@ function hardwareAnchor(label, apart) {
 
 // The point in space a label points at.
 function anchorOf(label, apart) {
+  if (label.mark) return placeInCrash({ t: label.mark.at, r: null }, 'car', label.mark.car[0]).t;
   if (label.piece) {
     const piece = label.piece;
     const place = label.chapterId ? piece : placeInStep(piece, apart, shown.origin);
@@ -1243,14 +1324,39 @@ function clearedLineCanvas(width, height, pixelRatio) {
   return context;
 }
 
+// An arrow to where the car is hit, from the side the push comes from.
+function drawCrashArrow(context, width, height) {
+  const scene = crash.scene;
+  if (crash.seconds < scene.hitAt - CRASH_ARROW_SECONDS_BEFORE_HIT) return;
+  const [tipX, tipY] = toScreen(scene.tip, width, height);
+  const [tailX, tailY] = toScreen(addScaled(scene.tip, scene.from, CRASH_ARROW_MM), width, height);
+  const angle = Math.atan2(tipY - tailY, tipX - tailX);
+  const HEAD = 15;
+  context.strokeStyle = CRASH_RANK_COLORS[1];
+  context.fillStyle = CRASH_RANK_COLORS[1];
+  context.lineWidth = 5;
+  context.beginPath();
+  context.moveTo(tailX, tailY);
+  context.lineTo(tipX - HEAD * Math.cos(angle), tipY - HEAD * Math.sin(angle));
+  context.stroke();
+  context.beginPath();
+  context.moveTo(tipX, tipY);
+  [-0.45, 0.45].forEach((side) => {
+    context.lineTo(tipX - HEAD * 1.5 * Math.cos(angle + side), tipY - HEAD * 1.5 * Math.sin(angle + side));
+  });
+  context.fill();
+}
+
 function placeLabels(width, height, pixelRatio, apart) {
   const context = clearedLineCanvas(width, height, pixelRatio);
   drawPullLines(context, apart, width, height);
   context.setLineDash([]);
-  byId('label-layer').style.visibility = labelsOn ? '' : 'hidden';
-  if (!labelsOn) return;
+  if (crash.scene) drawCrashArrow(context, width, height);
+  const labelsShown = labelsOn && !(crash.scene && !crashHasHit());
+  byId('label-layer').style.visibility = labelsShown ? '' : 'hidden';
+  if (!labelsShown) return;
   const boxes = labelBoxes(apart, width, height);
-  if (timeline[shown.index].kind === 'end') alignInColumns(boxes, width);
+  if (timeline[shown.index].kind === 'end' && !crash.scene) alignInColumns(boxes, width);
   spreadLabels(boxes, width, height);
   boxes.forEach((box) => {
     box.label.element.style.transform = `translate(${box.x.toFixed(1)}px,${box.y.toFixed(1)}px)`;
@@ -1262,6 +1368,7 @@ function placeLabels(width, height, pixelRatio, apart) {
 
 function enterEntry(index) {
   const entry = timeline[index];
+  crash.scene = null;
   shown.index = index;
   shown.parts = partsOfEntry(index);
   shown.hardware = hardwareOfEntry(index);
@@ -1270,6 +1377,8 @@ function enterEntry(index) {
   shown.origin = isStep(entry) ? originOf(entry) : [0, 0, 0];
   shown.carMoves = carCanMove(entry);
   byId('car-controls').hidden = !shown.carMoves;
+  byId('crash-chip').hidden = entry.kind !== 'end';
+  showCrashControls();
   if (!shown.carMoves) straightenCar();
   aimCameraAt(index);
   makeLabels(entry);
@@ -1431,9 +1540,11 @@ function tick(timestamp) {
   lastFrameAt = timestamp;
   if (car.steeringReturns) returnSteering(dt);
   const timeRuns = advanceTime(dt);
+  advanceCrash(dt);
   const cameraMoving = drawFrame(dt);
   showProgress();
-  if (timeRuns || cameraMoving || dragging || car.steeringReturns) requestAnimationFrame(tick);
+  if (crash.scene) showCrashReading();
+  if (timeRuns || crash.playing || cameraMoving || dragging || car.steeringReturns) requestAnimationFrame(tick);
   else awake = false;
 }
 
@@ -1755,6 +1866,60 @@ function wireCarControls() {
   };
 }
 
+// The crash that is chosen below the finished car, or none.
+function chooseCrash(scene) {
+  straightenCar();
+  playback.playing = false;
+  crash.scene = scene;
+  if (scene) {
+    const atHit = placeInProcedure(scene.car, { t: scene.hit, r: null }, scene.hitAt, NO_TURN.t);
+    scene.tip = atHit.t;
+    replayCrash();
+  }
+  aimCameraAt(shown.index);
+  makeLabels(timeline[shown.index]);
+  showCrashControls();
+  wake();
+}
+
+function replayCrash() {
+  crash.seconds = reducedMotion ? crash.scene.len : 0;
+  crash.playing = !reducedMotion;
+  wake();
+}
+
+function showCrashControls() {
+  const chosen = guide.crash.indexOf(crash.scene);
+  byId('car-controls').classList.toggle('crashing', chosen >= 0);
+  byId('crash-choice').value = chosen;
+}
+
+// The speed until the hit, then the push. A falling car gets faster evenly.
+function crashReading() {
+  const { test, hitAt } = crash.scene;
+  if (crashHasHit()) return test.push;
+  const kmh = test.kmh * (test.falls ? crash.seconds / hitAt : 1);
+  return `${test.drop ? `${test.drop} · ` : ''}${kmh.toFixed(0)} km/h`;
+}
+
+function showCrashReading() {
+  byId('crash-reading').textContent = crashReading();
+  const slider = byId('crash-slider');
+  if (document.activeElement !== slider || crash.playing) slider.value = crash.seconds / crash.scene.len;
+}
+
+function wireCrashControls() {
+  const choice = byId('crash-choice');
+  guide.crash.forEach((scene, number) => choice.add(new Option(scene.name, number)));
+  choice.onchange = () => chooseCrash(guide.crash[choice.value] || null);
+  byId('crash-replay').onclick = replayCrash;
+  byId('crash-slider').oninput = (event) => {
+    crash.playing = false;
+    crash.seconds = event.target.value * crash.scene.len;
+    wake();
+  };
+}
+
 // A played step: its phase and reading in words, a slider to move through it by hand,
 // and a button to stop and start it.
 function showProcedureReading(procedure) {
@@ -1827,7 +1992,7 @@ let pulledWheel = null;
 
 // Which wheel lies under the pointer: the nearest one to the camera, with whether it is a front wheel.
 function wheelAt(clientX, clientY) {
-  if (!shown.carMoves) return null;
+  if (!shown.carMoves || crash.scene) return null;
   const box = byId('stage').getBoundingClientRect();
   let best = null;
   movingTires().forEach((tire) => {
@@ -2583,6 +2748,7 @@ function start() {
   wirePlaybackControls();
   wireViewControls();
   wireCarControls();
+  wireCrashControls();
   wireProcedureControls();
   wirePointer();
   wireBoughtParts();

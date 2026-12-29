@@ -24,6 +24,7 @@ from drivetrain import PINION_SPEED
 from drivetrain import SPUR_SPEED
 from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import add
+from spec import ACCESSORY_FORWARD
 from spec import ANTENNA
 from spec import ANTENNA_JACK
 from spec import ANTENNA_NUT
@@ -35,6 +36,7 @@ from spec import BUMPER_ON_CAR
 from spec import CAR_ORIGIN
 from spec import ESC_HOLDER_ON_BRACE
 from spec import ESC_IN_HOLDER
+from spec import FRONT_KNOB_ON_CAR
 from spec import KNOB_IN_STAND
 from spec import MOTOR_IN_MOUNT
 from spec import MOTOR_MOUNT_ON_CAR
@@ -83,8 +85,8 @@ LABELED = [
     part('rail', PRINTED, CAR_ORIGIN, chapter='rail'),
     part('battery', BATTERY, add(CAR_ORIGIN, BATTERY_IN_RAIL)),
     part('cap', PRINTED, add(CAR_ORIGIN, BATTERY_FRAME_ON_RAIL), chapter='frame'),
-    part('cover', PRINTED, CAR_ORIGIN, chapter='cover'),
     part('guard', PRINTED, CAR_ORIGIN, chapter='guard'),
+    part('cover', PRINTED, CAR_ORIGIN, chapter='guard'),
     part('mount', PRINTED, MOTOR_MOUNT, chapter='motor'),
     part('motor', MOTOR, MOTOR_AT, turn=Y_DOWN_Z_TO_FRONT),
     _spinning(part('pinion', PINION, MOTOR_AT, turn=Y_DOWN_Z_TO_FRONT), PINION_SPEED),
@@ -98,7 +100,10 @@ LABELED = [
     part('spoiler', PRINTED, add(CAR_ORIGIN, SPOILER_ON_CAR), chapter='spoiler'),
     on_car(steering.COVER_PLATE, id='steering'),
     on_car(chassis.GEARBOX_TOP[chassis.FRONT], id='gear'),
-    part('bumper', TPU, add(CAR_ORIGIN, BUMPER_ON_CAR), chapter='bumper'),
+    part('front_socket', PRINTED, add(CAR_ORIGIN, BUMPER_ON_CAR), chapter='quick'),
+    part('knob', PRINTED, add(CAR_ORIGIN, FRONT_KNOB_ON_CAR), chapter='quick'),
+    part('front_adapter', PRINTED, add(CAR_ORIGIN, BUMPER_ON_CAR), chapter='bumper'),
+    part('bumper', TPU, add(CAR_ORIGIN, ACCESSORY_FORWARD, BUMPER_ON_CAR), chapter='bumper'),
 ]
 
 # pane: drawn as a tinted pane wherever the rest of the car is drawn whole, so the parts under it show
@@ -114,9 +119,14 @@ UNLABELED = [
     ('shocks', [*chassis.SHOCK_MOUNT.values(), *suspension.SHOCKS]),
     ('steering', steering.STEERING_ON_CAR),
     ('motor', chassis.CLAMP_BARS),
-    ('guard', [chassis.MOTOR_STOP]),
+    ('gap', [chassis.MOTOR_STOP]),
     ('servo', steering.SERVO_LINK_ON_CAR),
 ]
+
+
+def every_part():
+    """Every part of the finished car."""
+    return LABELED + [on_car(a_part) for _, parts in UNLABELED for a_part in parts]
 
 
 def whole_car(chapter_ids):
