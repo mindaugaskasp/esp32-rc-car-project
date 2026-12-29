@@ -69,7 +69,7 @@ CHAPTERS = {
                 warning='The battery rail lies on the two screws on the left and leaves 3.6 mm for their heads. A cap head is 4 mm high, so use low round heads there.'),
         ]),
     'gear': Chapter(
-        plate='14, 29 and 30',
+        plate='14 and 29',
         inserts='4 × M4 insert',
         screws='8 × M4×16, 8 × M4×30',
         nuts='None',
@@ -95,12 +95,12 @@ CHAPTERS = {
             Step(
                 'Close the gearboxes',
                 'The top from plate 14 goes on the front gearbox, half-round opening to the rear.\n'
-                'The top from plate 30 goes on the rear one, flat end face to the rear.\n'
+                'The top from plate 29 goes on the rear one, flat end face to the rear.\n'
                 'Put four slanted M4×30 into each, two from each end, until their heads touch the plastic.',
                 warning='Turn each shaft by hand. The gears must run freely.'),
         ]),
     'arms': Chapter(
-        plate='12, 31, 32 and 33',
+        plate='12, 30, 31 and 32',
         inserts='None',
         screws='12 × M4×20, 8 × M4×25, 4 × M3×16',
         nuts='4 × M4 lock nut',
@@ -187,7 +187,7 @@ CHAPTERS = {
                 'Press each wheel hub up as far as it goes. Nothing may touch.'),
         ]),
     'steering': Chapter(
-        plate='11, 18, 34 and 35',
+        plate='11, 18, 33 and 34',
         inserts='2 × M4 insert, 4 × M3 insert',
         screws='2 × M4×16, 2 × M3×16, 2 × M3×12, 6 × M3×25',
         nuts='6 × M3 lock nut',
@@ -196,8 +196,8 @@ CHAPTERS = {
             '<ul>'
             '<li>Plate 11: two posts, the bar and twelve spacers (six are used).</li>'
             '<li>Plate 18: two wheel links with their balls printed in, four tall spacers and four half balls (for the servo link).</li>'
-            '<li>Plate 34: the steering base.</li>'
-            '<li>Plate 35: the cover plate.</li></ul>'),
+            '<li>Plate 33: the steering base.</li>'
+            '<li>Plate 34: the cover plate.</li></ul>'),
         steps=[
             Step(
                 'What it looks like',

@@ -69,18 +69,18 @@ PRINTED = {
     'motor_stop':     Printed(28, 'Motor stop',                   [],                        (-1.2325, -1.251, 4.3),      (10.665, 13.138, 8.6)),
     'servo_spacer_2': Printed(28, 'Servo spacer 2 mm 1',          [],                        (0, 0.2, 1),                 (7.2, 9.4, 2)),
     'servo_spacer_5': Printed(28, 'Servo spacer 5 mm 1',          [],                        (0, 0.2, 2.5),               (7.2, 9.4, 5)),
-    'gearbox_bottom': Printed(29, 'Gearbox bottom 1',             [],                        (0, -2.5, -12.5),            (55, 65, 25)),
-    'gearbox_top_rear': Printed(30, 'Rear gearbox top',           [('y', 180)],              (0, -2.5, 12.5),             (55, 65, 25)),
-    'arm_front_low_right': Printed(31, 'Front lower arm, right',  [],                        (43.385, 2.4, 0.75),         (99.17, 35.2, 14.5), piece=0),
-    'arm_front_low_left': Printed(31, 'Front lower arm, left',    [],                        (-43.385, 2.4, 0.75),        (99.17, 35.2, 14.5), piece=0),
-    'arm_ball':       Printed(31, 'Front lower arm, right',       [],                        (0, 0, 0),                   (10.1982, 10.1982, 8), piece=1),
+    'gearbox_bottom': Printed(14, 'Front gearbox bottom',         [],                        (0, -2.5, -12.5),            (55, 65, 25)),
+    'gearbox_top_rear': Printed(29, 'Rear gearbox top',           [('y', 180)],              (0, -2.5, 12.5),             (55, 65, 25)),
+    'arm_front_low_right': Printed(30, 'Front lower arm, right',  [],                        (43.385, 2.4, 0.75),         (99.17, 35.2, 14.5), piece=0),
+    'arm_front_low_left': Printed(30, 'Front lower arm, left',    [],                        (-43.385, 2.4, 0.75),        (99.17, 35.2, 14.5), piece=0),
+    'arm_ball':       Printed(30, 'Front lower arm, right',       [],                        (0, 0, 0),                   (10.1982, 10.1982, 8), piece=1),
     'arm_rear_low_right': Printed(31, 'Rear lower arm, right',    [],                        (39.25, -2.4, 0.75),         (90.9, 35.2, 14.5)),
     'arm_rear_low_left': Printed(31, 'Rear lower arm, left',      [],                        (-39.25, -2.4, 0.75),        (90.9, 35.2, 14.5)),
-    'arm_front_up':   Printed(32, 'Front upper arm 1',            [('x', 180)],              (42.995, 0, 0),              (95.99, 29.6, 10.4), piece=0),
-    'arm_rear_up':    Printed(32, 'Rear upper arm 1',             [],                        (39.2, 0, 0.9),              (88.4, 30, 9.8)),
-    'rear_hub':       Printed(33, 'Rear hub 1',                   [('y', -90)],              (-0.1, 0, 0),                (60, 25.2, 19.2)),
-    'steering_base':  Printed(34, 'Steering base',                [],                        (0, -1.5, 17.55),            (108, 41, 35.1)),
-    'steering_cover': Printed(35, 'Steering cover plate, new',    [],                        (0.005, 0, 2),               (95.99, 15.995, 4)),
+    'arm_front_up':   Printed(30, 'Front upper arm 1',            [('x', 180)],              (42.995, 0, 0),              (95.99, 29.6, 10.4), piece=0),
+    'arm_rear_up':    Printed(31, 'Rear upper arm 1',             [],                        (39.2, 0, 0.9),              (88.4, 30, 9.8)),
+    'rear_hub':       Printed(32, 'Rear hub 1',                   [('y', -90)],              (-0.1, 0, 0),                (60, 25.2, 19.2)),
+    'steering_base':  Printed(33, 'Steering base',                [],                        (0, -1.5, 17.55),            (108, 41, 35.1)),
+    'steering_cover': Printed(34, 'Steering cover plate, new',    [],                        (0.005, 0, 2),               (95.99, 15.995, 4)),
 }
 
 # Objects on a chapter's plate that the guide draws through another object: each is a second copy of the object named beside it
@@ -98,7 +98,7 @@ COPIES = {
     'Riser 10 mm 2': 'Riser 10 mm 1',
     'Servo spacer 2 mm 2': 'Servo spacer 2 mm 1',
     'Servo spacer 5 mm 2': 'Servo spacer 5 mm 1',
-    'Gearbox bottom 2': 'Gearbox bottom 1',
+    'Rear gearbox bottom': 'Front gearbox bottom',
     'Front upper arm 2': 'Front upper arm 1',
     'Rear upper arm 2': 'Rear upper arm 1',
     'Rear hub 2': 'Rear hub 1',
@@ -204,7 +204,9 @@ def check_print_file(print_file, chapter_plates):
 
 
 def _check_copy(print_file, plate, object_id, name):
-    original = print_file.triangles(print_file.object_id(plate, COPIES[name]))
+    drawn_on = {row.plate for row in PRINTED.values() if row.object == COPIES[name]}
+    original_plate = plate if plate in drawn_on else min(drawn_on)
+    original = print_file.triangles(print_file.object_id(original_plate, COPIES[name]))
     copy = print_file.triangles(object_id)
     if copy.shape != original.shape or np.abs(copy - original).max() > SAME_SIZE_MM:
         raise SystemExit('Plate %d: %r is no longer a copy of %r, and the guide draws only the second.'

@@ -19,7 +19,7 @@ PLATE_FACTS = [
     (11, '58 min',        21, ['steering']),
     (12, '1 h 33 min',    23, ['arms']),
     (13, '59 min',        10, ['servo']),
-    (14, '1 h 49 min',    49, ['gear']),
+    (14, '3 h 57 min',   105, ['gear']),
     (15, '8 h 56 min',   128, ['bumper']),
     (16, '3 h 38 min',    96, ['spoiler']),
     (17, '1 h 47 min',    43, ['phone']),
@@ -34,13 +34,12 @@ PLATE_FACTS = [
     (26, '4 h 29 min',   106, ['floor']),
     (27, '4 h 59 min',   119, ['floor']),
     (28, '29 min',         5, ['floor', 'motor', 'guard']),
-    (29, '4 h 23 min',   112, ['gear']),
-    (30, '2 h 8 min',     51, ['gear']),
-    (31, '4 h 10 min',    95, ['arms']),
-    (32, '2 h 26 min',    54, ['arms']),
-    (33, '1 h 9 min',     24, ['arms']),
-    (34, '2 h 0 min',     39, ['steering']),
-    (35, '20 min',         7, ['steering']),
+    (29, '4 h 16 min',   107, ['gear']),
+    (30, '3 h 15 min',    73, ['arms']),
+    (31, '3 h 21 min',    75, ['arms']),
+    (32, '1 h 9 min',     24, ['arms']),
+    (33, '2 h 0 min',     39, ['steering']),
+    (34, '20 min',         7, ['steering']),
 ]
 
 

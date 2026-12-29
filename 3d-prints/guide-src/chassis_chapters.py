@@ -121,7 +121,7 @@ GEARBOXES = chapter(
         *shown_in(_gears(REAR), [2], (0, 0, 46)),
         *shown_in(as_context(GEARBOX_BOTTOM.values()), [3]),
         labeled(dict(GEARBOX_TOP[FRONT], steps=[3], ex=[0, 0, 40]), 'top from plate 14'),
-        labeled(dict(GEARBOX_TOP[REAR], steps=[3], ex=[0, 0, 40]), 'top from plate 30'),
+        labeled(dict(GEARBOX_TOP[REAR], steps=[3], ex=[0, 0, 40]), 'top from plate 29'),
     ],
     steps=[
         step((62, 26), ['gb_ins'], fit=around([0, 236, 34], 72), old=[]),
