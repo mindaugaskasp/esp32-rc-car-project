@@ -34,6 +34,92 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `tall` | 2 mm | 1.6 to 4 | Height. Rough: about 3.1 is free under a fully tightened antenna, worked out from a photo |
 | `flats` | 12 mm | 10 to 14 | Width across flats |
 
+## Arm ball, printed in place (`parts/arm_ball.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `ball_r` | 5.1 mm |  | Radius |
+| `half` | 4 mm |  | Half the height. Why: the hub's two necks stand just this far from the balls' middles, so the balls can't be lower or higher |
+| `hole_d` | 3.5 mm | 3.3 to 3.6 | Hole for the M3 screw, as in the car's own ball |
+
+## Front lower arm (`parts/arm_front_lower_right.step`, `parts/arm_front_lower_left.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `length` | 84.97 mm |  | Hinge to ball, along the arm. Why: hinge, ball and shock screw stand to each other exactly as in the car's own arm, 85 from hinge to ball |
+| `ball_z` | -2.5 mm |  | Ball, from the hinge's height |
+| `bed` | -6.5 mm | -6.5 to -5 | Underside |
+| `top` | 8 mm | 5 to 9 | Top of the box between hinge and shock. Why: today's arm is a flat 8 thick lattice |
+| `half_w` | 15.2 mm | 14.8 to 15.2 | Outer sides of the knuckles, from the middle. Why: 11 wide gaps between the floor's lugs |
+| `slot_half` | 4.8 mm | 4.8 to 5.2 | Inner sides of the knuckles, from the middle |
+| `hinge_d` | 4.2 mm | 4.1 to 4.5 | Hinge holes. Why: 4.5 today, on a 4 mm screw |
+| `foot_1` | 45.48 mm |  | Shock's inner hole, from the hinge. Why: the car's own hole, so ride height and stiffness stay as they are now |
+| `foot_step` | 7.5 mm | 7.4 to 7.5 | Outer hole, beyond the inner one. Why: further out the car sits about 7 lower and a wheel's springing is about a quarter stiffer |
+| `foot_z` | -1.8 mm |  | Shock's holes, from the hinge's height |
+| `boss_y` | 20 mm |  | Shock's face, from the middle. Why: the shock's eye sits against this face, in the same plane as on the car's own arm |
+| `bolt_d` | 3.2 mm | 3.1 to 3.5 | Holes for the shock's M3 x 25. Why: the same screw, nut and grip as in the new shock mount |
+| `nut_w` | 5.7 mm | 5.6 to 5.9 | Slots for an M3 lock nut, dropped in from above |
+| `nut_floor` | 9.9 mm | 9 to 11 | From the shock's face to the nut's seat |
+| `seat_r` | 5.3 mm | 5.25 to 5.4 | Round seat of the ball. Why: 0.2 of room round the printed ball, as in the steering links, which print and turn well |
+| `mouth_r` | 4.6 mm | 4.5 to 4.7 | Openings above and below the ball |
+
+## Front upper arm (`parts/arm_front_upper.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `length` | 82.99 mm |  | Hinge to ball, along the arm. Why: 83 from hinge to ball, as in the car's own arm, so the wheel stands and moves as today |
+| `ball_z` | 1.2 mm |  | Ball, from the hinge's height |
+| `bed` | 5.2 mm |  | Flat top, which lies on the print bed |
+| `under` | -3.4 mm | -4 to -2.5 | Underside of the legs |
+| `half_w` | 14.8 mm | 14.5 to 14.8 | Outer sides of the knuckles, from the middle. Why: the slots in the gearbox's top reach from 4.5 to 15 |
+| `slot_half` | 4.7 mm | 4.7 to 5 | Inner sides of the knuckles, from the middle |
+| `leg` | 8 mm | 6 to 9 | Width of the two legs. Why: two legs that spread to the hinge take a knock from ahead better than today's lattice, with a quarter less… |
+| `neck_half` | 5.4 mm | 5 to 6.5 | Half the width where the tire's inner side comes closest. Why: narrow, so the tire's inner side has room at full lock with the wheel hanging |
+| `hinge_d` | 4.2 mm | 4.1 to 4.5 | Hinge holes |
+| `seat_r` | 5.3 mm | 5.25 to 5.4 | Round seat of the ball, 0.2 larger than the ball |
+| `mouth_r` | 4.6 mm | 4.5 to 4.7 | Openings above and below the ball |
+
+## Rear lower arm (`parts/arm_rear_lower_right.step`, `parts/arm_rear_lower_left.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `pin_x` | 78.97 mm |  | Hinge to the hub's pin, along the arm. Why: hinge, hub pin and shock screw stand to each other exactly as in the car's own arm, 79 from hinge to pin |
+| `pin_z` | -2.5 mm |  | Hub's pin, from the hinge's height |
+| `bed` | -6.5 mm | -6.5 to -5 | Underside |
+| `top` | 8 mm | 5 to 9 | Top of the box between hinge and shock. Why: today's arm is a flat 8 thick lattice |
+| `half_w` | 15.2 mm | 14.8 to 15.2 | Outer sides of the knuckles, from the middle. Why: 11 wide gaps between the floor's lugs |
+| `slot_half` | 4.8 mm | 4.8 to 5.2 | Inner sides of the knuckles, from the middle |
+| `hinge_d` | 4.2 mm | 4.1 to 4.5 | Holes at the hinge and at the hub's pin. Why: 4.4 and 4.5 today, on a 4 mm screw |
+| `fork_half` | 5 mm |  | Half the gap for the hub's lug, as today |
+| `foot_1` | 44.97 mm |  | Shock's inner hole, from the hinge. Why: the car's own hole, so ride height and stiffness stay as they are now |
+| `foot_1_z` | -1.85 mm |  | Its height, from the hinge's |
+| `foot_2` | 52.47 mm |  | Shock's outer hole, from the hinge. Why: further out the car sits about 7 lower and a wheel's springing is about a quarter stiffer |
+| `foot_2_z` | -2 mm |  | Its height, from the hinge's |
+| `boss_y` | 20 mm |  | Shock's face, from the middle. Why: the shock's eye sits against this face, in the same plane as on the car's own arm |
+| `bolt_d` | 3.2 mm | 3.1 to 3.5 | Holes for the shock's M3 x 25. Why: the same screw, nut and grip as in the new shock mount |
+| `nut_w` | 5.7 mm | 5.6 to 5.9 | Slots for an M3 lock nut, dropped in from above |
+| `nut_floor` | 9.9 mm | 9 to 11 | From the shock's face to the nut's seat |
+| `pin_head_d` | 7.6 mm | 7.4 to 8 | Pocket for the M4 cap head, which is 7 across and 4 high. Why: head and nut are sunk, so an M4 x 25 is enough and nothing stands out towards the rim, which passes close by |
+| `pin_head_deep` | 4 mm |  | Its depth |
+| `pin_nut_w` | 7.1 mm | 7.05 to 7.3 | Pocket for the M4 lock nut, across the flats |
+| `pin_nut_deep` | 6 mm |  | Its depth |
+
+## Rear upper arm (`parts/arm_rear_upper.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `pin_x` | 77.5 mm |  | Hinge to the hub's pin. Why: 77.5 from hinge to pin, as in the car's own arm, so the wheel stands and moves as today |
+| `bed` | -4 mm |  | Underside, from the hinge. Why: the car's own rear top has its slots' floor just below here |
+| `top` | 3.2 mm | 3 to 4 | Top between the knuckles, from the hinge |
+| `half_w` | 14.8 mm | 14.5 to 14.8 | Outer sides of the knuckles, from the middle. Why: the slots in the gearbox's top reach from 4.5 to 15 |
+| `slot_half` | 4.7 mm | 4.7 to 5 | Inner sides of the knuckles, from the middle |
+| `fork_half` | 5 mm |  | Half the gap for the hub's lug, as today |
+| `hinge_d` | 4.2 mm | 4.1 to 4.5 | Holes at the hinge and at the hub's pin. Why: 4.5 today, on a 4 mm screw |
+| `pin_head_d` | 7.6 mm | 7.4 to 8 | Pocket for the M4 cap head, which is 7 across and 4 high. Why: head and nut are sunk, so an M4 x 25 is enough and nothing stands out towards the rim, which passes close by |
+| `pin_head_deep` | 4 mm |  | Its depth |
+| `pin_nut_w` | 7.1 mm | 7.05 to 7.3 | Pocket for the M4 lock nut, across the flats |
+| `pin_nut_deep` | 6 mm |  | Its depth |
+
 ## Tub (`parts/base.step`)
 
 | Name | Value | Range | Note |
@@ -168,6 +254,20 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `wing_l` | 10 mm | 6 to 11 | Length of the two wings under the wire cradle. Why: the owner suggested a strut under the ESC holder's wire cradle, touching this brace, against a pull downward |
 | `wing_y` | 15 mm | 14 to 16 | Wings, from the ESC tray's middle |
 
+## Bump stop (`parts/bump_stop_3.step`, `parts/bump_stop_4.step`, `parts/bump_stop_5.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `grooves` | 4 | 3 to 5 | Grooves, one for each 3.9 of height above 1.8. Why: more grooves make it taller, so it touches earlier and has more way to give |
+| `bore` | 3.2 mm | 3.0 to 3.6 | Hole for the shock's shaft. Rough: shafts of shocks like these are 3.0 to 3.5 across |
+| `outside` | 10 mm | 9.4 to 10.4 | Outside, clear of the spring. Rough: springs like these are about 12.3 wide inside |
+| `neck` | 5 mm | 4.8 to 5.6 | Outside at the necks. Why: a solid ring of this plastic is almost as hard as metal, 480 N at a squeeze of 3 |
+| `slit` | 1 mm | 0.8 to 1.4 | Slit, to clip it on |
+| `land` | 0.6 mm | 0.4 to 1 | Upright part of a neck |
+| `rim` | 0.8 mm | 0.6 to 1.2 | Upright edge of a disc |
+| `foot` | 1.4 mm | 1.3 to 2 | Lowest disc. Why: upright for more than 1.2 above the bed, or the edge curls up |
+| `head` | 1.2 mm | 1 to 2 | Uppermost edge, which meets the shock's body |
+
 ## Edge cover (`parts/edge_cover.step`)
 
 | Name | Value | Range | Note |
@@ -210,6 +310,76 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `rib_h` | 5 mm | 2 to 6 | Height of the cradle's V ribs. Why: the owner suggested it |
 | `rib_w` | 3 mm | 2 to 4 | Width of the cradle's V ribs |
 
+## Floor, front half (`parts/floor_front.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `plate_t` | 10 mm |  | Plate's thickness |
+| `tip` | 178 mm |  | Front end, ahead of the old rail's middle |
+| `hinge_x` | 21 mm |  | Lower arms' hinges, from the car's middle |
+| `hinge_z` | -5 mm |  | Hinges, below the plate's top |
+| `outer_l` | 25 mm |  | Length of the outer hinge screws, M4 cap head. Why: the outer heads stand on the end face, 4 high, and stay 1 behind the gearbox's face |
+| `inner_l` | 20 mm |  | Length of the inner hinge screws, M4 cap head |
+| `thread_d` | 3.6 mm | 3.4 to 3.8 | Holes in the hinge lugs. Why: the screws cut their own thread in all three lugs |
+| `head_d` | 7.6 mm | 7.4 to 8 | Pockets for M4 cap heads, which are 7 across and 4 high |
+| `tip_gap` | 0.6 mm |  | Between the two screws' tips, inside the middle lug |
+| `key_room` | 28 mm | 26 to 32 | Length of the channels behind the inner lugs: the screw going in, then a hex key's short leg |
+| `key_swing` | 10 mm |  | Length of their wide ends, where the key's long leg swings. Why: no longer and wider than a 3 mm key needs, because the plate bends most just here, behind the gearbox |
+| `key_side` | 5.8 mm | 5.4 to 7.6 | Half the width of those ends |
+| `joint_d` | 3.5 mm | 3.4 to 3.8 | Holes for the screws that join the halves. Why: 4 before, so a screw found no hold |
+| `m4_hole` | 4.4 mm |  | Holes for M4 screws that go on into another part |
+| `m4_deep` | 4.4 mm | 4.2 to 5 | Pockets for M4 heads in the underside |
+| `m3_hole` | 3.4 mm |  | Holes for M3 screws that go on into another part |
+| `m3_head` | 6.2 mm | 6 to 6.5 | Pockets for M3 cap heads, which are 5.5 across and 3 high |
+| `m3_deep` | 3.6 mm | 3.4 to 3.8 | Depth of those pockets under the battery rail. Why: an M3x12 then reaches 5.6 into the battery rail's insert |
+
+## Floor, front half, posts for other servos (`parts/floor_front_servo.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `post_x` | 45 mm | 43 to 47 | Outer face of the servo's posts, from the car's middle |
+
+## Floor, rear half (`parts/floor_rear.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `plate_t` | 10 mm |  | Plate's thickness |
+| `tail` | 152 mm |  | Rear end, behind the old rail's middle |
+| `hinge_x` | 21 mm |  | Lower arms' hinges, from the car's middle |
+| `hinge_z` | -5 mm |  | Hinges, below the plate's top |
+| `outer_l` | 25 mm |  | Length of the outer hinge screws, M4 cap head. Why: the outer heads stand on the end face, 4 high, and stay 1 behind the gearbox's face |
+| `inner_l` | 20 mm |  | Length of the inner hinge screws, M4 cap head |
+| `thread_d` | 3.6 mm | 3.4 to 3.8 | Holes in the hinge lugs. Why: the screws cut their own thread in all three lugs |
+| `head_d` | 7.6 mm | 7.4 to 8 | Pockets for M4 cap heads, which are 7 across and 4 high |
+| `lug_x` | 27 mm | 26.5 to 28 | Outer end of the middle lugs, from the car's middle. Why: 28 in the car's file, where the rear arms' inner webs cut 0.6 into these lugs |
+| `tip_gap` | 0.6 mm |  | Between the two screws' tips, inside the middle lug |
+| `key_room` | 28 mm | 26 to 32 | Length of the left channel behind the inner lug: the screw going in, then a hex key's short leg |
+| `key_room_right` | 24.6 mm | 24.2 to 25 | Length of the right channel. Why: shorter, as the motor's rear slot starts here |
+| `key_swing` | 10 mm |  | Length of the left channel's wide end, where the key's long leg swings. Why: no longer and wider than a 3 mm key needs, because the plate bends most just here, ahead of the gearbox |
+| `key_side` | 5.8 mm | 5.4 to 7.6 | Half the width of the channels' wide ends |
+| `m4_hole` | 4.4 mm |  | Holes for M4 screws that go on into another part |
+| `m4_deep` | 4.4 mm | 4.2 to 5 | Pockets for M4 heads in the underside |
+| `m3_hole` | 3.4 mm |  | Holes for M3 screws that go on into another part |
+| `m3_head` | 6.2 mm | 6 to 6.5 | Pockets for M3 cap heads, which are 5.5 across and 3 high |
+| `m3_deep` | 3.6 mm | 3.4 to 3.8 | Depth of those pockets under the battery rail. Why: an M3x12 then reaches 5.6 into the battery rail's insert |
+| `guard_deep` | 5 mm | 4.8 to 5.2 | Depth of those pockets under the servo-side guard. Why: an M3x20 then ends level with the lock nut's top in the servo-side guard, as the M3x25 did |
+| `shaft_near` | 23.5 mm | 23.2 to 24 | Motor's shaft at its nearest, from the car's middle. Why: 32 long before, far more than the gears need |
+| `shaft_far` | 29.5 mm | 28.5 to 31 | Motor's shaft at its farthest: 28 teeth, and room to swing the gears apart |
+| `inner_bolt` | -14.2 mm |  | Mount's inner screws, from the shaft |
+| `outer_bolt` | 5 mm |  | Mount's outer screws, from the shaft |
+| `slot_w` | 4 mm |  | Width of the slots, as in the car's file |
+| `slot_rear` | -78.5 mm |  | Rear slot |
+| `slot_front` | -43.5 mm |  | Front slot |
+| `bar_w` | 15 mm |  | Width of the clamp bars. Why: washers 9 across lay half over the slot, dug into the plastic and let the screws slip |
+| `bar_end` | 5 mm |  | Clamp bars, beyond their screws |
+| `bar_play` | 0.2 mm |  | Room round a clamp bar |
+| `motor_floor` | 3.5 mm | 3.4 to 4 | Plate left between the motor's mount and the clamp bars. Why: under the motor an M3x12 then ends 6.5 above the plate, like the M3x18 today, and stays 0.5 below the motor |
+| `stop_x` | -1.75 mm |  | Inner stop's screw, from the car's middle |
+| `stop_y` | -60.5 mm |  | Inner stop's screw |
+| `stop_deep` | 4 mm | 3.6 to 4.4 | Depth of the pocket for its head |
+| `servo_head_deep` | 2 mm | 1.8 to 2.2 | Pocket for the head of the joint screw under the servo, an M4x8. Why: it stood 2.2 high just where a taller servo's case ends, and would have limited its size |
+| `shaft_x` | 27.65 mm | 23.5 to 29.5 | Motor's shaft as drawn |
+
 ## Front bumper (`parts/front_bumper.step`)
 
 | Name | Value | Range | Note |
@@ -231,6 +401,23 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `link_d` | 3.3 mm | 3.1 to 3.5 | Hole for the link's M3 screw |
 | `pin_lean` | 12 deg | 0 to 15 | How far the link's screw leans outward. Why: upright, the ball ends reached the end of their tilt with the suspension arms hanging 18 degrees, and the… |
 
+## Gearbox bottom (`parts/gearbox_bottom.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `body_x` | 25 mm |  | Half the width of the body, as today |
+| `body_y` | 30 mm |  | End face, from the middle, as today |
+| `tall` | 25 mm |  | Underside, below the seam, as today |
+| `column_x` | 27.5 mm | 26 to 28 | Outer side of the two corner columns, from the middle |
+| `front_round` | 5 mm | 3 to 6 | Rounding of the corners at the end face. Why: a sharp corner is where a knock starts a crack |
+| `rear_round` | 8 mm | 4 to 9 | Rounding of the corners at the snout |
+| `slant_d` | 3.6 mm | 3.4 to 3.8 | Holes for the four slanted screws. Why: the holes were 3.8, and an M4 thread is 4.0 across, so the four screws that hold both halves together had 0.1… |
+| `slant_deep` | 26 mm | 17 to 26 | Depth of those holes below the seam, along the screw. Why: the holes ended above the tips of the floor's screws, so in a landing only the layers between them held the… |
+| `plate_d` | 3.5 mm | 3.4 to 3.6 | Holes for the floor's four M4 screws, as today |
+| `plate_deep` | 11.5 mm | 10 to 12 | Depth of the holes for the floor's screws. Why: the screws only reached 6 into holes 10 deep |
+| `insert_d` | 5.6 mm | 5.5 to 5.7 | Pockets for two Ruthex M4 x 8.1 heat inserts. Why: bumper, shovel, plow mount and spoiler share these two holes, and every change wore the plastic thread |
+| `insert_deep` | 9.6 mm | 9.1 to 10 | Depth of the pockets, 1.5 more than the insert |
+
 ## Gearbox top (`parts/gearbox_top.step`)
 
 | Name | Value | Range | Note |
@@ -242,6 +429,21 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `pass_d` | 4.4 mm | 4.2 to 4.6 | Holes in the outer lugs |
 | `head_d` | 7.6 mm | 7.4 to 8 | Pockets for all the screws' heads |
 | `slant_d` | 4.4 mm | 4.2 to 4.6 | Holes for the four slanted screws. Why: at 4, an M4 screw cut a thread here too, and couldn't pull the halves together |
+
+## Gearbox top, rear (`parts/gearbox_top_rear.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `hinge_x` | 21 mm |  | Upper arms' hinges, from the middle |
+| `hinge_z` | 20 mm |  | Hinges, above the seam |
+| `swing_r` | 8 mm | 7.6 to 8.4 | Room round each hinge, for today's arms and the redrawn ones. Why: the car's own part has a flat floor 5 under the hinges, so the arms' corners, which reach 6.3, rubbed and… |
+| `thread_d` | 3.6 mm | 3.4 to 3.8 | Holes in the middle lugs. Why: one screw used to run the whole length, 50 long with a nut |
+| `pass_d` | 4.4 mm | 4.2 to 4.6 | Holes in the outer lugs |
+| `head_d` | 7.6 mm | 7.4 to 8 | Pockets for the hinge screws' heads and the slanted screws' heads at the snout |
+| `slant_d` | 4.4 mm | 4.2 to 4.6 | Holes for the four slanted screws. Why: at 4, an M4 screw cut a thread here too, and couldn't pull the halves together |
+| `end_seat` | 4.5 mm | 4.2 to 5 | Plastic under the heads at the end face, along the screw. Why: in the car's own part it is 5, and the cap heads stand 1.8 out of the end face |
+| `end_head_d` | 7.4 mm | 7.3 to 7.6 | Pockets for those two heads |
+| `column_x` | 27.5 mm | 26 to 28 | Outer side of the two corner columns at the end face, as on the new lower half |
 
 ## Half ball, 8.8 mm (`parts/half_ball.step`)
 
@@ -279,6 +481,40 @@ No named sizes.
 | `nut_flats` | 5.6 mm | 5.5 to 5.8 | Nut pocket, across its flats |
 | `nut_deep` | 3.6 mm | 3.4 to 3.8 | Depth of the nut pocket. Why: the nut stands 0.4 proud, so the nut presses on the foot and not the knob |
 
+## Motor clamp bar, front (`parts/motor_clamp_bar_front.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `spacing` | 19.2 mm |  | Between the mount's two screws |
+| `beyond` | 5 mm |  | Bar beyond each screw |
+| `wide` | 15 mm |  | Width |
+| `thick` | 2.6 mm | 2.4 to 2.7 | Thickness. Why: thick enough that an M3x16 ends 0.7 below the roof of its hole in the motor's mount, and thin enough that its… |
+| `bolt_hole` | 3.2 mm |  | Holes for M3 screws |
+| `washer_d` | 9.8 mm |  | Pocket for the washer under the motor. Why: under the motor the M3x12 has to end 6.5 above the plate, so its washer lies deeper |
+| `washer_deep` | 1.4 mm | 1.2 to 1.6 | Its depth |
+
+## Motor clamp bar, rear (`parts/motor_clamp_bar_rear.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `spacing` | 19.2 mm |  | Between the mount's two screws |
+| `beyond` | 5 mm |  | Bar beyond each screw |
+| `wide` | 15 mm |  | Width |
+| `thick` | 2.6 mm | 2.4 to 2.7 | Thickness. Why: thick enough that an M3x16 ends 0.7 below the roof of its hole in the motor's mount, and thin enough that its… |
+| `bolt_hole` | 3.2 mm |  | Holes for M3 screws |
+| `notch_w` | 11 mm | 7 to 11.6 | Width of the notch. Why: without it the bar had to come off first |
+| `notch_deep` | 4.5 mm | 4 to 4.8 | Depth of the notch |
+| `notch_x` | -0.4 mm |  | Middle of the notch, from the bar's middle |
+
+## Motor clamp strip, metal (`parts/motor_clamp_strip.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `spacing` | 19.2 mm |  | Between the mount's two screws |
+| `beyond` | 5 mm |  | Strip beyond each screw |
+| `wide` | 15 mm |  | Width |
+| `thick` | 1.5 mm |  | Thickness |
+
 ## Motor mount (`parts/motor_mount.step`)
 
 | Name | Value | Range | Note |
@@ -313,6 +549,15 @@ No named sizes.
 | `wing_z` | 16.5 mm | 16.5 to 20 | Underside of the cradle's outer side, over the pad |
 | `band_w` | 9.9 mm | 9 to 11 | Groove for two cable ties side by side, up to 4.8 wide each |
 | `band_y` | -52 mm |  | Cable ties, from the old rail's middle. Why: at -52.3 the motor adjuster in the guard rubbed on the rear tie |
+
+## Motor inner stop (`parts/motor_stop.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `high` | 8.6 mm |  | Height |
+| `below` | 1.6 mm |  | Plastic under the insert. Why: the screw pulls the insert down onto this floor, into the plastic |
+| `insert_d` | 4 mm | 3.9 to 4.1 | Hole for a Ruthex RX-M3x5.7 insert, pressed in from the top |
+| `bolt_hole` | 3.4 mm |  | Hole for an M3x12 from below |
 
 ## Phone base (`parts/phone_base.step`)
 
@@ -393,6 +638,22 @@ No named sizes.
 | `screw_d` | 3.4 mm | 3.2 to 3.6 | Holes for the two M3 screws, above the inserts |
 | `pin_d` | 3.5 mm | 3.3 to 3.7 | Hinge holes |
 
+## Rear hub (`parts/rear_hub.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `toe` | 1.5 deg | 0 to 2.5 | Toe-in of the wheel. Why: rear wheels that point slightly inward steady a fast car in a straight line |
+| `pin_z` | 24.75 mm |  | Pins above and below the axle, as today |
+| `pin_x` | -4.5 mm |  | Pins inside the zero, as today |
+| `pin_d` | 3.6 mm | 3.4 to 3.8 | Holes for the M4 x 25 pins. Why: 4.5 today on a 4 mm screw, in lugs 9 long, so the wheel could turn about 3 degrees by itself |
+| `lug_w` | 9.6 mm | 9 to 9.7 | Lugs, in the arms' 10 wide gaps |
+| `outer` | 9.5 mm |  | Outer face |
+| `inner` | -2.5 mm |  | Inner face |
+| `big_d` | 15 mm | 14.9 to 15.3 | Inner seat, for the 10 x 15 x 4 bearing. Why: the bearings fit well in the car's own rear hubs, so both seats are exactly as wide as there |
+| `small_d` | 10 mm | 9.9 to 10.3 | Outer seat, for the 5 x 10 x 4 bearing |
+| `big_end` | 2.5 mm |  | Inner seat's end |
+| `lip` | 1.9 mm | 1.4 to 2 | Lip outside the small bearing |
+
 ## Rear spoiler (`parts/rear_spoiler.step`)
 
 | Name | Value | Range | Note |
@@ -408,6 +669,8 @@ No named sizes.
 | `ear_x` | 25.5 mm | 25 to 27 | Outer side of a foot, from the middle |
 | `plate_t` | 3 mm | 2 to 4 | Thickness of an end plate |
 | `notch_d` | 6 mm | 5.5 to 7 | Notches in the ribs for the hex key to the shocks' upper screws. Why: the front rib's lower edge stood 0.8 in the way of a straight 2.5 key, 4 behind the screw's head, so the key… |
+| `head_pocket_d` | 8 mm | 7.6 to 8.4 | Pockets for the heads of the gearbox's two slanted screws |
+| `head_reach` | 9.5 mm | 9.2 to 9.8 | End of those pockets, above the gearbox's seam along the screw. Rough: from the car's file, where the seat is 5 above the seam and a cap head 4 high |
 
 ## Screw knob (`parts/screw_knob.step`)
 
@@ -456,6 +719,15 @@ No named sizes.
 |---|---|---|---|
 | `span` | 58.3 mm | 55 to 62 | Between the two balls |
 | `thick` | 5 mm | 4.6 to 6 | Thickness of the upright eye |
+
+## Servo spacer (`parts/servo_spacer_1.step`, `parts/servo_spacer_2.step`, `parts/servo_spacer_3.step`, `parts/servo_spacer_5.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `thick` | 1 mm | 1 to 5 | Thickness: 1, 2, 3 or 5, as in the file's name |
+| `wide` | 7.2 mm |  | Width. Why: 0.4 narrower than the posts on the servo's side, so it stays clear of the case |
+| `high` | 9.4 mm |  | Height |
+| `hole` | 4.4 mm |  | Hole for the ear's M4 screw |
 
 ## Shock mount (`parts/shock_mount.step`)
 
@@ -559,6 +831,37 @@ The shock mount with its named size `foot` at 10 mm, and an opening below. Its o
 | Name | Value | Range | Note |
 |---|---|---|---|
 | `high` | 2 mm | 1.5 to 3 | Height |
+
+## Steering base, new (`parts/steering_base.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `pin_x` | 40 mm |  | Pins, from the middle |
+| `pin_d` | 10 mm | 9.9 to 10.1 | Pins, for the 10 x 20 x 6 bearings. Why: the bearings run on these pins today, so their size stays |
+| `pin_top` | 35.1 mm |  | Top of the pins, where the cover plate lies |
+| `seat_z` | 29 mm |  | Where the bearings lie |
+| `relief` | 0.4 mm | 0.3 to 0.6 | The rest of the top, below that seat. Why: today the whole top is level with the bearings' seat, so the turning posts rub on it |
+| `beam_z` | 10.4 mm | 8 to 10.5 | Height of the beam in its middle. Why: the center shaft's sleeve turns above the middle |
+| `bolt_d` | 3.3 mm | 3.2 to 3.5 | Holes through the pins. Why: today's two screws cut their thread in the pins, and pull straight at the layers |
+| `nut_w` | 5.7 mm | 5.6 to 5.9 | Slots for the M3 lock nuts, pushed in from the outer sides |
+| `nut_top` | 18.55 mm |  | The nuts' upper side, above the floor |
+| `m4_x` | 37 mm |  | The floor's two M4 screws, from the middle. Why: the servo's jerks worked screws loose in plain plastic |
+| `m4_insert_d` | 5.6 mm | 5.5 to 5.7 | Pockets for Ruthex M4 x 8.1 heat inserts |
+| `m4_deep` | 9.6 mm | 9.1 to 10 | Their depth |
+| `m3_x` | 45 mm |  | The floor's two M3 screws, from the middle |
+| `m3_insert_d` | 4 mm | 3.9 to 4.2 | Pockets for Ruthex M3 x 5.7 heat inserts |
+| `m3_deep` | 7.2 mm | 6.7 to 8 | Their depth |
+| `screw_y` | 0.2 mm |  | All four, ahead of the pins |
+
+## Steering cover plate, new (`parts/steering_cover_plate.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `pin_x` | 40 mm |  | Pins, from the middle |
+| `thick` | 4 mm |  | Thickness, as today |
+| `end_r` | 8 mm | 7 to 8 | Round ends, over the bearings |
+| `waist` | 5.6 mm | 5 to 8 | Half the width in the middle |
+| `hole_d` | 3.2 mm | 3.1 to 3.4 | Holes for the M3 x 25 screws. Why: tight on the M3 screws, so the plate holds the two pins at their distance |
 
 ## Wheel link (`parts/wheel_link.step`)
 

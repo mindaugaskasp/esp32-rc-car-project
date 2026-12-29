@@ -49,40 +49,58 @@ def spinning(a_part, place, axis, speed, group=None):
     return dict(a_part, sp=spin, mv=group)
 
 
-def _on_center_shaft(mesh, color, y, turn=None):
-    place = (0, y, shaftline.SHAFT_HEIGHT_MM)
-    return spinning(part(mesh, color, place, turn=turn), place, TO_FRONT, SHAFT_SPEED)
+# Each differential with its drive gear. The rear gearbox is the front one turned half round, gears included:
+# so both axles turn the same way. As drawn, the big gear is on its mesh's left and the drive gear's shaft points to the front
+FRONT_GEARS_MIDDLE = (0, HUB_Y, DIFFERENTIAL_Z)
+REAR_GEARS_MIDDLE = (0, REAR_AXLE_Y, DIFFERENTIAL_Z)
+FRONT_DIFFERENTIAL = [part('dr_diff', DIFFERENTIAL, FRONT_GEARS_MIDDLE),
+                      part('dr_gear', DIFFERENTIAL, FRONT_GEARS_MIDDLE, turn=HALF_TURN_ABOUT_Z)]
+REAR_DIFFERENTIAL = [part('dr_diff', DIFFERENTIAL, REAR_GEARS_MIDDLE, turn=HALF_TURN_ABOUT_Z),
+                     part('dr_gear', DIFFERENTIAL, REAR_GEARS_MIDDLE)]
+FRONT_INPUT_SHAFT = part('dr_input', SHAFT_STEEL, (0, shaftline.FRONT_INPUT_SHAFT_Y, shaftline.SHAFT_HEIGHT_MM),
+                         turn=HALF_TURN_ABOUT_Z)
+REAR_INPUT_SHAFT = part('dr_input', SHAFT_STEEL, (0, shaftline.REAR_INPUT_SHAFT_Y, shaftline.SHAFT_HEIGHT_MM))
+CENTER_ROD = part('dr_shaft', CENTER_SHAFT, (0, shaftline.ROD_REAR_END_Y, shaftline.SHAFT_HEIGHT_MM))
+COUPLERS = [part('coupler', COUPLER, (0, y, shaftline.SHAFT_HEIGHT_MM))
+            for y in (shaftline.REAR_COUPLER_Y, shaftline.FRONT_COUPLER_Y)]
 
 
-def _axle(axle_y, shaft_group, wheel_group):
-    """A differential with both its drive shafts and wheels. The groups' names get each side's letter."""
-    middle = (0, axle_y, DIFFERENTIAL_Z)
-    pieces = [spinning(part('dr_diff', DIFFERENTIAL, middle), middle, TO_LEFT, WHEEL_SPEED)]
+def drive_shaft(side, axle_y):
+    """A dog bone from the differential to the cup of the wheel's axle."""
+    inner, outer = drive_shaft_ends(side, axle_y)
+    return part('dr_bone', SHAFT_STEEL, inner, turn=axes_with_x_along(unit(from_to(inner, outer)), UP))
+
+
+def wheel(side, axle_y):
+    """A tire on its rim, and the hex adapter that the rim sits on."""
+    middle = (side * HUB_X, axle_y, HUB_Z)
+    turn = None if side > 0 else HALF_TURN_ABOUT_Z
+    return [part(mesh, color, middle, turn=turn, faint=faint)
+            for mesh, color, faint in (('dr_tire', TIRE, TIRE_FAINT), ('dr_rim', RIM, 0), ('dr_hex', COUPLER, 0))]
+
+
+def _axle(axle_y, gears, shaft_group, wheel_group):
+    """A differential with both its drive shafts and wheels, turning. The groups' names get each side's letter."""
+    ring_gear, drive_gear = gears
+    pieces = [spinning(ring_gear, ring_gear['t'], TO_LEFT, WHEEL_SPEED),
+              spinning(drive_gear, drive_gear['t'], TO_FRONT, SHAFT_SPEED)]
     for side, letter in RIGHT_AND_LEFT:
         inner, outer = drive_shaft_ends(side, axle_y)
-        along_shaft = unit(from_to(inner, outer))
-        shaft = part('dr_bone', SHAFT_STEEL, inner, turn=axes_with_x_along(along_shaft, UP))
-        toward_middle = [-coordinate * side for coordinate in along_shaft]
-        pieces.append(spinning(shaft, inner, toward_middle, WHEEL_SPEED, shaft_group + letter))
-        wheel_middle = (side * HUB_X, axle_y, HUB_Z)
-        turn = None if side > 0 else HALF_TURN_ABOUT_Z
-        for mesh, color, faint in (('dr_tire', TIRE, TIRE_FAINT), ('dr_rim', RIM, 0)):
-            wheel = part(mesh, color, wheel_middle, turn=turn, faint=faint)
-            pieces.append(spinning(wheel, wheel_middle, TO_LEFT, WHEEL_SPEED, wheel_group + letter))
+        toward_middle = [-coordinate * side for coordinate in unit(from_to(inner, outer))]
+        pieces.append(spinning(drive_shaft(side, axle_y), inner, toward_middle, WHEEL_SPEED, shaft_group + letter))
+        pieces += [spinning(piece, piece['t'], TO_LEFT, WHEEL_SPEED, wheel_group + letter)
+                   for piece in wheel(side, axle_y)]
     return pieces
 
 
 DRIVE_TRAIN = [
-    _on_center_shaft('dr_shaft', CENTER_SHAFT, shaftline.ROD_REAR_END_Y),
-    _on_center_shaft('coupler', COUPLER, shaftline.REAR_COUPLER_Y),
-    _on_center_shaft('coupler', COUPLER, shaftline.FRONT_COUPLER_Y),
-    _on_center_shaft('dr_input', SHAFT_STEEL, shaftline.REAR_INPUT_SHAFT_Y),
-    _on_center_shaft('dr_input', SHAFT_STEEL, shaftline.FRONT_INPUT_SHAFT_Y, turn=HALF_TURN_ABOUT_Z),
-    *_axle(HUB_Y, 'bone', 'hub'),
-    *_axle(REAR_AXLE_Y, 'rbone', 'rhub'),
+    *[spinning(piece, piece['t'], TO_FRONT, SHAFT_SPEED)
+      for piece in [CENTER_ROD] + COUPLERS + [REAR_INPUT_SHAFT, FRONT_INPUT_SHAFT]],
+    *_axle(HUB_Y, FRONT_DIFFERENTIAL, 'bone', 'hub'),
+    *_axle(REAR_AXLE_Y, REAR_DIFFERENTIAL, 'rbone', 'rhub'),
 ]
-assert sum(1 for piece in DRIVE_TRAIN if (piece['mv'] or '')[:2] in ('rh', 'rb')) == 6, \
-    'both rear wheels, rims and drive shafts must follow the suspension'
+assert sum(1 for piece in DRIVE_TRAIN if (piece['mv'] or '')[:2] in ('rh', 'rb')) == 8, \
+    'both rear tires, rims, adapters and drive shafts must follow the suspension'
 
 
 def on_page():

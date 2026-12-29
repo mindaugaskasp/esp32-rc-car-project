@@ -49,6 +49,55 @@ def plate_blocks(settings):
     return re.findall(r'  <plate>\n.*?  </plate>\n', settings, re.S)
 
 
+def plate_number(block):
+    return int(re.search(r'plater_id" value="(\d+)"', block)[1])
+
+
+def plate_of_each_copy(plates):
+    """(object id, copy) to the number of the plate it stands on."""
+    plate_of = {}
+    for block in plates:
+        copies = re.findall(r'object_id" value="(\d+)"/>\s*<metadata key="instance_id" value="(\d+)"', block)
+        for object_id, copy in copies:
+            plate_of[object_id, int(copy)] = plate_number(block)
+    return plate_of
+
+
+def shifted(transform, shift):
+    """A 3MF transform with its place moved by (x, y) mm."""
+    numbers = transform.split()
+    for index, step in zip((9, 10), shift):
+        numbers[index] = '%g' % round(float(numbers[index]) + step, 4)
+    return ' '.join(numbers)
+
+
+def move_in_model(model, shift_of):
+    """Moves every item. shift_of(object id, copy) gives its way in mm. Copies are counted in the file's order."""
+    copies_seen = {}
+
+    def moved_item(item):
+        object_id, transform = item[1], item[2]
+        copy = copies_seen.get(object_id, 0)
+        copies_seen[object_id] = copy + 1
+        return item[0].replace(transform, shifted(transform, shift_of(object_id, copy)))
+
+    return re.sub(r'  <item objectid="(\d+)"[^>]*transform="([^"]+)"[^>]*/>\n', moved_item, model)
+
+
+def move_in_assembly(settings, shift_of):
+    def moved_item(item):
+        object_id, copy, transform = item[1], int(item[2]), item[3]
+        return item[0].replace(transform, shifted(transform, shift_of(object_id, copy)))
+
+    return re.sub(r'<assemble_item object_id="(\d+)" instance_id="(\d+)" transform="([^"]+)"', moved_item, settings)
+
+
+def way_between(plate, columns, new_plate, new_columns):
+    old_x, old_y = grid_position(plate, columns)
+    new_x, new_y = grid_position(new_plate, new_columns)
+    return new_x - old_x, new_y - old_y
+
+
 def object_block(settings, object_name):
     """The settings of the object with that name, with its line breaks."""
     pattern = r'  <object id="\d+">\n    <metadata key="name" value="%s"/>.*?</object>\n' % re.escape(object_name)

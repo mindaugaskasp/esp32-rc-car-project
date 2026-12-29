@@ -7,9 +7,7 @@ from collections import namedtuple
 # shown     the chapter's printed pieces that belong to it
 # step      the step whose pieces are drawn, where the chapter's last step would be wrong
 # hardware  the hardware drawn with them, where all the chapter's hardware would be wrong
-# either    True where each plate is another version, and only one of them is printed
-Accessory = namedtuple('Accessory', 'chapter name what material plates view shown step hardware either',
-                       defaults=(None, None, False))
+Accessory = namedtuple('Accessory', 'chapter name what material plates view shown step hardware', defaults=(None, None))
 
 ACCESSORIES = [
     Accessory(
@@ -20,17 +18,6 @@ ACCESSORIES = [
         plates=[17, 9],
         view=(-52, 24),
         shown=['acc_rail', 'phone_base', 'knob', 'phone_holder', 'phone_jaw']),
-    Accessory(
-        chapter='shocks',
-        name='Shock mounts',
-        what='Stronger upper mounts for the shocks, in one piece or on risers that set the ride height.',
-        material='PETG',
-        plates=[23, 24],
-        view=(150, 24),
-        shown=['shock_mount_one', 'shock_mount', 'shock_riser'],
-        step=0,
-        hardware=[],
-        either=True),
     Accessory(
         chapter='spoiler',
         name='Rear spoiler',
@@ -90,8 +77,8 @@ def _entry(accessory, scene, plate_by_number):
         el=accessory.view[1],
         parts=_drawn_parts(accessory, scene),
         hw=[key for step in scene['steps'] for key in step['hw']] if accessory.hardware is None else accessory.hardware,
-        facts='%s · %s' % (accessory.material, _time_and_grams(its_plates, accessory.either)),
-        plate=_plate_words(numbers, accessory.either),
+        facts='%s · %s' % (accessory.material, _time_and_grams(its_plates)),
+        plate=_plate_words(numbers),
         rows=numbers,
     )
 
@@ -105,14 +92,12 @@ def _drawn_parts(accessory, scene):
     return parts
 
 
-def _time_and_grams(plates, either):
-    if either:
-        return ' or '.join('%s, %d g' % (plate.time, plate.grams) for plate in plates)
-    minutes = sum(_minutes(plate.time) for plate in plates)
+def _time_and_grams(plates):
+    minutes = sum(minutes_of(plate.time) for plate in plates)
     return '%s · %d g' % (_time_span(minutes), sum(plate.grams for plate in plates))
 
 
-def _minutes(time):
+def minutes_of(time):
     """'2 h 46 min' or '51 min' as minutes."""
     hours, minutes = time.split(' h ') if ' h ' in time else ('0', time)
     return int(hours) * 60 + int(minutes.split(' ')[0])
@@ -124,8 +109,7 @@ def _time_span(minutes):
     return '%d min' % minutes
 
 
-def _plate_words(numbers, either):
+def _plate_words(numbers):
     if len(numbers) == 1:
         return 'Plate %d' % numbers[0]
-    word, joined_by = ('Plate', 'or') if either else ('Plates', 'and')
-    return '%s %s %s %d' % (word, ', '.join(str(number) for number in numbers[:-1]), joined_by, numbers[-1])
+    return 'Plates %s and %d' % (', '.join(str(number) for number in numbers[:-1]), numbers[-1])

@@ -1,12 +1,15 @@
 # The whole car as the page draws it around a step and when it moves: where every part of the guide sits on the car,
-# the car's own parts, and the chapter that fits each one.
+# and the chapter that fits each one.
+import chassis
+import chassis_chapters
+import steering
+import suspension
 from drawing import ANTENNA_BLACK
 from drawing import ANTENNA_JACK_BRASS
 from drawing import BATTERY
 from drawing import BOARD
+from drawing import BOTTOM_PLATE_PANE
 from drawing import BOX
-from drawing import CAR_FRAME
-from drawing import CONTEXT
 from drawing import ESC_BLACK
 from drawing import LID
 from drawing import MOTOR
@@ -21,12 +24,6 @@ from drivetrain import PINION_SPEED
 from drivetrain import SPUR_SPEED
 from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import add
-from rear import FRONT_SHOCK_MOUNT
-from rear import LOWER_ARM_SCREWS
-from rear import NEW_SHOCK_MOUNTS
-from rear import REAR_ARMS_AND_HUBS
-from rear import REAR_GEARBOX
-from rear import REAR_SHOCK_MOUNT
 from spec import ANTENNA
 from spec import ANTENNA_JACK
 from spec import ANTENNA_NUT
@@ -38,7 +35,6 @@ from spec import BUMPER_ON_CAR
 from spec import CAR_ORIGIN
 from spec import ESC_HOLDER_ON_BRACE
 from spec import ESC_IN_HOLDER
-from spec import GEARBOX_TOP_ON_CAR
 from spec import KNOB_IN_STAND
 from spec import MOTOR_IN_MOUNT
 from spec import MOTOR_MOUNT_ON_CAR
@@ -49,17 +45,12 @@ from spec import PHONE_STAND_ON_BRACE
 from spec import SPOILER_ON_CAR
 from spec import SPUR_ON_CAR
 from spec import TO_FRONT
-import steering
-import suspension
 
 MOTOR_MOUNT = add(CAR_ORIGIN, MOTOR_MOUNT_ON_CAR)
 MOTOR_AT = add(MOTOR_MOUNT, MOTOR_IN_MOUNT)
 
-# sec is the number of the chapter that fits a part: the page draws the part around the steps of every later chapter.
-CARS_OWN = -2           # in place of a chapter's number: drawn from the bare car on
-# the meshes that are the car's own, though the list below places them
-OWN_MESHES = ('frame', 'sx_base', 'sx_top', 'sx_servo', 'sx_servo_arm', 'spur')
-# the chapter that fits each bought part. A printed part names its chapter itself
+# The page draws a part around the steps of every chapter after the one that fits it.
+# the chapter that fits each bought part of LABELED. A printed part there names its chapter itself
 FITTED_IN = {
     'board': 'lid',
     'jack': 'lid',
@@ -68,6 +59,7 @@ FITTED_IN = {
     'battery': 'frame',
     'motor': 'motor',
     'pinion': 'motor',
+    'spur': 'shaft',
     'phone': 'phone',
 }
 
@@ -77,75 +69,60 @@ def _spinning(a_part, speed):
     return dict(a_part, sp=[list(a_part['t']), list(TO_FRONT), speed])
 
 
-def _steering_part(a_part):
-    """One of the car's own steering parts, with the group it follows where it moves."""
-    chapter = 'steering' if a_part is steering.COVER_PLATE else None
-    placed = on_car(a_part, steps=None, ex=[0, 75, 0], id=chapter)
-    if a_part is steering.SERVOS_ARM:
-        return dict(placed, mv='horn')
-    return placed
-
-
-# Every part with the offset (ex) that the exploded view of the whole car moves it by, in the page's axes: the brace's
-PLACED = [
+# In the page's axes, the brace's. On the finished car, the first part of a chapter named here carries that chapter's label
+LABELED = [
     part('brace', PRINTED, chapter='brace'),
-    part('base', BOX, BOX_ON_BRACE, apart=(0, 0, 35), chapter='box'),
-    part('board', BOARD, add(BOX_ON_BRACE, BOARD_IN_BOX), apart=(0, 0, 60)),
-    part('lid', LID, BOX_ON_BRACE, apart=(0, 0, 95), chapter='lid'),
-    part('jack', ANTENNA_JACK_BRASS, add(BOX_ON_BRACE, ANTENNA_JACK), apart=(0, 0, 95)),
-    part('nut', LID, add(BOX_ON_BRACE, ANTENNA_NUT), apart=(0, 0, 112), chapter='lid'),
-    part('antenna', ANTENNA_BLACK, add(BOX_ON_BRACE, ANTENNA), apart=(0, 0, 150)),
-    part('holder', PRINTED, ESC_HOLDER_ON_BRACE, apart=(0, 0, 40), chapter='esc'),
-    part('esc', ESC_BLACK, add(ESC_HOLDER_ON_BRACE, ESC_IN_HOLDER), apart=(0, 0, 80)),
-    part('rail', PRINTED, CAR_ORIGIN, apart=(-45, 0, 0), chapter='rail'),
-    part('battery', BATTERY, add(CAR_ORIGIN, BATTERY_IN_RAIL), apart=(-45, 0, 45)),
-    part('cap', PRINTED, add(CAR_ORIGIN, BATTERY_FRAME_ON_RAIL), apart=(-45, 0, 90), chapter='frame'),
-    part('cover', PRINTED, CAR_ORIGIN, apart=(-85, 0, 0), chapter='cover'),
-    part('guard', PRINTED, CAR_ORIGIN, apart=(70, 0, 0), chapter='guard'),
-    part('mount', PRINTED, MOTOR_MOUNT, apart=(35, 0, -25), chapter='motor'),
-    part('motor', MOTOR, MOTOR_AT, turn=Y_DOWN_Z_TO_FRONT, apart=(35, 45, -10)),
-    _spinning(part('pinion', PINION, MOTOR_AT, turn=Y_DOWN_Z_TO_FRONT, apart=(35, 45, -10)), PINION_SPEED),
-    _spinning(part('spur', SPUR, add(CAR_ORIGIN, SPUR_ON_CAR), turn=Y_DOWN_Z_TO_FRONT, apart=(0, -45, 0)), SPUR_SPEED),
-    part('acc_rail', PRINTED, PHONE_STAND_ON_BRACE, apart=(0, -60, 8), chapter='phone'),
-    part('phone_base', PRINTED, PHONE_STAND_ON_BRACE, apart=(0, -60, 20), chapter='phone'),
-    part('knob', PRINTED, add(PHONE_STAND_ON_BRACE, KNOB_IN_STAND), apart=(0, -60, 26), chapter='phone'),
-    part('phone_holder', PRINTED, add(PHONE_STAND_ON_BRACE, PHONE_HINGE), apart=(0, -60, 50), chapter='phone'),
-    part('phone_jaw', PRINTED, add(PHONE_STAND_ON_BRACE, PHONE_JAW_IN_STAND), apart=(0, -60, 80), chapter='phone'),
-    part('phone', PHONE_BLACK, add(PHONE_STAND_ON_BRACE, PHONE_IN_STAND), apart=(0, -110, 50)),
-    part('spoiler', PRINTED, add(CAR_ORIGIN, SPOILER_ON_CAR), apart=(0, -70, 0), chapter='spoiler'),
-    # own: the car's own frame, drawn as a tinted pane wherever the rest of the car is drawn whole
-    dict(part('frame', CAR_FRAME, CAR_ORIGIN, faint=1, apart=(0, 0, -55)), own=1),
-    *[_steering_part(a_part) for a_part in steering.CARS_OWN],
-    part('gearbox_top', PRINTED, add(CAR_ORIGIN, GEARBOX_TOP_ON_CAR), apart=(0, 75, 45), chapter='gear'),
-    part('bumper', TPU, add(CAR_ORIGIN, BUMPER_ON_CAR), apart=(0, 130, 0), chapter='bumper'),
+    part('base', BOX, BOX_ON_BRACE, chapter='box'),
+    part('board', BOARD, add(BOX_ON_BRACE, BOARD_IN_BOX)),
+    part('lid', LID, BOX_ON_BRACE, chapter='lid'),
+    part('jack', ANTENNA_JACK_BRASS, add(BOX_ON_BRACE, ANTENNA_JACK)),
+    part('nut', LID, add(BOX_ON_BRACE, ANTENNA_NUT), chapter='lid'),
+    part('antenna', ANTENNA_BLACK, add(BOX_ON_BRACE, ANTENNA)),
+    part('holder', PRINTED, ESC_HOLDER_ON_BRACE, chapter='esc'),
+    part('esc', ESC_BLACK, add(ESC_HOLDER_ON_BRACE, ESC_IN_HOLDER)),
+    part('rail', PRINTED, CAR_ORIGIN, chapter='rail'),
+    part('battery', BATTERY, add(CAR_ORIGIN, BATTERY_IN_RAIL)),
+    part('cap', PRINTED, add(CAR_ORIGIN, BATTERY_FRAME_ON_RAIL), chapter='frame'),
+    part('cover', PRINTED, CAR_ORIGIN, chapter='cover'),
+    part('guard', PRINTED, CAR_ORIGIN, chapter='guard'),
+    part('mount', PRINTED, MOTOR_MOUNT, chapter='motor'),
+    part('motor', MOTOR, MOTOR_AT, turn=Y_DOWN_Z_TO_FRONT),
+    _spinning(part('pinion', PINION, MOTOR_AT, turn=Y_DOWN_Z_TO_FRONT), PINION_SPEED),
+    _spinning(part('spur', SPUR, add(CAR_ORIGIN, SPUR_ON_CAR), turn=Y_DOWN_Z_TO_FRONT), SPUR_SPEED),
+    part('acc_rail', PRINTED, PHONE_STAND_ON_BRACE, chapter='phone'),
+    part('phone_base', PRINTED, PHONE_STAND_ON_BRACE, chapter='phone'),
+    part('knob', PRINTED, add(PHONE_STAND_ON_BRACE, KNOB_IN_STAND), chapter='phone'),
+    part('phone_holder', PRINTED, add(PHONE_STAND_ON_BRACE, PHONE_HINGE), chapter='phone'),
+    part('phone_jaw', PRINTED, add(PHONE_STAND_ON_BRACE, PHONE_JAW_IN_STAND), chapter='phone'),
+    part('phone', PHONE_BLACK, add(PHONE_STAND_ON_BRACE, PHONE_IN_STAND)),
+    part('spoiler', PRINTED, add(CAR_ORIGIN, SPOILER_ON_CAR), chapter='spoiler'),
+    on_car(steering.COVER_PLATE, id='steering'),
+    on_car(chassis.GEARBOX_TOP[chassis.FRONT], id='gear'),
+    part('bumper', TPU, add(CAR_ORIGIN, BUMPER_ON_CAR), chapter='bumper'),
 ]
 
-# the car's own suspension and rear end, in the car's axes
-SUSPENSION_AND_REAR = (
-    suspension.following_suspension(suspension.FRONT_ARMS, suspension.FRONT_ARM_GROUPS)
-    + REAR_GEARBOX
-    + suspension.following_suspension(REAR_ARMS_AND_HUBS, suspension.REAR_GROUPS)
-    + LOWER_ARM_SCREWS
-    + suspension.SHOCKS)
+# pane: drawn as a tinted pane wherever the rest of the car is drawn whole, so the parts under it show
+BOTTOM_PLATE = [dict(half, c=BOTTOM_PLATE_PANE, g=1, pane=1) for half in chassis.BOTTOM_PLATE]
 
-
-def _fitted_by(a_part, chapter_ids):
-    if a_part['m'] in OWN_MESHES:
-        return CARS_OWN
-    return chapter_ids.index(a_part['id'] or FITTED_IN[a_part['m']])
+# In the car's axes, without a label: (the chapter that fits them, parts)
+UNLABELED = [
+    ('floor', BOTTOM_PLATE),
+    ('gear', [*chassis.GEARBOX_BOTTOM.values(), chassis.GEARBOX_TOP[chassis.REAR]]),
+    ('arms', suspension.following_suspension(chassis.FRONT_ARMS + chassis.REAR_ARMS)),
+    ('arms', steering.HUBS_ON_CAR),
+    ('arms', suspension.following_rear_hubs(chassis_chapters.REAR_HUB_SET)),
+    ('shocks', [*chassis.SHOCK_MOUNT.values(), *suspension.SHOCKS]),
+    ('steering', steering.STEERING_ON_CAR),
+    ('motor', chassis.CLAMP_BARS),
+    ('guard', [chassis.MOTOR_STOP]),
+    ('servo', steering.SERVO_LINK_ON_CAR),
+]
 
 
 def whole_car(chapter_ids):
     """Every part of the finished car, each with the number of the chapter that fits it (sec)."""
-    car = [dict(a_part, sec=_fitted_by(a_part, chapter_ids)) for a_part in PLACED]
-    car += [on_car(a_part, sec=CARS_OWN) for a_part in SUSPENSION_AND_REAR]
-    car.append(dict(part('sx_gearbox', CONTEXT, CAR_ORIGIN), sec=CARS_OWN))
-    # the car's own gearbox top stays until the chapter that swaps it
-    car.append(dict(part('gearbox_top', CONTEXT, add(CAR_ORIGIN, GEARBOX_TOP_ON_CAR)), sec=CARS_OWN,
-                    until=chapter_ids.index('gear')))
-    # so do its own shock mounts
-    shock_mounts = chapter_ids.index('shocks')
-    car += [on_car(a_part, sec=CARS_OWN, until=shock_mounts) for a_part in (FRONT_SHOCK_MOUNT, REAR_SHOCK_MOUNT)]
-    car += [on_car(a_part, sec=shock_mounts) for a_part in NEW_SHOCK_MOUNTS]
-    car += [on_car(a_part, sec=chapter_ids.index('steering')) for a_part in steering.ON_CAR]
+    number_of = {chapter_id: number for number, chapter_id in enumerate(chapter_ids)}
+    car = [dict(a_part, sec=number_of[a_part['id'] or FITTED_IN[a_part['m']]]) for a_part in LABELED]
+    for chapter_id, parts in UNLABELED:
+        car += [on_car(a_part, sec=number_of[chapter_id]) for a_part in parts]
     return car

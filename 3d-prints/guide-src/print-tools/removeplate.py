@@ -13,9 +13,13 @@ from bambu import SETTINGS
 from bambu import Project
 from bambu import cut_information
 from bambu import grid_columns
-from bambu import grid_position
+from bambu import move_in_assembly
+from bambu import move_in_model
 from bambu import plate_blocks
+from bambu import plate_number
+from bambu import plate_of_each_copy
 from bambu import stop_unless
+from bambu import way_between
 
 FILAMENT_SEQUENCE = 'Metadata/filament_sequence.json'
 PICTURE = r'(Metadata/(?:plate|plate_no_light|top|pick)_)(\d+)((?:_small)?\.png)'
@@ -27,10 +31,6 @@ def cut_out(pattern, text, what, only_first=False):
     return text
 
 
-def plate_number(block):
-    return int(re.search(r'plater_id" value="(\d+)"', block)[1])
-
-
 class Removal:
     def __init__(self, plates, gone):
         self.gone = gone
@@ -38,11 +38,7 @@ class Removal:
         stop_unless(1 <= gone <= self.old_count, 'there is no plate %d: the file has %d' % (gone, self.old_count))
         self.old_columns = grid_columns(self.old_count)
         self.new_columns = grid_columns(self.old_count - 1)
-        self.plate_of = {}          # (object id, copy) to its old plate
-        for block in plates:
-            copies = re.findall(r'object_id" value="(\d+)"/>\s*<metadata key="instance_id" value="(\d+)"', block)
-            for object_id, copy in copies:
-                self.plate_of[object_id, int(copy)] = plate_number(block)
+        self.plate_of = plate_of_each_copy(plates)
         self.objects = sorted({object_id for (object_id, _), plate in self.plate_of.items() if plate == gone})
         for (object_id, _), plate in self.plate_of.items():
             stop_unless(object_id not in self.objects or plate == gone,
@@ -51,14 +47,9 @@ class Removal:
     def new_number(self, plate):
         return plate - 1 if plate > self.gone else plate
 
-    def moved(self, transform, object_id, copy):
+    def shift_of(self, object_id, copy):
         plate = self.plate_of[object_id, copy]
-        old_x, old_y = grid_position(plate, self.old_columns)
-        new_x, new_y = grid_position(self.new_number(plate), self.new_columns)
-        numbers = transform.split()
-        numbers[9] = '%g' % round(float(numbers[9]) + new_x - old_x, 4)
-        numbers[10] = '%g' % round(float(numbers[10]) + new_y - old_y, 4)
-        return ' '.join(numbers)
+        return way_between(plate, self.old_columns, self.new_number(plate), self.new_columns)
 
     def new_picture_name(self, name):
         """A plate's picture under its new number, None if its plate goes. Other files keep their name."""
@@ -82,15 +73,7 @@ def new_model(model, removal):
     for object_id in removal.objects:
         model = cut_out(r'  <object id="%s" [^>]*>.*?</object>\n' % object_id, model, 'object ' + object_id, only_first=True)
         model = cut_out(r'  <item objectid="%s" [^>]*/>\n' % object_id, model, 'item of object ' + object_id)
-    copies_seen = {}
-
-    def moved_item(item):
-        object_id, transform = item[1], item[2]
-        copy = copies_seen.get(object_id, 0)
-        copies_seen[object_id] = copy + 1
-        return item[0].replace(transform, removal.moved(transform, object_id, copy))
-
-    return re.sub(r'  <item objectid="(\d+)"[^>]*transform="([^"]+)"[^>]*/>\n', moved_item, model)
+    return move_in_model(model, removal.shift_of)
 
 
 def new_settings(settings, removal):
@@ -100,10 +83,6 @@ def new_settings(settings, removal):
         settings = cut_out(r'   <assemble_item object_id="%s" [^>]*/>\n' % object_id, settings,
                            'assembly place of object ' + object_id)
 
-    def moved_assembly_item(item):
-        object_id, copy, transform = item[1], int(item[2]), item[3]
-        return item[0].replace(transform, removal.moved(transform, object_id, copy))
-
     def renumbered_plate(match):
         block, number = match[0], plate_number(match[0])
         if number == removal.gone:
@@ -111,8 +90,7 @@ def new_settings(settings, removal):
         block = block.replace('plater_id" value="%d"' % number, 'plater_id" value="%d"' % removal.new_number(number))
         return re.sub(PICTURE, lambda picture: removal.new_picture_name(picture[0]) or picture[0], block)
 
-    settings = re.sub(r'<assemble_item object_id="(\d+)" instance_id="(\d+)" transform="([^"]+)"',
-                      moved_assembly_item, settings)
+    settings = move_in_assembly(settings, removal.shift_of)
     return re.sub(r'  <plate>\n.*?  </plate>\n', renumbered_plate, settings, flags=re.S)
 
 

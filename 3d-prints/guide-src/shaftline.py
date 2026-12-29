@@ -7,7 +7,7 @@ SHAFT_HEIGHT_MM = 25
 COUPLER_RADIUS_MM = 6
 COUPLER_LENGTH_MM = 20
 
-# where the input shafts leave the car's own gearboxes
+# where the input shafts leave the gearboxes
 FRONT_GEARBOX_FACE_Y = 118
 REAR_GEARBOX_FACE_Y = -92
 SPUR_FRONT_FACE_Y = -80.6       # the big gear's front face

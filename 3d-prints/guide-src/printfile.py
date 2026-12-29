@@ -61,6 +61,26 @@ PRINTED = {
     'shock_mount':    Printed(24, 'Shock mount 1',                [('x', 90)],               (0, -2, 12.5),               (70, 25, 15)),
     'shock_mount_one': Printed(23, 'Shock mount, one piece 1',    [('x', 90)],               (0, -2, 7.5),                (70, 35, 15)),
     'shock_riser':    Printed(24, 'Riser 10 mm 1',                [],                        (0, -1, 5),                  (40, 13, 10)),
+    'floor_front':    Printed(25, 'Bottom plate, front half',     [],                        (0, 73, 0),                  (150, 210, 20)),
+    'floor_front_servo': Printed(26, 'Bottom plate, front half, shorter servo posts', [],    (0, 73, 0),                  (150, 210, 20)),
+    'floor_rear':     Printed(27, 'Bottom plate, rear half',      [('x', 180)],              (0, -44.5, -5),              (150, 215, 10)),
+    'clamp_bar_front': Printed(28, 'Motor clamp bar, front',      [],                        (0, 0, 1.3),                 (29.2, 15, 2.6)),
+    'clamp_bar_rear': Printed(28, 'Motor clamp bar, rear',        [],                        (0, 0, 1.3),                 (29.2, 15, 2.6)),
+    'motor_stop':     Printed(28, 'Motor stop',                   [],                        (-1.2325, -1.251, 4.3),      (10.665, 13.138, 8.6)),
+    'servo_spacer_2': Printed(28, 'Servo spacer 2 mm 1',          [],                        (0, 0.2, 1),                 (7.2, 9.4, 2)),
+    'servo_spacer_5': Printed(28, 'Servo spacer 5 mm 1',          [],                        (0, 0.2, 2.5),               (7.2, 9.4, 5)),
+    'gearbox_bottom': Printed(29, 'Gearbox bottom 1',             [],                        (0, -2.5, -12.5),            (55, 65, 25)),
+    'gearbox_top_rear': Printed(30, 'Rear gearbox top',           [('y', 180)],              (0, -2.5, 12.5),             (55, 65, 25)),
+    'arm_front_low_right': Printed(31, 'Front lower arm, right',  [],                        (43.385, 2.4, 0.75),         (99.17, 35.2, 14.5), piece=0),
+    'arm_front_low_left': Printed(31, 'Front lower arm, left',    [],                        (-43.385, 2.4, 0.75),        (99.17, 35.2, 14.5), piece=0),
+    'arm_ball':       Printed(31, 'Front lower arm, right',       [],                        (0, 0, 0),                   (10.1982, 10.1982, 8), piece=1),
+    'arm_rear_low_right': Printed(31, 'Rear lower arm, right',    [],                        (39.25, -2.4, 0.75),         (90.9, 35.2, 14.5)),
+    'arm_rear_low_left': Printed(31, 'Rear lower arm, left',      [],                        (-39.25, -2.4, 0.75),        (90.9, 35.2, 14.5)),
+    'arm_front_up':   Printed(32, 'Front upper arm 1',            [('x', 180)],              (42.995, 0, 0),              (95.99, 29.6, 10.4), piece=0),
+    'arm_rear_up':    Printed(32, 'Rear upper arm 1',             [],                        (39.2, 0, 0.9),              (88.4, 30, 9.8)),
+    'rear_hub':       Printed(33, 'Rear hub 1',                   [('y', -90)],              (-0.1, 0, 0),                (60, 25.2, 19.2)),
+    'steering_base':  Printed(34, 'Steering base',                [],                        (0, -1.5, 17.55),            (108, 41, 35.1)),
+    'steering_cover': Printed(35, 'Steering cover plate, new',    [],                        (0.005, 0, 2),               (95.99, 15.995, 4)),
 }
 
 # Objects on a chapter's plate that the guide draws through another object: each is a second copy of the object named beside it
@@ -76,12 +96,22 @@ COPIES = {
     'Shock mount, one piece 2': 'Shock mount, one piece 1',
     'Shock mount 2': 'Shock mount 1',
     'Riser 10 mm 2': 'Riser 10 mm 1',
+    'Servo spacer 2 mm 2': 'Servo spacer 2 mm 1',
+    'Servo spacer 5 mm 2': 'Servo spacer 5 mm 1',
+    'Gearbox bottom 2': 'Gearbox bottom 1',
+    'Front upper arm 2': 'Front upper arm 1',
+    'Rear upper arm 2': 'Rear upper arm 1',
+    'Rear hub 2': 'Rear hub 1',
 }
 
 # Objects on a chapter's plate that the guide leaves out
 NOT_DRAWN = {
     'Servo link, both balls printed in',
     'Riser 12.5 mm',
+    'Servo spacer 1 mm 1',
+    'Servo spacer 1 mm 2',
+    'Servo spacer 3 mm 1',
+    'Servo spacer 3 mm 2',
 }
 
 SAME_SHAPE_MM = 0.05        # a fitted part may lie this far from its print-file object

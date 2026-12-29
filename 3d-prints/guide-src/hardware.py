@@ -1,10 +1,24 @@
 # Every screw, insert, nut and washer the guide draws, each in its chapter's own axes, and the kinds of hardware to buy.
 # The chapters name their hardware by the keys of HARDWARE; the page gets the table as it stands, in this order.
+from chassis import CLAMP_BARS_TOP_Z
+from chassis import CLAMP_BAR_MM
+from chassis import CLAMP_BAR_RECESS_MM
+from chassis import FRONT
+from chassis import FRONT_TO_REAR_Y
+from chassis import GEARBOX_BOTTOMS_ON_THE_BENCH
+from chassis import LOWER
+from chassis import MOTOR_STOP_ON_CAR
+from chassis import REAR
+from chassis import SHOCK_MOUNT_SCREWS_Y
+from chassis import SIDES
+from chassis import UPPER
+from chassis import at_end
+from chassis import on_arm
+from geometry import add
 from geometry import along
 from geometry import negated
 from geometry import rounded
-from rear import FRONT_TO_REAR_Y
-from rear import NEW_MOUNT_SCREWS_Y
+from spec import ARM_HINGE_X
 from spec import BAR_Y
 from spec import BAR_Z
 from spec import BOX_BOSS_TOP
@@ -20,6 +34,7 @@ from spec import BUMPER_HOLES_X
 from spec import DOWN
 from spec import ESC_HOLDER_ON_BRACE_Y
 from spec import ESC_HOLDER_SCREWS
+from spec import GEARBOX_ON_CAR
 from spec import HAND_SCREW
 from spec import HUB_X
 from spec import HUB_Y
@@ -27,12 +42,14 @@ from spec import HUB_Z
 from spec import KNOB_UNDERSIDE
 from spec import LEFT
 from spec import LID_LUG_TOP
+from spec import LOWER_ARM_HINGE_Z
 from spec import PHONE_FOOT_TOP
 from spec import PHONE_HINGE_Y
 from spec import PHONE_HINGE_Z
 from spec import PLOW_HINGE
 from spec import POST_OUTER_ARM_END
 from spec import POST_X
+from spec import POST_Y
 from spec import RIGHT
 from spec import SERVO_LINK_AT_ARM
 from spec import TO_FRONT
@@ -40,6 +57,7 @@ from spec import TO_LEFT
 from spec import TO_REAR
 from spec import TO_RIGHT
 from spec import UP
+from spec import UPPER_ARM_HINGE_Z
 from spec import hub_ball
 from spec import hub_screw_axis
 from spec import post_ball
@@ -50,18 +68,22 @@ LENGTH_MM = {
     's_m3x8': 8,
     's_m3x12': 12,
     's_m3x16': 16,
-    's_m3x18': 18,
     's_m3x20': 20,
     's_m3x25': 25,
     's_m3x25cap': 25,
+    's_m4x8': 8,
+    's_m4x10': 10,
     's_m4x12': 12,
-    's_m4x20': 20,
     's_m4x16': 16,
+    's_m4x20': 20,
+    's_m4x25': 25,
+    's_m4x30': 30,
     's_m4x35': 35,
     'w_m4': .8,
     'i_m3': 5.7,
     'i_m4': 8.1,
     'n_m3': 4,
+    'n_m4': 5,
     'w_m3': .8,
     'clamp': 0,
 }
@@ -71,19 +93,23 @@ COLOR = {
     's_m3x8': '#111827',
     's_m3x12': '#1f6feb',
     's_m3x16': '#0b8f4d',
-    's_m3x18': '#c026d3',
     's_m3x20': '#6d28d9',
     's_m3x25': '#b91c1c',
     's_m3x25cap': '#7f1d1d',
     's_m3x25csk': '#e0245e',
+    's_m4x8': '#c026d3',
+    's_m4x10': '#78350f',
     's_m4x12': '#0e7490',
     's_m4x20': '#be185d',
     's_m4x16': '#c2410c',
+    's_m4x25': '#1e3a8a',
+    's_m4x30': '#0f766e',
     's_m4x35': '#4d7c0f',
     'w_m4': '#94a3b8',
     'i_m3': '#c8962e',
     'i_m4': '#a16207',
     'n_m3': '#64748b',
+    'n_m4': '#475569',
     'w_m3': '#94a3b8',
     'clamp': '#7b8794',
 }
@@ -92,17 +118,21 @@ COLOR = {
 TO_BUY = [
     ('i_m3', 'M3 heat insert, 5.7 mm long', 'Ruthex RX-M3x5.7'),
     ('i_m4', 'M4 heat insert, 8.1 mm long', 'Ruthex RX-M4x8.1'),
+    ('s_m4x8', 'M4×8 screw', ''),
+    ('s_m4x10', 'M4×10 screw', 'Two with low round heads, one with a cap head'),
     ('s_m4x12', 'M4×12 screw', ''),
-    ('s_m4x20', 'M4×20 screw', ''),
     ('s_m4x16', 'M4×16 screw', ''),
+    ('s_m4x20', 'M4×20 screw', ''),
+    ('s_m4x25', 'M4×25 screw', ''),
+    ('s_m4x30', 'M4×30 screw', ''),
     ('s_m4x35', 'M4×35 screw', ''),
     ('s_m3x8', 'M3×8 screw', ''),
     ('s_m3x12', 'M3×12 screw', ''),
     ('s_m3x16', 'M3×16 screw', ''),
-    ('s_m3x18', 'M3×18 screw', ''),
     ('s_m3x20', 'M3×20 screw', ''),
     ('s_m3x25', 'M3×25 screw', ''),
     ('n_m3', 'M3 lock nut with nylon ring', 'DIN 985'),
+    ('n_m4', 'M4 lock nut with nylon ring', 'DIN 985'),
     ('w_m3', 'M3 large washer, 9 mm across', 'DIN 9021, or the printed ones from plate 10'),
     ('w_m4', 'M4 washer, metal, 9 mm across', ''),
 ]
@@ -156,6 +186,10 @@ def _axis(direction):
 BOX_INSERTS_Y = (BOX_STEERING_END_Y + BOX_INSERT_FROM_END, BOX_MOTOR_END_Y - BOX_INSERT_FROM_END)
 BRACE_END_SCREWS_X = (-10, 10)
 MOTOR_MOUNT_SCREWS = ((-14.2, -78.5), (5, -78.5), (-14.2, -43.5), (5, -43.5))      # the last one is under the motor
+MOTOR_SCREWS_HEAD_Z = CLAMP_BARS_TOP_Z - CLAMP_BAR_MM - LENGTH_MM['w_m3']
+MOTOR_LAST_SCREW_HEAD_Z = MOTOR_SCREWS_HEAD_Z + CLAMP_BAR_RECESS_MM      # its washer lies in the bar's recess
+MOTOR_STOP_MM = 8.6
+BOTTOM_PLATE_SEAT_Z = -5.6         # M4 heads sit 4.4 deep in the bottom plate's underside
 RAIL_FLOOR_SCREWS_Y = (-67, -17, 23, 73)
 RAIL_WALL_INSERTS_Y = (48, -42)
 REAR_POST = (-41.5, -74.6)
@@ -171,14 +205,58 @@ PLOW_INSERTS_X = (-25.973, 25.973)
 PLOW_BLADE_SCREWS_X = (-105, -15, 15, 105)
 PLOW_HINGE_LINE = PLOW_HINGE[1:]
 PLOW_HEIGHT_SCREW_Y = 247.6
-# the front shock mount. The rear one is the same, turned half round
+# ---- the structure at the car's front end. The rear end is the same, turned half round
+GEARBOX_MIDDLE_Y = GEARBOX_ON_CAR[1]
+SEAM_Z = GEARBOX_ON_CAR[2]
+INSERT_FACE_FROM_MIDDLE = 30
+INSERTS_BELOW_SEAM = -10
+HALVES_SCREWS_X = (-20, 20)
+HALVES_SCREWS_FROM_MIDDLE = 22.95   # where the slanted screws cross the seam
+HALVES_SCREW_HEAD_MM = 5            # their heads sit this far above the seam, along the screw
+SPOILER_END_HEAD_MM = 4.5           # at the rear gearbox's end face
+SLANT = 2 ** -.5
+UPPER_HINGE_HEAD_FROM_MIDDLE = 20.3
+LOWER_HINGE_END_HEAD_Y = 178
+LOWER_HINGE_INNER_HEAD_Y = 132.4
 MOUNT_SCREWS_X = (-15, 15)
-MOUNT_SCREWS_Y = NEW_MOUNT_SCREWS_Y
 MOUNT_SCREW_SEAT_Z = 76         # its head sits deep in the mount, on 16 mm of plastic
 SHOCK_SCREWS_X = (-30, 30)
 SHOCK_SCREWS_Z = 80
 SHOCK_SCREW_HEAD_Y = 187        # on the front of the shock's eye
 SHOCK_NUT_Y = 168.85            # the nut's seat, 9.9 mm behind the mount's front face
+# in the right arm's own axes, as chassis.on_arm() takes them. The rear arms carry their shocks on the other face
+SHOCK_LOWER_HEAD = {FRONT: (45.48, 28.25, -1.8), REAR: (44.97, -28.25, -1.85)}
+SHOCK_LOWER_NUT = {FRONT: (45.48, 10.1, -1.8), REAR: (44.97, -10.1, -1.85)}
+HUB_SCREW_HEAD = {UPPER: (77.5, -11, 0), LOWER: (78.97, -11, -2.5)}
+HUB_SCREW_NUT = {UPPER: (77.5, 8.8, 0), LOWER: (78.97, 9.2, -2.5)}
+# the rear upper arms are one part, turned half round for the left side: there the screw goes in from the front
+FROM_THE_REAR = [(LOWER, RIGHT), (LOWER, LEFT), (UPPER, RIGHT)]
+FROM_THE_FRONT = [(UPPER, LEFT)]
+STEERING_BASE_M4_X = (37, -37)
+STEERING_BASE_M3_X = (45, -45)
+STEERING_BASE_SCREWS_Y = POST_Y + .2
+
+
+def _halves_screws(end, toward_end, head_mm):
+    """The two slanted screws on one side of a gearbox. toward_end: 1 at the car's end, -1 toward its middle.
+    Returns their heads' places and their direction."""
+    from_middle = toward_end * (HALVES_SCREWS_FROM_MIDDLE + head_mm * SLANT)
+    heads = [at_end(end, (x, GEARBOX_MIDDLE_Y + from_middle, SEAM_Z + head_mm * SLANT)) for x in HALVES_SCREWS_X]
+    toward_front = toward_end if end == FRONT else -toward_end
+    return heads, (0, -toward_front * SLANT, -SLANT)
+
+
+def _hinge_screws(end, head_y, z):
+    return [at_end(end, (x, head_y, z)) for x in (-ARM_HINGE_X, ARM_HINGE_X)]
+
+
+def _on_arms(end, level, point):
+    return [on_arm(end, level, side, point) for side in SIDES]
+
+
+def _on_hub_screws(places, arms):
+    return [on_arm(REAR, level, side, places[level]) for level, side in arms]
+
 
 HARDWARE = {
     # ---- brace
@@ -213,7 +291,7 @@ HARDWARE = {
     'ra_nut': hardware('n_m3', [(*REAR_POST, 19)], UP, 'lock nut', stands_off=22, comes_from=TO_REAR),
     'ra_post': hardware('s_m3x20', [(*REAR_POST, 3.3)], UP, 'M3×20'),
     'ra_edge': hardware('s_m3x12', [(-72, y, -7) for y in (-44, 6, 20, 65)], UP, 'M3×12'),
-    'ra_floor': hardware('s_m3x16', [(-55, y, -10) for y in RAIL_FLOOR_SCREWS_Y], UP, 'M3×16'),
+    'ra_floor': hardware('s_m3x12', [(-55, y, -6.4) for y in RAIL_FLOOR_SCREWS_Y], UP, 'M3×12'),
     'ra_cover': hardware('s_m3x12', [(-78.1, y, 5.4) for y in (-53, -12, 28, 56)], TO_RIGHT, 'M3×12'),
 
     # ---- battery frame
@@ -227,10 +305,13 @@ HARDWARE = {
     'mo_nut_low': hardware(
         'n_m3', [(*MOTOR_MOUNT_SCREWS[3], 3)], UP, 'lock nut', stands_off=20, comes_from=UP),
     'mo_face': hardware('s_m3x8', [(-12.5, -79, 25.5), (12.5, -79, 25.5)], TO_FRONT, 'M3×8, into the motor'),
-    'mo_slot20': hardware('s_m3x20', [(x, y, -11.6) for x, y in MOTOR_MOUNT_SCREWS[:3]], UP, 'M3×20'),
-    'mo_slot18': hardware('s_m3x18', [(*MOTOR_MOUNT_SCREWS[3], -11.6)], UP, 'M3×18, under the motor'),
+    'mo_slot16': hardware(
+        's_m3x16', [(x, y, MOTOR_SCREWS_HEAD_Z) for x, y in MOTOR_MOUNT_SCREWS[:3]], UP, 'M3×16', stands_off=40),
+    'mo_slot12': hardware(
+        's_m3x12', [(*MOTOR_MOUNT_SCREWS[3], MOTOR_LAST_SCREW_HEAD_Z)], UP, 'M3×12, under the motor', stands_off=40),
     'mo_wash': hardware(
-        'w_m3', [(x, y, z) for x, y in MOTOR_MOUNT_SCREWS for z in (-10.8, -11.6)], UP, stands_off=8),
+        'w_m3', [(x, y, MOTOR_SCREWS_HEAD_Z) for x, y in MOTOR_MOUNT_SCREWS[:3]]
+        + [(*MOTOR_MOUNT_SCREWS[3], MOTOR_LAST_SCREW_HEAD_Z)], UP, stands_off=26),
     'mo_clamp': hardware('clamp', [(0, 0, 0)], UP, '2 cable ties', stands_off=0, at=(6, -52, 45)),
 
     # ---- servo-side guard
@@ -241,7 +322,10 @@ HARDWARE = {
     'gu_adjnut': hardware('n_m3', [(61, -58.5, 7)], TO_LEFT, 'lock nut', stands_off=26, comes_from=UP),
     'gu_adj': hardware('s_m3x25', [(68.65, -58.5, 7)], TO_LEFT, 'M3×25, adjuster'),
     'gu_edge': hardware('s_m3x25', [(72, -44, -7), (72, 6, -7), (72, 65, -7)], UP, 'M3×25'),
-    'gu_floor': hardware('s_m3x25', [(55, -67, -10), (55, -17, -10)], UP, 'M3×25'),
+    'gu_floor': hardware('s_m3x20', [(55, -67, -5), (55, -17, -5)], UP, 'M3×20'),
+    'gu_stop_ins': hardware(
+        'i_m3', [add(MOTOR_STOP_ON_CAR, (0, 0, MOTOR_STOP_MM))], DOWN, 'M3 insert', stands_off=30),
+    'gu_stop': hardware('s_m3x12', [add(MOTOR_STOP_ON_CAR, (0, 0, -6))], UP, 'M3×12'),
 
     # ---- phone stand
     'ph_ins': hardware('i_m3', [(*HAND_SCREW, 8.6)], DOWN, 'M3 insert'),
@@ -282,11 +366,7 @@ HARDWARE = {
     'st_hornn': hardware(
         'n_m3', [(67.2, *SERVO_ARM_HOLE)], TO_RIGHT, 'lock nut', stands_off=14, comes_from=TO_RIGHT, mv='horn'),
 
-    # ---- front gearbox top
-    'ge_front': hardware('s_m4x20', [(x, 153 + 20.3, 45) for x in (-21, 21)], TO_REAR, 'M4×20', stands_off=34),
-    'ge_rear': hardware('s_m4x20', [(x, 153 - 20.3, 45) for x in (-21, 21)], TO_FRONT, 'M4×20', stands_off=34),
-
-    # ---- steering: the screws the hubs turn on, from above and from below
+    # ---- the screws the front hubs turn on, from above and from below
     'st_king': hardware(
         's_m3x16', [(x, HUB_Y, HUB_Z + KINGPIN_FROM_AXLE) for x in (HUB_X, -HUB_X)],
         DOWN, 'M3×16', stands_off=26, first=1, mvs=['hubR', 'hubL']),
@@ -338,21 +418,87 @@ HARDWARE = {
     # the same screw again, with the blade turned to the car's right
     'pl_hscr_r': hardware('s_m3x20', [(-35.5, 255.47, -21.3)], DOWN, 'height screw', stands_off=0),
 
-    # ---- shock mounts, on the 10 mm riser: front, then rear
-    'sm_m4': hardware('s_m4x35', [(x, MOUNT_SCREWS_Y, MOUNT_SCREW_SEAT_Z) for x in MOUNT_SCREWS_X], DOWN, 'M4×35'),
+    # ---- bottom plate: the halves
+    'bp_join': hardware('s_m4x10', [(-20, 48, 0), (-20, -22, 0), (20, -22, 0)], DOWN, 'M4×10', stands_off=46),
+    'bp_join8': hardware('s_m4x8', [(20, 48, -2)], DOWN, 'M4×8, sunk', stands_off=46),
+
+    # ---- gearboxes: inserts on the bench, the bottoms, then the slanted screws, two at each end of each gearbox
+    'gb_ins': hardware(
+        'i_m4', [add(middle, (x, INSERT_FACE_FROM_MIDDLE, INSERTS_BELOW_SEAM))
+                 for middle in GEARBOX_BOTTOMS_ON_THE_BENCH for x in BUMPER_HOLES_X], TO_REAR, '4 × M4 insert'),
+    'gb_low': hardware(
+        's_m4x16', [at_end(end, (x, GEARBOX_MIDDLE_Y + y, BOTTOM_PLATE_SEAT_Z)) for end in (FRONT, REAR)
+                    for x in (10, -10) for y in (-20, 20)], UP, 'M4×16', first=1),
+    'gb_end': hardware('s_m4x30', *_halves_screws(FRONT, 1, HALVES_SCREW_HEAD_MM), 'M4×30'),
+    'gb_mid': hardware('s_m4x30', *_halves_screws(FRONT, -1, HALVES_SCREW_HEAD_MM), 'M4×30'),
+    'gbr_end': hardware('s_m4x30', *_halves_screws(REAR, 1, SPOILER_END_HEAD_MM), 'M4×30'),
+    'gbr_mid': hardware('s_m4x30', *_halves_screws(REAR, -1, HALVES_SCREW_HEAD_MM), 'M4×30'),
+
+    # ---- suspension arms: each hinge has a screw from the car's end and one from its middle. Front, then rear
+    'ar_low_end': hardware(
+        's_m4x25', _hinge_screws(FRONT, LOWER_HINGE_END_HEAD_Y, LOWER_ARM_HINGE_Z), TO_REAR, 'M4×25'),
+    'ar_low_mid': hardware(
+        's_m4x20', _hinge_screws(FRONT, LOWER_HINGE_INNER_HEAD_Y, LOWER_ARM_HINGE_Z), TO_FRONT, 'M4×20', stands_off=28),
+    'ar_up_end': hardware(
+        's_m4x20', _hinge_screws(FRONT, GEARBOX_MIDDLE_Y + UPPER_HINGE_HEAD_FROM_MIDDLE, UPPER_ARM_HINGE_Z),
+        TO_REAR, 'M4×20', stands_off=34),
+    'ar_up_mid': hardware(
+        's_m4x20', _hinge_screws(FRONT, GEARBOX_MIDDLE_Y - UPPER_HINGE_HEAD_FROM_MIDDLE, UPPER_ARM_HINGE_Z),
+        TO_FRONT, 'M4×20', stands_off=34),
+    'arr_low_end': hardware(
+        's_m4x25', _hinge_screws(REAR, LOWER_HINGE_END_HEAD_Y, LOWER_ARM_HINGE_Z), TO_FRONT, 'M4×25'),
+    'arr_low_mid': hardware(
+        's_m4x20', _hinge_screws(REAR, LOWER_HINGE_INNER_HEAD_Y, LOWER_ARM_HINGE_Z), TO_REAR, 'M4×20', stands_off=28),
+    'arr_up_end': hardware(
+        's_m4x20', _hinge_screws(REAR, GEARBOX_MIDDLE_Y + UPPER_HINGE_HEAD_FROM_MIDDLE, UPPER_ARM_HINGE_Z),
+        TO_FRONT, 'M4×20', stands_off=34),
+    'arr_up_mid': hardware(
+        's_m4x20', _hinge_screws(REAR, GEARBOX_MIDDLE_Y - UPPER_HINGE_HEAD_FROM_MIDDLE, UPPER_ARM_HINGE_Z),
+        TO_REAR, 'M4×20', stands_off=34),
+    'arr_hub': hardware('s_m4x25', _on_hub_screws(HUB_SCREW_HEAD, FROM_THE_REAR), TO_FRONT, 'M4×25'),
+    'arr_hubn': hardware(
+        'n_m4', _on_hub_screws(HUB_SCREW_NUT, FROM_THE_REAR), TO_FRONT, 'M4 lock nut', stands_off=22, comes_from=TO_FRONT),
+    'arr_hub2': hardware('s_m4x25', _on_hub_screws(HUB_SCREW_HEAD, FROM_THE_FRONT), TO_REAR, 'M4×25'),
+    'arr_hubn2': hardware(
+        'n_m4', _on_hub_screws(HUB_SCREW_NUT, FROM_THE_FRONT), TO_REAR, stands_off=22, comes_from=TO_REAR),
+
+    # ---- shocks: the mount, the upper screws, the lower screws. Front, then rear
+    'sm_m4': hardware(
+        's_m4x35', [(x, SHOCK_MOUNT_SCREWS_Y, MOUNT_SCREW_SEAT_Z) for x in MOUNT_SCREWS_X], DOWN, 'M4×35'),
     'sm_scr': hardware(
         's_m3x25', [(x, SHOCK_SCREW_HEAD_Y, SHOCK_SCREWS_Z) for x in SHOCK_SCREWS_X], TO_REAR, 'M3×25', stands_off=62),
     'sm_nut': hardware(
         'n_m3', [(x, SHOCK_NUT_Y, SHOCK_SCREWS_Z) for x in SHOCK_SCREWS_X], TO_REAR, 'lock nut', stands_off=22,
         comes_from=TO_REAR),
+    'sm_low': hardware(
+        's_m3x25', _on_arms(FRONT, LOWER, SHOCK_LOWER_HEAD[FRONT]), TO_REAR, 'M3×25', stands_off=62),
+    'sm_lown': hardware(
+        'n_m3', _on_arms(FRONT, LOWER, SHOCK_LOWER_NUT[FRONT]), TO_REAR, 'lock nut', stands_off=22, comes_from=UP),
     'smr_m4': hardware(
-        's_m4x35', [(x, FRONT_TO_REAR_Y - MOUNT_SCREWS_Y, MOUNT_SCREW_SEAT_Z) for x in MOUNT_SCREWS_X], DOWN, 'M4×35'),
+        's_m4x35', [(x, FRONT_TO_REAR_Y - SHOCK_MOUNT_SCREWS_Y, MOUNT_SCREW_SEAT_Z) for x in MOUNT_SCREWS_X],
+        DOWN, 'M4×35'),
     'smr_scr': hardware(
         's_m3x25', [(x, FRONT_TO_REAR_Y - SHOCK_SCREW_HEAD_Y, SHOCK_SCREWS_Z) for x in SHOCK_SCREWS_X],
         TO_FRONT, 'M3×25', stands_off=40),
     'smr_nut': hardware(
         'n_m3', [(x, FRONT_TO_REAR_Y - SHOCK_NUT_Y, SHOCK_SCREWS_Z) for x in SHOCK_SCREWS_X], TO_FRONT, 'lock nut',
         stands_off=22, comes_from=TO_FRONT),
+    'smr_low': hardware(
+        's_m3x25', _on_arms(REAR, LOWER, SHOCK_LOWER_HEAD[REAR]), TO_FRONT, 'M3×25', stands_off=40),
+    'smr_lown': hardware(
+        'n_m3', _on_arms(REAR, LOWER, SHOCK_LOWER_NUT[REAR]), TO_FRONT, 'lock nut', stands_off=22, comes_from=UP),
+
+    # ---- steering base: inserts and screws from below, then the cover plate's two screws from above
+    'sb_ins4': hardware('i_m4', [(x, STEERING_BASE_SCREWS_Y, 0) for x in STEERING_BASE_M4_X], UP, 'M4 insert', first=1),
+    'sb_ins3': hardware('i_m3', [(x, STEERING_BASE_SCREWS_Y, 0) for x in STEERING_BASE_M3_X], UP, 'M3 insert', first=1),
+    'sb_m4': hardware(
+        's_m4x16', [(x, STEERING_BASE_SCREWS_Y, BOTTOM_PLATE_SEAT_Z) for x in STEERING_BASE_M4_X], UP, 'M4×16', first=1),
+    'sb_m3': hardware(
+        's_m3x16', [(x, STEERING_BASE_SCREWS_Y, -7) for x in STEERING_BASE_M3_X], UP, 'M3×16', first=1),
+    'sb_top': hardware('s_m3x25', [(x, POST_Y, 39.1) for x in (POST_X, -POST_X)], DOWN, 'M3×25', stands_off=50),
+    'sb_nutR': hardware(
+        'n_m3', [(POST_X, POST_Y, 18.55)], DOWN, 'lock nut', stands_off=30, comes_from=TO_RIGHT),
+    'sb_nutL': hardware('n_m3', [(-POST_X, POST_Y, 18.55)], DOWN, 'lock nut', stands_off=30, comes_from=TO_LEFT),
 
     # ---- rear spoiler
     'sp_wash': hardware('w_m4', [(x, -164.2, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=30),

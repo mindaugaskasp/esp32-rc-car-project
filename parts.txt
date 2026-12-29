@@ -31,17 +31,21 @@ Ball bearings MR2010ZZ, 10 x 20 x 6 mm, set      10.67
 Ball bearings MR105-2RS, 5 x 10 x 4 mm, pack of 10  9.86
 M3 cap-head screw assortment                         -
 M4 cap-head screw assortment                         -
-M4 long screws for the suspension arms               -
+M4 cap-head screws, 25 to 35 mm                      -
 Heat inserts Ruthex RX-M3x5.7 and RX-M4x8.1          -
 M3 lock nuts                                         -
+M4 lock nuts (4 used)                                -
+Ball heads (rod ends) M3, aluminum, pack of 10 (6 used) -
+M3 threaded steel rod, 3 pieces of 42 mm             -
+M3 plain nuts (6 used)                               -
 M3 and M4 washers                                    -
 LiPo balance charger                                 -
 Hook-and-loop straps                                 -
 Cable ties                                           -
 Foam tape, 1 mm                                      -
-PETG filament, SUNLU 1.75 mm, 1 kg spool (2 needed) 29.98 *
+PETG filament, SUNLU 1.75 mm, 1 kg spool (3 needed) 44.97 *
 TPU 95A filament, SUNLU 1.75 mm, 1 kg spool      20.99 *
-Subtotal                                        379.08
+Subtotal                                        394.07
 
 SHARED
 Voltage sensor modules 30k/7.5k, pack of 5 (2 used)  7.00 *
@@ -50,4 +54,4 @@ Subtotal                                         15.00
 
 Miscellaneous and shipping                       50.00 *
 
-TOTAL                                           503.08
+TOTAL                                           518.07

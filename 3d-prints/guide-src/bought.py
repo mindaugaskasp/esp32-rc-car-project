@@ -6,7 +6,7 @@ import os
 import re
 
 PARTS_TXT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'parts.txt')
-BASE_CAR_PARTS_LIST_URL = ('https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car/blob/main/'
+ORIGINAL_CAR_PARTS_LIST_URL = ('https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car/blob/main/'
                            'BOM%20For%203d%20Printed%20RC%20Car.csv')
 
 # what the page shows of parts.txt: whole groups, single rows of other groups,
@@ -27,7 +27,13 @@ PINIONS = 'Pinion gear set'
 DRIVE_SHAFTS = 'Wheel drive shafts (dog bones 89.5 mm) with stub axles, set of 4'
 WHEELS = 'Wheels and rims 130 mm, set of 4'
 COUPLERS = 'Shaft couplers 5 mm to 5 mm, pack (2 used)'
+BALL_HEADS = 'Ball heads (rod ends) M3, aluminum, pack of 10 (6 used)'
+M3_ROD = 'M3 threaded steel rod, 3 pieces of 42 mm'
+M3_NUTS = 'M3 plain nuts (6 used)'
 ROD = 'Carbon rod 5 mm (center shaft), pack of 5 (1 used)'
+M4_LOCK_NUTS = 'M4 lock nuts (4 used)'
+HEX_ADAPTERS = 'Wheel hex adapters 12 mm, set of 4'
+POST_BEARINGS = 'Ball bearings MR2010ZZ, 10 x 20 x 6 mm, set'
 SHOCKS = 'Shock absorbers, front and rear, set of 4'
 SMALL_BEARING = 'Ball bearings MR105-2RS, 5 x 10 x 4 mm, pack of 10'
 BIG_BEARING = 'Ball bearings 6700-2RS, 10 x 15 x 4 mm, pack of 10'
@@ -58,22 +64,28 @@ LINKS = {
     GEAR_ROW: aliexpress('32852070235'),
     DRIVE_SHAFTS: aliexpress('1005006387187568'),
     WHEELS: aliexpress('1005005124836140'),
-    'Wheel hex adapters 12 mm, set of 4': amazon('B097C5C4CQ'),
+    HEX_ADAPTERS: amazon('B097C5C4CQ'),
     COUPLERS: aliexpress('4000196552485'),
     ROD: aliexpress('1005004399707115'),
     SHOCKS: amazon('B08GLZMC23'),
     SMALL_BEARING: amazon('B0DNJTWMMX'),
     BIG_BEARING: amazon('B0DNKJ53FB'),
-    'Ball bearings MR2010ZZ, 10 x 20 x 6 mm, set': amazon('B08HXRWQ6H'),
+    POST_BEARINGS: amazon('B08HXRWQ6H'),
     PETG_SPOOL: amazon('B07TJDTJZD'),
     TPU_SPOOL: amazon('B0BXP11SYL'),
 }
 
+METAL_LINKS_ONLY = 'Only for the optional metal steering links.'
 NOTES = {
     GEAR_ROW: 'Choose the size to suit your gearing.',
     POWER: 'Any motor and ESC that fit the mounts will do.',
     COUPLERS: 'They join the center shaft to the front differential and to the big gear’s shaft.',
-    SMALL_BEARING: 'One goes into each front hub.',
+    SMALL_BEARING: 'One goes into each hub, two into each gearbox.',
+    BIG_BEARING: 'One goes into each hub, two into each gearbox.',
+    POST_BEARINGS: 'One goes into each steering post.',
+    BALL_HEADS: METAL_LINKS_ONLY,
+    M3_ROD: METAL_LINKS_ONLY,
+    M3_NUTS: METAL_LINKS_ONLY,
 }
 
 # rows whose counts stand in another table of the same page: (that table's id, the words of the link)
@@ -83,7 +95,9 @@ SEE = {
     'M3 cap-head screw assortment': IN_SCREW_TABLE,
     'M4 cap-head screw assortment': IN_SCREW_TABLE,
     'Heat inserts Ruthex RX-M3x5.7 and RX-M4x8.1': IN_SCREW_TABLE,
+    'M4 cap-head screws, 25 to 35 mm': IN_SCREW_TABLE,
     'M3 lock nuts': IN_SCREW_TABLE,
+    M4_LOCK_NUTS: IN_SCREW_TABLE,
     'M3 and M4 washers': IN_SCREW_TABLE,
     'Hook-and-loop straps': IN_ALSO_NEEDED,
     'Cable ties': IN_ALSO_NEEDED,
@@ -103,12 +117,14 @@ DRAWN = {
     'spur': GEAR_ROW,
     'pinion': PINIONS,
     'dr_diff': DIFFERENTIALS,
+    'dr_gear': DIFFERENTIALS,
     'dr_input': DIFFERENTIALS,
     'dr_bone': DRIVE_SHAFTS,
     'sx_axle': DRIVE_SHAFTS,
     'dr_tire': WHEELS,
     'dr_rim': WHEELS,
     'sx_wheel': WHEELS,
+    'dr_hex': HEX_ADAPTERS,
     'dr_shaft': ROD,
     'coupler': COUPLERS,
     'sh_rod': SHOCKS,
@@ -116,6 +132,10 @@ DRAWN = {
     'sh_spring': SHOCKS,
     'sx_big': BIG_BEARING,
     'sx_small': SMALL_BEARING,
+    'ml_head': BALL_HEADS,
+    'ml_ball': BALL_HEADS,
+    'ml_rod': M3_ROD,
+    'ml_nut': M3_NUTS,
 }
 
 PRICED = re.compile(r'^(.*\S)\s+(\d+\.\d\d|-)(\s*\*)?\s*$')

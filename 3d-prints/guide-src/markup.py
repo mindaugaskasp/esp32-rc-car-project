@@ -107,6 +107,14 @@ def plate_row(number, name, time, grams, chapters):
             % (number, number, escape(name), time, grams, links))
 
 
+def plate_total_row(name, which, hours, minutes, grams, rolls):
+    """A line under the Print files table. rolls: (count, material) of each filament it takes."""
+    rolls_words = ' and '.join('%d %s' % roll for roll in rolls)
+    return ('<tr class="total"><td class="n"></td><td><b>%s</b><br><span class="dim">%s</span></td>'
+            '<td>%d h %d min,<br>%d g</td><td>1 kg rolls: %s</td></tr>'
+            % (escape(name), escape(which), hours, minutes, grams, escape(rolls_words)))
+
+
 def rows(row_list):
     return '\n'.join(row_list)
 
@@ -120,6 +128,55 @@ def speed_table(title, head, body, notes):
             % (escape(title), head_cells, body_rows, note_lines))
 
 
+# ---- the weight map: the car from above, front at the top. Its viewBox is in mm of the car, with y turned over
+
+MAP_LEFT, MAP_TOP, MAP_WIDTH, MAP_HEIGHT = -172, -262, 344, 452
+FLOOR_OUTLINE = [(-28, 178), (28, 178), (28, 126), (75, 67), (75, -72), (28, -100), (28, -152), (-28, -152), (-28, -100),
+                 (-75, -72), (-75, 67), (-28, 126)]
+CIRCLE_MM_PER_ROOT_GRAM = 1.25     # so a circle's area goes with its weight
+
+
+def _grams(value):
+    return '%.0f g' % value
+
+
+def _percent(share):
+    return '%.0f %%' % (100 * share)
+
+
+def _map_circle(number, group, balance_x, balance_y):
+    x, y = group.middle[0], -group.middle[1]
+    radius = CIRCLE_MM_PER_ROOT_GRAM * group.grams ** .5
+    under_the_cross = abs(x - balance_x) < radius / 2 and abs(y - balance_y) < radius / 2
+    return ('<circle cx="%.0f" cy="%.0f" r="%.1f"/><text x="%.0f" y="%.0f" dy=".35em">%d</text>'
+            % (x, y, radius, x + (radius / 2 if under_the_cross else 0), y + (radius / 2 if under_the_cross else 0), number))
+
+
+def _map_wheel(middle, load):
+    x, y = middle[0], -middle[1]
+    return ('<rect x="%.1f" y="%.1f" width="67" height="130" rx="14"/><text x="%.1f" y="%.1f" dy=".35em">%s</text>'
+            % (x - 33.5, y - 65, x, y, _grams(load)))
+
+
+def weight_map(title, lines, groups, rest, balance, wheels):
+    """It also travels inside the data block, so it stays on one line. wheels: (middle, grams it carries)."""
+    outline = ' '.join('%d,%d' % (x, -y) for x, y in FLOOR_OUTLINE)
+    balance_x, balance_y = balance.middle[0], -balance.middle[1]
+    picture = (
+        '<svg class="weight-map" viewBox="%d %d %d %d" role="img" aria-label="%s">'
+        '<polygon points="%s"/><g class="map-wheels">%s</g><g class="map-parts">%s</g>'
+        '<path class="map-balance" d="M%.0f %.0fh22m-11-11v22"/></svg>'
+        % (MAP_LEFT, MAP_TOP, MAP_WIDTH, MAP_HEIGHT, escape('The car from above, front at the top. ' + lines[0]), outline,
+           ''.join(_map_wheel(middle, load) for middle, load in wheels),
+           ''.join(_map_circle(number, group, balance_x, balance_y) for number, group in enumerate(groups, 1)),
+           balance_x - 11, balance_y))
+    rows = ''.join('<li>%s <b>%s</b></li>' % (escape(group.name), _grams(group.grams)) for group in groups)
+    return ('<h3>%s</h3>%s<ol class="map-key">%s</ol><p>%s: %s. The four wheels: %s.</p>%s'
+            % (escape(title), picture, rows, escape(rest.name), _grams(rest.grams),
+               _grams(balance.grams - rest.grams - sum(group.grams for group in groups)),
+               ''.join('<p>%s</p>' % escape(line) for line in lines)))
+
+
 # ---- the guide as plain text, for printing
 
 def printed_note(title, text, more_html=''):
@@ -127,13 +184,14 @@ def printed_note(title, text, more_html=''):
 
 
 def printed_chapter(number, name, intro_html, plates, inserts, screws, nuts_and_more, steps):
-    """steps: (title, text, warning or None). plates: '4', or '11, 12 and 13'."""
-    plate_word = 'plates ' if ' and ' in plates else 'plate '
+    """steps: (title, text, warning or None, more HTML). plates: '4', or '11, 12 and 13', or '' where nothing is printed."""
+    to_print = 'Print %s%s. ' % ('plates ' if ' and ' in plates else 'plate ', plates) if plates else ''
     step_items = '\n'.join(
-        '<li><b>%s.</b> %s%s</li>' % (escape(title), one_line(text), ' <i>%s</i>' % escape(warning) if warning else '')
-        for title, text, warning in steps)
-    return ('<section>\n<h2>%d. %s</h2>\n%s<p>Print %s. Inserts: %s. Screws: %s. Nuts and more: %s</p>\n<ol>\n%s\n</ol>\n</section>'
-            % (number, escape(name), intro_html, plate_word + plates, escape(inserts), escape(screws),
+        '<li><b>%s.</b> %s%s%s</li>'
+        % (escape(title), one_line(text), ' <i>%s</i>' % escape(warning) if warning else '', more_html)
+        for title, text, warning, more_html in steps)
+    return ('<section>\n<h2>%d. %s</h2>\n%s<p>%sInserts: %s. Screws: %s. Nuts and more: %s</p>\n<ol>\n%s\n</ol>\n</section>'
+            % (number, escape(name), intro_html, to_print, escape(inserts), escape(screws),
                escape(nuts_and_more), step_items))
 
 

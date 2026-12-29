@@ -62,7 +62,7 @@ class ThreeMF:
         if not found:
             names = ', '.join(repr(name) for _, name in plate.objects)
             raise SystemExit('%s: plate %d holds no object named %r. It holds: %s.\n'
-                             'If the object moved or got a new name, correct its row (printfile.py or basecar.py).'
+                             'If the object moved or got a new name, correct its row (printfile.py).'
                              % (self.name, plate_number, object_name, names))
         if len({tuple(self.components[object_id]) for object_id in found}) > 1:
             raise SystemExit('%s: plate %d holds different objects that are all named %r'

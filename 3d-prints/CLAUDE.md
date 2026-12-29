@@ -10,12 +10,11 @@ Each fact below is marked where it matters: **tested** (printed and tried by the
 | Thing | Where | Notes |
 |---|---|---|
 | Print file | `3d-prints/esp32-rc-car.3mf` | The one Bambu Studio project for every part of this project, one plate per part group. A 3MF is a zip: plate names are `plater_name` in `Metadata/model_settings.config`. |
-| Assembly guide | `3d-prints/assembly-guide.html` | Generated from `3d-prints/guide-src/` (see Building the guide) and never edited by hand. Single page: 3D guide, Print files, Accessories, What you need. Pushed to `main`, it is deployed to GitHub Pages by `.github/workflows/assembly-guide-pages.yml`. |
-| Base car | `3d-prints/100kmh+3D+Printed+RC+Car+V3.3mf` | HydranceAK's own print file. Geometry reference for frame, gearboxes, arms, hubs. |
+| Assembly guide | `3d-prints/assembly-guide.html` | Generated from `3d-prints/guide-src/` (see Building the guide) and never edited by hand. Single page: 3D guide, Print files, Accessories, Parts List. Pushed to `main`, it is deployed to GitHub Pages by `.github/workflows/assembly-guide-pages.yml`. |
 | Bought parts | `parts.txt` (repo root) | Single source for names and prices. The guide's parts list reads it at build time and shows the CAR group only. One line per part and price, no prose. `*` = estimate, `-` = no price yet. |
 | CAD model | Private claude.ai 3D Builds artifact titled "ESP32-S3 rain case" | The title is historical: it holds the whole car. Parts, joints, poses, strength tests and build steps. Find it with the artifact tools; it is not in the repo. |
 | CAD exports | `3d-prints/cad/` | STEP files generated from the CAD model for the owner's CAD software: one per printed part in `parts/`, plus assemblies. `PARAMETERS.md` lists each part's named sizes. Regenerate after a change; a STEP has no feature history, so sizes are changed in the model. |
-| Upstream | <https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car> | STEP files of the base car, its bill of materials, link to its manual. Personal-use notice: credit it, and ask the owner before adding more of its files here. |
+| Upstream | <https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car> | STEP files of the original car, the reference for its geometry; its bill of materials, link to its manual. None of its files are in this repo. Personal-use notice: credit it, and ask the owner before adding more of its files here. |
 
 Every part file in the CAD model carries `why:` notes (the reason for a size) and `rough:` notes (a size that was never measured). Read the part before changing it; keep both kinds of note true.
 
@@ -25,7 +24,7 @@ Parts of this project are changes and additions to HydranceAK's "Upgraded 100 km
 
 - Weight: 3.2 kg without the front bumper (**measured**).
 - Wheels (seller's data): 130 mm across, 67 mm wide, 12 mm hex, 4 mm bore, 723 g for the four. The tire's inner side is about 89 mm from the car's centre line (from a photo); the wheel's offset is **assumed**.
-- Motor 3650, 3900 KV; 60 A ESC whose 5 V BEC powers servo and board; 2S or 3S LiPo.
+- Motor 3650, 3900 KV; 60 A ESC whose 5.5 V BEC powers servo and board; 2S or 3S LiPo.
 - Gearing: 64T spur; the firmware's reference pinion is 24T (`src/config/DriveModeConfig.h`); gearbox ratio 38:13 (**measured**: the owner counted 38 teeth on the ring gear and 13 on the drive gear). The gearboxes are complete HSP 94111-type units with plastic housings.
 - Centre shaft: plain 5 mm carbon rod with two 5-to-5 mm couplers, one at the front gearbox's input, one at the spur gear's shaft. The base car's cupped shaft is not used.
 - Pinion bore 3.175 mm; gears module 0.6 (**measured**).
@@ -70,7 +69,7 @@ The owner also saves this file from Bambu Studio, sometimes from a window opened
 **CAD first, always (the owner's rule).** Every new part and every change to a part is made in the CAD model, as a solid with named sizes. The print file's meshes are exports of it and are replaced, never edited. After each change, export that part's STEP again into `3d-prints/cad/` and refresh `PARAMETERS.md`, so the owner can open and adjust the part in their own CAD software (Fusion).
 
 1. Say in plain words what the part is, then draw it in the CAD model first. It goes into the print file and the guide after the owner has seen it there and said yes.
-2. Take dimensions from the base car's print file or STEP files, and from the CAD model. The owner is not asked to measure.
+2. Take dimensions from the upstream STEP files and from the CAD model. The owner is not asked to measure.
 3. Before calling a design ready, check it the way it will be used:
    - printing: nothing in the air, first 1.2 mm upright, fits the bed;
    - fit: hole sizes, insert pockets, a tool's path to every screw;
@@ -78,21 +77,23 @@ The owner also saves this file from Bambu Studio, sometimes from a window opened
 4. Report what was calculated, what was simulated and what is only estimated, each as such.
 
 Settled decisions:
-- The long suspension screws stay; the chassis-plate redesign for shorter ones was called off.
+- The suspension arms turn on short M4 screws, one from each end of a hinge, in the redesigned bottom plate and gearbox tops.
 - The ESC holder fits either way round on the car (**tested**).
+- Redesigned versions of the base car's parts go into the repo like the project's other parts (the owner's decision, 2026-12-29), drawn from scratch in CAD and with the credit to HydranceAK kept. Its original files are not added.
 - The front bumper stays 308 mm wide; the owner declined 312 mm (2026-12-28).
 - The new shock mounts hold the shock exactly where the car's own do: same screw axis, same face, no material outside the old part's shape anywhere the shock reaches. Hole and nut pocket are the steering posts' (3.2 mm, 5.7 mm across the flats). A row of upper holes was rejected: the shock's cap runs into the pad below. Risers set the height, about 2 mm of ride height for each 1 mm.
 
 ## Assembly guide conventions
 
+- The guide builds the whole car from printed and bought parts: a reader starts with nothing. "Optional" is only what the car runs without. No text says that a part is new or untested (the owner's decision, 2026-12-29).
 - Concise. Every step follows the printed pieces and the model; nothing is stated that the sources do not show.
 - American spelling: color, tires, center, plow, curb.
-- One meaning per word: "plate" is a print plate; the steering's own cover is the "cover plate"; the bed is the "build plate"; "the car's frame", "battery frame" and "push frame" in full; the thin printed links holding a ball are "tabs"; the phone accessory is the "phone stand", its tilting part the "holder".
+- One meaning per word: "plate" is a print plate; the steering's own cover is the "cover plate"; the bed is the "build plate"; the car's floor is the "bottom plate"; "battery frame" and "push frame" in full; the thin printed links holding a ball are "tabs"; the phone accessory is the "phone stand", its tilting part the "holder".
 - A step names the screw by size, the side, the tool where it is not obvious, and how tight.
 - PETG parts are tightened "until the washer sits flat"; "until the plastic just gives" is for TPU only.
 - Steps that need power say: no wheel touching the table (the car is 4WD). Chapters that open the drive line start with unplugging the battery.
 - Shop links are plain product addresses (`amazon.de/dp/<id>`, `aliexpress.com/item/<id>.html`) with no tracking parameters. The repo is public.
-- Numbers shown on the page are derived at build time (hardware totals from the steps, filament from the plates, prices from `parts.txt`, weight from the measured 3.2 kg plus the bumper's plate).
+- Numbers shown on the page are derived at build time (hardware totals from the steps, filament from the plates, prices from `parts.txt`, weight from the measured 3.2 kg, plus what the structure gained since, plus the bumper's plate).
 
 ## Building the guide
 
@@ -100,14 +101,14 @@ Settled decisions:
 
 Where the shapes come from:
 - Printed parts: read from `esp32-rc-car.3mf` at build time. `printfile.py` says which object each guide mesh is and how it turns from the bed into the part's own axes.
-- Base car's parts: read from HydranceAK's print file and thinned at build time (`basecar.py`).
-- Bought parts and hardware: `stl/`. `bought_meshes.py` draws the drive train, wheels, shocks and motor from their sizes; screws, nuts, inserts, washers and keys exist only as files.
+- Bought parts and hardware: `stl/`. `bought_meshes.py` draws the drive train, wheels, shocks, motor and some M4 screws from their sizes; the other screws, nuts, inserts, washers and keys exist only as files.
 
 Who holds what:
 - `template.html`, `app.js`: the page and its styles; the viewer and all behavior. `markup.py`: the HTML the build fills in.
-- `texts.py`: every word of the chapters. `chapters.py`, `attachments.py`, `steering_chapter.py`, `geargap.py`: their pictures, step for step.
-- `spec.py`, `hardware.py`: sizes and places; every screw, nut and insert. `car.py`: the whole car. `motion.py`, `steering.py`, `suspension.py`, `drivetrain.py`, `rear.py`: how it moves.
+- `texts.py`: every word of the chapters. `chapters.py`, `chassis_chapters.py`, `steering_chapter.py`, `metal_links.py`, `geargap.py`, `attachments.py`: their pictures, step for step.
+- `spec.py`, `hardware.py`: sizes and places; every screw, nut and insert. `chassis.py`: the printed structure in its place. `car.py`: the whole car, and which chapter fits each part. `motion.py`, `steering.py`, `suspension.py`, `drivetrain.py`: how it moves.
 - `plates.py`: what the print file cannot say: time, grams, chapters. `acc.py`: the Accessories cards. `bought.py`: links and notes for `parts.txt`, and `DRAWN`, which maps a drawn mesh to its row.
+- `weights.py`: the weight map on the finished car's card, worked out from the drawn parts' places and each part's grams. A part that changes weight changes there.
 - `print-tools/`: edit and check the print file. Each file starts with what it does and how to run it.
 
 A changed printed part reaches the print file and the guide like this:

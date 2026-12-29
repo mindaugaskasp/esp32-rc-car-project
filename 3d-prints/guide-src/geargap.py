@@ -1,6 +1,7 @@
 # Setting the gap between the motor's small gear and the big gear: the procedure the guard chapter's last step plays.
 # Times are seconds into the step. In the car's axes.
 import hardware
+from chassis import CLAMP_BARS
 from drawing import MOTOR
 from drawing import PAPER
 from drawing import PINION
@@ -18,7 +19,7 @@ from spec import MOTOR_SHAFT_X
 from spec import SPUR_ON_CAR
 
 # The mount starts GAP_OPEN_MM out from its set place and the adjuster pushes it in along x, the way its keys run
-# in the frame's slots. An M3 thread moves 0.5 mm a turn
+# in the bottom plate's slots. An M3 thread moves 0.5 mm a turn
 GAP_OPEN_MM = 1.5
 M3_PITCH_MM = .5
 M3_HEAD_HEIGHT_MM = 3
@@ -63,7 +64,7 @@ ADJUSTER = hardware.HARDWARE['gu_adj']['pos'][0]
 MOTOR_ON_CAR = add(MOTOR_MOUNT_ON_CAR, MOTOR_IN_MOUNT)
 # the mount's four screws under the car, as (kind, place)
 MOUNT_SCREWS = [(hardware.HARDWARE[key]['typ'], add(place, MOTOR_MOUNT_ON_CAR))
-                for key in ('mo_slot20', 'mo_slot18')
+                for key in ('mo_slot16', 'mo_slot12')
                 for place in hardware.HARDWARE[key]['pos']]
 KEY_UNDER_EACH_SCREW = [add(place, (0, 0, KEY_IN_HEAD_MM - M3_HEAD_HEIGHT_MM)) for _, place in MOUNT_SCREWS]
 PAPER_X = (SPUR_RADIUS_MM + MOTOR_SHAFT_X + GAP_OPEN_MM - PINION_RADIUS_MM) / 2
@@ -124,6 +125,7 @@ def parts(steps):
     shown += [played(_hardware_part(kind, place, steps), d=SLIDES_IN, hot=tightening) for kind, place in MOUNT_SCREWS]
     shown += [played(_hardware_part('w_m3', add(place, MOTOR_MOUNT_ON_CAR), steps), d=SLIDES_IN)
               for place in hardware.HARDWARE['mo_wash']['pos']]
+    shown += [played(dict(bar, steps=steps), d=SLIDES_IN) for bar in CLAMP_BARS]
     return shown
 
 

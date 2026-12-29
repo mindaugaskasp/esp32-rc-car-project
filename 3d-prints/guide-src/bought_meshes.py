@@ -114,30 +114,44 @@ def rim():
     return along_x(triangles)
 
 
-# ---- the screw that each lower rear arm swings on: head on the frame end's outer face, shank back through the arm
+# ---- hex adapter: it sits on the wheel's axle and turns the wheel. Its thickness is a stand-in
 
-def round_bar_along_y(radius, y_from, y_to, sides=20):
-    points = circle(radius, sides)
-    triangles = []
-    for (x0, z0), (x1, z1) in zip(points, points[1:] + points[:1]):
-        triangles.append([(x0, y_from, z0), (x1, y_to, z1), (x1, y_from, z1)])
-        triangles.append([(x0, y_from, z0), (x0, y_to, z0), (x1, y_to, z1)])
-        triangles.append([(0, y_to, 0), (x1, y_to, z1), (x0, y_to, z0)])
-        triangles.append([(0, y_from, 0), (x0, y_from, z0), (x1, y_from, z1)])
-    return triangles
+def hex_adapter():
+    """12 mm across its flats, along x, its outer face against the wheel's hub."""
+    return along_x(band(circle(2.5, 24), _six_sided(6 / math.cos(math.pi / 6), 24), 9.5, 14))
 
 
-def hinge_screw():
-    return round_bar_along_y(2.75, 0, 3) + round_bar_along_y(1.5, -46, 0)
+# ---- the differentials' drive gear, along y: its teeth run in the big bevel gear, its shaft leaves the gearbox
+
+def drive_gear():
+    return along_y(lathe([(2.5, 13), (4.5, 13), (7, 20), (7, 26), (2.5, 26)], 26))
 
 
-# ---- a screw that no file holds: the M4×20 with a longer plain shank under its head
+# ---- M4 screws and nuts that no file holds, from the ones that a file does
 
-def m4x35():
-    corners = read_stl(os.path.join(STL_FOLDER, 's_m4x20.stl'))
+def m4_screw(length_mm):
+    """The M4×12 or M4×20 with a shorter or longer plain shank under its head."""
+    drawn_mm = 20 if length_mm > 20 else 12
+    corners = read_stl(os.path.join(STL_FOLDER, 's_m4x%d.stl' % drawn_mm))
+    if length_mm < drawn_mm:
+        return _shorter(corners, drawn_mm - length_mm)
     thread_starts = .2
-    corners[:, :, 2] += np.where(corners[:, :, 2] > thread_starts, 35 - 20, 0)
+    corners[:, :, 2] += np.where(corners[:, :, 2] > thread_starts, length_mm - drawn_mm, 0)
     return corners
+
+
+def _shorter(corners, by_mm):
+    """Its threads are squeezed together, its tip keeps its shape."""
+    tip_starts = corners[:, :, 2].max() - .8
+    heights = corners[:, :, 2]
+    squeezed = heights * (tip_starts - by_mm) / tip_starts
+    corners[:, :, 2] = np.where(heights <= 0, heights, np.where(heights < tip_starts, squeezed, heights - by_mm))
+    return corners
+
+
+def m4_lock_nut():
+    """The M3 lock nut's shape, 7 across its flats and 5 high."""
+    return read_stl(os.path.join(STL_FOLDER, 'n_m3.stl')) * (7 / 5.5, 7 / 5.5, 5 / 4)
 
 
 # ---- shock, upright: the rod with the lower eye at zero, the body with the upper eye at zero, the spring from zero up
@@ -202,6 +216,43 @@ def motor():
     return can + neck + shaft
 
 
+# ---- the metal steering links' pieces. Along x, with the joint's screw along z. The ball head's sizes are read off photos
+
+def ball_head():
+    """Its ball's middle is zero. The shank points along x."""
+    eye = band(circle(3, 32), circle(4.6, 32), -2.1, 2.1)
+    neck = box((3.6, -2.35, -2.1), (7.6, 2.35, 2.1))
+    shank = moved(along_x(cylinder(2.75, 0, 8.2, 24)), (7.3, 0, 0))
+    return eye + neck + shank
+
+
+def ball_of_a_head():
+    profile = [(1.55, -3), (1.95, -3), (1.95, -2.21), (2.6, -1.4), (2.95, 0), (2.6, 1.4), (1.95, 2.21), (1.95, 3), (1.55, 3)]
+    return lathe(profile, 28)
+
+
+def link_rod():
+    return moved(along_x(cylinder(1.5, 0, 42, 20)), (-21, 0, 0))
+
+
+def jam_nut():
+    """A plain M3 nut, 5.5 across its flats. It starts at zero, against the head's shank."""
+    across_corners = 5.5 / math.cos(math.pi / 6)
+    return along_x(band(circle(1.5, 24), _six_sided(across_corners / 2, 24), 0, 2.4))
+
+
+def _six_sided(corner_radius, points):
+    """A hexagon's outline with as many points as a circle's, so a band can join them."""
+    half_side = math.pi / 6
+    outline = []
+    for index in range(points):
+        angle = FULL_TURN * index / points
+        from_flat = (angle % (2 * half_side)) - half_side
+        radius = corner_radius * math.cos(half_side) / math.cos(from_flat)
+        outline.append((radius * math.cos(angle), radius * math.sin(angle)))
+    return outline
+
+
 # ---- gear-gap step
 
 def hex_key_2_5():
@@ -222,8 +273,18 @@ MESHES = {
     'dr_diff': differential,
     'dr_tire': tire,
     'dr_rim': rim,
-    'rx_pin': hinge_screw,
-    's_m4x35': m4x35,
+    'dr_hex': hex_adapter,
+    'dr_gear': drive_gear,
+    's_m4x8': lambda: m4_screw(8),
+    's_m4x10': lambda: m4_screw(10),
+    's_m4x25': lambda: m4_screw(25),
+    's_m4x30': lambda: m4_screw(30),
+    's_m4x35': lambda: m4_screw(35),
+    'n_m4': m4_lock_nut,
+    'ml_head': ball_head,
+    'ml_ball': ball_of_a_head,
+    'ml_rod': link_rod,
+    'ml_nut': jam_nut,
     'sh_rod': shock_rod,
     'sh_body': shock_body,
     'sh_spring': shock_spring,

@@ -16,6 +16,7 @@ import plates
 import printfile
 import steering
 import texts
+import weights
 from spec import CAR_ORIGIN
 from threemf import ThreeMF
 
@@ -24,8 +25,8 @@ TEMPLATE = os.path.join(HERE, 'template.html')
 APP = os.path.join(HERE, 'app.js')
 PAGE = os.path.join(HERE, '..', 'assembly-guide.html')
 
-# filament by material: every plate once. Plate 8 repeats plates 1 and 3 to 7 in one color, plate 23 is instead of 24
-PLATES_NOT_COUNTED = (8, 23)
+# filament by material: every plate once. Plate 8 repeats plates 1 and 3 to 7 in one color, 23 is instead of 24, 26 of 25
+PLATES_NOT_COUNTED = (8, 23, 26)
 TPU_MARK = 'TPU 95A'
 MATERIALS = ('PETG', TPU_MARK)
 BUMPER_CHAPTER = 'bumper'
@@ -43,6 +44,8 @@ def page_step(drawn, words, chapter_marks):
         as_page['at'] = list(drawn['at'])
     if drawn.get('play'):
         as_page['play'] = drawn['play']
+    if words.more:
+        as_page['more'] = words.more
     as_page['old'] = drawn['old']
     return as_page
 
@@ -52,7 +55,7 @@ def page_chapter(drawn, words):
     steps = [page_step(drawn_step, step_words, drawn['marks'])
              for drawn_step, step_words in zip(drawn['steps'], words.steps)]
     return dict(name=drawn['name'], at=drawn['at'], parts=drawn['parts'], steps=steps, plate=words.plate,
-                ins=words.inserts, scr=words.screws, nut=words.nuts, extra=words.extra, opt=words.optional,
+                ins=words.inserts, scr=words.screws, nut=words.nuts, extra=words.extra, opt=words.optional, note=words.note,
                 hide=drawn['hide'])
 
 
@@ -121,6 +124,26 @@ def plate_rows(named_plates, scenes):
         for plate in named_plates)
 
 
+def plate_total_row(name, which, counted):
+    hours, minutes = divmod(sum(acc.minutes_of(plate.time) for plate in counted), 60)
+    grams = {material: sum(plate.grams for plate in counted if (TPU_MARK in plate.name) == (material == TPU_MARK))
+             for material in MATERIALS}
+    rolls = [(bought.spools(material_grams), material) for material, material_grams in grams.items() if material_grams]
+    return markup.plate_total_row(name, which, hours, minutes, sum(grams.values()), rolls)
+
+
+def plate_total_rows(named_plates, scenes):
+    once = [plate for plate in named_plates if plate.number not in PLATES_NOT_COUNTED]
+    needed = [plate for plate in once if any(not scenes[chapter]['opt'] for chapter in plate.chapters)]
+    left_out = ', '.join(str(number) for number in PLATES_NOT_COUNTED[:-1]) + ' and %d' % PLATES_NOT_COUNTED[-1]
+    return markup.rows([
+        plate_total_row('The car without its add-ons', 'Only the plates of chapters that are not optional', needed),
+        plate_total_row('The car with every add-on', 'Without plates %s, which repeat others or are another version' % left_out,
+                        once),
+        plate_total_row('All %d plates' % len(named_plates), 'Every plate once', named_plates),
+    ])
+
+
 def check_plates_hold_parts(key, scene, print_file):
     holding = printfile.plates_of(a_part['m'] for a_part in scene['parts'])
     for number in sorted(numbers_in(scene['plate'])):
@@ -135,7 +158,7 @@ def check_plates_hold_parts(key, scene, print_file):
 
 def check_plates_told(key, scene, chapters_of_plate):
     """A chapter's texts name only its own plates, or a plate that belongs to no chapter."""
-    told = ' '.join([scene['opt']] + [' '.join(filter(None, (a_step['t'], a_step['d'], a_step['warn'])))
+    told = ' '.join([scene['opt'], scene['note']] + [' '.join(filter(None, (a_step['t'], a_step['d'], a_step['warn'])))
                                       for a_step in scene['steps']])
     for mention in PLATE_MENTION.finditer(told):
         for number in numbers_in(mention.group(1)):
@@ -174,9 +197,8 @@ def tpu_words(named_plates, grams):
 
 # ---- the page's own texts
 
-def finished_note(bumper_grams):
-    kilograms = texts.CAR_KG_WITHOUT_BUMPER + bumper_grams / 1000
-    return (texts.FINISHED_TITLE, 'The finished car weighs about %.1f kg.' % kilograms)
+def finished_note(car_grams):
+    return (texts.FINISHED_TITLE, 'The finished car weighs about %.1f kg.' % (car_grams / 1000))
 
 
 def speed_table():
@@ -187,11 +209,31 @@ def speed_table():
     return markup.speed_table(texts.TOP_SPEED_TITLE, texts.TOP_SPEED_HEAD, texts.TOP_SPEED, texts.TOP_SPEED_NOTES)
 
 
+def weight_map(weighed):
+    groups, rest, whole, with_extra = weighed
+    spoiler, phone = with_extra['spoiler'], with_extra['phone']
+    words = dict(
+        front='%.0f %%' % (100 * whole.front_share),
+        rear='%.0f %%' % (100 * (1 - whole.front_share)),
+        left='%.0f %%' % (100 * whole.left_share),
+        right='%.0f %%' % (100 * (1 - whole.left_share)),
+        height='%.0f' % whole.height,
+        rear_with_spoiler='%.0f %%' % (100 * (1 - spoiler.front_share)),
+        rear_with_phone='%.0f %%' % (100 * (1 - phone.front_share)),
+        height_with_phone='%.0f' % phone.height,
+        measured=texts.CAR_KG_WITHOUT_BUMPER,
+    )
+    ends_and_sides = [(end, side) for end in ('front', 'rear') for side in ('left', 'right')]
+    wheels = [(wheel.middle, whole.wheels[place]) for wheel, place in zip(weights.WHEELS, ends_and_sides)]
+    return markup.weight_map(texts.WEIGHT_MAP_TITLE, [line.format(**words) for line in texts.WEIGHT_MAP_LINES],
+                             groups, rest, whole, wheels)
+
+
 def printed_chapter(number, scene):
     nuts_and_more = ', '.join(words for words in (scene['nut'], scene['extra'])
                               if words and not (words == 'None' and scene['extra']))
-    steps = [(a_step['t'], a_step['d'], a_step['warn']) for a_step in scene['steps']]
-    return markup.printed_chapter(number, scene['name'], scene['opt'], scene['plate'], scene['ins'], scene['scr'],
+    steps = [(a_step['t'], a_step['d'], a_step['warn'], a_step.get('more', '')) for a_step in scene['steps']]
+    return markup.printed_chapter(number, scene['name'], scene['opt'] or scene['note'], scene['plate'], scene['ins'], scene['scr'],
                                   nuts_and_more, steps)
 
 
@@ -250,19 +292,22 @@ def build():
     named_plates = checked_plates(scenes)
     packed_meshes = mesh.meshes()
     grams = {plate.number: plate.grams for plate in named_plates}
-    finished = finished_note(grams[tpu_plate(BUMPER_CHAPTER, named_plates)])
+    weighed = weights.weigh(grams[tpu_plate(BUMPER_CHAPTER, named_plates)])
+    finished = finished_note(weighed[2].grams)
     filament = filament_by_material(named_plates)
     bought_table, currency, bought_rows, bought_meshes = bought.bought(filament)
     print('filament', filament)
-    speed = speed_table()
+    speed = speed_table() + weight_map(weighed)
     data = page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes)
     page = markup.fill(open(TEMPLATE).read(), dict(
         TPU=tpu_words(named_plates, grams),
         BUY=screw_table,
         BOUGHT=bought_table,
         CURRENCY=currency,
-        BOM=markup.attribute(bought.BASE_CAR_PARTS_LIST_URL),
+        BOM=markup.attribute(bought.ORIGINAL_CAR_PARTS_LIST_URL),
+        ORIGINAL=markup.attribute(texts.ORIGINAL_CAR_URL),
         PLATES=plate_rows(named_plates, scenes),
+        PLATE_TOTALS=plate_total_rows(named_plates, scenes),
         PLATE_COUNT=str(len(named_plates)),
         PRINT=printed_guide(scenes, finished, speed),
         APP=open(APP).read(),

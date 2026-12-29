@@ -1,11 +1,16 @@
-# The drawings of the chapters that bolt onto a gearbox: the shock mounts on its top, and in its two bumper holes
-# the bumper, V snow shovel, snow plow and spoiler.
+# The drawings of the chapters that bolt onto the two inserts in a gearbox's end face: bumper, V snow shovel, snow plow
+# and spoiler.
 # In the car's axes. The shovel and the plow take the bumper's place, so the bumper is not drawn in their steps.
 from math import cos
 from math import radians
 from math import sin
 
-from drawing import CONTEXT
+from chassis import FRONT
+from chassis import FRONT_TO_REAR_Y
+from chassis import GEARBOX
+from chassis import REAR
+from chassis import SHOCK_MOUNT
+from chassis import as_context
 from drawing import PRINTED
 from drawing import STEEL
 from drawing import TPU
@@ -18,19 +23,10 @@ from drawing import step
 from geometry import HALF_TURN_ABOUT_Z
 from geometry import IDENTITY
 from geometry import Y_DOWN_Z_TO_FRONT
-from rear import FRONT_MOUNT_AT
-from rear import FRONT_RISER_AT
-from rear import FRONT_SHOCK_MOUNT
-from rear import FRONT_TO_REAR_Y
-from rear import REAR_GEARBOX
-from rear import REAR_MOUNT_AT
-from rear import REAR_RISER_AT
 from spec import BUMPER_HOLES_X
 from spec import BUMPER_ON_CAR
-from spec import GEARBOX_TOP_ON_CAR
 from spec import PLOW_HINGE
 from spec import SPOILER_ON_CAR
-from suspension import SHOCKS
 
 HEX_KEY_X = BUMPER_HOLES_X[1]
 HEX_KEY_Y = 192.5               # the key's tip, in the head of a bumper screw
@@ -41,44 +37,8 @@ KNOB_ON_ITS_SCREW = Y_DOWN_Z_TO_FRONT
 
 
 def _front_gearbox(steps=None):
-    return [part('sx_gearbox', CONTEXT, steps=steps), part('gearbox_top', CONTEXT, GEARBOX_TOP_ON_CAR, steps=steps)]
+    return shown_in(as_context(GEARBOX[FRONT]), steps)
 
-
-# ---- the shock mounts. The one-piece mount and the mount on its riser hold the shocks in the same place,
-# so the steps on the car draw only the second
-FRONT_SHOCKS = [a_part for a_part in SHOCKS if a_part['t'][1] > 0]
-REAR_SHOCKS = [a_part for a_part in SHOCKS if a_part['t'][1] < 0]
-ONE_PIECE_ON_THE_BENCH = (-48, 173.25, 60)
-MOUNT_ON_THE_BENCH = (48, 173.25, 64)
-RISER_ON_THE_BENCH = (48, 173.25, 44)
-
-SHOCK_MOUNTS = chapter(
-    'shocks', 'Shock mounts',
-    hidden=['rx_shock_mount'],
-    parts=[
-        labeled(part('shock_mount_one', PRINTED, ONE_PIECE_ON_THE_BENCH, steps=[0]), 'one piece'),
-        labeled(part('shock_mount', PRINTED, MOUNT_ON_THE_BENCH, steps=[0]), 'mount'),
-        labeled(part('shock_riser', PRINTED, RISER_ON_THE_BENCH, steps=[0]), '10 mm riser'),
-        *_front_gearbox(steps=[1, 2, 3]),
-        dict(FRONT_SHOCK_MOUNT, steps=[1]),
-        *shown_in(FRONT_SHOCKS, [1]),
-        labeled(part('shock_riser', PRINTED, FRONT_RISER_AT, apart=(0, 0, 16), steps=[2]), 'riser'),
-        part('shock_mount', PRINTED, FRONT_MOUNT_AT, apart=(0, 0, 34), steps=[2]),
-        part('shock_riser', PRINTED, FRONT_RISER_AT, steps=[3]),
-        part('shock_mount', PRINTED, FRONT_MOUNT_AT, steps=[3]),
-        *shown_in(FRONT_SHOCKS, [3], apart=(0, 26, 0)),
-        *[dict(a_part, steps=[4]) for a_part in REAR_GEARBOX],
-        part('shock_riser', PRINTED, REAR_RISER_AT, turn=HALF_TURN_ABOUT_Z, steps=[4]),
-        part('shock_mount', PRINTED, REAR_MOUNT_AT, turn=HALF_TURN_ABOUT_Z, steps=[4]),
-        *shown_in(REAR_SHOCKS, [4]),
-    ],
-    steps=[
-        step((150, 24), fit=around([0, 173, 62], 92), old=[]),
-        step((150, 24), fit=around([0, 172, 60], 72), old=[]),
-        step((150, 34), ['sm_m4'], fit=around([0, 172, 66], 62), old=[]),
-        step((150, 24), ['sm_scr', 'sm_nut'], fit=around([0, 176, 66], 70), old=['sm_m4']),
-        step((-30, 28), ['smr_m4', 'smr_scr', 'smr_nut'], fit=around([0, -128, 66], 72), old=[]),
-    ])
 
 BUMPER = chapter(
     'bumper', 'Front bumper',
@@ -194,8 +154,7 @@ PLOW = chapter(
 SPOILER = chapter(
     'spoiler', 'Rear spoiler',
     parts=[
-        *REAR_GEARBOX,
-        part('shock_mount_one', CONTEXT, REAR_MOUNT_AT, turn=HALF_TURN_ABOUT_Z),
+        *as_context(GEARBOX[REAR] + [SHOCK_MOUNT[REAR]]),
         part('spoiler', PRINTED, SPOILER_ON_CAR, apart=(0, -60, 0), steps=[0]),
         part('spoiler', PRINTED, SPOILER_ON_CAR, steps=[1]),
         labeled(part('x_key', STEEL, (HEX_KEY_X, FRONT_TO_REAR_Y - HEX_KEY_Y, HEX_KEY_Z), turn=HALF_TURN_ABOUT_Z,

@@ -6,9 +6,9 @@ from spec import CAR_ORIGIN
 PRINTED = '#ff671f'             # the parts this guide prints
 BOX = '#3d6b73'
 LID = '#e8e2d4'
-CONTEXT = '#9aa3ad'             # a part of another chapter or of the car, drawn to show where things go
-CAR_FRAME = '#6f87a0'
-CAR_ARM = '#8f98a3'
+CONTEXT = '#9aa3ad'             # a part of another chapter, drawn to show where things go
+BOTTOM_PLATE_PANE = '#6f87a0'
+THREADED_ROD = '#6f87a0'
 ARM_BALL = '#5b636d'
 ANTENNA_BLACK = '#2a2c30'
 ANTENNA_JACK_BRASS = '#c79a3a'
@@ -44,7 +44,7 @@ def part(mesh, color, place=(0, 0, 0), turn=None, faint=0, apart=(0, 0, 0), chap
     r      its rotation matrix. None: as the mesh is stored
     g      not 0: drawn faint, to be seen through
     ex     how far it is moved out while a step shows its pieces apart
-    id     on the whole car: the chapter that fits it
+    id     on the whole car: the chapter whose label it carries
     steps  the steps of its chapter that show it. None: all of them
     """
     return dict(m=mesh, c=color, t=[round(float(coordinate), 3) for coordinate in place], r=turn, g=faint,

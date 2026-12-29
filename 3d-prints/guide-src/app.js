@@ -10,14 +10,14 @@
 //             sw: [point, axis, degrees] it swings in on
 //             steps: the steps of its chapter that show it · tk: its tracks in a step that plays a procedure
 //   on the car, a piece also has
-//             sec: the number of the chapter that fits it · until: the last chapter that still shows it
-//             id: that chapter's key · own: it is the car's own frame · sg: it stays faint in See through
+//             sec: the number of the chapter that fits it · id: the chapter whose label it carries
+//             pane: drawn as a tinted pane · sg: it stays faint in See through
 //             mv: the group it moves with when the car steers or springs
 //             sp: [point, axis, turns per turn of the motor] it spins on
 //   hardware  typ: mesh · pos: places · dir: the way it points · frm, out: the way and how far it is pulled out
 //             lab: label · first: only the first place is labeled · at: where the label points
 //             mvs: the group each place moves with
-//   step      t: title · d: lines · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
+//   step      t: title · d: lines · more: HTML under them · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
 //             hw: hardware going in · old: hardware already in · marks: [words, point] · at: where it is drawn
 //             play: the procedure it plays, with its length (len), captions (caps) and reading (read)
 //   tracks    a track is a list of [seconds, value]. A piece's tracks: a: degrees about ax, a [point, axis] · d: shift
@@ -431,6 +431,7 @@ function timelineOf(drawings) {
         step,
         title: step.t,
         text: step.d,
+        more: step.more,
         warning: step.warn,
       });
     });
@@ -519,24 +520,23 @@ function chapterNumberAt(entry) {
   return entry.kind === 'end' ? AFTER_EVERY_CHAPTER : -1;
 }
 
+// The start shows the car that the guide builds, as the end does.
+function showsWholeCar(entry) {
+  return !isStep(entry);
+}
+
 // The pieces of the car that earlier chapters have fitted, without those the step draws itself.
 function restOfCarAt(index) {
   const entry = timeline[index];
-  const chapterNumber = chapterNumberAt(entry);
+  if (showsWholeCar(entry)) return guide.car;
   const drawnByStep = {};
   partsOfEntry(index).forEach((part) => {
     drawnByStep[part.m] = true;
   });
-  if (isStep(entry)) {
-    entry.chapter.hide.forEach((meshName) => {
-      drawnByStep[meshName] = true;
-    });
-  }
-  return guide.car.filter((piece) => {
-    const fitted = piece.sec < chapterNumber;
-    const stillThere = piece.until === undefined || (chapterNumber <= piece.until && entry.kind !== 'end');
-    return fitted && stillThere && !(isStep(entry) && drawnByStep[piece.m]);
+  entry.chapter.hide.forEach((meshName) => {
+    drawnByStep[meshName] = true;
   });
+  return guide.car.filter((piece) => piece.sec < entry.chapterNumber && !drawnByStep[piece.m]);
 }
 
 // 1: pulled apart, 0: fitted. A step starts apart, comes together and then rests.
@@ -564,6 +564,8 @@ function placeInStep(piece, apart, origin) {
 
 const MAX_STEER_DEGREES = 20;
 const SPIN_RADIANS_PER_SECOND = 7;
+const STEERING_RETURNS_DEGREES_PER_SECOND = 60;
+const SLIDER_SNAPS_TO_MIDDLE = 1.5; // degrees or mm
 const TIRE_MESH = 'dr_tire';
 const TIRE_MIDDLE = [15, 0, 0];
 const FRONT_HUB_GROUPS = 'h';
@@ -572,6 +574,7 @@ const STEERING_CHAPTER_WHEEL_MESH = 'sx_wheel';
 
 const car = {
   steerDegrees: 0,
+  steeringReturns: false, // a pulled wheel was let go, and the servo straightens the wheels
   travelMm: 0, // suspension travel, pressed in is positive
   motorTurn: 0, // radians the motor has turned
   spinning: false,
@@ -581,8 +584,7 @@ const car = {
 
 function carCanMove(entry) {
   if (entry.kind === 'end') return true;
-  const steering = guide.scenes.steering;
-  return isStep(entry) && entry.chapterId === 'steering' && entry.stepNumber === steering.steps.length - 1;
+  return isStep(entry) && entry.chapterId === 'servo' && entry.stepNumber === entry.chapter.steps.length - 1;
 }
 
 // A table has an entry for each of some evenly spread values.
@@ -682,7 +684,15 @@ function setSpinning(on) {
   if (on) wake();
 }
 
+function returnSteering(dt) {
+  const step = STEERING_RETURNS_DEGREES_PER_SECOND * dt;
+  car.steerDegrees = Math.sign(car.steerDegrees) * Math.max(0, Math.abs(car.steerDegrees) - step);
+  car.steeringReturns = car.steerDegrees !== 0;
+  byId('steer').value = car.steerDegrees;
+}
+
 function straightenCar() {
+  car.steeringReturns = false;
   car.steerDegrees = 0;
   car.travelMm = 0;
   byId('steer').value = 0;
@@ -726,14 +736,14 @@ function placeInProcedure(tracks, place, seconds, origin) {
 
 // ---- The pieces of one frame, in drawing order
 
-const FRAME_PANE_OPACITY = 0.6; // the car's own frame is a tinted pane: this much of it covers what lies behind
-const FRAME_PANE_EDGE_OPACITY = 0.95;
+const PANE_OPACITY = 0.6; // the bottom plate is a tinted pane: this much of it covers what lies behind
+const PANE_EDGE_OPACITY = 0.95;
 const FAINT_CAR_OPACITY = 0.065;
 const FAINT_CAR_MARKED_OPACITY = 0.16;
 const FAINT_DRIVE_TRAIN_OPACITY = 0.34;
 const FAINT_PART_OPACITY = 0.22;
 
-// look: solid, or its opacity with ghost (pale edge lines) or pane (the tinted frame).
+// look: solid, or its opacity with ghost (pale edge lines) or pane (the tinted bottom plate).
 function drawnPiece(piece, place, look) {
   return {
     mesh: piece.m,
@@ -759,7 +769,7 @@ function lookOfCarPiece(piece) {
   const faintOnesShown = restOfCar !== 'hide' || !isStep(entry);
   const seeThrough = shown.carMoves && car.seeThrough;
   const whole = seeThrough ? Boolean(piece.sp || (piece.mv && !piece.sg)) : everythingWhole;
-  if (whole && piece.own) return { opacity: FRAME_PANE_OPACITY, pane: true };
+  if (whole && piece.pane) return { opacity: PANE_OPACITY, pane: true };
   if (whole && !piece.g) return { solid: true };
   if (faintOnesShown) return { opacity: piece.g ? FAINT_CAR_MARKED_OPACITY : FAINT_CAR_OPACITY, ghost: true };
   return null;
@@ -775,7 +785,7 @@ function restOfCarPieces() {
 }
 
 function driveTrainPieces() {
-  if (!shown.carMoves) return [];
+  if (!shown.carMoves && !showsWholeCar(timeline[shown.index])) return [];
   return guide.drive.map((piece) => {
     const look = piece.g ? { opacity: FAINT_DRIVE_TRAIN_OPACITY } : { solid: true };
     return drawnPiece(piece, placeOnCar(piece), look);
@@ -821,8 +831,7 @@ const FOCAL = 3.6;
 const NEAR_PLANE_BEFORE_CENTER_MM = 520;
 const FAR_PLANE_BEHIND_CENTER_MM = 700;
 const STEEPEST_DEGREES = 89;
-const START_FRAMING = { center: [0, 130, -40], halfHeight: 150, halfWidth: 170, azimuth: -38, elevation: 44 };
-const FINISHED_CAR_FRAMING = { center: [0, 136, -14], halfHeight: 205, halfWidth: 232, azimuth: -38, elevation: 34 };
+const WHOLE_CAR_FRAMING = { center: [0, 136, -14], halfHeight: 205, halfWidth: 232, azimuth: -38, elevation: 34 };
 const CAMERA_EASE_PER_SECOND = 5;
 const CAMERA_EASE_PER_SECOND_ON_THE_WAY = 9;
 const CAMERA_AT_REST = 0.05;
@@ -901,8 +910,7 @@ function pointsOfStep(index) {
 
 function framingOf(index) {
   const entry = timeline[index];
-  if (entry.kind === 'start') return START_FRAMING;
-  if (entry.kind === 'end') return FINISHED_CAR_FRAMING;
+  if (showsWholeCar(entry)) return WHOLE_CAR_FRAMING;
   const [azimuth, elevation] = entry.step.cam;
   const origin = originOf(entry);
   const ball = entry.step.fit;
@@ -1011,6 +1019,7 @@ function aimCameraAt(index) {
 }
 
 function resetView() {
+  straightenCar();
   camera.byHand = { azimuth: 0, elevation: 0, zoom: 1, pan: [0, 0, 0] };
   wake();
 }
@@ -1295,15 +1304,15 @@ function drawEarlierHardware() {
   });
 }
 
-// The car's own frame as a tinted pane: its depth goes down first, so only its nearest surface is tinted
-// and it reads as one plate.
-function drawFramePane(pieces) {
+// The bottom plate as a tinted pane: its depth goes down first, so only its nearest surface is tinted
+// and its two halves read as one.
+function drawPane(pieces) {
   if (!pieces.length) return;
   gl.colorMask(false, false, false, false);
   pieces.forEach((piece) => drawMesh(piece.mesh, [0, 0, 0], 1, piece));
   gl.colorMask(true, true, true, true);
   pieces.forEach((piece) => {
-    drawMesh(piece.mesh, colorOf(piece.color), piece.opacity, piece, { opacity: FRAME_PANE_EDGE_OPACITY });
+    drawMesh(piece.mesh, colorOf(piece.color), piece.opacity, piece, { opacity: PANE_EDGE_OPACITY });
   });
 }
 
@@ -1322,7 +1331,7 @@ function drawPicture(apart, widthPx, heightPx, pixelRatio) {
   pieces.filter((piece) => piece.solid).forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece));
   drawHardware(apart);
   drawEarlierHardware();
-  drawFramePane(pieces.filter((piece) => piece.pane));
+  drawPane(pieces.filter((piece) => piece.pane));
   drawFaintPieces(pieces.filter((piece) => !piece.solid && !piece.pane));
   const outlined = pieces.filter((piece) => piece.outlined || (chosenRow && piece.boughtRow === chosenRow));
   drawOutlined(outlined, widthPx, heightPx, pixelRatio);
@@ -1420,10 +1429,11 @@ function advanceTime(dt) {
 function tick(timestamp) {
   const dt = lastFrameAt ? Math.min(LONGEST_FRAME_SECONDS, (timestamp - lastFrameAt) / 1000) : FIRST_FRAME_SECONDS;
   lastFrameAt = timestamp;
+  if (car.steeringReturns) returnSteering(dt);
   const timeRuns = advanceTime(dt);
   const cameraMoving = drawFrame(dt);
   showProgress();
-  if (timeRuns || cameraMoving || dragging) requestAnimationFrame(tick);
+  if (timeRuns || cameraMoving || dragging || car.steeringReturns) requestAnimationFrame(tick);
   else awake = false;
 }
 
@@ -1522,7 +1532,7 @@ function showChapterNeeds(chapter) {
   const severalPlates = chapter.plate.indexOf(' and ') >= 0;
   facts.innerHTML = '';
   [
-    ['Print', `${severalPlates ? 'Plates' : 'Plate'} ${chapter.plate}`],
+    ['Print', chapter.plate ? `${severalPlates ? 'Plates' : 'Plate'} ${chapter.plate}` : 'Nothing'],
     ['Heat inserts', chapter.ins],
     ['Screws', chapter.scr],
     ['Nuts and more', nutsAndMore(chapter)],
@@ -1534,9 +1544,9 @@ function showChapterNeeds(chapter) {
     detail.textContent = value;
     facts.append(term, detail);
   });
-  byId('card-about').innerHTML = chapter.opt || '';
+  byId('card-about').innerHTML = chapter.opt || chapter.note;
   byId('card-needs').open = false;
-  byId('card-needs-summary').textContent = chapter.opt
+  byId('card-needs-summary').textContent = chapter.opt || chapter.note
     ? 'About this part, plates and screws'
     : 'Plates, screws and nuts for this part';
 }
@@ -1713,6 +1723,12 @@ function wireViewControls() {
   });
 }
 
+// The middle is easy to miss by hand, so a slider near it goes there.
+function snapToMiddle(slider) {
+  if (Math.abs(slider.value) < SLIDER_SNAPS_TO_MIDDLE) slider.value = 0;
+  return Number(slider.value);
+}
+
 function wireCarControls() {
   const steer = byId('steer');
   const suspension = byId('suspension');
@@ -1720,11 +1736,12 @@ function wireCarControls() {
   suspension.max = guide.sus.hi;
   suspension.value = 0;
   steer.oninput = () => {
-    car.steerDegrees = Number(steer.value);
+    car.steeringReturns = false;
+    car.steerDegrees = snapToMiddle(steer);
     wake();
   };
   suspension.oninput = () => {
-    car.travelMm = Number(suspension.value);
+    car.travelMm = snapToMiddle(suspension);
     showTravelReading();
     wake();
   };
@@ -1846,6 +1863,7 @@ function turnView(pixelsRight, pixelsDown) {
 // The signs make the wheel follow the hand from whichever side the car is seen.
 function pullWheel(pixelsRight, pixelsDown) {
   if (pulledWheel.front) {
+    pulledWheel.steered = true;
     const steerSign = shown.lens.axes.right[0] < 0 ? -1 : 1;
     const steer = car.steerDegrees + pixelsRight * STEER_DEGREES_PER_PIXEL * steerSign;
     car.steerDegrees = clamp(steer, -MAX_STEER_DEGREES, MAX_STEER_DEGREES);
@@ -1874,7 +1892,10 @@ function onPointerDown(event) {
   }
   grabArea.setPointerCapture(event.pointerId);
   pulledWheel = event.button === 0 && !event.shiftKey ? wheelAt(event.clientX, event.clientY) : null;
-  if (pulledWheel) setSpinning(false);
+  if (pulledWheel) {
+    setSpinning(false);
+    car.steeringReturns = false;
+  }
   dragging = { pan: event.button === RIGHT_BUTTON || event.shiftKey };
   if (playback.playing && playback.stopAt === null) playback.playing = false;
   wake();
@@ -1898,6 +1919,7 @@ function onPointerUp(event) {
   delete pointers[event.pointerId];
   if (!Object.keys(pointers).length) {
     dragging = null;
+    if (pulledWheel && pulledWheel.steered) car.steeringReturns = car.steerDegrees !== 0;
     pulledWheel = null;
   }
   const clicked = event.type === 'pointerup' && press && event.timeStamp - press.at < CLICK_WITHIN_MS;
@@ -2100,7 +2122,7 @@ function fillBubble(row) {
   const links = byId('bubble-links');
   byId('bubble-name').textContent = row.name;
   links.textContent = '';
-  links.append(linkTo('Parts list', `#${row.id}`));
+  links.append(linkTo('Parts List', `#${row.id}`));
   row.links.forEach(([shop, address]) => links.append(linkTo(shop, address, true)));
 }
 

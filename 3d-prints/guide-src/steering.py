@@ -1,13 +1,13 @@
-# The improved steering as printed: leaning screws right through the balls, one-piece links with balls printed in place.
+# The steering as printed: leaning screws right through the balls, one-piece links with balls printed in place.
 # Its pieces placed on the car, and the group each piece follows when the car steers. In the car's axes.
 from math import cos
 from math import sin
 from math import sqrt
 
+from chassis import as_context
 from drawing import ALUMINUM
 from drawing import AXLE
 from drawing import BALL
-from drawing import CONTEXT
 from drawing import PRINTED
 from drawing import SERVO
 from drawing import SERVO_ARM
@@ -125,17 +125,17 @@ def _hub(side):
 
 SIDES = (RIGHT, LEFT)
 
-# the car's own steering parts, which stay
-STEERING_BASE = part('sx_base', CONTEXT)
+COVER_PLATE_Z = 35.1        # it lies on the tops of the steering base's pins
+STEERING_BASE = part('steering_base', PRINTED, (0, POST_Y, 0))
+COVER_PLATE = part('steering_cover', PRINTED, (0, POST_Y, COVER_PLATE_Z))
 SERVO_BODY = part('sx_servo', SERVO)
 SERVO_ARM_UPRIGHT = [[0, 0, 1],
                      [cos(SERVO_ARM_LEAN), -sin(SERVO_ARM_LEAN), 0],
                      [sin(SERVO_ARM_LEAN), cos(SERVO_ARM_LEAN), 0]]
 SERVOS_ARM = part('sx_servo_arm', SERVO_ARM, (SERVO_ARM_X, SERVO_SHAFT_Y, SERVO_SHAFT_Z), turn=SERVO_ARM_UPRIGHT)
-COVER_PLATE = part('sx_top', CONTEXT)
-CARS_OWN = [STEERING_BASE, SERVO_BODY, SERVOS_ARM, COVER_PLATE]
-CARS_OWN_WITHOUT_ARM = [STEERING_BASE, SERVO_BODY, COVER_PLATE]
-CARS_OWN_WITHOUT_PLATE = [STEERING_BASE, SERVO_BODY, SERVOS_ARM]
+# what the posts turn on and what turns them, in gray where a picture is about other pieces
+BASE_AND_COVER = as_context([STEERING_BASE, COVER_PLATE])
+BASE_AND_SERVO = BASE_AND_COVER + [SERVO_BODY, SERVOS_ARM]
 
 # the printed posts and bar
 RIGHT_POST = part('st_post_right', PRINTED, (POST_X, POST_Y, POST_Z))
@@ -203,9 +203,13 @@ def following_steering(parts):
     return [dict(a_part, mv=GROUP_AT[_where(a_part)]) if _where(a_part) in GROUP_AT else a_part for a_part in parts]
 
 
-# everything the chapter adds to the car, as the finished car draws it
-ON_CAR = following_steering(POSTS_AND_BAR + BOTH_HUBS + BOTH_WHEEL_LINKS + SERVO_LINK + SERVO_LINK_SPACERS
-                            + ALL_POST_SPACERS + ALL_HUB_SPACERS + ALL_BALLS)
+# what each chapter adds to the car, as the finished car draws it
+HUBS_ON_CAR = following_steering(BOTH_HUBS)
+STEERING_ON_CAR = following_steering(
+    [STEERING_BASE, SERVO_BODY] + POSTS_AND_BAR + BOTH_WHEEL_LINKS + ALL_POST_SPACERS + ALL_HUB_SPACERS
+    + BALLS_AT_POSTS + BALLS_AT_HUBS)
+SERVO_LINK_ON_CAR = following_steering(
+    [SERVOS_ARM] + SERVO_LINK + SERVO_LINK_SPACERS + SERVO_LINK_BALL_AT_POST + SERVO_LINK_BALL_AT_ARM)
 
 
 def print_report():

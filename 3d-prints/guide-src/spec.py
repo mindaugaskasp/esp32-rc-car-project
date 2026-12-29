@@ -15,7 +15,7 @@ RIGHT = 1                   # the sign of x on each side of the car
 LEFT = -1
 RIGHT_AND_LEFT = ((RIGHT, 'R'), (LEFT, 'L'))      # with the letter that ends the names of each side's moving groups
 
-# ---- the brace, and the car's axes (the top of the frame) seen from the brace
+# ---- the brace, and the car's axes (the top of the bottom plate) seen from the brace
 BRACE_TOP = 12.6
 CAR_ORIGIN = (0, 119, -50)
 
@@ -68,8 +68,8 @@ KNOB_IN_STAND = (HAND_SCREW[0], HAND_SCREW[1], KNOB_UNDERSIDE)
 PHONE_JAW_IN_STAND = (0, PHONE_HINGE_Y + 12, PHONE_REST_Z + PHONE_WIDTH)
 PHONE_IN_STAND = (0, PHONE_HINGE_Y + 4, PHONE_REST_Z)
 
-# ---- the front end, in the car's axes
-GEARBOX_TOP_ON_CAR = (0, 153, 25)
+# ---- the front end and the suspension, in the car's axes
+GEARBOX_ON_CAR = (0, 153, 25)       # the front gearbox: the middle of its axles, on the seam between its halves
 BUMPER_HOLES_X = (-20, 20)
 BUMPER_ON_CAR = (0, 183, 15)
 SPOILER_ON_CAR = (0, -157, 50)

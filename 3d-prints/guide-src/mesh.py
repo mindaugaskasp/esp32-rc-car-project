@@ -1,5 +1,5 @@
 # Gathers every mesh the page can draw and packs it for the page: faces, corner normals and crease lines.
-# Printed parts come from the print file, the base car's parts from its print file, bought parts and hardware from stl/.
+# Printed parts come from the print file, bought parts and hardware from stl/.
 # The packed result is kept in mesh.json and made again when a source changes. python3 mesh.py prints what it packed.
 import base64
 import hashlib
@@ -8,13 +8,12 @@ import os
 
 import numpy as np
 
-import basecar
 import printfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STL_FOLDER = os.path.join(HERE, 'stl')
 CACHE = os.path.join(HERE, 'mesh.json')
-CODE_THAT_SHAPES_MESHES = ('mesh.py', 'printfile.py', 'basecar.py', 'threemf.py')
+CODE_THAT_SHAPES_MESHES = ('mesh.py', 'printfile.py', 'threemf.py')
 
 NO_AREA_MM2 = 1e-9              # a triangle with less than twice this area is left out
 WELD_PER_MM = 1000              # corners closer than a thousandth of a millimeter are one point
@@ -29,22 +28,19 @@ def stl_names():
 
 
 def all_meshes():
-    """Returns (faces, edge shapes) by mesh name. An edge shape is the full shape of a mesh whose faces are thinned."""
+    """Every mesh as triangles, by name."""
     faces = {name: printfile.read_stl(os.path.join(STL_FOLDER, name + '.stl')) for name in stl_names()}
-    car_faces, edge_shapes = basecar.base_car_meshes()
-    for source, meshes in (('the print file', printfile.printed_meshes()), ('the base car', car_faces)):
-        for name, triangles in meshes.items():
-            if name in faces:
-                raise SystemExit('The mesh %r comes from %s, and stl/%s.stl or another source has it too. Remove one.'
-                                 % (name, source, name))
-            faces[name] = triangles
-    return faces, edge_shapes
+    for name, triangles in printfile.printed_meshes().items():
+        if name in faces:
+            raise SystemExit('The mesh %r comes from the print file, and stl/%s.stl has it too. Remove one.' % (name, name))
+        faces[name] = triangles
+    return faces
 
 
 def sources_fingerprint():
-    """Changes when an STL file, a print file or the code that shapes the meshes changes."""
+    """Changes when an STL file, the print file or the code that shapes the meshes changes."""
     paths = [os.path.join(STL_FOLDER, name + '.stl') for name in stl_names()]
-    paths += [printfile.PRINT_FILE, basecar.BASE_CAR_FILE]
+    paths.append(printfile.PRINT_FILE)
     paths += [os.path.join(HERE, name) for name in CODE_THAT_SHAPES_MESHES]
     digest = hashlib.sha256()
     for path in paths:
@@ -102,7 +98,7 @@ def sharp_edges(triangles):
     return np.array([points[list(edge)] for edge in sharp]).reshape(-1, 3)
 
 
-def packed(triangles, edge_shape=None):
+def packed(triangles):
     """One mesh as the page reads it: 16-bit positions inside its bounding box, 8-bit normals, both as base64."""
     triangles, normals, unit_normals = with_area(triangles)
     corners = triangles.reshape(-1, 3)
@@ -112,8 +108,7 @@ def packed(triangles, edge_shape=None):
     def positions(points):
         return _base64(np.round((np.clip(points, low, high) - low) / step).astype('<u2'))
 
-    # a thinned mesh has stray creases, so its lines come from the shape as it was before thinning
-    lines = sharp_edges(triangles if edge_shape is None else edge_shape)
+    lines = sharp_edges(triangles)
     return dict(
         lo=[round(float(value), 4) for value in low],
         hi=[round(float(value), 4) for value in high],
@@ -131,8 +126,8 @@ def _base64(numbers):
 
 
 def pack_all():
-    faces, edge_shapes = all_meshes()
-    return {name: packed(faces[name], edge_shapes.get(name)) for name in sorted(faces)}
+    faces = all_meshes()
+    return {name: packed(faces[name]) for name in sorted(faces)}
 
 
 def meshes():

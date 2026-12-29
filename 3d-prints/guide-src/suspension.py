@@ -1,14 +1,15 @@
-# The suspension: the front arms as drawn, the shocks, and where a wheel's arms, hub and shock stand at each travel,
+# The suspension: the shocks, and where a wheel's arms, hub and shock stand at each travel,
 # worked out from the arms' hinges and lengths and the shocks' screw holes. In the car's axes.
 from math import asin
 from math import atan2
 from math import cos
 from math import degrees
-from math import radians
 from math import sin
 
-from drawing import ARM_BALL
-from drawing import CAR_ARM
+from chassis import FRONT_TO_REAR_Y
+from chassis import REAR_LOWER_ARM_LENGTH
+from chassis import REAR_UPPER_ARM_LENGTH
+from chassis import SHOCK_TOP
 from drawing import SHAFT_STEEL
 from drawing import part
 from geometry import along
@@ -24,10 +25,6 @@ from geometry import times
 from geometry import transposed
 from geometry import turn_between
 from geometry import unit
-from rear import FRONT_TO_REAR_Y
-from rear import REAR_LOWER_ARM_LENGTH
-from rear import REAR_UPPER_ARM_LENGTH
-from rear import SHOCK_TOP
 from shock import EYE_TO_EYE_FREE_MM
 from shock import LOWER_EYE_TO_SEAT_MM
 from shock import SPRING_FREE_MM
@@ -53,8 +50,7 @@ SPRING_SOLID_MM = 14.3
 SPRING_SPARE_MM = 2
 FREE_LENGTH_SLACK_MM = .01
 
-FRONT_LOWER_ARM_OFFSET_Y = 2.5
-SHOCK_FOOT_FROM_AXLE_Y = 21.5
+SHOCK_FOOT_FROM_AXLE_Y = 24.2       # the shock's eye, 8 wide, lies against the arm's face
 FRONT_SHOCK_FOOT_ON_ARM = 45.5      # from the lower arm's hinge to the shock's lower screw
 REAR_SHOCK_FOOT_ON_ARM = 45.
 UPPER_ARM_SEARCH = .3               # radians each way from the first guess
@@ -63,38 +59,20 @@ ON_THE_SPOT = 1e-6
 
 SHOCK_PIECES = ('rod', 'body', 'spring')
 # the groups that follow the suspension, by mesh. Each name gets its side's letter
-FRONT_ARM_GROUPS = {'arm_up': 'fup', 'arm_low': 'flow', 'arm_ball': 'hub'}
-REAR_GROUPS = {'rx_arm_up': 'rup', 'rx_arm_low': 'rlow', 'rx_arm_low_left': 'rlow', 'rx_hub': 'rhub'}
+SUSPENSION_GROUPS = {
+    'arm_front_up': 'fup', 'arm_front_low_right': 'flow', 'arm_front_low_left': 'flow', 'arm_ball': 'hub',
+    'arm_rear_up': 'rup', 'arm_rear_low_right': 'rlow', 'arm_rear_low_left': 'rlow',
+}
 
 
-# ---- the front arms, at rest
-
-def _front_arm(mesh, side, hinge_z, ball_z, length):
-    # through degrees and back: the page's last digit of the lower arms' turn depends on it
-    angle = radians(degrees(asin((ball_z - hinge_z) / length)))
-    offset_y = FRONT_LOWER_ARM_OFFSET_Y * side if mesh == 'arm_low' else 0
-    turn = [[side * cos(angle), 0, -side * sin(angle)], [0, side, 0], [sin(angle), 0, cos(angle)]]
-    return [
-        part(mesh, CAR_ARM, (side * ARM_HINGE_X, HUB_Y - offset_y, hinge_z), turn=turn),
-        part('arm_ball', ARM_BALL, (side * HUB_X, HUB_Y, ball_z)),
-    ]
-
-
-def _front_arms(side):
-    return (_front_arm('arm_up', side, UPPER_ARM_HINGE_Z, UPPER_ARM_BALL_Z, FRONT_UPPER_ARM_LENGTH)
-            + _front_arm('arm_low', side, LOWER_ARM_HINGE_Z, LOWER_ARM_BALL_Z, FRONT_LOWER_ARM_LENGTH))
-
-
-# each side: upper arm, its ball, lower arm, its ball. The right side first
-FRONT_ARMS = _front_arms(1) + _front_arms(-1)
-FRONT_UPPER_ARMS = [arm for arm in FRONT_ARMS if arm['m'] == 'arm_up']
-
-
-def following_suspension(parts, group_of_mesh):
+def following_suspension(parts):
     """The parts with the group each follows when the wheels travel. sg: the steering does not move it."""
-    return [dict(a_part, mv=group_of_mesh[a_part['m']] + _side_letter(a_part), sg=1)
-            if a_part['m'] in group_of_mesh else a_part
-            for a_part in parts]
+    return [dict(a_part, mv=SUSPENSION_GROUPS[a_part['m']] + _side_letter(a_part), sg=1) for a_part in parts]
+
+
+def following_rear_hubs(set_of_side):
+    """Each side's rear hub with all that sits in it."""
+    return [dict(piece, mv='rhub' + letter, sg=1) for side, letter in RIGHT_AND_LEFT for piece in set_of_side[side]]
 
 
 def _side_letter(a_part):
@@ -244,3 +222,5 @@ def _shocks():
 
 
 SHOCKS = _shocks()
+FRONT_SHOCKS = [piece for piece in SHOCKS if piece['mv'][0] == 'f']
+REAR_SHOCKS = [piece for piece in SHOCKS if piece['mv'][0] == 'r']

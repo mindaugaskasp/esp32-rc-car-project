@@ -1,14 +1,22 @@
 # The drawings of the guide's chapters, in the order the car is built: each chapter's pieces and, for every step,
 # the camera, what the picture frames and the hardware that goes in. texts.py has the words, step for step.
 import attachments
+import chassis_chapters
 import geargap
+import metal_links
 import steering_chapter
+from chassis import BOTTOM_PLATE
+from chassis import CLAMP_BARS
+from chassis import FRONT
+from chassis import GEARBOX
+from chassis import MOTOR_STOP
+from chassis import REAR
+from chassis import as_context
 from drawing import ANTENNA_BLACK
 from drawing import ANTENNA_JACK_BRASS
 from drawing import BOARD
 from drawing import BOX
 from drawing import CABLE_TIE
-from drawing import CAR_FRAME
 from drawing import CONTEXT
 from drawing import ESC_BLACK
 from drawing import FOAM
@@ -17,11 +25,18 @@ from drawing import MOTOR
 from drawing import PHONE_BLACK
 from drawing import PINION
 from drawing import PRINTED
+from drawing import SPUR
 from drawing import around
 from drawing import chapter
+from drawing import labeled
 from drawing import part
 from drawing import shown_in
 from drawing import step
+from drivetrain import CENTER_ROD
+from drivetrain import COUPLERS
+from drivetrain import FRONT_INPUT_SHAFT
+from drivetrain import REAR_INPUT_SHAFT
+from drivetrain import wheel
 from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import add
 from geometry import negated
@@ -34,15 +49,43 @@ from spec import BOX_ON_BRACE
 from spec import CAR_ORIGIN
 from spec import ESC_HOLDER_ON_BRACE
 from spec import ESC_IN_HOLDER
-from spec import GEARBOX_TOP_ON_CAR
+from spec import HUB_Y
 from spec import KNOB_IN_STAND
+from spec import LEFT
 from spec import MOTOR_IN_MOUNT
 from spec import MOTOR_MOUNT_ON_CAR
 from spec import PHONE_HINGE
 from spec import PHONE_IN_STAND
 from spec import PHONE_JAW_IN_STAND
 from spec import PHONE_STAND_ON_BRACE
-from suspension import FRONT_UPPER_ARMS
+from spec import REAR_AXLE_Y
+from spec import RIGHT
+from spec import SPUR_ON_CAR
+from steering import BOTH_HUBS
+
+
+
+def _faint_bottom_plate(steps, seen_from=(0, 0, 0)):
+    return [dict(half, t=list(negated(seen_from)), g=1, steps=steps) for half in BOTTOM_PLATE]
+
+
+# from the big gear on the rear gearbox's shaft to the front gearbox's. Nothing here is printed
+CENTER_SHAFT = chapter(
+    'shaft', 'Center shaft',
+    parts=[
+        *shown_in(as_context(GEARBOX[REAR]), [0, 1]),
+        *shown_in(as_context(GEARBOX[FRONT]), [1]),
+        dict(REAR_INPUT_SHAFT, steps=[0, 1]),
+        dict(FRONT_INPUT_SHAFT, steps=[1]),
+        labeled(part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, apart=(0, 42, 0), steps=[0]), 'big gear'),
+        part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, steps=[1]),
+        labeled(dict(CENTER_ROD, steps=[1], ex=[0, 0, 40]), 'rod, 5 mm'),
+        *[labeled(dict(coupler, steps=[1], ex=[0, 0, 40]), 'coupler') for coupler in COUPLERS],
+    ],
+    steps=[
+        step((52, 26), fit=around([0, -92, 26], 62)),
+        step((-52, 32), fit=around([0, 13, 34], 156)),
+    ])
 
 BRACE = chapter(
     'brace', 'Top brace',
@@ -59,7 +102,7 @@ RAIL = chapter(
     marks=[['Motor end', [-41, -88, 8]], ['Steering end', [-41, 89, 8]]],
     parts=[
         part('rail', PRINTED),
-        part('frame', CAR_FRAME, faint=1, steps=[3]),
+        *_faint_bottom_plate(steps=[3]),
     ],
     steps=[
         step((172, -38), ['ra_ins_low']),
@@ -88,13 +131,15 @@ MOTOR_MOUNT = chapter(
         part('motor', MOTOR, MOTOR_IN_MOUNT, turn=Y_DOWN_Z_TO_FRONT, steps=[1], apart=(0, 62, 0)),
         part('motor', MOTOR, MOTOR_IN_MOUNT, turn=Y_DOWN_Z_TO_FRONT, steps=[2, 3]),
         part('pinion', PINION, MOTOR_IN_MOUNT, turn=Y_DOWN_Z_TO_FRONT, steps=[3]),
-        part('frame', CAR_FRAME, negated(MOTOR_MOUNT_ON_CAR), faint=1, steps=[3]),
+        *_faint_bottom_plate(steps=[3], seen_from=MOTOR_MOUNT_ON_CAR),
+        *[dict(bar, t=list(add(bar['t'], negated(MOTOR_MOUNT_ON_CAR))), steps=[3], ex=[0, 0, -16], lab=label)
+          for bar, label in zip(CLAMP_BARS, ('clamp bar with the recess', 'clamp bar with the notch'))],
     ],
     steps=[
         step((-128, 34), ['mo_nut_rear', 'mo_nut_side', 'mo_nut_low']),
         step((-118, 20), ['mo_face']),
         step((-38, 28), ['mo_clamp']),
-        step((-60, -28), ['mo_slot20', 'mo_slot18', 'mo_wash'], fit=around([0, -60, -8], 62)),
+        step((-60, -30), ['mo_slot16', 'mo_slot12', 'mo_wash'], fit=around([0, -60, -14], 66)),
     ])
 
 GUARD = chapter(
@@ -103,14 +148,18 @@ GUARD = chapter(
     parts=[
         part('guard', PRINTED, steps=[0, 1, 2]),
         part('guard', PRINTED, faint=1, steps=[3]),
-        part('frame', CAR_FRAME, faint=1, steps=[2]),
+        *_faint_bottom_plate(steps=[2]),
         *geargap.parts(steps=[3]),
+        part('guard', PRINTED, faint=1, steps=[4]),
+        part('mount', CONTEXT, MOTOR_MOUNT_ON_CAR, steps=[4]),
+        labeled(dict(MOTOR_STOP, steps=[4], ex=[0, 0, 24]), 'motor stop'),
     ],
     steps=[
         step((155, 42), ['gu_nut']),
         step((-55, 34), ['gu_adjnut', 'gu_adj'], fit=around([70, -56, 10], 44)),
         step((-40, -30), ['gu_edge', 'gu_floor']),
         geargap.STEP,
+        step((-140, 34), ['gu_stop_ins', 'gu_stop'], fit=around([4, -60, 6], 46), old=[]),
     ])
 
 BOX_ON_THE_BRACE = chapter(
@@ -182,19 +231,6 @@ BATTERY_FRAME = chapter(
         step((-140, 40)),
     ])
 
-GEARBOX_TOP = chapter(
-    'gear', 'Front gearbox top',
-    parts=[
-        part('sx_gearbox', CONTEXT, steps=[0, 1]),
-        part('gearbox_top', PRINTED, GEARBOX_TOP_ON_CAR, steps=[0], apart=(0, 0, 34)),
-        part('gearbox_top', PRINTED, GEARBOX_TOP_ON_CAR, steps=[1]),
-        *shown_in(FRONT_UPPER_ARMS, [1], label='upper arm'),
-    ],
-    steps=[
-        step((-145, 30), fit=around([0, 152, 28], 52)),
-        step((-145, 30), ['ge_front', 'ge_rear'], fit=around([0, 152, 34], 66)),
-    ])
-
 PHONE_STAND = chapter(
     'phone', 'Phone stand',
     at=PHONE_STAND_ON_BRACE,
@@ -223,19 +259,34 @@ PHONE_STAND = chapter(
         step((130, 20), fit=around([0, 10, 72], 104)),
     ])
 
+WHEELS = chapter(
+    'wheels', 'Wheels',
+    parts=(shown_in(BOTH_HUBS, [0])
+           + [labeled(dict(piece, g=0, steps=[0], ex=[side * out, 0, 0]),
+                      label if (side, axle_y) == (RIGHT, HUB_Y) else None)
+              for side in (RIGHT, LEFT) for axle_y in (HUB_Y, REAR_AXLE_Y)
+              for piece, out, label in zip(wheel(side, axle_y), (90, 90, 40), ('wheel', None, 'hex adapter'))]),
+    steps=[step((-42, 26), fit=around([0, 13, 0], 236))])
+
 CHAPTERS = [
-    BRACE,
-    RAIL,
-    COVER,
+    chassis_chapters.BOTTOM_PLATE,
+    chassis_chapters.GEARBOXES,
+    chassis_chapters.ARMS,
+    chassis_chapters.SHOCKS,
+    steering_chapter.STEERING,
+    CENTER_SHAFT,
     MOTOR_MOUNT,
     GUARD,
+    RAIL,
+    COVER,
+    BRACE,
     BOX_ON_THE_BRACE,
     LID_AND_BOARD,
     ESC_HOLDER,
     BATTERY_FRAME,
-    steering_chapter.CHAPTER,
-    GEARBOX_TOP,
-    attachments.SHOCK_MOUNTS,
+    WHEELS,
+    steering_chapter.SERVO_LINK_CHAPTER,
+    metal_links.CHAPTER,
     attachments.BUMPER,
     attachments.SHOVEL,
     attachments.PLOW,

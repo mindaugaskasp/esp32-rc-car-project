@@ -785,6 +785,63 @@ aside {
   font-weight: 600;
 }
 
+/* the finished car's weight map */
+#card-more h3:not(:first-child) {
+  margin-top: 22px;
+}
+
+.weight-map {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.weight-map polygon {
+  fill: var(--hover);
+  stroke: var(--line);
+}
+
+.weight-map text {
+  font: 600 13px var(--body-font);
+  text-anchor: middle;
+}
+
+.map-wheels rect {
+  fill: var(--backdrop);
+  stroke: var(--line);
+}
+
+.map-wheels text {
+  fill: var(--ink-dim);
+}
+
+.map-parts circle {
+  fill: var(--accent);
+  fill-opacity: .82;
+  stroke: var(--panel);
+}
+
+.map-parts text {
+  fill: var(--on-accent);
+}
+
+.map-balance {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.map-key {
+  margin: 10px 0 0;
+  padding-left: 24px;
+  font-size: 14.5px;
+}
+
+.map-key li {
+  padding: 2px 0;
+}
+
 #card-warning {
   white-space: pre-line;
   position: relative;
@@ -955,7 +1012,7 @@ aside {
   color: var(--on-selected);
 }
 
-/* ---- The written pages: Print files, What you need, Accessories */
+/* ---- The written pages: Print files, Parts List, Accessories */
 .page:not(#guide) {
   flex: 1;
   overflow: auto;
@@ -1052,6 +1109,10 @@ td:nth-child(3) {
 }
 
 /* a print file: its name, its size and its buttons */
+.credit {
+  font-size: 18px;
+}
+
 .file {
   background: var(--panel);
   border-radius: 18px;
@@ -1170,6 +1231,10 @@ td:nth-child(3) {
   text-align: right;
   white-space: nowrap;
   padding-right: 28px;
+}
+
+.stack tr.total td {
+  border-top: 2px solid var(--line);
 }
 
 .parts tr.total td {
@@ -1455,7 +1520,12 @@ button.button {
     display: none;
   }
 
-  table.stack tbody tr {
+  table.stack tbody,
+  table.stack tfoot {
+    display: block;
+  }
+
+  table.stack tr {
     display: grid;
     grid-template-columns: 44px 1fr;
     gap: 2px 8px;
@@ -1467,7 +1537,8 @@ button.button {
     border-bottom: 0;
   }
 
-  table.stack td {
+  table.stack td,
+  table.stack tr.total td {
     border: 0;
     padding: 0;
   }
@@ -1546,7 +1617,7 @@ button.button {
     <a href="#guide" class="current">3D guide</a>
     <a href="#files">Print files</a>
     <a href="#acc">Accessories</a>
-    <a href="#list">What you need</a>
+    <a href="#list">Parts List</a>
   </nav>
   <p id="step-count" aria-hidden="true"></p>
 </header>
@@ -1664,10 +1735,11 @@ button.button {
   <div class="column">
     <h2>Print files</h2>
 
+    <p class="credit">This car is improved upon the original work of Hydrance Robotics: the <a href="%%ORIGINAL%%" target="_blank" rel="noopener">Upgraded 100 km/h 3D Printed RC Car</a> by HydranceAK.</p>
+
     <section class="file">
       <h3>Parts in this guide</h3>
       <p>All %%PLATE_COUNT%% plates in one Bambu Studio file, set up for a Bambu Lab P2S with a 0.4 mm nozzle. Everything is PETG, except the plates marked TPU 95A.</p>
-      <p>They are changes and additions to the <a href="https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car">Upgraded 100 km/h 3D Printed RC Car</a> by HydranceAK.</p>
       <p class="buttons">
         <a class="button main" hidden
            data-bambu="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf"
@@ -1691,50 +1763,22 @@ button.button {
         <tbody>
 %%PLATES%%
         </tbody>
+        <tfoot>
+%%PLATE_TOTALS%%
+        </tfoot>
       </table>
     </div>
-
-    <h3>The car itself</h3>
-    <p>Two complete car models for reference. They come from other designers.</p>
-
-    <section class="file">
-      <h3>100 km/h 3D Printed RC Car, V3</h3>
-      <p>11 MB</p>
-      <p class="buttons">
-        <a class="button main" hidden
-           data-bambu="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/100kmh%2B3D%2BPrinted%2BRC%2BCar%2BV3.3mf"
-           href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/100kmh%2B3D%2BPrinted%2BRC%2BCar%2BV3.3mf">Open in Bambu Studio</a>
-        <a class="button" download
-           href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/100kmh%2B3D%2BPrinted%2BRC%2BCar%2BV3.3mf">Download</a>
-        <a class="button"
-           href="https://github.com/mindaugaskasp/esp32-rc-car-project/blob/main/3d-prints/100kmh%2B3D%2BPrinted%2BRC%2BCar%2BV3.3mf">See it on GitHub</a>
-      </p>
-    </section>
-
-    <section class="file">
-      <h3>3D Printed RC Car 4WD, by Hydrance Robotics</h3>
-      <p>20 MB</p>
-      <p class="buttons">
-        <a class="button main" hidden
-           data-bambu="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/3d%2BPrinted%2BRC%2BCar%2B4WD%2BBy%2BHydrance%2BRobotics.3mf"
-           href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/3d%2BPrinted%2BRC%2BCar%2B4WD%2BBy%2BHydrance%2BRobotics.3mf">Open in Bambu Studio</a>
-        <a class="button" download
-           href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/3d%2BPrinted%2BRC%2BCar%2B4WD%2BBy%2BHydrance%2BRobotics.3mf">Download</a>
-        <a class="button"
-           href="https://github.com/mindaugaskasp/esp32-rc-car-project/blob/main/3d-prints/3d%2BPrinted%2BRC%2BCar%2B4WD%2BBy%2BHydrance%2BRobotics.3mf">See it on GitHub</a>
-      </p>
-    </section>
   </div>
 </main>
 
 
-<!-- ==== Page: What you need ==== -->
+<!-- ==== Page: Parts List ==== -->
 <main class="page" id="list" hidden>
   <div class="column">
-    <h2>What you need</h2>
+    <h2>Parts List</h2>
 
-    <h3 class="first">Parts list</h3>
-    <p>The car’s own parts are based on <a href="%%BOM%%" target="_blank" rel="noopener">HydranceAK’s bill of materials</a>.</p>
+    <h3 class="first">Bought parts</h3>
+    <p>The list is based on <a href="%%BOM%%" target="_blank" rel="noopener">HydranceAK’s bill of materials</a>.</p>
     <div class="scroll">
       <table class="parts">
         <thead>
@@ -1747,9 +1791,9 @@ button.button {
     </div>
     <p class="dim after">Prices are in %%CURRENCY%%, each for its whole row, without shipping and customs. A pack or set counts as one. * marks an estimate. Rows without a price are not in the total.</p>
 
-    <h3 id="screws">Screws, nuts and inserts for the printed parts</h3>
+    <h3 id="screws">Screws, nuts and inserts</h3>
     <p>A screw’s length is measured from under its head. The counts include the optional parts.</p>
-    <p>Use cap-head screws throughout (DIN 912).</p>
+    <p>Use cap-head screws (DIN 912), except where the table says otherwise.</p>
     <div class="scroll">
       <table class="stack">
         <thead>
@@ -1765,15 +1809,17 @@ button.button {
     <ul>
       <li>Hook-and-loop strap for the battery, 20 mm wide and 250 mm long. A second one for the phone stand.</li>
       <li>Four cable ties, up to 4.8 mm wide and at least 200 mm long, for the motor and the ESC. Small ones for the wires.</li>
+      <li>Grease for the gears.</li>
       <li>Foam tape, 1 mm thick, and soft foam, 3 mm thick.</li>
       <li>TPU 95A filament for the optional parts: %%TPU%%.</li>
-      <li>Tools: soldering iron with M3 and M4 insert tips, long 2.5 mm hex key, 3 mm hex key, pliers, side cutters.</li>
+      <li>Tools: soldering iron with M3 and M4 insert tips, long 2.5 mm hex key, 3 mm hex key, pliers, side cutters, 4 mm drill bit.</li>
     </ul>
 
     <h3>Print plates</h3>
     <ul>
       <li>Plate 8 holds everything from plates 1 and 3 to 7 in one color. Print it instead of those plates.</li>
       <li>Plate 10 has printed washers and spare antenna nuts.</li>
+      <li>Print plate 25 or 26, and plate 23 or 24: each pair is a choice of two versions.</li>
     </ul>
   </div>
 </main>

@@ -3,6 +3,7 @@
 #   X, Y: the middle of the object on the plate, in mm
 #   EDGE=12     (environment) allows objects this close to the plate's edge, in mm, in place of 20
 #   NESTED=1    (environment) allows one object inside another's box, once their gap was checked on the outlines
+#   SET='sparse_infill_density=25% wall_loops=6'    (environment) print settings the new objects have instead
 import os
 import re
 import sys
@@ -19,11 +20,16 @@ from bambu import grid_columns
 from bambu import grid_position
 from bambu import object_and_part_id
 from bambu import object_block
+from bambu import move_in_assembly
+from bambu import move_in_model
 from bambu import plate_blocks
+from bambu import plate_of_each_copy
 from bambu import stop_unless
+from bambu import way_between
 
 EDGE_MM = float(os.environ.get('EDGE', '20'))
 BOXES_MAY_OVERLAP = os.environ.get('NESTED') == '1'
+OWN_SETTINGS = dict(setting.split('=', 1) for setting in os.environ.get('SET', '').split())
 GAP_MM = 6
 
 NO_MOVE = '1 0 0 0 1 0 0 0 1 0 0 0'
@@ -87,6 +93,13 @@ def model_object(object_id, part_id, file_number, tag):
             '  </object>\n' % (object_id, tag, file_number, part_id, tag, NO_MOVE))
 
 
+def with_setting(block, key, value):
+    """The object's settings with this one changed, or added after its name."""
+    line = '<metadata key="%s" value="%s"/>' % (key, value)
+    changed, count = re.subn(r'<metadata key="%s" value="[^"]*"/>' % re.escape(key), line, block)
+    return changed if count else re.sub(r'(    <metadata key="name" value="[^"]*"/>\n)', r'\1    %s\n' % line, block, count=1)
+
+
 def object_settings(pattern, name, object_id, part_id, source_id, tag, mesh):
     block = pattern.block.replace('id="%s"' % pattern.object_id, 'id="%d"' % object_id)
     block = block.replace('part id="%s"' % pattern.part_id, 'part id="%d"' % part_id)
@@ -94,6 +107,8 @@ def object_settings(pattern, name, object_id, part_id, source_id, tag, mesh):
     block = re.sub(r'face_count="\d+"', 'face_count="%d"' % len(mesh.faces), block)
     block = re.sub(r'(source_object_id" value=")\d+', r'\g<1>%d' % source_id, block)
     block = re.sub(r'(source_offset_z" value=")[^"]+', r'\g<1>%g' % mesh.height_of_middle, block)
+    for key, value in OWN_SETTINGS.items():
+        block = with_setting(block, key, value)
     new_uuid = 'uuid="' + pattern.uuid_start + tag
     block = block.replace('uuid="' + pattern.uuid_start + pattern.uuid_tag, new_uuid)
     stop_unless(new_uuid in block and block.count('value="%s"' % name) == 2,
@@ -132,8 +147,15 @@ def main(source, result, plate_name, pattern_name, *parts):
     model, settings, relationships = project.text(MODEL), project.text(SETTINGS), project.text(RELATIONSHIPS)
     old_plates = plate_blocks(settings)
     plate_number = len(old_plates) + 1
-    columns = grid_columns(plate_number)
-    stop_unless(columns == grid_columns(plate_number - 1), 'the grid would gain a column: every object would have to move')
+    columns, old_columns = grid_columns(plate_number), grid_columns(plate_number - 1)
+    if columns != old_columns:      # Bambu Studio lays the plates out anew, so every object moves with its plate
+        plate_of = plate_of_each_copy(old_plates)
+
+        def shift_of(object_id, copy):
+            plate = plate_of[object_id, copy]
+            return way_between(plate, old_columns, plate, columns)
+
+        model, settings = move_in_model(model, shift_of), move_in_assembly(settings, shift_of)
     stop_unless(plate_name not in settings, 'the name %r is already in the file' % plate_name)
     plate_x, plate_y = grid_position(plate_number, columns)
     pattern = Pattern(project, model, settings, pattern_name)

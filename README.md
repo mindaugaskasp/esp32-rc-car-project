@@ -18,6 +18,8 @@ RC car control over ESP-NOW, built from one source tree into two firmwares: a ha
 
 The [3D assembly guide](https://mindaugaskasp.github.io/esp32-rc-car-project/) shows every build step from all sides and opens the print files in Bambu Studio. The same files are in [`3d-prints/`](3d-prints).
 
+The car's design is improved upon the original work of Hydrance Robotics: the [Upgraded 100 km/h 3D Printed RC Car](https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car) by HydranceAK.
+
 ## Wiring
 
 Analog inputs must stay on **ADC1 (GPIO 1–10)**: ADC2 is unusable while Wi-Fi is active. Pin maps live in `src/config/controller/`.
@@ -26,7 +28,7 @@ Analog inputs must stay on **ADC1 (GPIO 1–10)**: ADC2 is unusable while Wi-Fi 
 
 ![Car wiring: servo, ESC, battery, voltage sensor and status LED, with the BEC powering the board](docs/wiring-car.svg)
 
-On the car the battery feeds the ESC, and the ESC's 5 V BEC powers both the servo and the board (5V pin) — never the servo from the 3V3 rail. Every ground joins at one point. Wire colours: amber analog, blue switch, purple I2C, green PWM, pink LED data, dashed red power, grey ground.
+On the car the battery feeds the ESC, and the ESC's 5.5 V BEC powers both the servo and the board (5V pin) — never the servo from the 3V3 rail. Every ground joins at one point. Wire colours: amber analog, blue switch, purple I2C, green PWM, pink LED data, dashed red power, grey ground.
 
 ![Status LED colours on the remote and the car](docs/status-led.svg)
 
