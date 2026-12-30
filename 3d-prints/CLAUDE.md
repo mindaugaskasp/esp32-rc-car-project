@@ -9,12 +9,13 @@ Each fact below is marked where it matters: **tested** (printed and tried by the
 
 | Thing | Where | Notes |
 |---|---|---|
-| Print file | `3d-prints/esp32-rc-car.3mf` | The one Bambu Studio project for every part of this project, one plate per part group, numbered in the order of the guide: the build first, optional parts from plate 23. A 3MF is a zip: plate names are `plater_name` in `Metadata/model_settings.config`. |
+| Print file | `3d-prints/esp32-rc-car.3mf` | The one Bambu Studio project for every part of the car, one plate per part group, numbered in the order of the guide: the build first, optional parts from plate 23. A 3MF is a zip: plate names are `plater_name` in `Metadata/model_settings.config`. |
+| Remote's print file | `3d-prints/esp32-rc-remote.3mf` | The remote's ten plates, test pieces first. A file of its own because Bambu Studio takes at most 36 plates: it crashes on a file with 37 (**tested**), and the car's has 35. |
 | Assembly guide | `3d-prints/assembly-guide.html` | Generated from `3d-prints/guide-src/` (see Building the guide) and never edited by hand. Single page: 3D guide, Print files, Accessories, Parts List. Pushed to `main`, it is deployed to GitHub Pages by `.github/workflows/assembly-guide-pages.yml`. |
 | Bought parts | `parts.txt` (repo root) | Single source for names and prices. The guide's parts list reads it at build time and shows the CAR group only. One line per part and price, no prose. `*` = estimate, `-` = no price yet. |
 | CAD model | Private claude.ai 3D Builds artifact titled "ESP32-S3 rain case" | The title is historical: it holds the whole car. Parts, joints, poses, strength tests and build steps. Find it with the artifact tools; it is not in the repo. |
 | CAD exports | `3d-prints/cad/` | STEP files generated from the CAD model for the owner's CAD software: one per printed part in `parts/`, plus assemblies. `PARAMETERS.md` lists each part's named sizes. Regenerate after a change; a STEP has no feature history, so sizes are changed in the model. |
-| Remote's CAD model | Private claude.ai 3D Builds artifact titled "RC car remote" | The handheld remote's case, separate from the car's model. Exports: `3d-prints/cad/remote/`, with its own `PARAMETERS.md`. Not in the print file or the guide yet. |
+| Remote's CAD model | Private claude.ai 3D Builds artifact titled "RC car remote" | The handheld remote's case, separate from the car's model. Exports: `3d-prints/cad/remote/`, with its own `PARAMETERS.md`. Not in the guide yet. |
 | Upstream | <https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car> | STEP files of the original car, the reference for its geometry; its bill of materials, link to its manual. None of its files are in this repo. Personal-use notice: credit it, and ask the owner before adding more of its files here. |
 
 Every part file in the CAD model carries `why:` notes (the reason for a size) and `rough:` notes (a size that was never measured). Read the part before changing it; keep both kinds of note true.
@@ -48,6 +49,7 @@ The owner's own case design (V3), redrawn slimmer and with grips. Wired part by 
 - PETG, except the band and the screw caps (TPU 95A): screws clamp PETG on PETG only, because TPU creeps. The grips are PETG because a TPU shell was heavier and floppy at the top.
 - The two 5.2 mm holes above the screen are for 5 mm LEDs, which are not wired. A printed plug closes the left one until then.
 - Vents sit in the short sides, not in the top edge: rain (the owner's wish).
+- `elefant_foot_compensation` is 0 for the front and its test pieces. At the usual 0.15 the first layer shrinks under the bevel, and only 17 % of the second layer's outer line rests on it.
 - Shrinkage is one setting, 0.3 % **assumed**. Print the fit test first.
 
 ## Printing rules
@@ -175,5 +177,5 @@ Traps:
 - Speeds and drop heights in the crash view: rough, from an assumed tire stiffness and shock stroke.
 - Steering links from the owner's metal M3 ball ends and 42 mm of M3 steel rod: idea in the CAD model, not on the car. The wheel links need 20.5° of tilt; the ball ends' limit is unknown.
 - Accessory rail: rattle and knob reach untested.
-- Remote: nothing printed yet. Strength, drops, comfort of the grips, and the hold of band and caps are untested; the sticks clear their rings by about 1 mm at full tilt, or 0.6 mm when 0.5 mm off center, by calculation. The front's bevel starts on the print bed as a 45° slope (the owner's wish for the look), the kind of edge that curled up before; not sliced in that shape yet.
+- Remote: nothing printed yet. Strength, drops, comfort of the grips, and the hold of band and caps are untested; the sticks clear their rings by about 1 mm at full tilt, or 0.6 mm when 0.5 mm off center, by calculation. The front's bevel starts on the print bed as a 45° slope (the owner's wish for the look), the kind of edge that curled up before: print the corner test first.
 - Top-speed table in the guide: calculated, about ±10 km/h.
