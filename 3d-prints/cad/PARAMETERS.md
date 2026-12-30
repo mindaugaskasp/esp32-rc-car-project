@@ -323,8 +323,8 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `big_d` | 15.2 mm | 15 to 15.6 | Inner seat, for the 10 x 15 x 4 bearing |
-| `small_d` | 10.2 mm | 10 to 10.6 | Outer seat, for the 5 x 10 x 4 bearing |
+| `big_d` | 15.2 mm | 15 to 15.6 | Inner seat, for the 10 x 15 x 4 bearing. Why: the bearing fits well in the car's own hubs, so this seat is exactly as wide as there |
+| `small_d` | 10.3 mm | 10 to 10.6 | Outer seat, for the 5 x 10 x 4 bearing. Why: the owner's print was a bit too tight at 10.2, 2026-12-30, so it is 0.1 wider than in the car's own hubs |
 | `pin_r` | 23.5 mm |  | Link's hole, behind the turning line |
 | `link_d` | 3.3 mm | 3.1 to 3.5 | Hole for the link's M3 screw |
 | `neck` | 5.2 mm | 4.8 to 6.4 | Width of the necks at their weak spot. Why: the hub is meant to give first when a front wheel hits a curb, before the arms and the bottom plate |
@@ -708,8 +708,8 @@ No named sizes.
 | `lug_w` | 9.6 mm | 9 to 9.7 | Lugs, in the arms' 10 wide gaps |
 | `outer` | 9.5 mm |  | Outer face |
 | `inner` | -2.5 mm |  | Inner face |
-| `big_d` | 15 mm | 14.9 to 15.3 | Inner seat, for the 10 x 15 x 4 bearing. Why: the bearings fit well in the car's own rear hubs, so both seats are exactly as wide as there |
-| `small_d` | 10 mm | 9.9 to 10.3 | Outer seat, for the 5 x 10 x 4 bearing |
+| `big_d` | 15 mm | 14.9 to 15.3 | Inner seat, for the 10 x 15 x 4 bearing. Why: the bearing fits well in the car's own rear hubs, so this seat is exactly as wide as there |
+| `small_d` | 10.1 mm | 9.9 to 10.3 | Outer seat, for the 5 x 10 x 4 bearing. Why: the owner's print was a bit too tight at 10.0, 2026-12-30, so it is 0.1 wider than in the car's own hubs |
 | `big_end` | 2.5 mm |  | Inner seat's end |
 | `lip` | 1.9 mm | 1.4 to 2 | Lip outside the small bearing |
 

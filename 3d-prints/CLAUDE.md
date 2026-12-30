@@ -31,7 +31,7 @@ Parts of this project are changes and additions to HydranceAK's "Upgraded 100 km
 - Wheel drive: four 89.5 mm steel dog bones with four wheel stub axles (one bought set); 12 mm hex adapters, set of four.
 - Steering servo 25 kg, with the arm that came with it. Wheels steer about ±20° (inside wheel 25°).
 - Suspension travel used in every clearance check: body 20 mm down, 15 mm up. Shocks 100 mm.
-- Hub bearings 5 × 10 × 4 and 10 × 15 × 4 mm. Bearing seats copy the base car's hubs, whose fit is **tested**; keep those sizes.
+- Hub bearings 5 × 10 × 4 and 10 × 15 × 4 mm. The hubs' seat for the 5 × 10 × 4 bearing was a bit too tight in the owner's print (**tested**) and is 0.1 mm wider since 2026-12-30: 10.3 mm in the front hubs, 10.1 mm in the rear ones. The gearboxes' seats for the same bearing are 10.0 mm. The large bearing's seats copy the base car's hubs, whose fit is **tested**; keep those sizes.
 - Left and right are as seen from behind the car. The motor is at the rear.
 
 ## Printing rules
