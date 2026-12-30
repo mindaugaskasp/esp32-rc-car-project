@@ -532,6 +532,19 @@ HARDWARE = {
         'n_m3', [(POST_X, POST_Y, 18.55)], DOWN, 'lock nut', stands_off=30, comes_from=TO_RIGHT),
     'sb_nutL': hardware('n_m3', [(-POST_X, POST_Y, 18.55)], DOWN, 'lock nut', stands_off=30, comes_from=TO_LEFT),
 
+    # ---- rear quick connect: the adapter's inserts and nut, the knob's screw, the socket, the spoiler and the bumper
+    'tl_ains': hardware(
+        'i_m4', [(-20, -176.35, 15), (20, -176.35, 15), (-40, -208, 21), (40, -208, 21)], TO_FRONT, '4 × M4 insert'),
+    'tl_anut': hardware('n_m3', [(0, -166, 30.4)], UP, 'lock nut', stands_off=30, comes_from=UP),
+    'tl_hnut': hardware('n_m3', [(0, -166, 17.8)], UP, 'lock nut', stands_off=16, comes_from=UP),
+    'tl_hand': hardware('s_m3x20', [(0, -166, 15)], UP, 'M3×20', stands_off=44),
+    'tl_wash': hardware('w_m4', [(x, -162, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=52),
+    'tl_scr': hardware('s_m4x16', [(x, -162.8, 15) for x in BUMPER_HOLES_X], TO_FRONT, 'M4×16', stands_off=66),
+    'tl_spw': hardware('w_m4', [(x, -183.55, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=30),
+    'tl_sps': hardware('s_m4x16', [(x, -184.35, 15) for x in BUMPER_HOLES_X], TO_FRONT, 'M4×16', stands_off=44),
+    'tl_buw': hardware('w_m4', [(x, -215.2, 21) for x in (-40, 40)], TO_REAR, 'M4 washer', stands_off=30),
+    'tl_bus': hardware('s_m4x16', [(x, -216, 21) for x in (-40, 40)], TO_FRONT, 'M4×16', stands_off=44),
+
     # ---- rear spoiler
     'sp_wash': hardware('w_m4', [(x, -164.2, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=30),
     'sp_scr': hardware('s_m4x16', [(x, -165, 15) for x in BUMPER_HOLES_X], TO_FRONT, 'M4×16', stands_off=44),
@@ -557,5 +570,5 @@ HARDWARE = {
 }
 
 # Drawn, but not bought again: the phone holder's four M3×16 come out of the brace,
-# and the plow's turned blade shows screws that an earlier step has counted.
-NOT_COUNTED = ('ph_hin1', 'ph_hin2', 'pl_ang_r', 'pl_hscr_r')
+# the plow's turned blade shows screws that an earlier step has counted, and the spoiler brings its own two to the adapter.
+NOT_COUNTED = ('ph_hin1', 'ph_hin2', 'pl_ang_r', 'pl_hscr_r', 'tl_spw', 'tl_sps')

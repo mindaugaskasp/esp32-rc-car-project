@@ -25,6 +25,15 @@ ACCESSORIES = [
         view=(-58, 22),
         shown=['spoiler']),
     Accessory(
+        chapter='tail',
+        name='Rear quick connect and bumper',
+        what='A step bumper with four lamps for red 5 mm LEDs. Bumper and spoiler slide on together, and one knob from below locks them.',
+        material='TPU 95A and PETG',
+        view=(-32, 20),
+        shown=['rear_bumper', 'rear_adapter', 'rear_socket', 'rear_knob', 'led_lens', 'led_collar'],
+        step=10,
+        hardware=[]),
+    Accessory(
         chapter='quick',
         name='Front quick connect',
         what='A socket for the front gearbox. The bumpers, the V snow shovel and the snow plow slide onto it, each on its own adapter.',

@@ -37,8 +37,10 @@ PLATE_FACTS = [
     (29, '12 h 36 min',   291, ['plow']),
     (30, '2 h 26 min',     35, ['plow']),
     (31, '3 h 38 min',     96, ['spoiler']),
-    (32, '3 h 16 min',    101, ['phone']),
-    (33, '4 h 13 min',    104, ['wall']),
+    (32, '5 h 7 min',      70, ['tail']),
+    (33, '3 h 7 min',      68, ['tail']),
+    (34, '3 h 16 min',    101, ['phone']),
+    (35, '4 h 13 min',    104, ['wall']),
 ]
 
 

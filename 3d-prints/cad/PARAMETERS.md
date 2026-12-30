@@ -722,6 +722,43 @@ No named sizes.
 | `screw_d` | 3.4 mm | 3.2 to 3.6 | Holes for the two M3 screws, above the inserts |
 | `pin_d` | 3.5 mm | 3.3 to 3.7 | Hinge holes |
 
+## Rear adapter (`parts/rear_adapter.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `wall` | 1.8 mm | 1.3 to 3 | Thickness of the jaws' outer walls. Why: these walls are meant to be the weak link, before the gearbox splits at its inserts |
+| `cap_top` | 26 mm | 21 to 30 | Top, from the screws. Why: the back leans on the gearbox up here |
+| `cap_half` | 13.2 mm | 12 to 13.2 | Half the width of the cap over the socket |
+| `screw_x` | 20 mm |  | The accessory's screws, from the middle |
+| `front_t` | 8.6 mm | 8.4 to 10 | Thickness of the front, round the inserts. Why: a Ruthex M4 insert is 8.1 long |
+| `insert_d` | 5.6 mm | 5.5 to 5.7 | Holes for two Ruthex M4 x 8.1 heat inserts |
+| `arm_in` | 27.5 mm | 27 to 29 | Inner side of the two arms, from the middle. Why: the spoiler's feet reach 25.5 out, and its hex key passes beside them |
+| `arm_t` | 8.5 mm | 7 to 9 | Width of the arms. Why: the wires lie in a channel in the left arm's top, with 1.7 of plastic on each side |
+| `back` | 51 mm | 50.5 to 56 | End of the arms, where the bumper lies, from the gearbox. Why: the spoiler's post ends 49.35 behind the gearbox, so the bumper stays 1.65 clear of it |
+| `pad_out` | 45.5 mm | 45 to 47 | Outer side of the bumper's seats, from the middle |
+| `pad_t` | 10 mm | 9.6 to 12 | Thickness of those seats |
+| `arm_low` | -12 mm | -14 to -3 | Lower edge of the arms, from the screws |
+| `bumper_x` | 40 mm | 39 to 41 | The bumper's screws, from the middle |
+| `bumper_z` | 6 mm | 4 to 8 | The bumper's screws, above the spoiler's |
+| `nut_seat` | 15.4 mm | 15 to 15.6 | Seat of the hand screw's lock nut, above the screws |
+| `press` | 0.35 mm | 0.25 to 0.45 | How far the four ribs reach that take out the play |
+| `wire_w` | 5 mm | 4 to 5.2 | Channel for the lamps' wires |
+
+## Rear hand screw knob (`parts/rear_knob.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `grip_d` | 20 mm | 16 to 22 | Grip, across |
+| `grip_z` | 8.6 mm | 8 to 10 | Height of the grip. Why: it ends level with the underside of the car's bottom plate just ahead of it, so stones don't reach it first |
+| `tall` | 32 mm |  | Whole height |
+| `neck_d` | 10.8 mm | 10.4 to 11.2 | Neck, across. Why: a hit on the grip leans the neck on the socket's bore, and doesn't bend the screw |
+| `nut_flats` | 5.6 mm | 5.5 to 5.8 | Lock nut's pocket, across its flats |
+| `nut_deep` | 4.2 mm | 4.1 to 4.4 | Its depth |
+| `web` | 2.8 mm | 2.6 to 3 | Plastic between nut and screw head |
+| `head_d` | 6.2 mm | 6 to 6.6 | Bore for the screw's head and the hex key |
+| `screw_d` | 3.3 mm | 3.2 to 3.5 | Hole for the screw |
+| `bar_d` | 2.8 mm | 2.7 to 3.2 | Hole across the grip |
+
 ## Rear hub (`parts/rear_hub.step`)
 
 | Name | Value | Range | Note |
@@ -770,6 +807,28 @@ No named sizes.
 | `pin_nut_w` | 7.1 mm | 7.05 to 7.3 | Pocket for the M4 lock nut, across the flats |
 | `pin_nut_deep` | 6 mm |  | Its depth |
 
+## Rear socket (`parts/rear_socket.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `screw_x` | 20 mm |  | Screws, from the middle, as on the bumper |
+| `screw_d` | 4.3 mm | 4.2 to 4.5 | Holes for the M4 screws |
+| `seat_t` | 5 mm | 4.8 to 7.2 | Plastic under each washer. Why: with a 0.8 washer an M4 x 16 then reaches 10.2 into the gearbox |
+| `head_d` | 10.4 mm | 9.6 to 10.6 | Pockets for the M4 washers and heads |
+| `deep` | 10.5 mm | 10.4 to 12 | Thickness. Why: the heads lie 0.7 below the front, so a foot slides past them |
+| `neck` | 26 mm | 25 to 27 | Half the width beside the gearbox |
+| `neck_t` | 3.2 mm | 3 to 4 | Thickness there, in front of which the flanks start |
+| `lip` | 5.5 mm | 4 to 6 | How far each flank leans out, at 45 degrees |
+| `play` | 0.25 mm | 0.2 to 0.3 | Play between a foot and each face. Why: 0.25 slides well on the accessory rail |
+| `low` | -14.6 mm |  | Underside |
+| `top` | 11.6 mm | 11 to 11.8 | Top. Why: two screw collars on the gearbox's upper half start at 12.3 |
+| `lock_y` | 9 mm | 9 to 9.5 | Hand screw, from the gearbox. Why: a hand screw's knob has to turn in front of the gearbox, so its thread stands further forward than the rest |
+| `boss_w` | 9 mm | 8 to 10 | Half the width of the thicker middle |
+| `boss_y` | 14.5 mm | 14 to 15 | Front of the thicker middle |
+| `insert_d` | 4 mm | 3.9 to 4.2 | Hole for the hand screw's M3 insert |
+| `bore_r` | 6 mm | 5.8 to 6.2 | Bore for the knob's neck. Why: under the car's tail there are at least 18 of free room round the knob, except at its front |
+| `bore_top` | 7 mm | 6.6 to 7.2 | End of that bore, where the knob presses. Why: the knob's screw is an M3 x 20, the longest that has its thread up to the head |
+
 ## Rear spoiler (`parts/rear_spoiler.step`)
 
 | Name | Value | Range | Note |
@@ -787,6 +846,35 @@ No named sizes.
 | `notch_d` | 6 mm | 5.5 to 7 | Notches in the ribs for the hex key to the shocks' upper screws. Why: the front rib's lower edge stood 0.8 in the way of a straight 2.5 key, 4 behind the screw's head, so the key… |
 | `head_pocket_d` | 8 mm | 7.6 to 8.4 | Pockets for the heads of the gearbox's two slanted screws |
 | `head_reach` | 9.5 mm | 9.2 to 9.8 | End of those pockets, above the gearbox's seam along the screw. Rough: from the car's file, where the seat is 5 above the seam and a cap head 4 high |
+
+## Rear step bumper (`parts/rear_step_bumper.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `half` | 118 mm | 80 to 120 | Half the width. Why: it covers more than half of each tire from behind and stays 34 inside the tires' outer sides, so in a turn… |
+| `tube_d` | 24 mm | 23 to 26 | Tube, across |
+| `tube_z` | 6 mm | 4 to 8 | Tube's middle, above the gearbox's screws |
+| `skirt` | 5 mm | 4 to 6 | Straight part of the tube's section, before it turns round |
+| `skin` | 2.8 mm | 2.1 to 3 | Walls of the tube |
+| `bend_x` | 86 mm | 80 to 100 | Where the ends start to sweep forward, from the middle |
+| `sweep` | 8 deg | 0 to 9 | Sweep of the ends |
+| `lamp_1` | 57 mm | 54 to 60 | Inner lamps, from the middle |
+| `lamp_2` | 75 mm | 72 to 78 | Outer lamps, from the middle |
+| `lamp_d` | 12.5 mm | 11 to 13.6 | Lamp, at its rim |
+| `lamp_deep` | 11.5 mm | 10 to 12.5 | Front of an LED's collar, behind the tube's rearmost line |
+| `lens_d` | 5.3 mm | 5.1 to 5.6 | Hole for the LED's lens. Rough: only the lens, 5 across, is known |
+| `collar_d` | 5.9 mm | 5.4 to 6.8 | Springy socket for the LED's collar |
+| `prong_t` | 1.8 mm | 1.4 to 2.4 | Thickness of the socket's four fingers |
+| `mouth` | 1 mm | 0.8 to 2 | Gap of the wire gates |
+| `hoop_low` | -30 mm | -40 to -20 | Underside of the hoop, from the gearbox's screws |
+| `hoop_top_x` | 64 mm | 50 to 70 | Hoop where it leaves the tube, from the middle |
+| `hoop_low_x` | 42 mm | 30 to 50 | Hoop's lower corners, from the middle |
+| `hoop_w` | 8 mm | 6 to 10 | Hoop's tube, across |
+| `step_x` | 31 mm | 20 to 34 | Half the length of the step |
+| `step_deep` | 13 mm | 8 to 16 | Depth of the step |
+| `seat_t` | 7.2 mm | 6 to 8 | Plastic under each washer |
+| `screw_d` | 4.2 mm | 4 to 4.5 | Holes for the M4 screws |
+| `washer_d` | 10.5 mm | 9.5 to 11 | Pockets for the M4 washers and heads |
 
 ## Rear upper arm (`parts/arm_rear_upper.step`)
 

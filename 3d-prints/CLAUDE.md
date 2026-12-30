@@ -36,7 +36,7 @@ Parts of this project are changes and additions to HydranceAK's "Upgraded 100 km
 
 ## Printing rules
 
-Printer: Bambu Lab P2S, 0.4 nozzle, bed 256 × 256 mm, textured PEI. PETG for everything except the parts marked TPU 95A (both front bumpers, V snow shovel, plow edge strips).
+Printer: Bambu Lab P2S, 0.4 nozzle, bed 256 × 256 mm, textured PEI. PETG for everything except the parts marked TPU 95A (both front bumpers, rear step bumper, V snow shovel, plow edge strips).
 
 - Every part prints without brim and without supports. A brim on the motor mount did not peel cleanly (**tested**), so shapes are designed to stand alone: bridges rest on both ends, holes that open sideways stay small, tall parts get a wide enough foot.
 - The first 1.2 mm above the bed is vertical. A wall that slopes outward from the bed curled up on this printer (**tested**).
@@ -89,6 +89,7 @@ Settled decisions:
 - The side guards stay solid. Checked on the sliced tool paths: with 6 walls and 25 or 40 % infill the servo-side guard keeps about 66 to 87 % of its bending strength at its weakest sections and about 60 % of the bonded area between layers.
 - The suspension arms turn on short M4 screws, one from each end of a hinge, in the redesigned bottom plate and gearbox tops.
 - The rear hub's lip outside the small bearing is 1.0 mm, no thicker: the axle's cross hole starts about 1.5 mm outside the bearing, and at 1.9 mm the pin of the wheel's hex did not go in on the owner's car (**tested**, 2026-12-30). At the front, 1.5 mm lets the pin in (**tested**). A part that sits next to a bought one is checked with that part's pins and their way in, not only its outline.
+- The rear quick connect carries spoiler and step bumper on one adapter (the owner's wish, 2026-12-30). The printed spoiler fits it unchanged. Its hand screw turns in from below: above, the spoiler's post leaves no room for fingers. Its socket is a part of its own because of that; front adapters fit it too. The spoiler goes on before the bumper, which covers its screws.
 - The phone stand's knob is its own part, round and 10 mm wide. The 14 mm knob of the front quick connect reached under the head of the holder's tilt screw, so the hand screw could not come out (**tested** on the owner's car, 2026-12-30). A knob is checked over its whole way out, with a finger's room, not only screwed in.
 - Bearings and nuts can be pushed out again (the owner's wish, 2026-12-30), all with the 2.5 mm hex key: the big hub bearing through two holes in the outer face, the small one through two notches in the lip, a lower arm's shock nut through a hole in the underside. One hole for both bearings cut the rear lip's hold from 175 to 78 N, so there are two pairs.
 - The lower arms' nut slots are 5.55 mm wide with ribs 5.25 mm apart. At 5.7 mm an ordinary nut turned in the owner's print (**tested**). The plan stays lock nuts; the slot also holds an ordinary one, 2.4 mm thick. The steering base has the old 5.7 mm slot and no way out for its nuts.
@@ -125,6 +126,7 @@ Who holds what:
 - `plates.py`: what the print file cannot say: time, grams, chapters. `acc.py`: the Accessories cards. `bought.py`: links and notes for `parts.txt`, and `DRAWN`, which maps a drawn mesh to its row.
 - `quick_connect.py`: the front quick connect, the wall bracket, and the step that slides an accessory onto the socket.
 - `offroad.py`: the off-road bumper with its LEDs and wires.
+- `tail.py`: the rear quick connect with the step bumper and the spoiler, its LEDs and wires.
 - `crash.py`, `crash_scenes.py`: what gives first in each crash, and how the finished car plays it.
 - `weights.py`: the weight map on the finished car's card, worked out from the drawn parts' places and each part's grams. A part that changes weight changes there.
 - `print-tools/`: edit and check the print file. Each file starts with what it does and how to run it.
@@ -145,6 +147,8 @@ Traps:
 
 - Wide front bumper: its ends reach 1.6 mm past each tire's outer face if the tire's extra width sits outward (**assumed** offset); 312 mm would restore 3.6 mm. A hard corner hit folds its end back onto the tire; it cushions, it does not guard. Head-on crash not re-simulated for the wide shape.
 - Off-road bumper: not printed. Simulated head-on: 145 N at 5 km/h (302 N for the first bumper), about 10 % more than the first from 8 km/h. The guard breaks at about 28 N pushed back and 14 N at an outer corner. Lamps and hooks are drawn for the owner's kit, a GTIWUNG set of 4 white and 4 red 5 mm LEDs on one plug; only the 5 mm lens is known, the rest is read from its photo (collar 5.7 to 7.0 mm fits). Hot glue is the owner's fallback for a loose LED. The cable clip fits only the one-piece shock mount, and the knob passes it by about 1 mm.
+- Rear quick connect and step bumper: not printed, all figures calculated. The adapter gives at about 140 N at the wing's tip toward the car, but at only 65 to 105 N away from it, against 100 N for the gearbox: that was left so to keep the gearbox safe. An end of the bumper reaches its tire at about 10 N. Ground clearance 51 mm, 31 mm with the rear pressed down. With both on it the rear carries about 54 %. The red LEDs need leads of 50 cm (left) and 61 cm (right); the kit's length is unknown.
+- Front quick connect, from the same check: with the wheels hanging, the adapter touches the shocks once it is lifted about 15 mm. Its M3×25 needs thread to within 3 mm of the head for the knob's nut.
 - Snow plow: none of it printed yet. Push estimate 5 to 11 N against 3 to 5 N needed for a few cm of fresh snow. The push frame peaks near 34 % of failure in the rolling scene. The two-screw facing lock and the blade seam are estimates. Tightest tire room 4.0 mm (blade turned 25°, at its up-stop, nose sunk 20 mm).
 - Steering: the wheel link's outer end clears the rim's inner lip by 0.6 mm at full lock in the model, and the lip's shape is a guess. The built car is the check.
 - V snow shovel: free wing ends may sway near the top of a 16 h TPU print.

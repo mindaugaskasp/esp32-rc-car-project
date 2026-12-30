@@ -863,7 +863,7 @@ CHAPTERS = {
         screws='2 × M4×16',
         nuts='2 × metal M4 washer',
         optional=(
-            '<p>Optional. Plate 31 fits the two inserts in the rear face of the rear gearbox.</p>'
+            '<p>Optional. Plate 31 fits the two inserts in the rear face of the rear gearbox, or the adapter of the rear quick connect.</p>'
             '<ul>'
             '<li>Fit it after everything else at the rear. The wing covers the rear shock mount’s two screws.</li>'
             '<li>The notches under the wing let a 2.5 mm hex key reach the rear shocks’ upper screws, at the usual shock height.</li></ul>'),
@@ -880,15 +880,84 @@ CHAPTERS = {
                 'Tighten until each washer sits flat and the post no longer moves. Don’t force them.',
                 warning='Don’t use longer screws. They reach the ends of their holes in the gearbox.'),
         ]),
+    'tail': Chapter(
+        plate='32 and 33',
+        inserts='4 × M4 insert',
+        screws='4 × M4×16, 1 × M3×20',
+        nuts='2 × M3 lock nut, 4 × metal M4 washer',
+        extra='for the lamps the light kit’s four red LEDs and two cable ties up to 2.5 mm wide',
+        optional=(
+            '<p>Optional. The spoiler and a step bumper slide onto the car’s tail together. Either one also works alone.</p>'
+            '<ul>'
+            '<li>Plate 32: the bumper. Plate 33: the socket, the adapter and the knob.</li>'
+            '<li>In a hard hit the adapter breaks before the gearbox does. Keep a spare.</li>'
+            '<li>The bumper cushions knocks. It is soft and guards nothing in a hard hit.</li></ul>'),
+        steps=[
+            Step(
+                'Print the parts',
+                'Plate 32, the bumper: rub a thin layer of glue stick on the build plate and print it in TPU 95A, without supports. Feed the TPU from the external spool holder, not from the AMS.\n'
+                'Plate 33, the socket, the adapter and the knob: print them in PETG.'),
+            Step(
+                'Put the inserts and a nut in the adapter',
+                'Press four M4 inserts in from the rear, two in the wall and two in the arms, until they are level.\n'
+                'Drop an M3 lock nut into the six-sided hole in the top, nylon ring up.\n'
+                'Push it down past the narrow edge with a 2.5 mm hex key.'),
+            Step(
+                'Make the hand screw',
+                'Push the M3×20 into the knob from below.\n'
+                'Hold a lock nut in the pocket on top and tighten the screw into it with a 2.5 mm hex key.',
+                warning='The screw’s thread must reach up to its head.'),
+            Step(
+                'Screw the socket to the rear gearbox',
+                'Hold it on the rear face of the gearbox, the wide end of its middle hole down.\n'
+                'Put a metal washer on each M4×16 and turn both into the gearbox’s inserts with a 3 mm hex key.\n'
+                'Tighten until each washer sits flat. The socket stays on the car.',
+                warning='No longer than 16 mm.'),
+            Step(
+                'Screw the spoiler to the adapter',
+                'Hold the spoiler’s post flat on the adapter between the arms, wing up.\n'
+                'Use the spoiler’s own two M4×16 and washers. Tighten with a 3 mm hex key until each washer sits flat.\n'
+                'Do this before the bumper goes on: it covers these screws.'),
+            Step(
+                'Push the LEDs in (optional)',
+                'Push a red LED into each lamp from the bumper’s open side, lens first, until its collar stops.\n'
+                'If one is loose, put a drop of hot glue behind its collar.'),
+            Step(
+                'Lay the wires in the hooks (optional)',
+                'Press the wires into the hooks in the ribs and lead all of them to the car’s left.\n'
+                'They come out between the left screw hole and the lamp next to it.'),
+            Step(
+                'Screw the bumper to the adapter',
+                'Hold the bumper on the adapter’s two arms, the step down.\n'
+                'Put a metal washer on each M4×16 and turn both in from behind with a 3 mm hex key, until the plastic just gives.'),
+            Step(
+                'Slide it onto the socket',
+                'Lift the car’s tail.\n'
+                'Slide the adapter down onto the socket, as far as it goes.'),
+            Step(
+                'Lock it from below',
+                'Reach under the tail and turn the knob in by hand, until the adapter no longer moves.\n'
+                'If it is stuck, put a 2.5 mm hex key through the hole across the knob.\n'
+                'To take it off, turn the knob out, lift the adapter 27 mm and pull it back.'),
+            Step(
+                'Lead the wires to the front (optional)',
+                'Unplug the battery.\n'
+                'Press the wires into the channel on top of the adapter’s left arm.\n'
+                'Lead them under the rear shock mount and along the left side of the brace, to the light kit’s joint on the front cable clip.\n'
+                'Tie them to the brace with two cable ties. With the phone rail on the brace, leave out the one at the motor.\n'
+                'Leave 3 cm of slack at the adapter, so it can be lifted.\n'
+                'Before you take the bumper off, pull the wires out of the channel and the LEDs out of the lamps.',
+                warning='The left lamps need wires 50 cm long, the right ones 61 cm. If yours are shorter, add an extension with a plug at the adapter.'),
+        ]),
     'phone': Chapter(
-        plate='32',
+        plate='34',
         inserts='1 × M3 insert',
         screws='4 × M3×25, 2 × M3×12, 1 × M3×16, 4 × M3×16 from the brace',
         nuts='7 × M3 lock nut',
         optional=(
             '<p>Optional, for filming.</p>'
             '<ul>'
-            '<li>Plate 32: the rail, the base, the knob, the holder and the jaw.</li></ul>'),
+            '<li>Plate 34: the rail, the base, the knob, the holder and the jaw.</li></ul>'),
         steps=[
             Step(
                 'Melt in one M3 insert',
@@ -929,7 +998,7 @@ CHAPTERS = {
                 warning='Strap the phone to the brace as well. Take the stand off for normal driving.'),
         ]),
     'wall': Chapter(
-        plate='33',
+        plate='35',
         inserts='None',
         screws='2 × wood screw 4.5 × 50 mm, countersunk',
         nuts='2 wall plugs',

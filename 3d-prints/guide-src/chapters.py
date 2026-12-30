@@ -7,6 +7,7 @@ import metal_links
 import offroad
 import quick_connect
 import steering_chapter
+import tail
 from chassis import BOTTOM_PLATE
 from chassis import CLAMP_BARS
 from chassis import FRONT
@@ -293,6 +294,7 @@ CHAPTERS = [
     attachments.SHOVEL,
     attachments.PLOW,
     attachments.SPOILER,
+    tail.CHAPTER,
     PHONE_STAND,
     quick_connect.WALL_CHAPTER,
 ]

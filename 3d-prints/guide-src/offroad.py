@@ -59,9 +59,9 @@ JOINT_TIE = [part('led_tie', CABLE_TIE, BUMPER_ON_CAR)]
 FRONT_OF_CAR = in_accessory_axes(as_context(GEARBOX[FRONT] + [SHOCK_MOUNT[FRONT]]))
 
 
-def _of_the_car(meshes):
-    """Pieces of the finished car, in this chapter's axes."""
-    from_page = negated(ON_ADAPTER)
+def pieces_of_the_car(meshes, chapter_at):
+    """Pieces of the finished car, gray, in the axes of a chapter that sits at this place."""
+    from_page = negated(chapter_at)
     return [part(piece['m'], CONTEXT, add(piece['t'], from_page), turn=piece['r'])
             for piece in car.every_part() if piece['m'] in meshes]
 
@@ -93,7 +93,7 @@ CHAPTER = chapter(
         *shown_in(WIRES_ON_CAR, [CLIP, TO_BOX]),
         *shown_in(JOINT, [TO_BOX], apart=(0, 0, 25), label='joint'),
         *shown_in(JOINT_TIE, [TO_BOX], apart=(0, 0, 45), label='cable tie'),
-        *shown_in(_of_the_car(['brace', 'base']), [TO_BOX]),
+        *shown_in(pieces_of_the_car(['brace', 'base'], ON_ADAPTER), [TO_BOX]),
     ],
     steps=[
         step((150, 32), fit=around([0, 225, 45], 176)),

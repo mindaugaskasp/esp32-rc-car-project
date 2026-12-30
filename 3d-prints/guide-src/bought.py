@@ -85,7 +85,7 @@ NOTES = {
     BALL_HEADS: METAL_LINKS_ONLY,
     M3_ROD: METAL_LINKS_ONLY,
     M3_NUTS: METAL_LINKS_ONLY,
-    LED_KIT: 'Only for the lamps of the optional off-road bumper.',
+    LED_KIT: 'Only for the lamps of the optional off-road and rear bumpers.',
 }
 
 # rows whose counts stand in another table of the same page: (that table's id, the words of the link)
@@ -138,7 +138,9 @@ DRAWN = {
     'ml_rod': M3_ROD,
     'ml_nut': M3_NUTS,
     **{mesh: LED_KIT for mesh in ('led_lens', 'led_collar', 'led_joint', 'wires_bumper_red', 'wires_bumper_black',
-                                  'wires_bumper_sleeves', 'wires_car_red', 'wires_car_black')},
+                                  'wires_bumper_sleeves', 'wires_car_red', 'wires_car_black',
+                                  'rear_wires_bumper_red', 'rear_wires_bumper_black', 'rear_wires_bumper_sleeves',
+                                  'rear_wires_car_red', 'rear_wires_car_black')},
 }
 
 PRICED = re.compile(r'^(.*\S)\s+(\d+\.\d\d|-)(\s*\*)?\s*$')
