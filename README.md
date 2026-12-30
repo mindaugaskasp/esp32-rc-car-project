@@ -16,7 +16,7 @@ RC car control over ESP-NOW, built from one source tree into two firmwares: a ha
 
 ## Printed parts
 
-The [3D assembly guide](https://mindaugaskasp.github.io/esp32-rc-car-project/) shows every build step from all sides and opens the print files in Bambu Studio. The same files are in [`3d-prints/`](3d-prints).
+The [3D assembly guide](https://mindaugaskasp.github.io/esp32-rc-car-project/) shows every build step from all sides and opens the print files in Bambu Studio. The [remote has its own guide](https://mindaugaskasp.github.io/esp32-rc-car-project/remote-assembly-guide.html). The same files are in [`3d-prints/`](3d-prints).
 
 The car's design is improved upon the original work of Hydrance Robotics: the [Upgraded 100 km/h 3D Printed RC Car](https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car) by HydranceAK.
 

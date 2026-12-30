@@ -1,0 +1,293 @@
+{
+  "start": [
+    "Build the remote",
+    "This guide builds the handheld remote from printed and bought parts. Print files and Parts List show them all.\nLeft and right are as you hold it, with the screen facing you. Most steps show it from the back.\nLeave the battery unplugged until a step asks for it."
+  ],
+  "finished": [
+    "The finished remote",
+    "The switch on the face turns it on, and the green light shows it. The switch cuts the power to the ESP32 only, so the battery also charges while the remote is off.\nThe USB-C port in the lower edge charges the battery.\nOn the first start, calibrate both sticks from the remote’s menu."
+  ],
+  "finished_name": "Finished remote",
+  "tips": "Click a name in the picture to go to that part.\nDrag the picture to turn the remote over and see its back.\nPress Colors to see the remote in other designs, or in your own colors.",
+  "chapters": {
+    "fit": {
+      "name": "Fit test",
+      "plate": "1",
+      "ins": "None",
+      "scr": "None",
+      "nut": "None",
+      "extra": "a screw cap from plate 6",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Print the fit test first",
+          "d": "It holds the remote’s tight fits on one small plate, so you find a bad fit before the large prints.\nMeasure its long side. It is drawn 50.0 mm long. The parts allow for 0.3 % shrinkage, so about 49.85 mm is right.\nThe corner test beside it prints like the front’s slanted edge. If that edge curls up, print the front with 0.12 mm layers.",
+          "warn": null
+        },
+        {
+          "t": "Try the parts in it",
+          "d": "Press a pixel into the square pocket from the smooth side. Push it out again with a 2.5 mm hex key.\nPress a screw cap into the round pocket beside it.\nSlide a lever connector between the two lips, and the charger’s USB-C port into the upright wall.",
+          "warn": "If a part does not go in, or falls out, change that size in the CAD model before you print the rest."
+        }
+      ]
+    },
+    "inserts": {
+      "name": "Heat inserts",
+      "plate": "2",
+      "ins": "10 × M3 insert, 2 × M4 insert",
+      "scr": "None",
+      "nut": "None",
+      "extra": "",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Melt in ten M3 inserts",
+          "d": "Lay the front on its face.\nFour go into the posts above and below the two stick openings, two into the long posts near the top corners.\nTwo go into the posts beside the ESP32’s place, one beside the charger’s, and one below the right stick.\nPress each one until it sits just below the end of its post.",
+          "warn": null
+        },
+        {
+          "t": "Melt in two M4 inserts",
+          "d": "They go into the two thick, long posts in the lower half.\nLet everything cool before the next step.",
+          "warn": "Do this before any electronics are in the front."
+        }
+      ]
+    },
+    "screen": {
+      "name": "Screen",
+      "plate": "5",
+      "ins": "None",
+      "scr": "4 × M2×6",
+      "nut": "None",
+      "extra": "the OLED screen",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Put the cover on",
+          "d": "It goes over the window on the outside, flat side against the front.\nIts four small holes line up with the four at the window’s corners.\nTurn both over together and lay them face down on a soft cloth.",
+          "warn": null
+        },
+        {
+          "t": "Screw the screen in",
+          "d": "Set the screen into its seat from inside, glass toward the window and pins toward the top edge.\nPut the four M2×6 through the screen’s corner holes. They go through the front into the cover, so they hold both.\nTighten them a little at a time, corner to corner.",
+          "warn": "Stop as soon as the cover sits flat. The screws cut their thread in thin plastic, and too much force tears it out or cracks the screen’s board."
+        }
+      ]
+    },
+    "sticks": {
+      "name": "Joysticks",
+      "plate": "3 and 4",
+      "ins": "None",
+      "scr": "4 × M3×8",
+      "nut": "None",
+      "extra": "two joystick modules, glue",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Lay in the shims and the sticks",
+          "d": "Pull the thumb caps off both joystick modules.\nLay a shim on the posts round each opening, its open side toward the screen: the stick’s connector goes there.\nLay the joystick modules on the shims, their pins toward the screen.",
+          "warn": null
+        },
+        {
+          "t": "Hang the clamps on loosely",
+          "d": "One clamp goes behind each module, held by two M3×8.\nTurn the screws in only until the module can still slide.",
+          "warn": null
+        },
+        {
+          "t": "Put the centering tool in",
+          "d": "Hold the front upright, so you reach both sides.\nFrom outside, push the centering tool into a stick’s opening, over the bare stick.\nThe square funnel at its end goes over the stick’s metal body.",
+          "warn": null
+        },
+        {
+          "t": "Center the stick with it",
+          "d": "Press lightly on the tool and slide the module from behind until the tool drops in and sits square.\nHold it there and tighten the clamp’s two screws.\nPull the tool out, and do the same with the other stick.",
+          "warn": "The two screws hold the module only when they are tight. Check with the tool once more after tightening."
+        },
+        {
+          "t": "Push the thumb caps on",
+          "d": "They go on from outside.\nRoll each stick all the way round. It must touch nothing.",
+          "warn": null
+        },
+        {
+          "t": "Glue the rings in",
+          "d": "Lay a ring over each cap into the round recess, flat side down, and roll the stick again.\nIf nothing rubs, hold the ring with two small drops of glue under it.",
+          "warn": "The rings go in last. The centering tool does not fit through them."
+        }
+      ]
+    },
+    "antenna": {
+      "name": "Switch, light and antenna jack",
+      "plate": "3, 4 and 5",
+      "ins": "None",
+      "scr": "None",
+      "nut": "None",
+      "extra": "the on/off switch, a green 5 mm LED, the antenna’s jack with its lead",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Fit the on/off switch",
+          "d": "Push it through its hole from inside.\nPut its own nut on from outside and tighten it.\nPush the printed cap onto the nut. It hides the nut and holds by itself.\nSlide heat-shrink tube over the switch’s tags once their wires are soldered on.",
+          "warn": null
+        },
+        {
+          "t": "Push in the green light",
+          "d": "It goes into the right one of the two light holes, next to the switch. It shows that the remote is on.\nCut its legs to about 9 mm, and keep the long one a little longer: that is its plus.\nPush the LED in from inside until its collar rests on the end of the tube.\nPress the small white plug into the other hole from outside, flush with the face. For an LED there later, push it out from inside.",
+          "warn": null
+        },
+        {
+          "t": "Fit the antenna’s jack",
+          "d": "Push the jack into the six-sided tunnel in the top wall, from inside.\nTurn the printed nut onto its thread from outside, by hand.\nLay its lead into the open hook next to it.",
+          "warn": null
+        }
+      ]
+    },
+    "boards": {
+      "name": "ESP32 and charging board",
+      "plate": "3",
+      "ins": "None",
+      "scr": "2 × M3×8",
+      "nut": "None",
+      "extra": "the ESP32 board, the charging board",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Fit the ESP32",
+          "d": "Its pins and parts face you, its USB end points to the right stick’s side.\nSlide the USB end under the two sloped lips and lay the other end down.\nHold that end with the clamp that has the long foot and one M3×8.\nConnectors soldered to its pins must stand on the side that faces you. Straight JST PH ones fit.",
+          "warn": "Tighten until the clamp just holds. The board must not bend."
+        },
+        {
+          "t": "Fit the charging board",
+          "d": "Its parts face you. Push its front edge into the slot in the lower wall, so the USB-C port ends level with the outside.\nSet its rear corner on the small peg.\nHold it with the other clamp and one M3×8.",
+          "warn": null
+        }
+      ]
+    },
+    "wires": {
+      "name": "Wiring",
+      "plate": "",
+      "ins": "None",
+      "scr": "None",
+      "nut": "None",
+      "extra": "4 lever connectors for 3 wires, jumper wires, thicker wire for the power, two 100 kΩ resistors, a 330 Ω resistor, small cable ties",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Press in the lever connectors",
+          "d": "Two go into the pockets in each lower corner, levers toward you.\nThe names beside the pockets say what they join: GND is ground, 3V3 is the 3.3 V supply.",
+          "warn": null
+        },
+        {
+          "t": "Wire the sticks and the screen",
+          "d": "Follow the table. Lead the wires past the screen through the combs; they press in one by one.\nLay the spare length over the lever connectors and tie it to the arch in each lower corner.",
+          "warn": null,
+          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">From</th><th scope=\"col\">To the ESP32</th></tr></thead><tbody><tr><td>Left stick, VRy (throttle)</td><td>GPIO4</td></tr><tr><td>Right stick, VRx (steering)</td><td>GPIO9</td></tr><tr><td>Right stick, SW (click)</td><td>GPIO10</td></tr><tr><td>Screen, SDA</td><td>GPIO17</td></tr><tr><td>Screen, SCL</td><td>GPIO18</td></tr><tr><td>Power pin of both sticks and the screen</td><td>3V3, through the 3V3 connectors</td></tr><tr><td>Ground of both sticks and the screen</td><td>GND, through the GND connectors</td></tr></tbody></table></div><p>Drawn out: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#wiring\" target=\"_blank\" rel=\"noopener\">Wiring, in the project’s README</a>.</p>"
+        },
+        {
+          "t": "Wire the power",
+          "d": "From the charging board’s 5 V output, one wire goes to the switch, and one from the switch to the ESP32’s 5V pin.\nPress both into the two narrow combs beside the screen.\nThe green light goes on the ESP32’s side of the switch: its long leg joins that same wire, its short leg goes through the 330 Ω resistor to a GND pin.\nJoin the charging board’s ground to the ESP32’s GND.\nFor the battery reading, join two 100 kΩ resistors in a row from the battery’s plus to ground. Their middle goes to GPIO1.",
+          "warn": "Keep the battery unplugged. Never join its plus to a GPIO pin without the resistors.",
+          "more": "<p>Drawn out: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#wiring\" target=\"_blank\" rel=\"noopener\">Wiring, in the project’s README</a>.</p>"
+        }
+      ]
+    },
+    "grips": {
+      "name": "Band and grips",
+      "plate": "4 and 6",
+      "ins": "None",
+      "scr": "2 × M4×12, 2 × M3×8",
+      "nut": "None",
+      "extra": "",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Lay the soft band round the edge",
+          "d": "It lies in the step that runs round the walls.\nIt stands out a little on purpose, so a fall lands on it.",
+          "warn": null
+        },
+        {
+          "t": "Screw the grips on",
+          "d": "Set each grip on its two long posts. The edge of the wall goes into the groove in the grip.\nThe M4×12 goes into the lower hole, the M3×8 into the upper one.\nTighten until the grip sits flat on the band.",
+          "warn": "Look along the seam first: no wire may lie on the wall or on a post."
+        }
+      ]
+    },
+    "battery": {
+      "name": "Battery and back panel",
+      "plate": "3",
+      "ins": "None",
+      "scr": "2 × M3×8",
+      "nut": "None",
+      "extra": "the battery, a hook-and-loop strap 20 mm wide",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Strap the battery into the panel",
+          "d": "Thread the strap through the two slots, so it lies in the groove under the battery.\nLay the battery into the pocket, its lead at the opening in the wall, and close the strap over it.",
+          "warn": "Use a battery with its own protection circuit. Do not use one that is swollen or dented."
+        },
+        {
+          "t": "Plug it in",
+          "d": "If the firmware is not on the ESP32 yet, load it now through its own USB-C port. The cable passes under the charging board.\nUnplug that cable, turn the switch off and plug the battery into the charging board.\nTurn the switch on: the green light and the screen must light up. Turn it off again.",
+          "warn": "First compare the plug’s plus and minus with the marks on the charging board. Batteries come wired both ways, and the wrong way destroys the board."
+        },
+        {
+          "t": "Close the panel",
+          "d": "Put the two hooks at its top edge under the ledges in the top wall, then swing it down.\nPut in the two M3×8 and tighten them until the panel sits flat.",
+          "warn": "If it does not go down by itself, a wire is in the way. Do not press on it: the battery lies right behind it."
+        }
+      ]
+    },
+    "caps": {
+      "name": "Caps and antenna",
+      "plate": "6",
+      "ins": "None",
+      "scr": "None",
+      "nut": "None",
+      "extra": "the antenna",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Press the caps over the screws",
+          "d": "All six caps have the same size.\nThe two with a ring and a notch go on the panel’s screws: those two open the remote.\nTurn both notches to the middle of the remote, away from the grips, so you can reach them later.\nPress each cap in until it is level with the surface.\nTo take one out, pry at its notch with a small screwdriver. The four without a notch come out with a needle pushed into the pit in their middle.",
+          "warn": null
+        },
+        {
+          "t": "Screw the antenna on",
+          "d": "Turn it onto the jack by hand.",
+          "warn": null
+        }
+      ]
+    },
+    "pixels": {
+      "name": "Pixels",
+      "plate": "7, 8, 9 and 10",
+      "ins": "None",
+      "scr": "None",
+      "nut": "None",
+      "extra": "59 pixels: 33 light blue, 14 blue, 6 red, 6 black",
+      "opt": "",
+      "note": "",
+      "steps": [
+        {
+          "t": "Press in the light blue pixels",
+          "d": "They are for looks only, so the remote works without them.\nThe side that lay on the build plate faces out.\nPress each pixel in until it sits on the floor of its pocket. Small ribs on its sides hold it.",
+          "warn": null
+        },
+        {
+          "t": "Add the blue, red and black ones",
+          "d": "The picture shows the pattern. Any other works as well.\nTo take a pixel out, open the back and push it from inside through the hole behind it with a 2.5 mm hex key. Some holes lie behind the ESP32 and the lever connectors.",
+          "warn": "Lay the remote on a soft cloth and press with your thumb only. Do not lean on the screen or the sticks."
+        }
+      ]
+    }
+  }
+}

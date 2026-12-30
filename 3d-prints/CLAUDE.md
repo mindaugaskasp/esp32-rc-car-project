@@ -12,10 +12,11 @@ Each fact below is marked where it matters: **tested** (printed and tried by the
 | Print file | `3d-prints/esp32-rc-car.3mf` | The one Bambu Studio project for every part of the car, one plate per part group, numbered in the order of the guide: the build first, optional parts from plate 23. A 3MF is a zip: plate names are `plater_name` in `Metadata/model_settings.config`. |
 | Remote's print file | `3d-prints/esp32-rc-remote.3mf` | The remote's ten plates, test pieces first. A file of its own because Bambu Studio takes at most 36 plates: it crashes on a file with 37 (**tested**), and the car's has 35. |
 | Assembly guide | `3d-prints/assembly-guide.html` | Generated from `3d-prints/guide-src/` (see Building the guide) and never edited by hand. Single page: 3D guide, Print files, Accessories, Parts List. Pushed to `main`, it is deployed to GitHub Pages by `.github/workflows/assembly-guide-pages.yml`. |
-| Bought parts | `parts.txt` (repo root) | Single source for names and prices. The guide's parts list reads it at build time and shows the CAR group only. One line per part and price, no prose. `*` = estimate, `-` = no price yet. |
+| Remote's guide | `3d-prints/remote-assembly-guide.html` | "ESP32 Controller" on the site. Generated from `guide-src/remote_guide.py` and `guide-src/remote/`, with the car guide's template and viewer. |
+| Bought parts | `parts.txt` (repo root) | Single source for names and prices. The guide's parts list reads it at build time and shows the CAR group only, the remote's guide the REMOTE group. One line per part and price, no prose. `*` = estimate, `-` = no price yet. |
 | CAD model | Private claude.ai 3D Builds artifact titled "ESP32-S3 rain case" | The title is historical: it holds the whole car. Parts, joints, poses, strength tests and build steps. Find it with the artifact tools; it is not in the repo. |
 | CAD exports | `3d-prints/cad/` | STEP files generated from the CAD model for the owner's CAD software: one per printed part in `parts/`, plus assemblies. `PARAMETERS.md` lists each part's named sizes. Regenerate after a change; a STEP has no feature history, so sizes are changed in the model. |
-| Remote's CAD model | Private claude.ai 3D Builds artifact titled "RC car remote" | The handheld remote's case, separate from the car's model. Exports: `3d-prints/cad/remote/`, with its own `PARAMETERS.md`. Not in the guide yet. |
+| Remote's CAD model | Private claude.ai 3D Builds artifact titled "RC car remote" | The handheld remote's case, separate from the car's model. Exports: `3d-prints/cad/remote/`, with its own `PARAMETERS.md`. |
 | Upstream | <https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car> | STEP files of the original car, the reference for its geometry; its bill of materials, link to its manual. None of its files are in this repo. Personal-use notice: credit it, and ask the owner before adding more of its files here. |
 
 Every part file in the CAD model carries `why:` notes (the reason for a size) and `rough:` notes (a size that was never measured). Read the part before changing it; keep both kinds of note true.
@@ -133,18 +134,21 @@ Settled decisions:
 
 `cd 3d-prints/guide-src && python3 build.py` writes `../assembly-guide.html`. Plain `python3`, not `-I`: the files import each other. Needs numpy. `mesh.json` is a cache, made again when a print file, an STL or the mesh code changes. View the page through any static server on `3d-prints/`, with `?v=N` to get past the cache. The finished car is `#end`.
 
+`python3 remote_guide.py` writes `../remote-assembly-guide.html`. A change in `template.html`, `app.js`, `markup.py` or `hardware.py` needs both builds.
+
 Where the shapes come from:
 - Printed parts: read from `esp32-rc-car.3mf` at build time. `printfile.py` says which object each guide mesh is and how it turns from the bed into the part's own axes.
 - Bought parts and hardware: `stl/`. `bought_meshes.py` draws the drive train, wheels, shocks, motor and some M4 screws from their sizes; the other screws, nuts, inserts, washers and keys exist only as files.
 
 Who holds what:
-- `template.html`, `app.js`: the page and its styles; the viewer and all behavior. `markup.py`: the HTML the build fills in.
+- `template.html`, `app.js`: the page and its styles; the viewer and all behavior, for both guides. `pages.html`: the car's written pages. `markup.py`: the HTML the build fills in.
 - `texts.py`: every word of the chapters. `chapters.py`, `chassis_chapters.py`, `steering_chapter.py`, `metal_links.py`, `geargap.py`, `attachments.py`: their pictures, step for step.
 - `spec.py`, `hardware.py`: sizes and places; every screw, nut and insert. `chassis.py`: the printed structure in its place. `car.py`: the whole car, and which chapter fits each part. `motion.py`, `steering.py`, `suspension.py`, `drivetrain.py`: how it moves.
 - `plates.py`: what the print file cannot say: time, grams, chapters. `acc.py`: the Accessories cards. `bought.py`: links and notes for `parts.txt`, and `DRAWN`, which maps a drawn mesh to its row.
 - `quick_connect.py`: the front quick connect, the wall bracket, and the step that slides an accessory onto the socket.
 - `offroad.py`: the off-road bumper with its LEDs and wires.
 - `tail.py`: the rear quick connect with the step bumper and the spoiler, its LEDs and wires.
+- `remote_guide.py`: the remote's guide, with its plates' time and grams. `remote/texts.json` holds its words, `drawings.json` and `meshes.json` its pictures, `pages.html` its written pages, `paint.json` the Colors panel: parts, designs, palette. The pictures were recovered from a finished page whose generator is lost, so a changed part's mesh is packed again with `mesh.py`'s `packed()` and replaced in `meshes.json`, in the assembly's axes. The remote's plates are not read for its shapes.
 - `crash.py`, `crash_scenes.py`: what gives first in each crash, and how the finished car plays it.
 - `weights.py`: the weight map on the finished car's card, worked out from the drawn parts' places and each part's grams. A part that changes weight changes there.
 - `print-tools/`: edit and check the print file. Each file starts with what it does and how to run it.

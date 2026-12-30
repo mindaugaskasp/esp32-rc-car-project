@@ -68,6 +68,7 @@ GUARD_SCREWS_X = (-47, 47)
 
 # kind: its length in mm as drawn
 LENGTH_MM = {
+    's_m2x6': 6,
     's_m3x8': 8,
     's_m3x12': 12,
     's_m3x16': 16,
@@ -94,6 +95,7 @@ LENGTH_MM = {
 
 # kind: its color in the pictures and in the screw table
 COLOR = {
+    's_m2x6': '#7c3aed',
     's_m3x8': '#111827',
     's_m3x12': '#1f6feb',
     's_m3x16': '#0b8f4d',

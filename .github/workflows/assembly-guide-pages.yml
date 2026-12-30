@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 3d-prints/assembly-guide.html
+      - 3d-prints/remote-assembly-guide.html
       - .github/workflows/assembly-guide-pages.yml
   workflow_dispatch:
 
@@ -25,10 +26,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - name: Make the guide the site's front page
+      - name: Make the car's guide the front page, with the remote's beside it
         run: |
           mkdir site
           cp 3d-prints/assembly-guide.html site/index.html
+          cp 3d-prints/remote-assembly-guide.html site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

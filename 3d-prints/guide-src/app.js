@@ -1,6 +1,8 @@
 // The assembly guide's 3D picture and everything the page does: plain WebGL, no library.
 // It runs once the page is read, on the drawings that build.py put into the element "guide-data".
 //
+// Two guides use it: the car's (build.py) and the remote's (remote_guide.py). Without a suspension (sus) nothing moves.
+//
 // The drawings' keys are short, because there are thousands of them:
 //   mesh      lo, hi: opposite corners of its box, in mm · s: mm per stored number
 //             p: the corners of its triangles · m: their normals · l: the ends of its edge lines (all base64)
@@ -20,6 +22,9 @@
 //   step      t: title · d: lines · more: HTML under them · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
 //             hw: hardware going in · old: hardware already in · marks: [words, point] · at: where it is drawn
 //             play: the procedure it plays, with its length (len), captions (caps) and reading (read)
+//   paint     where the printed parts can be painted: parts: id, name, meshes · designs: name, looks by part id · palette: [name, color]
+//             a look: [color, finish]
+//   page      what a guide says of the thing it builds: finished, its last entry's name · tips: its lines there · framing: what the camera shows
 //   tracks    a track is a list of [seconds, value]. A piece's tracks: a: degrees about ax, a [point, axis] · d: shift
 //             on, hot: the spans of seconds in which the piece is drawn, and outlined
 
@@ -172,25 +177,56 @@ const PIECE_VERTEX_SHADER = `
   uniform float mmPerStep;
   uniform mat3 rotation;
   uniform mat4 viewProjection;
-  varying vec3 turnedNormal;
+  varying vec3 turnedNormal, onPart;
   void main() {
-    vec3 placed = rotation * (boxLow + corner * mmPerStep) + shift;
+    onPart = boxLow + corner * mmPerStep;
+    vec3 placed = rotation * onPart + shift;
     turnedNormal = rotation * normal;
     gl_Position = viewProjection * vec4(placed, 1.);
   }`;
 
+// finish: 0 plain, 1 matte filament, 2 filament with glitter. Both filaments show the print's layers from close by.
+// Glitter: the part is cut into small cubes, each with a flake tilted its own way, which flashes when it mirrors the light.
+// From far away the cubes grow with the pixels, or the flakes would flicker.
 const PIECE_FRAGMENT_SHADER = `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
   precision mediump float;
-  varying vec3 turnedNormal;
+  #endif
+  varying vec3 turnedNormal, onPart;
   uniform vec4 color;
   uniform vec3 eye;
-  uniform float unlit;
+  uniform float unlit, finish, mmPerPixel;
+  const float LAYER_MM = .2, FLAKE_MM = .3;
+  float chance(vec3 cube) {
+    return fract(sin(dot(cube, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+  }
   void main() {
     vec3 normal = normalize(turnedNormal);
-    float keyLight = max(dot(normal, normalize(eye + vec3(.35, .25, .9))), 0.);
+    vec3 toLight = normalize(eye + vec3(.35, .25, .9));
+    float keyLight = max(dot(normal, toLight), 0.);
     float fillLight = max(dot(normal, normalize(eye + vec3(-.8, .3, -.2))), 0.);
     float light = mix(.42 + .5 * keyLight + .18 * fillLight, 1., unlit);
-    gl_FragColor = vec4(color.rgb * light * color.a, color.a);
+    vec3 flash = vec3(0.);
+    if (finish > .5 && unlit < .5) {
+      float layersSeen = clamp(LAYER_MM / mmPerPixel / 3. - .4, 0., 1.) * (1. - abs(normal.z));
+      light *= 1. - .12 * layersSeen * (.5 + .5 * cos(onPart.z * 6.2832 / LAYER_MM));
+      if (finish > 1.5) {
+        vec3 halfway = normalize(eye + toLight);
+        float cubeMm = max(FLAKE_MM, exp2(ceil(log2(mmPerPixel * .8))));
+        vec3 inCubes = onPart / cubeMm + .013;
+        vec3 cube = floor(inCubes);
+        vec3 fromMiddle = inCubes - cube - .5;
+        float flake = 1. - smoothstep(.3, .5, length(fromMiddle - normal * dot(fromMiddle, normal)));
+        vec3 tilt = vec3(chance(cube), chance(cube + 17.), chance(cube + 41.)) - .5;
+        float glint = pow(max(dot(normalize(normal + tilt * 1.2), halfway), 0.), 70.);
+        float sheen = pow(max(dot(normal, halfway), 0.), 6.);
+        light *= .86;
+        flash = mix(color.rgb, vec3(1.), .55) * (glint * flake + sheen * .12);
+      }
+    }
+    gl_FragColor = vec4((color.rgb * light + flash) * color.a, color.a);
   }`;
 
 const OUTLINE_VERTEX_SHADER = `
@@ -221,7 +257,8 @@ const OUTLINE_FRAGMENT_SHADER = `
     gl_FragColor = vec4(ink * ring + vec3(rim), ring + rim);
   }`;
 
-const PIECE_UNIFORMS = ['boxLow', 'shift', 'mmPerStep', 'rotation', 'viewProjection', 'color', 'eye', 'unlit'];
+const PIECE_UNIFORMS = ['boxLow', 'shift', 'mmPerStep', 'rotation', 'viewProjection', 'color', 'eye', 'unlit', 'finish', 'mmPerPixel'];
+const FINISH_NUMBER = { matte: 1, sparkle: 2 };
 const OUTLINE_INK = [0.561, 0.298, 0.22];
 const EDGE_LINE_SHADE = 0.35;
 const GHOST_EDGE_COLOR = [0.3, 0.35, 0.4, 0.1];
@@ -331,18 +368,20 @@ function drawEdgeLines(buffers, color) {
   gl.drawArrays(gl.LINES, 0, buffers.lineEndCount);
 }
 
-// place: {t, r}. edges: {ghost: true} for the pale lines of a faint piece, {opacity} for lines stronger than the faces.
-function drawMesh(meshName, color, opacity, place, edges = {}) {
+// place: {t, r}. look: {ghost: true} for the pale lines of a faint piece, {opacity} for lines stronger than the faces,
+// {finish} for a painted part.
+function drawMesh(meshName, color, opacity, place, look = {}) {
   const mesh = guide.mesh[meshName];
   const buffers = buffersOf(meshName);
   gl.uniform3fv(pieceShader.boxLow, mesh.lo);
   gl.uniform1f(pieceShader.mmPerStep, mesh.s);
   gl.uniform3fv(pieceShader.shift, place.t);
   gl.uniformMatrix3fv(pieceShader.rotation, false, columnsOf(place.r));
+  gl.uniform1f(pieceShader.finish, FINISH_NUMBER[look.finish] || 0);
   drawFaces(buffers, color, opacity);
-  const lineColor = edges.ghost
+  const lineColor = look.ghost
     ? GHOST_EDGE_COLOR
-    : [color[0] * EDGE_LINE_SHADE, color[1] * EDGE_LINE_SHADE, color[2] * EDGE_LINE_SHADE, edges.opacity || opacity];
+    : [color[0] * EDGE_LINE_SHADE, color[1] * EDGE_LINE_SHADE, color[2] * EDGE_LINE_SHADE, look.opacity || opacity];
   drawEdgeLines(buffers, lineColor);
 }
 
@@ -362,6 +401,7 @@ function beginPicture(widthPx, heightPx, lens) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.uniformMatrix4fv(pieceShader.viewProjection, false, lens.viewProjection);
   gl.uniform3fv(pieceShader.eye, lens.eye);
+  gl.uniform1f(pieceShader.mmPerPixel, lens.mmPerPixel);
 }
 
 function outlineMask(widthPx, heightPx) {
@@ -395,7 +435,7 @@ function drawOutlined(pieces, widthPx, heightPx, pixelRatio) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.enable(gl.DEPTH_TEST);
   gl.clear(gl.DEPTH_BUFFER_BIT);
-  pieces.forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece));
+  pieces.forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece, { finish: piece.finish }));
   gl.useProgram(outlinePass.program);
   gl.disable(gl.DEPTH_TEST);
   gl.bindBuffer(gl.ARRAY_BUFFER, outlinePass.corners);
@@ -409,14 +449,6 @@ function drawOutlined(pieces, widthPx, heightPx, pixelRatio) {
 }
 
 // ---- The build as one timeline: a start, every step in order, and the finished car
-
-const FINISHED_CAR_TIPS = [
-  'Click a name in the picture to go to that part.',
-  'Steer it, press its suspension in or spin its wheels with the controls below the car, or pull a wheel.',
-  'Turn on See through to watch the shafts and gears.',
-  'Choose a crash to see which parts give first: red, then orange, then yellow.',
-  'The wheel speed is approximate.',
-].join('\n');
 
 function timelineOf(drawings) {
   const entries = [{ kind: 'start', title: drawings.start[0], text: drawings.start[1] }];
@@ -442,7 +474,7 @@ function timelineOf(drawings) {
     title: drawings.finished[0],
     text: drawings.finished[1],
     more: drawings.speed,
-    tips: FINISHED_CAR_TIPS,
+    tips: guide.page.tips,
   });
   return entries;
 }
@@ -584,6 +616,7 @@ const car = {
 };
 
 function carCanMove(entry) {
+  if (!guide.sus) return false;
   if (entry.kind === 'end') return true;
   return isStep(entry) && entry.chapterId === 'servo' && entry.stepNumber === entry.chapter.steps.length - 1;
 }
@@ -693,6 +726,7 @@ function returnSteering(dt) {
 }
 
 function straightenCar() {
+  if (!guide.sus) return;
   car.steeringReturns = false;
   car.steerDegrees = 0;
   car.travelMm = 0;
@@ -808,9 +842,11 @@ const FAINT_PART_OPACITY = 0.22;
 
 // look: solid, or its opacity with ghost (pale edge lines) or pane (the tinted bottom plate).
 function drawnPiece(piece, place, look) {
+  const [color, finish] = paintOn(piece.m) || [piece.c];
   return {
     mesh: piece.m,
-    color: piece.c,
+    color,
+    finish,
     t: place.t,
     r: place.r,
     solid: Boolean(look.solid),
@@ -895,7 +931,6 @@ const FOCAL = 3.6;
 const NEAR_PLANE_BEFORE_CENTER_MM = 520;
 const FAR_PLANE_BEHIND_CENTER_MM = 700;
 const STEEPEST_DEGREES = 89;
-const WHOLE_CAR_FRAMING = { center: [0, 136, -14], halfHeight: 205, halfWidth: 232, azimuth: -38, elevation: 34 };
 const CAMERA_EASE_PER_SECOND = 5;
 const CAMERA_EASE_PER_SECOND_ON_THE_WAY = 9;
 const CAMERA_AT_REST = 0.05;
@@ -982,7 +1017,7 @@ function crashFraming(view) {
 function framingOf(index) {
   if (crash.scene) return crashFraming(crash.scene.view);
   const entry = timeline[index];
-  if (showsWholeCar(entry)) return WHOLE_CAR_FRAMING;
+  if (showsWholeCar(entry)) return colorsOpen() ? besideColors(guide.page.framing) : guide.page.framing;
   const [azimuth, elevation] = entry.step.cam;
   const origin = originOf(entry);
   const ball = entry.step.fit;
@@ -1352,7 +1387,7 @@ function placeLabels(width, height, pixelRatio, apart) {
   drawPullLines(context, apart, width, height);
   context.setLineDash([]);
   if (crash.scene) drawCrashArrow(context, width, height);
-  const labelsShown = labelsOn && !(crash.scene && !crashHasHit());
+  const labelsShown = labelsOn && !colorsOpen() && !(crash.scene && !crashHasHit());
   byId('label-layer').style.visibility = labelsShown ? '' : 'hidden';
   if (!labelsShown) return;
   const boxes = labelBoxes(apart, width, height);
@@ -1367,6 +1402,7 @@ function placeLabels(width, height, pixelRatio, apart) {
 // ---- Entering an entry of the timeline, and drawing one frame
 
 function enterEntry(index) {
+  if (colorsOpen() && index !== LAST) openColors(false);
   const entry = timeline[index];
   crash.scene = null;
   shown.index = index;
@@ -1437,7 +1473,8 @@ function drawPicture(apart, widthPx, heightPx, pixelRatio) {
   const pieces = shown.pieces;
   const chosenRow = hoveredPart || chosenPart;
   beginPicture(widthPx, heightPx, shown.lens);
-  pieces.filter((piece) => piece.solid).forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece));
+  pieces.filter((piece) => piece.solid)
+    .forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece, { finish: piece.finish }));
   drawHardware(apart);
   drawEarlierHardware();
   drawPane(pieces.filter((piece) => piece.pane));
@@ -1615,7 +1652,7 @@ function buildMenu() {
   const menu = byId('menu');
   menu.appendChild(menuRow(0, 'Start', 'row top'));
   guide.order.forEach((chapterId, chapterNumber) => menu.appendChild(chapterGroup(chapterId, chapterNumber)));
-  menu.appendChild(menuRow(LAST, 'Finished car', 'row top'));
+  menu.appendChild(menuRow(LAST, guide.page.finished, 'row top'));
 }
 
 function fillList(list, text) {
@@ -1728,7 +1765,7 @@ function buildProgressBar() {
   guide.order.forEach((chapterId) => {
     pieces.push([guide.scenes[chapterId].name, guide.scenes[chapterId].steps.length]);
   });
-  pieces.push(['Finished car', 1]);
+  pieces.push([guide.page.finished, 1]);
   pieces.forEach(([name, entryCount]) => {
     const piece = document.createElement('span');
     piece.style.flexGrow = entryCount;
@@ -1841,6 +1878,7 @@ function snapToMiddle(slider) {
 }
 
 function wireCarControls() {
+  if (!guide.sus) return;
   const steer = byId('steer');
   const suspension = byId('suspension');
   suspension.min = guide.sus.lo;
@@ -2480,6 +2518,147 @@ function clickPicture(clientX, clientY) {
   choosePart(piece.boughtRow, { mesh: piece.mesh, number: numberAmongItsMesh(piece), point: inOwnAxes });
 }
 
+// ---- Colors: ready-made designs, and a color and a finish for each printed part. Only a guide with paint has
+// it. What was chosen is kept in the browser.
+
+const PAINT_KEPT_AS = 'remote-colors';
+// the share of the picture that the open panel covers
+const COLORS_COVER_WIDTH = 0.36;
+const COLORS_COVER_HEIGHT = 0.5;
+
+const paint = { looks: {}, part: null }; // the look of each part by its id, and the part that the palette paints
+const partOfMesh = {};
+
+// The steps keep the colors that their words name, and that show the parts apart.
+function paintOn(meshName) {
+  return isStep(timeline[shown.index]) ? null : paint.looks[partOfMesh[meshName]];
+}
+
+function colorsOpen() {
+  return Boolean(guide.paint) && !byId('colors-panel').hidden;
+}
+
+function besideColors(framing) {
+  const { right, up } = cameraAxes(framing.azimuth, framing.elevation);
+  if (matchMedia(PHONE_LAYOUT).matches) {
+    const center = addScaled(framing.center, up, -framing.halfHeight * COLORS_COVER_HEIGHT);
+    return { ...framing, center };
+  }
+  const halfWidth = framing.halfWidth / (1 - COLORS_COVER_WIDTH);
+  return { ...framing, halfWidth, center: addScaled(framing.center, right, halfWidth * COLORS_COVER_WIDTH) };
+}
+
+function keptLooks() {
+  const looks = { ...guide.paint.designs[0].looks };
+  try {
+    const kept = JSON.parse(localStorage.getItem(PAINT_KEPT_AS)) || {};
+    Object.keys(looks).forEach((id) => {
+      const [color, finish] = kept[id] || [];
+      if (/^#[0-9a-f]{6}$/i.test(color) && FINISH_NUMBER[finish]) looks[id] = [color, finish];
+    });
+  } catch (error) {
+    // a browser that keeps nothing shows the first design
+  }
+  return looks;
+}
+
+function paintWith(looks) {
+  paint.looks = looks;
+  try {
+    localStorage.setItem(PAINT_KEPT_AS, JSON.stringify(looks));
+  } catch (error) {
+    // the colors still hold until the page is closed
+  }
+  showPaint();
+  wake();
+}
+
+function paintPart(color, finish) {
+  paintWith({ ...paint.looks, [paint.part]: [color, finish] });
+}
+
+function swatch(color, finish) {
+  const dot = document.createElement('i');
+  dot.className = `swatch ${finish || ''}`;
+  dot.style.setProperty('--swatch', color);
+  return dot;
+}
+
+function buttonWith(content, onclick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.append(...content);
+  button.onclick = onclick;
+  return button;
+}
+
+function designButton(design) {
+  const strip = document.createElement('span');
+  strip.append(...['front', 'grips', 'panel', 'band', 'pixels1'].map((id) => swatch(...design.looks[id])));
+  return buttonWith([strip, design.name], () => paintWith({ ...design.looks }));
+}
+
+function paletteButton([name, color]) {
+  const button = buttonWith([swatch(color)], () => paintPart(color, paint.looks[paint.part][1]));
+  button.title = name;
+  button.setAttribute('aria-label', name);
+  return button;
+}
+
+function showPaint() {
+  const [chosenColor, chosenFinish] = paint.looks[paint.part];
+  const sameLooks = (looks) => Object.keys(looks).every((id) => String(looks[id]) === String(paint.looks[id]));
+  guide.paint.designs.forEach((design, number) => {
+    byId('color-designs').children[number].setAttribute('aria-pressed', sameLooks(design.looks));
+  });
+  guide.paint.palette.forEach(([, color], number) => {
+    byId('color-palette').children[number].setAttribute('aria-pressed', color === chosenColor);
+  });
+  byId('any-color').value = chosenColor;
+  document.querySelectorAll('[name=finish]').forEach((choice) => {
+    choice.checked = choice.value === chosenFinish;
+  });
+}
+
+function openColors(open) {
+  if (open) {
+    stopPlayback(); // straight to the finished remote: a run through the steps would close the panel again
+    playback.time = LAST;
+  }
+  byId('colors-panel').hidden = !open;
+  byId('colors-button').setAttribute('aria-expanded', open);
+  if (open) {
+    openBoughtList(false);
+    choosePart(null);
+    byId('colors-panel').style.setProperty('--below-tools', `${byId('view-tools').offsetTop + byId('view-tools').offsetHeight + 6}px`);
+  }
+  if (shown.index === LAST) aimCameraAt(LAST);
+  wake();
+}
+
+function wireColors() {
+  if (!guide.paint) return;
+  guide.paint.parts.forEach((part) => part.meshes.forEach((mesh) => {
+    partOfMesh[mesh] = part.id;
+  }));
+  paint.part = guide.paint.parts[0].id;
+  byId('color-designs').append(...guide.paint.designs.map(designButton));
+  byId('color-part').append(...guide.paint.parts.map((part) => new Option(part.name, part.id)));
+  byId('color-part').onchange = (event) => {
+    paint.part = event.target.value;
+    showPaint();
+  };
+  byId('color-palette').append(...guide.paint.palette.map(paletteButton));
+  byId('any-color').oninput = (event) => paintPart(event.target.value, paint.looks[paint.part][1]);
+  document.querySelectorAll('[name=finish]').forEach((choice) => {
+    choice.onchange = () => paintPart(paint.looks[paint.part][0], choice.value);
+  });
+  byId('colors-button').hidden = false;
+  byId('colors-button').onclick = () => openColors(!colorsOpen());
+  byId('colors-close').onclick = () => openColors(false);
+  paintWith(keptLooks());
+}
+
 // ---- Links that open a print file in Bambu Studio
 // Its own link types: one on a Mac, another on Windows and Linux. Phones and tablets have no Bambu Studio.
 
@@ -2752,6 +2931,7 @@ function start() {
   wireProcedureControls();
   wirePointer();
   wireBoughtParts();
+  wireColors();
   wireViewer();
   document.addEventListener('keydown', onKeyDown);
   showBambuStudioLinks();

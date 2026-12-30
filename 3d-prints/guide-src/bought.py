@@ -13,6 +13,10 @@ SHOWN_GROUPS = ('CAR',)
 SHOWN_ROWS = ('Voltage sensor modules 30k/7.5k, pack of 5 (2 used)',)
 SHOWN_EXTRAS = False
 
+# what the remote's guide shows of it
+REMOTE_GROUP = 'REMOTE'
+REMOTE_SHARED_ROWS = ('Resistor assortment kit',)
+
 # Everything below is keyed by a part's name exactly as parts.txt writes it, without a closing "(N needed)".
 # Names and prices are never copied here.
 GEAR_ROW = 'Spur gear (64T used)'       # this row's name in parts.txt, in one place because it may change
@@ -86,6 +90,12 @@ NOTES = {
     M3_ROD: METAL_LINKS_ONLY,
     M3_NUTS: METAL_LINKS_ONLY,
     LED_KIT: 'Only for the lamps of the optional off-road and rear bumpers.',
+    'Analog joystick modules, pack of 5 (2 used)': 'KY-023 modules.',
+    '1S Li-ion charger and step-up module': 'Drawn as Adafruit 6106: bq25185 charger with a 5 V output, 29.2 × 19.1 mm.',
+    'Hook-up wire': 'Jumper wires 20 cm for the signals, 0.25 to 0.5 mm² for the power.',
+    '1S LiPo flat pack, up to 61 x 52 x 10 mm': 'One cell with a protection circuit and a 2-pin JST PH plug.',
+    '2.4 GHz antenna with SMA jack and lead': 'Only for a board with an antenna socket.',
+    'Resistor assortment kit': 'Two of 100 kΩ for the battery reading, one of 330 Ω for the green light.',
 }
 
 # rows whose counts stand in another table of the same page: (that table's id, the words of the link)
@@ -319,6 +329,19 @@ def _print_summary(listed):
           % (len(listed), with_link, len(listed) - with_link, without_price))
 
 
+def _bubble_rows(listed):
+    """The rows as the 3D guide's bubble shows them."""
+    return [dict(id=row['id'], name=row['name'], links=[list(link) for link in row['links']]) for row in listed]
+
+
+def remote_rows():
+    """The remote's bought parts: the table's rows as HTML, the currency, and the rows as data for the bubble."""
+    currency, rows, _ = read_parts()
+    listed = [row for row in rows
+              if row['kind'] == 'part' and (row['group'] == REMOTE_GROUP or row['key'] in REMOTE_SHARED_ROWS)]
+    return '\n'.join([_row_html(row) for row in listed] + [_total_html(listed)]), currency, _bubble_rows(listed)
+
+
 def bought(filament):
     """filament: grams printed in each material.
 
@@ -341,6 +364,6 @@ def bought(filament):
     hidden = [mesh for mesh, row_name in DRAWN.items() if row_name not in id_of_row]
     assert not hidden, ('drawn parts whose row the page does not show', hidden)
     _print_summary(listed)
-    data = [dict(id=row['id'], name=row['name'], links=[list(link) for link in row['links']]) for row in listed]
+    data = _bubble_rows(listed)
     drawn = {mesh: id_of_row[row_name] for mesh, row_name in DRAWN.items()}
     return '\n'.join(table), currency, data, drawn

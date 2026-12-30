@@ -1,0 +1,30 @@
+{
+  "parts": [
+    {"id": "front", "name": "Front", "meshes": ["front_0", "light_plug_0"]},
+    {"id": "grips", "name": "Grips", "meshes": ["grip_left_0", "grip_right_0"]},
+    {"id": "panel", "name": "Back panel", "meshes": ["panel_0"]},
+    {"id": "band", "name": "Soft band", "meshes": ["band_0"]},
+    {"id": "cover", "name": "Screen cover and switch cap", "meshes": ["covers_0", "switch_nut_cap_0"]},
+    {"id": "rings", "name": "Stick rings", "meshes": ["ring_left_0"]},
+    {"id": "caps", "name": "Screw caps", "meshes": ["cap_1_0", "cap_5_0"]},
+    {"id": "pixels1", "name": "Pixels, group of 33", "meshes": ["tiles_light_0"]},
+    {"id": "pixels2", "name": "Pixels, group of 14", "meshes": ["tiles_blue_0"]},
+    {"id": "pixels3", "name": "Pixels, group of 6", "meshes": ["tiles_red_0"]},
+    {"id": "pixels4", "name": "Pixels, other group of 6", "meshes": ["tiles_black_0"]}
+  ],
+  "designs": [
+    {"name": "Original", "looks": {"front": ["#f1f1ee", "matte"], "grips": ["#e6e6e2", "matte"], "panel": ["#c9402f", "matte"], "band": ["#e32b2b", "matte"], "cover": ["#c88e07", "matte"], "rings": ["#c9cac8", "matte"], "caps": ["#e6e6e2", "matte"], "pixels1": ["#29a9e8", "matte"], "pixels2": ["#0f4fb0", "matte"], "pixels3": ["#e32b2b", "matte"], "pixels4": ["#1b1e22", "matte"]}},
+    {"name": "Night sky", "looks": {"front": ["#1d2340", "sparkle"], "grips": ["#1f2124", "matte"], "panel": ["#1d2340", "sparkle"], "band": ["#6a46a8", "matte"], "cover": ["#1f2124", "matte"], "rings": ["#6a46a8", "sparkle"], "caps": ["#6a46a8", "matte"], "pixels1": ["#6a46a8", "sparkle"], "pixels2": ["#a9adb5", "sparkle"], "pixels3": ["#e583a8", "sparkle"], "pixels4": ["#f1f1ee", "matte"]}},
+    {"name": "Old console", "looks": {"front": ["#c9cac8", "matte"], "grips": ["#7d8187", "matte"], "panel": ["#7d8187", "matte"], "band": ["#1f2124", "matte"], "cover": ["#1f2124", "matte"], "rings": ["#7d8187", "matte"], "caps": ["#1f2124", "matte"], "pixels1": ["#6a46a8", "matte"], "pixels2": ["#9b8bc4", "matte"], "pixels3": ["#c62f2b", "matte"], "pixels4": ["#1f2124", "matte"]}},
+    {"name": "Black and gold", "looks": {"front": ["#1f2124", "matte"], "grips": ["#1f2124", "sparkle"], "panel": ["#1f2124", "sparkle"], "band": ["#b8923a", "sparkle"], "cover": ["#b8923a", "sparkle"], "rings": ["#b8923a", "sparkle"], "caps": ["#b8923a", "sparkle"], "pixels1": ["#b8923a", "sparkle"], "pixels2": ["#7a5b1c", "sparkle"], "pixels3": ["#f1f1ee", "matte"], "pixels4": ["#7d8187", "matte"]}},
+    {"name": "Forest", "looks": {"front": ["#6b7046", "matte"], "grips": ["#3d4430", "matte"], "panel": ["#3d4430", "matte"], "band": ["#e5702a", "matte"], "cover": ["#cdb892", "matte"], "rings": ["#3d4430", "matte"], "caps": ["#cdb892", "matte"], "pixels1": ["#cdb892", "matte"], "pixels2": ["#3d4430", "matte"], "pixels3": ["#e5702a", "matte"], "pixels4": ["#7a553c", "matte"]}},
+    {"name": "Ice", "looks": {"front": ["#f1f1ee", "sparkle"], "grips": ["#a9adb5", "sparkle"], "panel": ["#1f8a86", "sparkle"], "band": ["#29a9e8", "matte"], "cover": ["#a9adb5", "sparkle"], "rings": ["#29a9e8", "sparkle"], "caps": ["#f1f1ee", "matte"], "pixels1": ["#8fd3ef", "sparkle"], "pixels2": ["#1f8a86", "sparkle"], "pixels3": ["#1f56b5", "sparkle"], "pixels4": ["#a9adb5", "sparkle"]}},
+    {"name": "Sunset", "looks": {"front": ["#f3e3c8", "matte"], "grips": ["#e5702a", "matte"], "panel": ["#a63d4f", "sparkle"], "band": ["#a63d4f", "matte"], "cover": ["#a63d4f", "sparkle"], "rings": ["#e5702a", "matte"], "caps": ["#f3e3c8", "matte"], "pixels1": ["#e5702a", "matte"], "pixels2": ["#a63d4f", "sparkle"], "pixels3": ["#f0c93a", "matte"], "pixels4": ["#6a3a5c", "matte"]}}
+  ],
+  "palette": [
+    ["White", "#f1f1ee"], ["Light gray", "#c9cac8"], ["Silver", "#a9adb5"], ["Gray", "#7d8187"], ["Black", "#1f2124"],
+    ["Red", "#c62f2b"], ["Orange", "#e5702a"], ["Amber", "#c88e07"], ["Yellow", "#f0c93a"], ["Gold", "#b8923a"],
+    ["Green", "#3f8f4f"], ["Olive", "#6b7046"], ["Teal", "#1f8a86"], ["Light blue", "#29a9e8"], ["Blue", "#1f56b5"],
+    ["Dark blue", "#1d2340"], ["Purple", "#6a46a8"], ["Pink", "#e583a8"], ["Brown", "#7a553c"], ["Sand", "#cdb892"]
+  ]
+}

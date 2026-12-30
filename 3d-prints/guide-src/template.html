@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RC car assembly in 3D</title>
+<title>%%TITLE%% in 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Semi+Condensed:wght@600;700&amp;display=swap">
@@ -107,7 +107,7 @@ button {
   outline-offset: 2px;
 }
 
-/* ---- Header: title, the links to the four pages, the step count */
+/* ---- Header: title, the links to the pages, the step count */
 header {
   flex: none;
   display: flex;
@@ -444,6 +444,10 @@ fieldset label:has(:focus-visible) {
   pointer-events: none;
 }
 
+#colors-button:not([hidden]) ~ #bought {
+  flex: 1 1 auto;
+}
+
 #bought > * {
   pointer-events: auto;
 }
@@ -490,6 +494,144 @@ fieldset label:has(:focus-visible) {
 #bought-list button[aria-pressed=true] {
   background: var(--on-stage-accent);
   color: #fff;
+}
+
+/* ---- Colors: designs, the parts, and the palette for the chosen part */
+#colors-panel {
+  position: absolute;
+  right: 12px;
+  top: var(--below-tools);
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+  width: 268px;
+  max-height: calc(100% - var(--below-tools) - 12px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border-radius: 16px;
+  color: var(--on-stage-ink);
+  font-size: 13.5px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 4px 14px rgb(0 0 0 / .12);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+#colors-panel button {
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  padding: 5px 8px;
+  text-align: left;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#colors-panel button:hover,
+#colors-panel button[aria-pressed=true] {
+  background: var(--on-stage-selected);
+  color: var(--on-stage-on-selected);
+}
+
+#colors-panel #colors-close {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 2px 10px;
+  font-size: 18px;
+}
+
+#color-designs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+#color-designs span {
+  display: flex;
+  margin-bottom: 2px;
+}
+
+#color-designs .swatch {
+  border-radius: 0;
+  width: 20px;
+}
+
+#color-part-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(0 0 0 / .12);
+}
+
+#color-part {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid rgb(0 0 0 / .2);
+  border-radius: 10px;
+  padding: 5px 8px;
+  color-scheme: light;
+}
+
+#color-palette {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+}
+
+#colors-panel #color-palette button {
+  padding: 3px;
+  border-radius: 50%;
+}
+
+#color-palette button[aria-pressed=true] {
+  box-shadow: inset 0 0 0 2px var(--on-stage-accent);
+}
+
+#color-finish {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#color-finish fieldset {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#any-color {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.swatch {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18);
+}
+
+.swatch.sparkle {
+  background:
+    radial-gradient(circle at 30% 30%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 68% 42%, #fffc 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 44% 72%, #fff 0 .8px, transparent 1.4px),
+    var(--swatch);
 }
 
 /* app.js moves the bubble with a transform and sets --tail, where its tail sits along its edge */
@@ -1538,6 +1680,16 @@ button.button {
   #view-tools > #bought {
     flex: 1 1 auto;
   }
+
+  /* below the picture's middle, so the remote stays in sight above it */
+  #colors-panel {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: 8px;
+    width: auto;
+    max-height: 50%;
+  }
 }
 
 /* ---- Narrower than 640 px: a table with the class "stack" shows each row as a small block */
@@ -1637,13 +1789,12 @@ button.button {
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
       <path fill="currentColor" fill-rule="evenodd" d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.800ZM12 7.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400Z"/>
     </svg>
-    RC car assembly
+    %%HEADING%%
   </h1>
   <nav aria-label="Pages">
     <a href="#guide" class="current">3D guide</a>
     <a href="#files">Print files</a>
-    <a href="#acc">Accessories</a>
-    <a href="#list">Parts List</a>
+%%LINKS%%
   </nav>
   <p id="step-count" aria-hidden="true"></p>
 </header>
@@ -1703,7 +1854,7 @@ button.button {
 
       <div id="view-tools">
         <fieldset class="chip">
-          <span>Rest of the car</span>
+          <span>Rest of the %%THING%%</span>
           <label><input type="radio" name="rest" value="hide">Hidden</label>
           <label><input type="radio" name="rest" value="ghost" checked>Faint</label>
           <label><input type="radio" name="rest" value="solid">Solid</label>
@@ -1713,9 +1864,26 @@ button.button {
         <button type="button" class="chip push wide" id="zoom-in" aria-label="Zoom in">+</button>
         <button type="button" class="chip wide" id="zoom-out" aria-label="Zoom out">−</button>
         <button type="button" class="chip" id="reset-view">Reset view</button>
+        <button type="button" class="chip" id="colors-button" aria-expanded="false" aria-controls="colors-panel" hidden>Colors</button>
         <div id="bought" hidden>
           <button type="button" class="chip" id="bought-button" aria-expanded="false" aria-controls="bought-list">Bought parts</button>
           <div id="bought-list" hidden></div>
+        </div>
+      </div>
+
+      <!-- only in a guide whose printed parts can be painted; app.js fills the lists -->
+      <div id="colors-panel" role="group" aria-label="Colors" hidden>
+        <button type="button" id="colors-close" aria-label="Close the colors">×</button>
+        <b>Designs</b>
+        <div id="color-designs"></div>
+        <label id="color-part-choice"><b>Your own</b> <select id="color-part"></select></label>
+        <div id="color-palette"></div>
+        <div id="color-finish">
+          <fieldset>
+            <label><input type="radio" name="finish" value="matte">Matte</label>
+            <label><input type="radio" name="finish" value="sparkle">Sparkly</label>
+          </fieldset>
+          <label>Any color <input type="color" id="any-color"></label>
         </div>
       </div>
 
@@ -1767,109 +1935,7 @@ button.button {
 </main>
 
 
-<!-- ==== Page: Print files ==== -->
-<main class="page" id="files" hidden>
-  <div class="column">
-    <h2>Print files</h2>
-
-    <p class="credit">This car is improved upon the original work of Hydrance Robotics: the <a href="%%ORIGINAL%%" target="_blank" rel="noopener">Upgraded 100 km/h 3D Printed RC Car</a> by HydranceAK.</p>
-
-    <section class="file">
-      <h3>Parts in this guide</h3>
-      <p>All %%PLATE_COUNT%% plates in one Bambu Studio file, set up for a Bambu Lab P2S with a 0.4 mm nozzle. Everything is PETG, except the plates marked TPU 95A.</p>
-      <p class="buttons">
-        <a class="button main" hidden
-           data-bambu="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf"
-           href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf">Open in Bambu Studio</a>
-        <a class="button" download
-           href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf">Download</a>
-        <a class="button"
-           href="https://github.com/mindaugaskasp/esp32-rc-car-project/blob/main/3d-prints/esp32-rc-car.3mf">See it on GitHub</a>
-      </p>
-    </section>
-
-    <!-- app.js shows the Open in Bambu Studio buttons and this note where Bambu Studio can run -->
-    <p class="dim" id="bambu-note" hidden>Bambu Studio says the file isn’t from a trusted site, because it only trusts its own. Choose Yes to open it. If nothing happens, download the file and open it from there.</p>
-
-    <h3>Plates</h3>
-    <div class="scroll">
-      <table class="stack">
-        <thead>
-          <tr><th>Plate</th><th>What</th><th>Time and weight</th><th>Steps</th></tr>
-        </thead>
-        <tbody>
-%%PLATES%%
-        </tbody>
-        <tfoot>
-%%PLATE_TOTALS%%
-        </tfoot>
-      </table>
-    </div>
-  </div>
-</main>
-
-
-<!-- ==== Page: Parts List ==== -->
-<main class="page" id="list" hidden>
-  <div class="column">
-    <h2>Parts List</h2>
-
-    <h3 class="first">Bought parts</h3>
-    <div class="scroll">
-      <table class="parts">
-        <thead>
-          <tr><th>Part</th><th>Count</th><th class="p">Price</th><th>Link</th></tr>
-        </thead>
-        <tbody>
-%%BOUGHT%%
-        </tbody>
-      </table>
-    </div>
-    <p class="dim after">Prices are in %%CURRENCY%%, each for its whole row, without shipping and customs. A pack or set counts as one. * marks an estimate. Rows without a price are not in the total.</p>
-
-    <h3 id="screws">Screws, nuts and inserts</h3>
-    <p>A screw’s length is measured from under its head. The counts include the optional parts.</p>
-    <p>Use cap-head screws (DIN 912), except where the table says otherwise.</p>
-    <div class="scroll">
-      <table class="stack">
-        <thead>
-          <tr><th>Count</th><th>Looks like</th><th>What</th><th>Where it goes</th></tr>
-        </thead>
-        <tbody>
-%%BUY%%
-        </tbody>
-      </table>
-    </div>
-
-    <h3 id="also">Also needed</h3>
-    <ul>
-      <li>Hook-and-loop strap for the battery, 20 mm wide and 250 mm long. A second one for the phone stand.</li>
-      <li>Four cable ties, up to 4.8 mm wide and at least 200 mm long, for the motor and the ESC. Small ones for the wires.</li>
-      <li>Grease for the gears.</li>
-      <li>Foam tape, 1 mm thick, and soft foam, 3 mm thick.</li>
-      <li>TPU 95A filament for the optional parts: %%TPU%%.</li>
-      <li>Tools: soldering iron with M3 and M4 insert tips, long 2.5 mm hex key, 3 mm hex key, pliers, side cutters, 4 mm drill bit.</li>
-    </ul>
-
-    <h3>Print plates</h3>
-    <ul>
-      <li>The plates are numbered in the order of the build. From plate 23 on they are optional.</li>
-      <li>Plate 23 has the front socket and three adapters: one each for the front bumper, the V snow shovel and the snow plow. Plate 26 has the off-road bumper’s own.</li>
-      <li>Print plate 1 or 2, and plate 10 or 11: each pair is a choice of two versions.</li>
-      <li>Plate 15 has printed M3 washers, plate 20 spare antenna nuts.</li>
-    </ul>
-  </div>
-</main>
-
-
-<!-- ==== Page: Accessories. app.js makes a card for each and opens the viewer ==== -->
-<main class="page" id="acc" hidden>
-  <div class="column">
-    <h2>Accessories</h2>
-    <p>Optional add-ons from the print file. Press one to turn it in 3D.</p>
-    <div class="accessory-cards" id="accessory-cards"></div>
-  </div>
-</main>
+%%PAGES%%
 
 <dialog id="viewer" aria-labelledby="viewer-name">
   <div class="viewer-head">

@@ -25,7 +25,12 @@ from threemf import ThreeMF
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, 'template.html')
 APP = os.path.join(HERE, 'app.js')
+PAGES = os.path.join(HERE, 'pages.html')
 PAGE = os.path.join(HERE, '..', 'assembly-guide.html')
+
+# what the camera shows of the finished car
+WHOLE_CAR_FRAMING = dict(center=[0, 136, -14], halfHeight=205, halfWidth=232, azimuth=-38, elevation=34)
+LINKS_TO_PAGES = [('#acc', 'Accessories'), ('#list', 'Parts List'), ('remote-assembly-guide.html', 'ESP32 Controller')]
 
 # filament by material: every plate once. Plate 2 is printed instead of 1, and 10 instead of 11
 PLATES_NOT_COUNTED = (2, 10)
@@ -80,10 +85,10 @@ def chapter_of_each_hardware(scenes):
     return chapter_of
 
 
-def places_of(kind, chapter_of):
-    """How many pieces of this kind each chapter takes, by the chapter's key."""
+def places_of(kind, chapter_of, used):
+    """How many pieces of this kind each chapter takes, by the chapter's key. used: every group of hardware, by its key."""
     places = {}
-    for key, pieces in hardware.HARDWARE.items():
+    for key, pieces in used.items():
         if pieces['typ'] == kind and key not in hardware.NOT_COUNTED:
             chapter = chapter_of[key]
             places[chapter] = places.get(chapter, 0) + len(pieces['pos'])
@@ -100,8 +105,8 @@ def hardware_note(note, count, needed):
     return '. '.join(filter(None, [note, optional]))
 
 
-def hardware_row(kind, name, note, scenes, chapter_of):
-    places = places_of(kind, chapter_of)
+def hardware_row(kind, name, note, scenes, chapter_of, used):
+    places = places_of(kind, chapter_of, used)
     count = sum(places.values())
     needed = sum(used for chapter, used in places.items() if not scenes[chapter]['opt'])
     icon = markup.hardware_icon(kind, hardware.LENGTH_MM[kind], hardware.COLOR[kind])
@@ -109,9 +114,9 @@ def hardware_row(kind, name, note, scenes, chapter_of):
                                [(chapter, scenes[chapter]['name'], places[chapter]) for chapter in scenes if chapter in places])
 
 
-def hardware_rows(scenes):
+def hardware_rows(scenes, used, to_buy):
     chapter_of = chapter_of_each_hardware(scenes)
-    return markup.rows(hardware_row(kind, name, note, scenes, chapter_of) for kind, name, note in hardware.TO_BUY)
+    return markup.rows(hardware_row(kind, name, note, scenes, chapter_of, used) for kind, name, note in to_buy)
 
 
 # ---- the plates: the print file names them, plates.py adds what only a slice or the guide knows
@@ -240,8 +245,8 @@ def printed_chapter(number, scene):
                                   nuts_and_more, steps)
 
 
-def printed_guide(scenes, finished, speed):
-    return '\n'.join([markup.printed_note(*texts.START)]
+def printed_guide(start, scenes, finished, speed=''):
+    return '\n'.join([markup.printed_note(*start)]
                      + [printed_chapter(number + 1, scene) for number, scene in enumerate(scenes.values())]
                      + [markup.printed_note(finished[0], finished[1], speed)])
 
@@ -260,6 +265,7 @@ def page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, b
     """The page's data block. app.js reads these keys."""
     crashes = crash_scenes.for_page(whole_car)
     return dict(
+        page=dict(finished=texts.FINISHED_NAME, tips=texts.FINISHED_TIPS, framing=WHOLE_CAR_FRAMING),
         start=list(texts.START),
         finished=list(finished),
         speed=speed,
@@ -293,7 +299,7 @@ def build():
     steering.print_report()
     motion.print_report()
     scenes = page_chapters()
-    screw_table = hardware_rows(scenes)
+    screw_table = hardware_rows(scenes, hardware.HARDWARE, hardware.TO_BUY)
     whole_car = car.whole_car(list(scenes))
     named_plates = checked_plates(scenes)
     packed_meshes = mesh.meshes()
@@ -306,7 +312,7 @@ def build():
     speed = speed_table() + weight_map(weighed) + markup.crash_list(
         texts.CRASH_TITLE, crash.rows_in_words(), texts.CRASH_NOTES)
     data = page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes)
-    page = markup.fill(open(TEMPLATE).read(), dict(
+    pages = markup.fill(open(PAGES).read(), dict(
         TPU=tpu_words(named_plates, grams),
         BUY=screw_table,
         BOUGHT=bought_table,
@@ -314,8 +320,14 @@ def build():
         ORIGINAL=markup.attribute(texts.ORIGINAL_CAR_URL),
         PLATES=plate_rows(named_plates, scenes),
         PLATE_TOTALS=plate_total_rows(named_plates, scenes),
-        PLATE_COUNT=str(len(named_plates)),
-        PRINT=printed_guide(scenes, finished, speed),
+        PLATE_COUNT=str(len(named_plates))))
+    page = markup.fill(open(TEMPLATE).read(), dict(
+        TITLE='RC car assembly',
+        HEADING='RC car assembly',
+        LINKS=markup.page_links(LINKS_TO_PAGES),
+        THING='car',
+        PAGES=pages,
+        PRINT=printed_guide(texts.START, scenes, finished, speed),
         APP=open(APP).read(),
         DATA=markup.data_json(data)))
     open(PAGE, 'w').write(page)

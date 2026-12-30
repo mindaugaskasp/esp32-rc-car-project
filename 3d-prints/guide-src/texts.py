@@ -21,6 +21,14 @@ START = (
     'Leave the battery unplugged until a step asks for it.\n'
     'This car is improved upon the original work of Hydrance Robotics: the Upgraded 100 km/h 3D Printed RC Car by HydranceAK.')
 
+FINISHED_NAME = 'Finished car'
+FINISHED_TIPS = '\n'.join([
+    'Click a name in the picture to go to that part.',
+    'Steer it, press its suspension in or spin its wheels with the controls below the car, or pull a wheel.',
+    'Turn on See through to watch the shafts and gears.',
+    'Choose a crash to see which parts give first: red, then orange, then yellow.',
+    'The wheel speed is approximate.',
+])
 FINISHED_TITLE = 'The finished car'
 CAR_KG_WITHOUT_BUMPER = 3.2     # as the user weighed it, with lighter prints. weights.py adds what changed since
 

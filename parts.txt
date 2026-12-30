@@ -5,11 +5,13 @@ Waveshare ESP32-S3-DevKitC-1 board               14.00 *
 Analog joystick modules, pack of 5 (2 used)       8.00 *
 OLED 2.42" 128x64 I2C SSD1309                    18.00 *
 Toggle switches, pack of 5 (1 used)               7.00 *
-1S Li-ion cells, pack of 2 (1 used)              12.00 *
 1S Li-ion charger and step-up module                 -
-1S cell holder                                       -
+1S LiPo flat pack, up to 61 x 52 x 10 mm             -
+Lever connectors Wago 221-413, 3 wires (4 used)      -
+2.4 GHz antenna with SMA jack and lead               -
+5 mm LED, green (power light)                        -
 Hook-up wire                                         -
-Subtotal                                         59.00
+Subtotal                                         47.00
 
 CAR
 ESP32-S3-DevKitC-1 board (WROOM-1U) with antenna 23.38
@@ -55,4 +57,4 @@ Subtotal                                         15.00
 
 Miscellaneous and shipping                       50.00 *
 
-TOTAL                                           524.16
+TOTAL                                           512.16

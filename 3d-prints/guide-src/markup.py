@@ -221,6 +221,11 @@ def data_json(data):
     return ('{\n%s\n}' % ',\n'.join(lines)).replace('</', '<\\/')
 
 
+def page_links(links):
+    """links: (address, name) of each page after the 3D guide and Print files."""
+    return '\n'.join('    <a href="%s">%s</a>' % (attribute(address), escape(name)) for address, name in links)
+
+
 def fill(template, values):
     """Puts each value in place of its %%NAME%% marker, which the template must hold exactly once."""
     for name, value in values.items():

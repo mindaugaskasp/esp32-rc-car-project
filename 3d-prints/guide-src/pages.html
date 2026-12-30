@@ -1,0 +1,103 @@
+<!-- ==== Page: Print files ==== -->
+<main class="page" id="files" hidden>
+  <div class="column">
+    <h2>Print files</h2>
+
+    <p class="credit">This car is improved upon the original work of Hydrance Robotics: the <a href="%%ORIGINAL%%" target="_blank" rel="noopener">Upgraded 100 km/h 3D Printed RC Car</a> by HydranceAK.</p>
+
+    <section class="file">
+      <h3>Parts in this guide</h3>
+      <p>All %%PLATE_COUNT%% plates in one Bambu Studio file, set up for a Bambu Lab P2S with a 0.4 mm nozzle. Everything is PETG, except the plates marked TPU 95A.</p>
+      <p class="buttons">
+        <a class="button main" hidden
+           data-bambu="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf"
+           href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf">Open in Bambu Studio</a>
+        <a class="button" download
+           href="https://raw.githubusercontent.com/mindaugaskasp/esp32-rc-car-project/main/3d-prints/esp32-rc-car.3mf">Download</a>
+        <a class="button"
+           href="https://github.com/mindaugaskasp/esp32-rc-car-project/blob/main/3d-prints/esp32-rc-car.3mf">See it on GitHub</a>
+      </p>
+    </section>
+
+    <!-- app.js shows the Open in Bambu Studio buttons and this note where Bambu Studio can run -->
+    <p class="dim" id="bambu-note" hidden>Bambu Studio says the file isn’t from a trusted site, because it only trusts its own. Choose Yes to open it. If nothing happens, download the file and open it from there.</p>
+
+    <h3>Plates</h3>
+    <div class="scroll">
+      <table class="stack">
+        <thead>
+          <tr><th>Plate</th><th>What</th><th>Time and weight</th><th>Steps</th></tr>
+        </thead>
+        <tbody>
+%%PLATES%%
+        </tbody>
+        <tfoot>
+%%PLATE_TOTALS%%
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</main>
+
+
+<!-- ==== Page: Parts List ==== -->
+<main class="page" id="list" hidden>
+  <div class="column">
+    <h2>Parts List</h2>
+
+    <h3 class="first">Bought parts</h3>
+    <div class="scroll">
+      <table class="parts">
+        <thead>
+          <tr><th>Part</th><th>Count</th><th class="p">Price</th><th>Link</th></tr>
+        </thead>
+        <tbody>
+%%BOUGHT%%
+        </tbody>
+      </table>
+    </div>
+    <p class="dim after">Prices are in %%CURRENCY%%, each for its whole row, without shipping and customs. A pack or set counts as one. * marks an estimate. Rows without a price are not in the total.</p>
+
+    <h3 id="screws">Screws, nuts and inserts</h3>
+    <p>A screw’s length is measured from under its head. The counts include the optional parts.</p>
+    <p>Use cap-head screws (DIN 912), except where the table says otherwise.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead>
+          <tr><th>Count</th><th>Looks like</th><th>What</th><th>Where it goes</th></tr>
+        </thead>
+        <tbody>
+%%BUY%%
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="also">Also needed</h3>
+    <ul>
+      <li>Hook-and-loop strap for the battery, 20 mm wide and 250 mm long. A second one for the phone stand.</li>
+      <li>Four cable ties, up to 4.8 mm wide and at least 200 mm long, for the motor and the ESC. Small ones for the wires.</li>
+      <li>Grease for the gears.</li>
+      <li>Foam tape, 1 mm thick, and soft foam, 3 mm thick.</li>
+      <li>TPU 95A filament for the optional parts: %%TPU%%.</li>
+      <li>Tools: soldering iron with M3 and M4 insert tips, long 2.5 mm hex key, 3 mm hex key, pliers, side cutters, 4 mm drill bit.</li>
+    </ul>
+
+    <h3>Print plates</h3>
+    <ul>
+      <li>The plates are numbered in the order of the build. From plate 23 on they are optional.</li>
+      <li>Plate 23 has the front socket and three adapters: one each for the front bumper, the V snow shovel and the snow plow. Plate 26 has the off-road bumper’s own.</li>
+      <li>Print plate 1 or 2, and plate 10 or 11: each pair is a choice of two versions.</li>
+      <li>Plate 15 has printed M3 washers, plate 20 spare antenna nuts.</li>
+    </ul>
+  </div>
+</main>
+
+
+<!-- ==== Page: Accessories. app.js makes a card for each and opens the viewer ==== -->
+<main class="page" id="acc" hidden>
+  <div class="column">
+    <h2>Accessories</h2>
+    <p>Optional add-ons from the print file. Press one to turn it in 3D.</p>
+    <div class="accessory-cards" id="accessory-cards"></div>
+  </div>
+</main>
