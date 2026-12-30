@@ -16,7 +16,7 @@ ACCESSORIES = [
         what='Holds a phone for filming. The stand slides out of the rail on the brace.',
         material='PETG',
         view=(-52, 24),
-        shown=['acc_rail', 'phone_base', 'knob', 'phone_holder', 'phone_jaw']),
+        shown=['acc_rail', 'phone_base', 'stand_knob', 'phone_holder', 'phone_jaw']),
     Accessory(
         chapter='spoiler',
         name='Rear spoiler',

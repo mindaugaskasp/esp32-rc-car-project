@@ -42,7 +42,7 @@ WHEEL_BEARINGS = ['sx_small', 'sx_big', 'sx_axle']
 WHEEL = ['dr_tire', 'dr_rim', 'dr_hex']
 SERVO_LINK_SET = ['st_servo_link', 'st_half_ball']
 SHOCK_SET = ['shock_mount_one', 'sh_rod', 'sh_body', 'sh_spring']
-LEFT_OUT = ['acc_rail', 'phone_base', 'knob', 'phone_holder', 'phone_jaw', 'phone']
+LEFT_OUT = ['acc_rail', 'phone_base', 'stand_knob', 'knob', 'phone_holder', 'phone_jaw', 'phone']
 
 RIGHT_HUB = {'front': 'st_hub_right', 'rear': 'rear_hub'}
 

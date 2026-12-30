@@ -95,7 +95,7 @@ LABELED = [
     _spinning(part('spur', SPUR, add(CAR_ORIGIN, SPUR_ON_CAR), turn=Y_DOWN_Z_TO_FRONT), SPUR_SPEED),
     part('acc_rail', PRINTED, PHONE_STAND_ON_BRACE, chapter='phone'),
     part('phone_base', PRINTED, PHONE_STAND_ON_BRACE, chapter='phone'),
-    part('knob', PRINTED, add(PHONE_STAND_ON_BRACE, KNOB_IN_STAND), chapter='phone'),
+    part('stand_knob', PRINTED, add(PHONE_STAND_ON_BRACE, KNOB_IN_STAND), chapter='phone'),
     part('phone_holder', PRINTED, add(PHONE_STAND_ON_BRACE, PHONE_HINGE), chapter='phone'),
     part('phone_jaw', PRINTED, add(PHONE_STAND_ON_BRACE, PHONE_JAW_IN_STAND), chapter='phone'),
     part('phone', PHONE_BLACK, add(PHONE_STAND_ON_BRACE, PHONE_IN_STAND)),

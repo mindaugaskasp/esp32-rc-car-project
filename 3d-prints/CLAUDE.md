@@ -89,6 +89,7 @@ Settled decisions:
 - The side guards stay solid. Checked on the sliced tool paths: with 6 walls and 25 or 40 % infill the servo-side guard keeps about 66 to 87 % of its bending strength at its weakest sections and about 60 % of the bonded area between layers.
 - The suspension arms turn on short M4 screws, one from each end of a hinge, in the redesigned bottom plate and gearbox tops.
 - The rear hub's lip outside the small bearing is 1.0 mm, no thicker: the axle's cross hole starts about 1.5 mm outside the bearing, and at 1.9 mm the pin of the wheel's hex did not go in on the owner's car (**tested**, 2026-12-30). At the front, 1.5 mm lets the pin in (**tested**). A part that sits next to a bought one is checked with that part's pins and their way in, not only its outline.
+- The phone stand's knob is its own part, round and 10 mm wide. The 14 mm knob of the front quick connect reached under the head of the holder's tilt screw, so the hand screw could not come out (**tested** on the owner's car, 2026-12-30). A knob is checked over its whole way out, with a finger's room, not only screwed in.
 - Bearings and nuts can be pushed out again (the owner's wish, 2026-12-30), all with the 2.5 mm hex key: the big hub bearing through two holes in the outer face, the small one through two notches in the lip, a lower arm's shock nut through a hole in the underside. One hole for both bearings cut the rear lip's hold from 175 to 78 N, so there are two pairs.
 - The lower arms' nut slots are 5.55 mm wide with ribs 5.25 mm apart. At 5.7 mm an ordinary nut turned in the owner's print (**tested**). The plan stays lock nuts; the slot also holds an ordinary one, 2.4 mm thick. The steering base has the old 5.7 mm slot and no way out for its nuts.
 - The ESC holder fits either way round on the car (**tested**).
@@ -130,7 +131,7 @@ Who holds what:
 
 A changed printed part reaches the print file and the guide like this:
 1. Export it from the CAD model as it lies on the bed. The export needs the CAD artifact's own command-line tool, which is not in the repo.
-2. Put it onto its plate with `print-tools/swapmesh.py` (same height, so its place stays). A new plate: `addplate.py`. A plate less: `removeplate.py`. Another number: `moveplate.py`.
+2. Put it onto its plate with `print-tools/swapmesh.py` (`OTHER_HEIGHT=1` when its height changed). A new plate: `addplate.py`. A plate less: `removeplate.py`. Another number: `moveplate.py`.
 3. Slice the plate (`BambuStudio --slice N --outputdir DIR --export-3mf out.3mf FILE`), read the slicer's own warning in `DIR/result.json` (`sliced_plates[0].warning_message`, empty when all is well), run `print-tools/inair.py` on the G-code, write time and grams into `plates.py`, build.
 4. If the build says the part's outer size changed, export it in its own axes too and run `python3 printfile.py fit`, which prints its new row.
 

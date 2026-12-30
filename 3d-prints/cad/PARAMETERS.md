@@ -668,6 +668,21 @@ No named sizes.
 | `jaw_t` | 5.5 mm |  | Thickness of the sliding plate. Why: a 12 long screw then ends level with the phone's side of the holder |
 | `arm_t` | 4.5 mm | 3 to 6 | Thickness of the arm over the phone |
 
+## Phone stand knob (`parts/stand_knob.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `across` | 10 mm | 9 to 10.2 | Width. Why: it has to pass the head of the holder's pivot screw |
+| `head_z` | 8 mm | 7.8 to 8.4 | Seat of the screw's head, above the underside. Why: the screw's tip then has to rise only 4.6 to leave the insert, and the knob stays 1.5 below the pivot screw's… |
+| `head_d` | 5.9 mm | 5.8 to 5.95 | Seat of the screw's head, across. Why: round, so only the screw's head goes in |
+| `head_deep` | 0.6 mm | 0.4 to 1 | Its depth |
+| `slope` | 1.5 mm | 1 to 1.5 | The top's 45 degree slope |
+| `screw_d` | 3.3 mm | 3.2 to 3.5 | Hole for the screw |
+| `nut_flats` | 5.6 mm | 5.5 to 5.8 | Nut's pocket, across its flats |
+| `nut_deep` | 3.6 mm | 3.4 to 3.8 | Its depth. Why: a lock nut stands 0.4 proud, so the nut presses on the foot and not the knob |
+| `groove_r` | 1 mm | 0.8 to 1.2 | Rounding of the ten finger grooves |
+| `groove_deep` | 0.5 mm | 0.3 to 0.6 | Their depth |
+
 ## Plough blade, one half (`parts/plough_blade.step`)
 
 | Name | Value | Range | Note |

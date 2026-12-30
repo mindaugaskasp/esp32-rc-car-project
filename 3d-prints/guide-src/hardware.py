@@ -52,6 +52,7 @@ from spec import POST_X
 from spec import POST_Y
 from spec import RIGHT
 from spec import SERVO_LINK_AT_ARM
+from spec import STAND_KNOB_HEAD_SEAT
 from spec import TO_FRONT
 from spec import TO_LEFT
 from spec import TO_REAR
@@ -339,7 +340,7 @@ HARDWARE = {
     'ph_base': hardware(
         's_m3x25', [(x, y, 5.4) for x in BRACE_END_SCREWS_X for y in (5, 15)], DOWN, '4 × M3×25'),
     'ph_knut': hardware('n_m3', [(*HAND_SCREW, PHONE_FOOT_TOP)], UP, 'lock nut', stands_off=14, comes_from=UP),
-    'ph_lock': hardware('s_m3x16', [(*HAND_SCREW, KNOB_UNDERSIDE + 6.6)], DOWN, 'M3×16', stands_off=44),
+    'ph_lock': hardware('s_m3x16', [(*HAND_SCREW, KNOB_UNDERSIDE + STAND_KNOB_HEAD_SEAT)], DOWN, 'M3×16', stands_off=44),
     'ph_jnut': hardware(
         'n_m3', [(x, PHONE_HINGE_Y + 4 + 5.7, PHONE_JAW_SCREWS_Z) for x in PHONE_JAW_SCREWS_X],
         TO_REAR, 'lock nut', stands_off=24, comes_from=TO_REAR),

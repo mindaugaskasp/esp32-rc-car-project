@@ -906,8 +906,8 @@ CHAPTERS = {
                 'Slide its foot into the rail from the car’s right, until it touches the closed end.'),
             Step(
                 'Lock the base with the hand screw',
-                'Push an M3×16 through the knob from its flat side.\n'
-                'Turn a lock nut onto it, down into the knob’s pocket, and tighten it.\n'
+                'Push an M3×16 into the knob from its sloped end, until the head sits in the round seat.\n'
+                'Turn a lock nut onto it, into the six-sided pocket underneath, and tighten it with a 2.5 mm hex key.\n'
                 'Turn the hand screw through the foot into the insert, until the base sits firm.',
                 warning='To take the stand off later, turn the hand screw out and slide the base out to the car’s right.'),
             Step(
@@ -917,6 +917,7 @@ CHAPTERS = {
             Step(
                 'Hang the holder between the ears',
                 'On each side, put one of the kept M3×16 through the round hole and one through the curved slot, each with a lock nut on the inside.\n'
+                'Put no washers under the heads, so the hand screw has room.\n'
                 'Tighten the round-hole screws until the holder still tilts. Leave the slot screws loose.'),
             Step(
                 'Clamp the phone and set its tilt',

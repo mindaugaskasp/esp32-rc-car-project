@@ -78,7 +78,7 @@ CHAPTER = chapter(
 
 # ---- the car on the wall, nose up. Drawn from the car's axes turned so its front points up; the wall is behind it
 NOSE_UP = [[1, 0, 0], [0, 0, -1], [0, 1, 0]]
-LEFT_OFF = {'bumper', 'front_adapter', 'knob', 'spoiler', 'acc_rail', 'phone_base', 'phone_holder', 'phone_jaw', 'phone'}
+LEFT_OFF = {'bumper', 'front_adapter', 'knob', 'spoiler', 'acc_rail', 'phone_base', 'stand_knob', 'phone_holder', 'phone_jaw', 'phone'}
 LIFTED = 11
 AWAY = -125                         # the car starts this far from the wall
 HELD_HIGH, AT_THE_STOP, LET_DOWN, HANGS = .6, 2.6, 3.4, 4.2

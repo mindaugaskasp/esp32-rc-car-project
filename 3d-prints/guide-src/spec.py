@@ -62,6 +62,7 @@ PHONE_REST_Z = PHONE_HINGE_Z + 27.5
 HAND_SCREW = (29, 1.65)
 PHONE_FOOT_TOP = 11.6       # the top of the base's foot
 KNOB_UNDERSIDE = 12
+STAND_KNOB_HEAD_SEAT = 8        # the screw's head sits this far above the knob's underside
 PHONE_STAND_ON_BRACE = (0, 0, BRACE_TOP)
 KNOB_IN_STAND = (HAND_SCREW[0], HAND_SCREW[1], KNOB_UNDERSIDE)
 PHONE_JAW_IN_STAND = (0, PHONE_HINGE_Y + 12, PHONE_REST_Z + PHONE_WIDTH)

@@ -28,7 +28,7 @@ STRUCTURE_GRAMS_WHEN_WEIGHED = 594
 # grams of one drawn piece, by its mesh. Printed solid: from its volume. The rest, and where the figure comes from:
 SOLID = {'brace', 'base', 'lid', 'nut', 'holder', 'rail', 'cap', 'guard', 'cover', 'mount', 'st_post_right', 'st_post_left',
          'st_bar', 'st_hub_right', 'st_hub_left', 'st_wheel_link', 'st_servo_link', 'spoiler', 'acc_rail', 'phone_base',
-         'knob', 'phone_holder', 'phone_jaw'}
+         'knob', 'stand_knob', 'phone_holder', 'phone_jaw'}
 GRAMS = {
     # the structure, from its slices
     'floor_front': 106,
@@ -94,7 +94,7 @@ GROUPS = [
 ]
 WHEELS = [Piece(WHEEL_WITH_HEX_AND_AXLE, (side * WHEEL_MIDDLE_X, axle, HUB_Z))
           for axle in (FRONT_AXLE_Y, REAR_AXLE_Y) for side in (-1, 1)]
-PHONE_STAND = ['acc_rail', 'phone_base', 'knob', 'phone_holder', 'phone_jaw', 'phone']
+PHONE_STAND = ['acc_rail', 'phone_base', 'stand_knob', 'phone_holder', 'phone_jaw', 'phone']
 
 
 def _middle(triangles):
