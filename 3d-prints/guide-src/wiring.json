@@ -1,0 +1,93 @@
+{
+  "car": {
+    "pins": "Esp32PinsReceiver.h",
+    "diagram": "wiring-car.svg",
+    "intro": "The battery feeds the ESC. The ESC’s own 5.5 V supply, the BEC, powers the servo and the ESP32. Every ground joins at one point. Leave the battery unplugged while you wire.",
+    "parts": [
+      {"id": "servo", "name": "Steering servo", "what": "One plug with three wires.", "wires": [
+        {"from": "Signal", "to": "ESP32", "pin": "SERVO_PIN", "kind": "pwm", "does": "Steering"},
+        {"from": "Plus", "to": "ESC", "at": "BEC 5.5 V", "kind": "power", "does": "Power"},
+        {"from": "Ground", "to": "Common ground", "kind": "gnd"}],
+       "warn": "Never feed the servo from the board’s 3V3 pin."},
+      {"id": "esc", "name": "ESC", "what": "Its thin plug has three wires. Its thick leads go to the battery and the motor.", "wires": [
+        {"from": "Signal", "to": "ESP32", "pin": "ESC_PIN", "kind": "pwm", "does": "Throttle"},
+        {"from": "BEC 5.5 V", "to": "ESP32", "at": "5V", "kind": "power", "does": "Powers the board"},
+        {"from": "BEC 5.5 V", "to": "Servo", "at": "Plus", "kind": "power", "does": "Powers the servo"},
+        {"from": "Ground", "to": "Common ground", "kind": "gnd"},
+        {"from": "Battery lead", "to": "Battery", "at": "Its plug", "kind": "power", "does": "Main power"}],
+       "warn": "The BEC goes to the board’s 5V pin, never to 3V3."},
+      {"id": "motor", "name": "Motor", "what": "Three thick wires, straight from the ESC.", "wires": [
+        {"from": "Wire 1", "to": "ESC", "at": "Motor 1", "kind": "power"},
+        {"from": "Wire 2", "to": "ESC", "at": "Motor 2", "kind": "power"},
+        {"from": "Wire 3", "to": "ESC", "at": "Motor 3", "kind": "power"}],
+       "note": "If the motor turns the wrong way, swap any two of the three wires."},
+      {"id": "battery", "name": "Battery", "what": "2S LiPo, 7.4 V.", "wires": [
+        {"from": "Plug", "to": "ESC", "at": "Battery lead", "kind": "power", "does": "Main power"},
+        {"from": "Plus", "to": "Voltage sensor", "at": "VCC", "kind": "power", "does": "Battery reading"},
+        {"from": "Minus", "to": "Common ground", "kind": "gnd"}],
+       "warn": "Plug it in last, with no wheel touching the table."},
+      {"id": "sensor", "name": "Voltage sensor", "what": "A 30k / 7.5k divider. It brings the battery’s voltage down to what the ESP32 can read.", "wires": [
+        {"from": "VCC", "to": "Battery", "at": "Plus", "kind": "power", "does": "What it measures"},
+        {"from": "GND", "to": "Common ground", "kind": "gnd"},
+        {"from": "S", "to": "ESP32", "pin": "BATTERY_SENSE_PIN", "kind": "analog", "does": "Battery reading"}],
+       "warn": "Never join the battery’s plus to a GPIO pin without the sensor."},
+      {"id": "board", "name": "ESP32 power", "what": "The board runs from the ESC’s BEC.", "wires": [
+        {"from": "5V", "to": "ESC", "at": "BEC 5.5 V", "kind": "power", "does": "Power"},
+        {"from": "GND", "to": "Common ground", "kind": "gnd"}],
+       "warn": "Never connect USB while the ESC feeds the board."},
+      {"id": "led", "name": "Status LED", "what": "It sits on the board, so there is nothing to wire.", "wires": [
+        {"from": "On the board", "to": "ESP32", "pin": "STATUS_LED_PIN", "kind": "led", "does": "Shows the link"}]},
+      {"id": "lights", "name": "Bumper lights", "optional": true, "what": "The 5 mm LED kit of the off-road and rear bumpers.", "wires": [
+        {"from": "Red", "to": "ESC", "at": "BEC 5.5 V", "kind": "power", "does": "Power"},
+        {"from": "Black", "to": "Common ground", "kind": "gnd"}],
+       "warn": "Check that the kit is rated for 5.5 V. Don’t connect it to the board’s 3V3 pin or straight to the battery."}
+    ]
+  },
+  "remote": {
+    "pins": "Esp32PinsTransmitter.h",
+    "diagram": "wiring-remote.svg",
+    "intro": "The battery plugs into the charging board. Its 5 V output goes through the on/off switch to the ESP32. The sticks and the screen run on 3.3 V. Leave the battery unplugged while you wire.",
+    "parts": [
+      {"id": "stick-left", "name": "Left stick", "what": "A KY-023 module. Its VRx and SW pins stay free.", "wires": [
+        {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through the left GND connector"},
+        {"from": "+5V", "to": "ESP32", "at": "3V3", "kind": "power", "does": "Through the left 3V3 connector"},
+        {"from": "VRy", "to": "ESP32", "pin": "THROTTLE_Y_PIN", "kind": "analog", "does": "Throttle and menu"}],
+       "warn": "The pin says +5V, but it goes to 3V3. With 5 V the stick would send more than the ESP32’s pins can take."},
+      {"id": "stick-right", "name": "Right stick", "what": "A KY-023 module. Its VRy pin stays free.", "wires": [
+        {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through the right GND connector"},
+        {"from": "+5V", "to": "ESP32", "at": "3V3", "kind": "power", "does": "Through the right 3V3 connector"},
+        {"from": "VRx", "to": "ESP32", "pin": "STEERING_X_PIN", "kind": "analog", "does": "Steering"},
+        {"from": "SW", "to": "ESP32", "pin": "STEERING_SW_PIN", "kind": "digital", "does": "The click"}],
+       "warn": "The pin says +5V, but it goes to 3V3. With 5 V the stick would send more than the ESP32’s pins can take."},
+      {"id": "screen", "name": "Screen", "what": "The 2.42\" OLED, on I2C.", "wires": [
+        {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through a GND connector"},
+        {"from": "VCC", "to": "ESP32", "at": "3V3", "kind": "power", "does": "Through a 3V3 connector"},
+        {"from": "SCL", "to": "ESP32", "pin": "SCREEN_SCL_PIN", "kind": "i2c", "does": "Clock"},
+        {"from": "SDA", "to": "ESP32", "pin": "SCREEN_SDA_PIN", "kind": "i2c", "does": "Data"}],
+       "note": "The order of the pins differs from screen to screen. Go by their names."},
+      {"id": "charger", "name": "Charging board", "what": "It charges the battery over USB-C and makes 5 V from it.", "wires": [
+        {"from": "Battery socket", "to": "Battery", "at": "Its plug", "kind": "power", "does": "The battery plugs in here"},
+        {"from": "5 V output", "to": "On/off switch", "at": "One tag", "kind": "power", "does": "Power"},
+        {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd"}],
+       "warn": "Compare the plug’s plus and minus with the marks on the board first. Batteries come wired both ways, and the wrong way destroys the board."},
+      {"id": "switch", "name": "On/off switch", "what": "It sits in the 5 V wire.", "wires": [
+        {"from": "One tag", "to": "Charging board", "at": "5 V output", "kind": "power", "does": "Comes in"},
+        {"from": "Other tag", "to": "ESP32", "at": "5V", "kind": "power", "does": "Goes on when switched on"}],
+       "note": "The battery also charges while the switch is off."},
+      {"id": "light", "name": "Green light", "what": "A 5 mm LED with a 330 Ω resistor. It shows that the remote is on.", "wires": [
+        {"from": "Long leg", "to": "On/off switch", "at": "ESP32’s side", "kind": "power", "does": "Joins the 5V wire"},
+        {"from": "Short leg", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through the 330 Ω resistor"}],
+       "warn": "Never leave the resistor out."},
+      {"id": "reading", "name": "Battery reading", "what": "Two 100 kΩ resistors in a row, from the battery’s plus to ground.", "wires": [
+        {"from": "First resistor", "to": "Battery", "at": "Plus", "kind": "power"},
+        {"from": "Middle", "to": "ESP32", "pin": "BATTERY_SENSE_PIN", "kind": "analog", "does": "Half the battery’s voltage"},
+        {"from": "Second resistor", "to": "ESP32", "at": "GND", "kind": "gnd"}],
+       "warn": "Never join the battery’s plus to a GPIO pin without the resistors."},
+      {"id": "battery", "name": "Battery", "what": "A flat 1S LiPo with its own protection circuit.", "wires": [
+        {"from": "Plug", "to": "Charging board", "at": "Battery socket", "kind": "power", "does": "Plug it in last"}],
+       "warn": "Turn the switch off before you plug it in."},
+      {"id": "led", "name": "Status LED", "what": "It sits on the board, so there is nothing to wire.", "wires": [
+        {"from": "On the board", "to": "ESP32", "pin": "STATUS_LED_PIN", "kind": "led", "does": "Shows the link"}]}
+    ]
+  }
+}

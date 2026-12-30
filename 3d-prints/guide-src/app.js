@@ -1,7 +1,7 @@
 // The assembly guide's 3D picture and everything the page does: plain WebGL, no library.
 // It runs once the page is read, on the drawings that build.py put into the element "guide-data".
 //
-// Two guides use it: the car's (build.py) and the remote's (remote_guide.py). Without a suspension (sus) nothing moves.
+// Two guides use it: the car's (car_guide.py) and the remote's (remote_guide.py). Without a suspension (sus) nothing moves.
 //
 // The drawings' keys are short, because there are thousands of them:
 //   mesh      lo, hi: opposite corners of its box, in mm · s: mm per stored number
@@ -2145,6 +2145,7 @@ function wirePointer() {
 }
 
 // ---- Pages and links
+// An address without a name asks which guide to open. #guide opens this one where it was left;
 // #rail opens the rail's first step and #rail-3 its third; #end the finished car; #list and the others a written
 // page; #plate-15 a row of Print files (#plate-15-16 two rows); #part-… a row of the parts list.
 
@@ -2157,15 +2158,18 @@ function rowsNamedBy(hash) {
 }
 
 function pageNamedBy(hash, rows) {
+  if (!hash) return 'choose';
   if (rows.length) return /^part-/.test(hash) ? 'list' : 'files';
-  const isWrittenPage = hash && byId(hash) && byId(hash).classList.contains('page');
-  return isWrittenPage ? hash : 'guide';
+  if (/^wiring-(car|remote)$/.test(hash)) return 'wiring';
+  const named = byId(hash);
+  const page = named && named.closest('.page');
+  return page ? page.id : 'guide';
 }
 
 function showPage(page) {
   document.body.dataset.page = page;
   document.querySelectorAll('header a').forEach((link) => {
-    link.classList.toggle('current', link.getAttribute('href') === `#${page}`);
+    link.classList.toggle('current', link.dataset.pages.split(' ').includes(page));
   });
   document.querySelectorAll('.page').forEach((section) => {
     section.hidden = section.id !== page;
@@ -2196,10 +2200,13 @@ function showWhatTheAddressNames() {
   } else if (rows.length) {
     rows.forEach((row) => row.classList.add('highlighted'));
     rows[0].scrollIntoView({ block: 'center' });
+  } else if (hash && hash !== page) {
+    byId(hash).scrollIntoView();
   } else {
     scrollTo(0, 0);
   }
   if (page === 'acc') drawAccessoryPictures();
+  if (/^wiring-/.test(hash)) showWiringOf(hash.replace('wiring-', ''));
 }
 
 // ---- Bought parts
@@ -2659,6 +2666,62 @@ function wireColors() {
   paintWith(keptLooks());
 }
 
+// ---- Wiring: the car's or the remote's, and one part's wires at a time
+// #wiring-car and #wiring-remote open one of the two.
+
+function showWiringOf(key) {
+  document.querySelectorAll('.wiring').forEach((wiring) => {
+    wiring.hidden = wiring.id !== `wiring-${key}`;
+  });
+  document.querySelectorAll('[data-wiring]').forEach((button) => {
+    button.setAttribute('aria-pressed', button.dataset.wiring === key);
+  });
+}
+
+function showWiresOf(wiring, partId) {
+  wiring.querySelectorAll('[data-wire]').forEach((button) => {
+    button.setAttribute('aria-pressed', button.dataset.wire === partId);
+  });
+  wiring.querySelectorAll('[data-wired]').forEach((section) => {
+    section.hidden = section.dataset.wired !== partId;
+  });
+  let inDiagram = false;
+  wiring.querySelectorAll('[data-part]').forEach((group) => {
+    const lit = group.dataset.part.split(' ').includes(partId);
+    group.classList.toggle('lit', lit);
+    inDiagram = inDiagram || lit;
+  });
+  wiring.querySelector('.wiring-diagram').classList.toggle('choosing', inDiagram);
+  if (inDiagram) slideToLitWires(wiring.querySelector('.wiring-diagram'));
+}
+
+// On a phone the diagram is wider than the page.
+function slideToLitWires(diagram) {
+  const boxes = Array.from(diagram.querySelectorAll('.lit')).map((group) => group.getBoundingClientRect());
+  const middle = (Math.min(...boxes.map((box) => box.left)) + Math.max(...boxes.map((box) => box.right))) / 2;
+  const frame = diagram.getBoundingClientRect();
+  diagram.scrollLeft += middle - (frame.left + frame.width / 2);
+}
+
+function wireWiring() {
+  document.querySelectorAll('[data-wiring]').forEach((button) => {
+    button.onclick = () => showWiringOf(button.dataset.wiring);
+  });
+  document.querySelectorAll('.wiring').forEach((wiring) => {
+    const buttons = Array.from(wiring.querySelectorAll('[data-wire]'));
+    buttons.forEach((button) => {
+      button.onclick = () => showWiresOf(wiring, button.dataset.wire);
+    });
+    wiring.querySelector('.wiring-next').onclick = () => {
+      const shownNow = buttons.findIndex((button) => button.getAttribute('aria-pressed') === 'true');
+      const next = buttons[(shownNow + 1) % buttons.length];
+      showWiresOf(wiring, next.dataset.wire);
+      next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+  });
+  showWiringOf(document.querySelector('.wiring:not([hidden])').id.replace('wiring-', ''));
+}
+
 // ---- Links that open a print file in Bambu Studio
 // Its own link types: one on a Mac, another on Windows and Linux. Phones and tablets have no Bambu Studio.
 
@@ -2932,6 +2995,7 @@ function start() {
   wirePointer();
   wireBoughtParts();
   wireColors();
+  wireWiring();
   wireViewer();
   document.addEventListener('keydown', onKeyDown);
   showBambuStudioLinks();

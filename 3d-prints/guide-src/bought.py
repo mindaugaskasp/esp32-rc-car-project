@@ -1,5 +1,5 @@
 # The Bought parts table. Names, counts and prices are read from ../../parts.txt; each row's links and notes are here.
-# build.py calls bought() with the grams of filament the plates print.
+# car_guide.py calls bought() with the grams of filament the plates print.
 import html
 import math
 import os
@@ -200,6 +200,10 @@ def read_parts(path=PARTS_TXT):
     return currency, rows, unparsed
 
 
+def currency():
+    return read_parts()[0]
+
+
 def _is_group_heading(line):
     return line.strip().isupper() and line == line.strip()
 
@@ -335,20 +339,20 @@ def _bubble_rows(listed):
 
 
 def remote_rows():
-    """The remote's bought parts: the table's rows as HTML, the currency, and the rows as data for the bubble."""
-    currency, rows, _ = read_parts()
+    """The remote's bought parts: the table's rows as HTML, and the rows as data for the bubble."""
+    _, rows, _ = read_parts()
     listed = [row for row in rows
               if row['kind'] == 'part' and (row['group'] == REMOTE_GROUP or row['key'] in REMOTE_SHARED_ROWS)]
-    return '\n'.join([_row_html(row) for row in listed] + [_total_html(listed)]), currency, _bubble_rows(listed)
+    return '\n'.join([_row_html(row) for row in listed] + [_total_html(listed)]), _bubble_rows(listed)
 
 
 def bought(filament):
     """filament: grams printed in each material.
 
-    Returns the table's rows as HTML, the currency, the shown rows as data for the 3D guide's bubble,
+    Returns the table's rows as HTML, the shown rows as data for the 3D guide's bubble,
     and the row each drawn mesh belongs to.
     """
-    currency, rows, unparsed = read_parts()
+    _, rows, unparsed = read_parts()
     parts = [row for row in rows if row['kind'] == 'part']
     wrong = check_sums(rows)        # the sums of parts.txt as written, before the spools are counted
     wrong += _count_spools(parts, filament)
@@ -366,4 +370,4 @@ def bought(filament):
     _print_summary(listed)
     data = _bubble_rows(listed)
     drawn = {mesh: id_of_row[row_name] for mesh, row_name in DRAWN.items()}
-    return '\n'.join(table), currency, data, drawn
+    return '\n'.join(table), data, drawn

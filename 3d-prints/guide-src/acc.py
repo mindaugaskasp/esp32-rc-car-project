@@ -1,5 +1,5 @@
 # The Accessories page: one entry for each optional add-on in the print file.
-# build.py calls accessories() once the chapters' scenes and the plates exist.
+# car_guide.py calls accessories() once the chapters' scenes and the plates exist.
 from collections import namedtuple
 
 # chapter   the chapter that fits it

@@ -185,6 +185,35 @@ def crash_list(title, rows, notes):
     return '<h3>%s</h3><dl class="crash-list">%s</dl>%s' % (escape(title), items, ''.join('<p>%s</p>' % escape(note) for note in notes))
 
 
+# ---- the Wiring page
+
+def _wire_row(wire):
+    does = '<small>%s</small>' % escape(wire['does']) if wire.get('does') else ''
+    at = '<b>%s</b>' % escape(wire['at']) if wire['at'] else ''
+    return ('<li class="wire-row wire-%s"><b>%s</b><i aria-hidden="true"></i><span>%s%s%s</span></li>'
+            % (wire['kind'], escape(wire['from']), escape(wire['to']), ' ' + at if at else '', does))
+
+
+def _wired_part(part):
+    note = '<p>%s</p>' % escape(part['note']) if part.get('note') else ''
+    warning = '<p class="wire-warning">%s</p>' % escape(part['warn']) if part.get('warn') else ''
+    return ('<section data-wired="%s" hidden><h3>%s</h3><p>%s</p><ul>%s</ul>%s%s</section>'
+            % (part['id'], escape(part['name']), escape(part['what']), ''.join(map(_wire_row, part['wires'])), note, warning))
+
+
+def wiring(key, name, intro, parts, diagram, is_shown):
+    """One guide's half of the page: the list of its parts, the wires of each, and the diagram."""
+    buttons = ''.join('<button type="button" data-wire="%s">%s%s</button>'
+                      % (part['id'], escape(part['name']), ' <small>optional</small>' if part.get('optional') else '')
+                      for part in parts)
+    return ('<div class="wiring" id="wiring-%s"%s>\n'
+            '<div class="wiring-parts" role="group" aria-label="Parts of the %s"><button type="button" data-wire="" aria-pressed="true">All wires</button>%s</div>\n'
+            '<div class="wiring-card"><section data-wired=""><h3>All wires</h3><p>%s</p><p>Pick a part to see its wires.</p></section>%s\n'
+            '<p class="buttons"><button type="button" class="button wiring-next">Next part</button></p></div>\n'
+            '<div class="wiring-diagram">\n%s\n</div>\n</div>'
+            % (key, '' if is_shown else ' hidden', escape(name.lower()), buttons, escape(intro), ''.join(map(_wired_part, parts)), diagram.strip()))
+
+
 # ---- the guide as plain text, for printing
 
 def printed_note(title, text, more_html=''):
@@ -221,9 +250,10 @@ def data_json(data):
     return ('{\n%s\n}' % ',\n'.join(lines)).replace('</', '<\\/')
 
 
-def page_links(links):
-    """links: (address, name) of each page after the 3D guide and Print files."""
-    return '\n'.join('    <a href="%s">%s</a>' % (attribute(address), escape(name)) for address, name in links)
+def guide_card(address, picture, name, what):
+    """One of the two guides on the page that asks which to open."""
+    return ('      <a class="guide-card" href="%s"><img src="%s" alt="" width="880" height="660"><b>%s</b><span>%s</span></a>'
+            % (attribute(address), picture, escape(name), escape(what)))
 
 
 def fill(template, values):

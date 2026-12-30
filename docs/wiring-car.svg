@@ -30,6 +30,7 @@
 <text class="boardname" x="520" y="446" text-anchor="middle">CAR (receiver)</text>
 <text class="cansub" x="520" y="462" text-anchor="middle">ESP32-S3-DevKitC-1</text>
 <rect class="usb" x="496" y="470" width="48" height="16" rx="4"/>
+<g data-part="servo">
 <rect class="part" x="50" y="80" width="170" height="110" rx="10"/>
 <circle class="partin" cx="100" cy="146" r="24"/>
 <path class="horn" d="M100 146 L132 118"/>
@@ -42,22 +43,32 @@
 <line class="wire k-pwm" x1="393" y1="140" x2="220" y2="140"/>
 <circle class="dot k-pwm" cx="220" cy="140" r="4"/>
 <text class="wlabel" x="306" y="132" text-anchor="middle">steering · PWM</text>
+</g>
+<g data-part="esc motor">
 <rect class="part" x="110" y="290" width="110" height="100" rx="10"/>
 <path class="fins" d="M124 330 h50 M124 342 h50 M124 354 h50 M124 366 h50"/>
 <text class="ptitle" x="122" y="310">ESC</text>
+</g>
+<g data-part="motor">
 <circle class="partin" cx="48" cy="340" r="26"/>
 <text class="psub" x="48" y="344" text-anchor="middle">motor</text>
 <path class="motorwire" d="M74 330 h36 M74 340 h36 M74 350 h36"/>
+</g>
+<g data-part="esc">
 <rect class="pad k-pwm" x="393" y="334" width="14" height="12" rx="2"/>
 <text class="gpio" x="416" y="344" text-anchor="start">GPIO6</text>
 <line class="wire k-pwm" x1="393" y1="340" x2="220" y2="340"/>
 <circle class="dot k-pwm" cx="220" cy="340" r="4"/>
 <text class="wlabel" x="306" y="332" text-anchor="middle">throttle · PWM</text>
+</g>
+<g data-part="servo esc">
 <line class="wire k-power wire-dash" x1="165" y1="290" x2="165" y2="190"/>
 <circle class="dot k-power" cx="165" cy="190" r="4"/>
 <circle class="dot k-power" cx="165" cy="290" r="4"/>
 <text class="wlabel" x="176" y="244">BEC 5.5 V powers</text>
 <text class="wlabel" x="176" y="259">the servo</text>
+</g>
+<g data-part="led">
 <circle class="glow" cx="866" cy="142" r="30"/>
 <path class="bulb" d="M849 140 a17 17 0 1 1 34 0 c0 9 -7 12 -8 20 h-18 c-1 -8 -8 -11 -8 -20 z"/>
 <rect class="bulbbase" x="857" y="161" width="18" height="11" rx="2"/>
@@ -69,6 +80,8 @@
 <line class="wire k-led" x1="647" y1="140" x2="832" y2="140"/>
 <circle class="dot k-led" cx="832" cy="140" r="4"/>
 <text class="wlabel" x="739" y="132" text-anchor="middle">data</text>
+</g>
+<g data-part="sensor">
 <rect class="part" x="830" y="309" width="180" height="62" rx="10"/>
 <text class="ptitle" x="842" y="329">Voltage sensor</text>
 <text class="psub" x="842" y="347">30k / 7.5k divider</text>
@@ -77,12 +90,19 @@
 <line class="wire k-analog" x1="647" y1="340" x2="830" y2="340"/>
 <circle class="dot k-analog" cx="830" cy="340" r="4"/>
 <text class="wlabel" x="738" y="332" text-anchor="middle">voltage sense</text>
+</g>
+<g data-part="servo">
 <polyline class="wire k-gnd" points="50,135 10,135 10,540 520,540"/>
 <circle class="dot k-gnd" cx="50" cy="135" r="4"/>
+</g>
+<g data-part="sensor">
 <polyline class="wire k-gnd" points="920,371 920,540 520,540"/>
 <circle class="dot k-gnd" cx="920" cy="371" r="4"/>
+</g>
+<g data-part="board">
 <polyline class="wire k-gnd" points="610,486 610,540 520,540"/>
 <circle class="dot k-gnd" cx="610" cy="486" r="4"/>
+</g>
 <circle class="dot k-gnd" cx="920" cy="540" r="3.5"/>
 <circle class="dot k-gnd" cx="10" cy="540" r="3.5"/>
 <circle class="dot k-gnd" cx="610" cy="540" r="3.5"/>
@@ -91,10 +111,15 @@
 <text class="ptitle" x="542" y="562">Common GND point</text>
 <rect class="pad k-gnd" x="603" y="474" width="14" height="12" rx="2"/>
 <text class="gpio" x="610" y="468" text-anchor="middle">GND</text>
+<g data-part="sensor">
 <text class="wlabel gl" x="926" y="400">GND</text>
+</g>
+<g data-part="battery">
 <rect class="part" x="100" y="430" width="130" height="62" rx="10"/>
 <text class="ptitle" x="112" y="450">2S LiPo</text>
 <text class="psub" x="112" y="468">7.4 V battery</text>
+</g>
+<g data-part="battery esc">
 <line class="wire k-power thick" x1="190" y1="390" x2="190" y2="430"/>
 <circle class="dot k-power" cx="190" cy="390" r="4"/>
 <circle class="dot k-power" cx="190" cy="430" r="4"/>
@@ -102,18 +127,25 @@
 <circle class="dot k-gnd" cx="140" cy="390" r="4"/>
 <circle class="dot k-gnd" cx="140" cy="430" r="4"/>
 <text class="wlabel" x="200" y="415">battery lead</text>
+</g>
+<g data-part="battery esc">
 <polyline class="wire k-gnd" points="140,492 140,540 520,540"/>
 <circle class="dot k-gnd" cx="140" cy="492" r="4"/>
 <circle class="dot k-gnd" cx="140" cy="540" r="3.5"/>
 <text class="wlabel gl" x="146" y="522">GND</text>
+</g>
+<g data-part="board esc">
 <rect class="pad k-power" x="393" y="414" width="14" height="12" rx="2"/>
 <text class="gpio" x="416" y="424" text-anchor="start">5V</text>
 <polyline class="wire k-power wire-dash" points="220,375 300,375 300,420 393,420"/>
 <circle class="dot k-power" cx="220" cy="375" r="4"/>
 <text class="wlabel" x="240" y="441">BEC 5.5 V powers the board</text>
+</g>
+<g data-part="sensor battery">
 <polyline class="wire k-power wire-dash" points="230,461 350,461 350,512 860,512 860,371"/>
 <circle class="dot k-power" cx="230" cy="461" r="4"/>
 <circle class="dot k-power" cx="860" cy="371" r="4"/>
 <text class="wlabel" x="720" y="505" text-anchor="middle">battery + to the sensor</text>
+</g>
 
 </svg>

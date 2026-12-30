@@ -186,13 +186,13 @@
           "t": "Wire the sticks and the screen",
           "d": "Follow the table. Lead the wires past the screen through the combs; they press in one by one.\nLay the spare length over the lever connectors and tie it to the arch in each lower corner.",
           "warn": null,
-          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">From</th><th scope=\"col\">To the ESP32</th></tr></thead><tbody><tr><td>Left stick, VRy (throttle)</td><td>GPIO4</td></tr><tr><td>Right stick, VRx (steering)</td><td>GPIO9</td></tr><tr><td>Right stick, SW (click)</td><td>GPIO10</td></tr><tr><td>Screen, SDA</td><td>GPIO17</td></tr><tr><td>Screen, SCL</td><td>GPIO18</td></tr><tr><td>Power pin of both sticks and the screen</td><td>3V3, through the 3V3 connectors</td></tr><tr><td>Ground of both sticks and the screen</td><td>GND, through the GND connectors</td></tr></tbody></table></div><p>Drawn out: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#wiring\" target=\"_blank\" rel=\"noopener\">Wiring, in the project’s README</a>.</p>"
+          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">From</th><th scope=\"col\">To the ESP32</th></tr></thead><tbody><tr><td>Left stick, VRy (throttle)</td><td>GPIO4</td></tr><tr><td>Right stick, VRx (steering)</td><td>GPIO9</td></tr><tr><td>Right stick, SW (click)</td><td>GPIO10</td></tr><tr><td>Screen, SDA</td><td>GPIO17</td></tr><tr><td>Screen, SCL</td><td>GPIO18</td></tr><tr><td>Power pin of both sticks and the screen</td><td>3V3, through the 3V3 connectors</td></tr><tr><td>Ground of both sticks and the screen</td><td>GND, through the GND connectors</td></tr></tbody></table></div><p>Wire by wire: <a href=\"#wiring-remote\">Wiring</a>.</p>"
         },
         {
           "t": "Wire the power",
           "d": "From the charging board’s 5 V output, one wire goes to the switch, and one from the switch to the ESP32’s 5V pin.\nPress both into the two narrow combs beside the screen.\nThe green light goes on the ESP32’s side of the switch: its long leg joins that same wire, its short leg goes through the 330 Ω resistor to a GND pin.\nJoin the charging board’s ground to the ESP32’s GND.\nFor the battery reading, join two 100 kΩ resistors in a row from the battery’s plus to ground. Their middle goes to GPIO1.",
           "warn": "Keep the battery unplugged. Never join its plus to a GPIO pin without the resistors.",
-          "more": "<p>Drawn out: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#wiring\" target=\"_blank\" rel=\"noopener\">Wiring, in the project’s README</a>.</p>"
+          "more": "<p>Wire by wire: <a href=\"#wiring-remote\">Wiring</a>.</p>"
         }
       ]
     },

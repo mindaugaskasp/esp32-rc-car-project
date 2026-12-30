@@ -1,5 +1,5 @@
 # Every word of the guide's chapters: what each chapter needs and, for each step, its title, its lines and its warning.
-# chapters.py draws the same chapters, step for step; build.py joins the two and stops if their steps do not match.
+# chapters.py draws the same chapters, step for step; car_guide.py joins the two and stops if their steps do not match.
 from collections import namedtuple
 
 # lines: one line of the page for each action, parted by \n. warning: None where a step has none.
@@ -11,8 +11,7 @@ Step = namedtuple('Step', 'title lines warning more', defaults=(None, ''))
 Chapter = namedtuple('Chapter', 'plate inserts screws nuts steps extra optional note', defaults=('', '', ''))
 
 ORIGINAL_CAR_URL = 'https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car'
-WIRING_LINK = ('<p>Pins and wires: <a href="https://github.com/mindaugaskasp/esp32-rc-car-project#wiring" target="_blank" '
-               'rel="noopener">Wiring, in the project’s README</a>.</p>')
+WIRING_LINK = '<p>Pins and wires: <a href="#wiring-car">Wiring</a>.</p>'
 
 START = (
     'Build the whole car',

@@ -28,7 +28,7 @@ Analog inputs must stay on **ADC1 (GPIO 1–10)**: ADC2 is unusable while Wi-Fi 
 
 ![Car wiring: servo, ESC, battery, voltage sensor and status LED, with the BEC powering the board](docs/wiring-car.svg)
 
-On the car the battery feeds the ESC, and the ESC's 5.5 V BEC powers both the servo and the board (5V pin) — never the servo from the 3V3 rail. Every ground joins at one point. Wire colours: amber analog, blue switch, purple I2C, green PWM, pink LED data, dashed red power, grey ground.
+On the car the battery feeds the ESC, and the ESC's 5.5 V BEC powers both the servo and the board (5V pin) — never the servo from the 3V3 rail. Every ground joins at one point. Wire colours: amber analog, blue switch, purple I2C, green PWM, pink LED data, dashed red power, solid red 3.3 V, grey ground.
 
 ![Status LED colours on the remote and the car](docs/status-led.svg)
 

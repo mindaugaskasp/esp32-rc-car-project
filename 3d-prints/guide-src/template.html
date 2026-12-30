@@ -161,6 +161,20 @@ header a.current {
   font-weight: 600;
 }
 
+/* the chosen guide's own views, beside the menu while one of them is open */
+#guide-nav {
+  align-items: center;
+}
+
+#guide-nav b {
+  padding: 0 6px 0 12px;
+  font: 700 16px/1 var(--display-font);
+}
+
+body:not([data-page="guide"], [data-page="files"]) #guide-nav {
+  display: none;
+}
+
 #step-count {
   margin: 0 0 0 auto;
   font: 600 14px/1 var(--display-font);
@@ -1181,6 +1195,11 @@ aside {
 }
 
 /* ---- The written pages: Print files, Parts List, Accessories */
+/* an address that names a page shows it from its top, menu included */
+.page {
+  scroll-margin-top: 50vh;
+}
+
 .page:not(#guide) {
   flex: 1;
   overflow: auto;
@@ -1274,6 +1293,209 @@ td:nth-child(3) {
   color: var(--accent-ink);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+}
+
+/* ---- Car or remote: the two cards of the first page */
+#guide-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.guide-card {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding-bottom: 18px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: var(--panel);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.guide-card:hover {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.guide-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+  background: var(--stage-backdrop);
+}
+
+.guide-card b {
+  padding: 0 20px;
+  font: 700 26px/1.2 var(--display-font);
+}
+
+.guide-card span {
+  padding: 0 20px;
+  color: var(--ink-dim);
+}
+
+/* ---- Wiring: the parts and the chosen one's wires on the left, the diagram beside them, or below in a narrow window */
+.page .wide-column {
+  max-width: 1500px;
+}
+
+.guide-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--pill);
+  background: var(--panel);
+}
+
+.guide-switch button,
+.wiring-parts button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--ink-dim);
+  font-weight: 500;
+}
+
+.guide-switch button {
+  padding: 6px 18px;
+  border-radius: var(--pill);
+}
+
+.guide-switch button[aria-pressed=true],
+.wiring-parts button[aria-pressed=true] {
+  color: var(--on-selected);
+  background: var(--selected);
+  font-weight: 600;
+}
+
+.wiring {
+  display: grid;
+  grid-template: auto 1fr / 390px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.wiring-parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.wiring-parts button {
+  padding: 8px 14px;
+  text-align: left;
+  border-radius: 12px;
+}
+
+.wiring-parts button:hover {
+  color: var(--ink);
+}
+
+.wiring-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: 18px 22px;
+  background: var(--panel);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.wiring-card section {
+  width: 100%;
+  flex: 1;
+}
+
+.wiring-card h3 {
+  margin: 0 0 4px;
+}
+
+.column .wiring-card ul {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  max-width: none;
+}
+
+.column .wire-row {
+  display: grid;
+  grid-template-columns: 96px 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wire-row > b {
+  text-align: right;
+}
+
+.wire-row > i {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--wire);
+  box-shadow: -4px 0 0 2px var(--wire), 4px 0 0 2px var(--wire);
+}
+
+.wire-row small {
+  display: block;
+  color: var(--ink-dim);
+  font-size: 13.5px;
+}
+
+.wire-warning {
+  padding: 8px 14px;
+  color: var(--on-caution);
+  background: var(--caution);
+  border-radius: 12px;
+}
+
+/* the colors of the diagrams in docs/ */
+.wire-analog { --wire: #f0a53a; }
+.wire-digital { --wire: #6aa5ff; }
+.wire-i2c { --wire: #b68cff; }
+.wire-pwm { --wire: #45d08a; }
+.wire-led { --wire: #ff6fb8; }
+.wire-power { --wire: #ff7a66; }
+.wire-gnd { --wire: #98a2b0; }
+
+.wiring-diagram {
+  grid-area: 1 / 2 / span 2;
+  overflow-x: auto;
+}
+
+.wiring-diagram svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+
+.wiring-diagram.choosing g[data-part]:not(.lit) {
+  opacity: .12;
+}
+
+.column .wire-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  max-width: none;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.wire-key span::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 4px;
+  margin-right: 7px;
+  vertical-align: middle;
+  border-radius: 4px;
+  background: var(--wire);
 }
 
 /* a print file: its name, its size and its buttons */
@@ -1528,6 +1750,14 @@ button.button {
 
 /* ---- Narrower than 1000 px: the class "wide" marks what is left out */
 @media (max-width: 1000px) {
+  .wiring {
+    grid-template: none / minmax(0, 1fr);
+  }
+
+  .wiring-diagram {
+    grid-area: auto;
+  }
+
   .wide {
     display: none !important;
   }
@@ -1592,8 +1822,13 @@ button.button {
   }
 
   header {
-    padding: 0 12px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
     gap: 6px 12px;
+  }
+
+  #guide-nav a {
+    padding: 6px 12px;
   }
 
   #guide {
@@ -1677,6 +1912,25 @@ button.button {
     border-radius: 14px;
   }
 
+  .wiring-parts {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .wiring-parts button {
+    white-space: nowrap;
+  }
+
+  .wiring-card {
+    padding: 14px 16px;
+  }
+
+  .column .wire-row {
+    grid-template-columns: 84px 44px minmax(0, 1fr);
+    gap: 10px;
+  }
+
   #view-tools > #bought {
     flex: 1 1 auto;
   }
@@ -1747,6 +2001,7 @@ button.button {
 
   header nav,
   #step-count,
+  #choose,
   #guide,
   #acc,
   #viewer {
@@ -1782,26 +2037,46 @@ button.button {
 </style>
 </head>
 
-<body data-page="guide">
+<body data-page="choose">
 
 <header>
   <h1>
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
       <path fill="currentColor" fill-rule="evenodd" d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.800ZM12 7.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400Z"/>
     </svg>
-    %%HEADING%%
+    RC car and remote
   </h1>
+  <!-- data-pages: the pages, by their ids, that a link stands for -->
   <nav aria-label="Pages">
-    <a href="#guide" class="current">3D guide</a>
-    <a href="#files">Print files</a>
-%%LINKS%%
+    <a href="#choose" data-pages="choose guide files" class="current">3D guide</a>
+    <a href="%%ACCESSORIES%%" data-pages="acc">Accessories</a>
+    <a href="#list" data-pages="list">Parts List</a>
+    <a href="#wiring" data-pages="wiring">Wiring</a>
+  </nav>
+  <nav id="guide-nav" aria-label="This guide">
+    <b>%%GUIDE_NAME%%</b>
+    <a href="#guide" data-pages="guide">Steps</a>
+    <a href="#files" data-pages="files">Print files</a>
   </nav>
   <p id="step-count" aria-hidden="true"></p>
 </header>
 
 
+<!-- ==== Page: car or remote? The site opens here ==== -->
+<main class="page" id="choose">
+  <div class="column">
+    <h2>What do you want to build?</h2>
+    <div id="guide-cards">
+%%GUIDE_CARDS%%
+    </div>
+  </div>
+</main>
+<!-- an address that names a step or a page is not kept waiting behind the question while the drawings load -->
+<script>document.getElementById('choose').hidden = location.hash.length > 1;</script>
+
+
 <!-- ==== Page: the 3D guide ==== -->
-<main class="page" id="guide">
+<main class="page" id="guide" hidden>
   <div id="stage-column">
 
     <div id="stage">
@@ -1936,6 +2211,17 @@ button.button {
 
 
 %%PAGES%%
+
+
+<!-- ==== Page: Wiring, of the car and of the remote. Both guides have it. app.js shows the chosen part's wires ==== -->
+<main class="page" id="wiring" hidden>
+  <div class="column wide-column">
+    <h2>Wiring</h2>
+    <p class="guide-switch" role="group" aria-label="What to wire"><button type="button" data-wiring="car">Car</button><button type="button" data-wiring="remote">Remote</button></p>
+%%WIRING%%
+    <p class="wire-key"><span class="wire-analog">Analog</span><span class="wire-digital">Digital</span><span class="wire-i2c">I2C</span><span class="wire-pwm">PWM</span><span class="wire-led">LED data</span><span class="wire-power">Power</span><span class="wire-gnd">Ground</span></p>
+  </div>
+</main>
 
 <dialog id="viewer" aria-labelledby="viewer-name">
   <div class="viewer-head">

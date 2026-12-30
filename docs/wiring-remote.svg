@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 590" width="1040" role="img" aria-label="Remote wiring: left stick to GPIO4, right stick to GPIO9 and GPIO10, OLED on GPIO17 and GPIO18, status LED on GPIO38, battery through the charging board and the on/off switch to the 5V pin, battery sense on GPIO1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 590" width="1040" role="img" aria-label="Remote wiring: both sticks and the OLED on 3V3, left stick to GPIO4, right stick to GPIO9 and GPIO10, OLED on GPIO17 and GPIO18, status LED on GPIO38, battery through the charging board and the on/off switch to the 5V pin, battery sense on GPIO1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Remote wiring</title>
 <style>svg{--bg:#111418;--card:#181c22;--ink:#eceff3;--mute:#98a2b0;--line:#2c323b;--board:#1d5c45;--boardedge:#2f8a68;--can:#aeb4bd;--canink:#15181d;--part:#20252d;--partin:#2c333d;--cap:#cfd5de;--analog:#f0a53a;--digital:#6aa5ff;--i2c:#b68cff;--pwm:#45d08a;--led:#ff6fb8;--power:#ff7a66;--screen:#05080c;--glow:#ffd24a;--gnd:#b4bcc8;--ink:#eceff3}
 .board{fill:var(--board);stroke:var(--boardedge);stroke-width:2}.trace{fill:none;stroke:#e3c66a;stroke-width:2.5}
@@ -30,6 +30,7 @@
 <text class="boardname" x="520" y="446" text-anchor="middle">REMOTE (transmitter)</text>
 <text class="cansub" x="520" y="462" text-anchor="middle">ESP32-S3-DevKitC-1</text>
 <rect class="usb" x="496" y="470" width="48" height="16" rx="4"/>
+<g data-part="stick-left">
 <rect class="part" x="30" y="65" width="170" height="130" rx="10"/>
 <circle class="partin" cx="82" cy="133" r="34"/>
 <circle class="cap" cx="88" cy="128" r="17"/>
@@ -41,6 +42,8 @@
 <line class="wire k-analog" x1="393" y1="130" x2="200" y2="130"/>
 <circle class="dot k-analog" cx="200" cy="130" r="4"/>
 <text class="wlabel" x="296" y="122" text-anchor="middle">Y axis · analog</text>
+</g>
+<g data-part="stick-right">
 <rect class="part" x="30" y="275" width="170" height="130" rx="10"/>
 <circle class="partin" cx="82" cy="343" r="34"/>
 <circle class="cap" cx="88" cy="338" r="17"/>
@@ -57,6 +60,8 @@
 <line class="wire k-digital" x1="393" y1="365" x2="200" y2="365"/>
 <circle class="dot k-digital" cx="200" cy="365" r="4"/>
 <text class="wlabel" x="296" y="357" text-anchor="middle">click · to GND</text>
+</g>
+<g data-part="screen">
 <rect class="part" x="830" y="60" width="180" height="110" rx="10"/>
 <rect class="screen" x="846" y="88" width="148" height="68" rx="4"/>
 <path class="screenink" d="M856 104 h70 M856 120 h110 M856 136 h48"/>
@@ -71,6 +76,8 @@
 <line class="wire k-i2c" x1="647" y1="136" x2="830" y2="136"/>
 <circle class="dot k-i2c" cx="830" cy="136" r="4"/>
 <text class="wlabel" x="738" y="128" text-anchor="middle">SCL</text>
+</g>
+<g data-part="led">
 <circle class="glow" cx="866" cy="234" r="30"/>
 <path class="bulb" d="M849 232 a17 17 0 1 1 34 0 c0 9 -7 12 -8 20 h-18 c-1 -8 -8 -11 -8 -20 z"/>
 <rect class="bulbbase" x="857" y="253" width="18" height="11" rx="2"/>
@@ -82,9 +89,13 @@
 <line class="wire k-led" x1="647" y1="232" x2="832" y2="232"/>
 <circle class="dot k-led" cx="832" cy="232" r="4"/>
 <text class="wlabel" x="739" y="224" text-anchor="middle">data</text>
+</g>
+<g data-part="charger switch">
 <rect class="part" x="830" y="300" width="180" height="62" rx="10"/>
 <text class="ptitle" x="842" y="320">Charging board, USB-C</text>
 <text class="psub" x="842" y="338">5 V boost output</text>
+</g>
+<g data-part="switch charger light">
 <rect class="pad k-power" x="633" y="325" width="14" height="12" rx="2"/>
 <text class="gpio" x="624" y="335" text-anchor="end">5V</text>
 <line class="wire wire-dash k-power" x1="647" y1="331" x2="718" y2="331"/>
@@ -94,27 +105,44 @@
 <line class="wire k-power" x1="718" y1="331" x2="752" y2="316"/>
 <circle class="dot k-power" cx="830" cy="331" r="4"/>
 <text class="wlabel" x="738" y="304" text-anchor="middle">on/off switch</text>
+</g>
+<g data-part="battery charger">
 <line class="wire wire-dash k-power" x1="980" y1="362" x2="980" y2="392"/>
 <circle class="dot k-power" cx="980" cy="362" r="4"/>
 <circle class="dot k-power" cx="980" cy="392" r="4"/>
+</g>
+<g data-part="battery reading">
 <rect class="part" x="830" y="392" width="180" height="62" rx="10"/>
 <text class="ptitle" x="842" y="412">Remote battery</text>
 <text class="psub" x="842" y="430">100k / 100k divider</text>
+</g>
+<g data-part="reading">
 <rect class="pad k-analog" x="633" y="417" width="14" height="12" rx="2"/>
 <text class="gpio" x="624" y="427" text-anchor="end">GPIO1</text>
 <line class="wire k-analog" x1="647" y1="423" x2="830" y2="423"/>
 <circle class="dot k-analog" cx="830" cy="423" r="4"/>
 <text class="wlabel" x="738" y="415" text-anchor="middle">voltage sense</text>
+</g>
+<g data-part="stick-left">
 <polyline class="wire k-gnd" points="30,160 14,160 14,540 520,540"/>
 <circle class="dot k-gnd" cx="30" cy="160" r="4"/>
+</g>
+<g data-part="stick-right">
 <polyline class="wire k-gnd" points="115,405 115,540 520,540"/>
 <circle class="dot k-gnd" cx="115" cy="405" r="4"/>
+</g>
+<g data-part="screen">
 <polyline class="wire k-gnd" points="1010,115 1026,115 1026,540 520,540"/>
 <circle class="dot k-gnd" cx="1010" cy="115" r="4"/>
+</g>
+<g data-part="charger">
 <polyline class="wire k-gnd" points="1010,331 1026,331"/>
 <circle class="dot k-gnd" cx="1010" cy="331" r="4"/>
+</g>
+<g data-part="battery reading">
 <polyline class="wire k-gnd" points="920,454 920,540 520,540"/>
 <circle class="dot k-gnd" cx="920" cy="454" r="4"/>
+</g>
 <polyline class="wire k-gnd" points="610,486 610,540 520,540"/>
 <circle class="dot k-gnd" cx="610" cy="486" r="4"/>
 <circle class="dot k-gnd" cx="610" cy="540" r="3.5"/>
@@ -127,7 +155,42 @@
 <text class="ptitle" x="542" y="562">Common GND point</text>
 <rect class="pad k-gnd" x="603" y="474" width="14" height="12" rx="2"/>
 <text class="gpio" x="610" y="468" text-anchor="middle">GND</text>
+<g data-part="stick-right">
 <text class="wlabel gl" x="121" y="430">GND</text>
+</g>
+<g data-part="battery reading">
 <text class="wlabel gl" x="926" y="478">GND</text>
+</g>
 <text class="wlabel gl" x="616" y="512">GND</text>
+<g data-part="stick-left stick-right">
+<rect class="pad k-power" x="393" y="234" width="14" height="12" rx="2"/>
+<text class="gpio" x="416" y="244" text-anchor="start">3V3</text>
+<line class="wire k-power" x1="393" y1="240" x2="230" y2="240"/>
+<text class="wlabel" x="312" y="232" text-anchor="middle">3.3 V</text>
+</g>
+<g data-part="stick-left">
+<polyline class="wire k-power" points="230,240 230,172 200,172"/>
+<circle class="dot k-power" cx="200" cy="172" r="4"/>
+</g>
+<g data-part="stick-right">
+<polyline class="wire k-power" points="230,240 230,300 200,300"/>
+<circle class="dot k-power" cx="200" cy="300" r="4"/>
+</g>
+<g data-part="screen">
+<rect class="pad k-power" x="633" y="178" width="14" height="12" rx="2"/>
+<text class="gpio" x="624" y="188" text-anchor="end">3V3</text>
+<polyline class="wire k-power" points="647,184 805,184 805,156 830,156"/>
+<circle class="dot k-power" cx="830" cy="156" r="4"/>
+<text class="wlabel" x="726" y="176" text-anchor="middle">3.3 V</text>
+</g>
+<g data-part="light">
+<circle class="dot k-power" cx="690" cy="331" r="4"/>
+<path class="wire k-power" d="M690 331 v13"/>
+<path class="wire k-gnd" d="M690 358 v22"/>
+<circle class="dot k-pwm" cx="690" cy="351" r="7"/>
+<rect class="part" x="684" y="362" width="12" height="16"/>
+<path class="gndsym" d="M690 380 v7 M680 387 h20 M684 392 h12 M687 397 h6"/>
+<text class="wlabel" x="704" y="355">green light</text>
+<text class="wlabel" x="704" y="375">330 Ω</text>
+</g>
 </svg>
