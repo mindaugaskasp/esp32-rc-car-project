@@ -14,6 +14,7 @@ Each fact below is marked where it matters: **tested** (printed and tried by the
 | Bought parts | `parts.txt` (repo root) | Single source for names and prices. The guide's parts list reads it at build time and shows the CAR group only. One line per part and price, no prose. `*` = estimate, `-` = no price yet. |
 | CAD model | Private claude.ai 3D Builds artifact titled "ESP32-S3 rain case" | The title is historical: it holds the whole car. Parts, joints, poses, strength tests and build steps. Find it with the artifact tools; it is not in the repo. |
 | CAD exports | `3d-prints/cad/` | STEP files generated from the CAD model for the owner's CAD software: one per printed part in `parts/`, plus assemblies. `PARAMETERS.md` lists each part's named sizes. Regenerate after a change; a STEP has no feature history, so sizes are changed in the model. |
+| Remote's CAD model | Private claude.ai 3D Builds artifact titled "RC car remote" | The handheld remote's case, separate from the car's model. Exports: `3d-prints/cad/remote/`, with its own `PARAMETERS.md`. Not in the print file or the guide yet. |
 | Upstream | <https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC-Car> | STEP files of the original car, the reference for its geometry; its bill of materials, link to its manual. None of its files are in this repo. Personal-use notice: credit it, and ask the owner before adding more of its files here. |
 
 Every part file in the CAD model carries `why:` notes (the reason for a size) and `rough:` notes (a size that was never measured). Read the part before changing it; keep both kinds of note true.
@@ -33,6 +34,21 @@ Parts of this project are changes and additions to HydranceAK's "Upgraded 100 km
 - Suspension travel used in every clearance check: body 20 mm down, 15 mm up. Shocks 100 mm.
 - Hub bearings 5 × 10 × 4 and 10 × 15 × 4 mm. The hubs' seat for the 5 × 10 × 4 bearing was a bit too tight in the owner's print (**tested**) and is 0.1 mm wider since 2026-12-30: 10.3 mm in the front hubs, 10.1 mm in the rear ones. The gearboxes' seats for the same bearing are 10.1 mm (not printed yet at that size). The large bearing's seats copy the base car's hubs, whose fit is **tested**; keep those sizes.
 - Left and right are as seen from behind the car. The motor is at the rear.
+
+## The remote
+
+The owner's own case design (V3), redrawn slimmer and with grips. Wired part by part, without a circuit board, so room for wires comes before thinness.
+
+- Power: flat battery → its plug on the Adafruit bq25185 charging board → on/off toggle → the ESP32's 5V pin. There is no debug switch.
+- Battery: 10 mm thick (the owner's figure); 61 × 52 mm is **assumed** from V3's larger recess.
+- Sticks: KY-023 modules. Each slides on its mount until the centering tool fits, then two M3×8 hold it. The ring goes on last, with two drops of glue. Cap sizes are from photos.
+- Ground and 3.3 V are shared through WAGO 221-413 connectors, one of each per side.
+- The back panel (two M3 screws, caps with a dot) comes off with the battery on it and opens the way to battery plug, charging board and ESP32. A stick or a WAGO also needs the grips off.
+- The straight jumper plugs on the ESP32 set the thickness. Soldered wires or 90° plugs would allow about 26 mm all over (calculated).
+- PETG, except the band and the screw caps (TPU 95A): screws clamp PETG on PETG only, because TPU creeps. The grips are PETG because a TPU shell was heavier and floppy at the top.
+- The two 5.2 mm holes above the screen are for 5 mm LEDs, which are not wired. A printed plug closes the left one until then.
+- Vents sit in the short sides, not in the top edge: rain (the owner's wish).
+- Shrinkage is one setting, 0.3 % **assumed**. Print the fit test first.
 
 ## Printing rules
 
@@ -159,4 +175,5 @@ Traps:
 - Speeds and drop heights in the crash view: rough, from an assumed tire stiffness and shock stroke.
 - Steering links from the owner's metal M3 ball ends and 42 mm of M3 steel rod: idea in the CAD model, not on the car. The wheel links need 20.5° of tilt; the ball ends' limit is unknown.
 - Accessory rail: rattle and knob reach untested.
+- Remote: nothing printed yet. Strength, drops, comfort of the grips, and the hold of band and caps are untested; the sticks clear their rings by about 1 mm at full tilt, or 0.6 mm when 0.5 mm off center, by calculation. The front's bevel starts on the print bed as a 45° slope (the owner's wish for the look), the kind of edge that curled up before; not sliced in that shape yet.
 - Top-speed table in the guide: calculated, about ±10 km/h.
