@@ -429,10 +429,12 @@ CHAPTERS = {
             Step(
                 'Push the antenna jack through the lid',
                 'The jack is the threaded socket on the antenna’s lead.\n'
-                'Push it up from the inside, until its six-sided base sits in the pocket.'),
+                'Slide it into the tunnel in the lid’s left wall from the inside, thread first, its lead tipped down.\n'
+                'Push until its six-sided base sits at the end of the tunnel.\n'
+                'Lay the lead’s spare length in the hook, as one loose ring.'),
             Step(
                 'Turn the printed nut on',
-                'Turn it onto the jack from the outside, widened side towards the lid.\n'
+                'Turn it onto the jack from the lid’s left side, widened side towards the lid.\n'
                 'Stop at finger-tight.\n'
                 'If it is too tight or too loose, plate 20 also has a tighter nut with one dot and a looser one with three dots.'),
             Step(
@@ -449,11 +451,17 @@ CHAPTERS = {
                 more=WIRING_LINK),
             Step(
                 'Screw the lid on',
-                'Set the lid on, antenna towards the steering.\n'
+                'Set the lid on, the jack on the left, at the steering end.\n'
                 'Put one M3×12 down the channel at each end.\n'
                 'Turn both in a little at a time, until snug.\n'
                 'Screw the antenna onto the jack, finger-tight.',
-                warning='If the lid doesn’t sit flat, look for a trapped wire.\nTo open the lid later, unscrew the antenna first if the key won’t turn past it at the front screw.\nUnscrew the antenna, or use a short or folding one, for rough driving.'),
+                warning='If the lid doesn’t sit flat, look for a trapped wire.'),
+            Step(
+                'Set the antenna',
+                'The antenna needs an elbow that bends at its base. Bend it square to its screw, then turn it about the jack.\n'
+                'Up: for range and speed runs.\n'
+                'Lying back along the car: for rough driving. The range is shorter then, so try it at a walk first.',
+                warning='Lay it back, not forward. Forward, its tip hits the ground when the car tips over its nose.'),
         ]),
     'frame': Chapter(
         plate='16',
@@ -600,7 +608,7 @@ CHAPTERS = {
         screws='2 × M4×16, 1 × M3×25',
         nuts='1 × M3 lock nut, 2 × metal M4 washer',
         optional=(
-            '<p>Optional. The bumper, the V snow shovel and the snow plow slide onto it, and the wall bracket holds the car by it.</p>'
+            '<p>Optional. The bumpers, the V snow shovel and the snow plow slide onto it, and the wall bracket holds the car by it.</p>'
             '<ul>'
             '<li>Plate 23: the socket, three adapters and a hand knob.</li>'
             '<li>In a hard hit the adapter breaks before the gearbox does. Keep a spare.</li></ul>'),
@@ -659,20 +667,92 @@ CHAPTERS = {
                 'Turn the steering fully both ways: no tire may touch the bumper.\n'
                 'To take it off, undo the hand screw, lift it 27 mm and pull it forward.'),
         ]),
+    'offroad': Chapter(
+        plate='25 and 26',
+        inserts='2 × M4 insert',
+        screws='2 × M4×16, 2 × M3×16',
+        nuts='2 × M3 lock nut, 2 × metal M4 washer, 2 × large M3 washer',
+        extra='for the lamps a 5 mm LED light kit and a cable tie up to 2.5 mm wide',
+        optional=(
+            '<p>Optional. Plates 25 and 26 make an off-road bumper that goes on the front quick connect in place of the front bumper.</p>'
+            '<ul>'
+            '<li>Its four lamps take 5 mm LEDs with a plastic collar, from a light kit. It works without them too.</li>'
+            '<li>The tube guard is for looks and light knocks. Don’t lift the car by it.</li></ul>'),
+        steps=[
+            Step(
+                'Print the parts',
+                'Plate 25, the body: rub a thin layer of glue stick on the build plate and print it in TPU 95A, without supports. Feed the TPU from the external spool holder, not from the AMS.\n'
+                'Plate 26, the tube guard, the cable clip and an adapter: print them in PETG.',
+                warning='Don’t print the body in PETG or ABS. They crack in a hit.'),
+            Step(
+                'Melt two inserts into the adapter',
+                'Take the adapter from plate 26. It stays on this bumper.\n'
+                'Press an M4 insert into each of its two holes from the front, until it is level.'),
+            Step(
+                'Hang the screws in the bumper',
+                'Put a metal washer on each M4×16.\n'
+                'From below, set each one in its hole in the back wall.\n'
+                'Push a 3 mm hex key through the hole under the winch and turn the screw about three turns, until its tip is through the narrow ring.\n'
+                'Both screws now hang in the bumper. Their tips must not stick out of its back.',
+                warning='Use the washers, and no longer screws.'),
+            Step(
+                'Bend the guard’s sides back',
+                'Hold the middle hoop and bend each side back at its thin strips, until it follows the bumper’s front.\n'
+                'Bend slowly, and only once.'),
+            Step(
+                'Fit the guard',
+                'Push its two middle feet and two outer feet down through the slots in the bumper’s top, as far as they go.\n'
+                'Put an M3×16 with a large washer through the front into each middle foot, and a lock nut behind it.\n'
+                'Hold the nut with pliers and tighten with a 2.5 mm hex key until the plastic just gives.'),
+            Step(
+                'Bolt it to the adapter',
+                'Press the bumper’s back flat against the front of the adapter, the side with the inserts.\n'
+                'Reach both M4×16 with a 3 mm hex key through the two holes under the winch, and tighten until the plastic just gives.'),
+            Step(
+                'Push the LEDs in (optional)',
+                'Turn the bumper over. Hold a white LED under each lamp, lens forward.\n'
+                'Press it in until its collar snaps into the holder and touches the wall in front.\n'
+                'If one is loose, put a drop of hot glue at the open side of the holder.'),
+            Step(
+                'Lay the wires in the hooks (optional)',
+                'Bend the black sleeves toward the middle of the bumper.\n'
+                'Press the wires one by one into the hooks on the ribs, then lead them out at the back beside the left leg.'),
+            Step(
+                'Slide it onto the socket',
+                'Slide the adapter down onto the socket, until it rests on top.\n'
+                'Turn the hand screw down through the adapter into the socket, finger-tight.\n'
+                'Turn the steering fully both ways: no tire may touch the bumper.\n'
+                'To take it off, undo the hand screw, lift it 27 mm and pull it forward.'),
+            Step(
+                'Snap the cable clip on (optional)',
+                'Lead the wires past the left side of the hand screw and through the opening under the front shock mount.\n'
+                'Push the clip down over the middle of the mount, its long strip to the rear, until both lips snap in below.\n'
+                'Press the wires into the clip’s hook.',
+                warning='The clip fits the one-piece shock mount. The mount with risers has no opening below.'),
+            Step(
+                'Lead the wires to the ESP32 box (optional)',
+                'Unplug the battery and take the lid off the box.\n'
+                'Lay the kit’s thick joint on the clip’s strip and hold it with a cable tie.\n'
+                'Lead its last two wires in through the tunnel at the box’s steering end, beside the others.\n'
+                'Connect red to the BEC’s 5.5 V and black to ground.\n'
+                'Tie spare wire and the red LEDs to the brace, clear of the steering.\n'
+                'Before you take the bumper off, pull its LEDs out of the lamps and the wires out of the hooks. Hang them in the hook on top of the clip.',
+                warning='Check that the kit is rated for 5.5 V. Don’t connect it to the board’s 3V3 pin or straight to the battery.'),
+        ]),
     'shovel': Chapter(
-        plate='25',
+        plate='27',
         inserts='2 × M4 insert',
         screws='2 × M4×16',
         nuts='2 × metal M4 washer',
         optional=(
-            '<p>Optional. Plate 25 goes on the front quick connect in place of the bumper. It parts snow to both sides.</p>'
+            '<p>Optional. Plate 27 goes on the front quick connect in place of the bumper. It parts snow to both sides.</p>'
             '<ul>'
-            '<li>Only one of bumper, V snow shovel and snow plow is on the car at a time. Each keeps its own adapter and screws.</li></ul>'),
+            '<li>Only one front accessory is on the car at a time. Each keeps its own adapter and screws.</li></ul>'),
         steps=[
             Step(
                 'Print it in TPU',
                 'Rub a thin layer of glue stick on the build plate, so the TPU comes off again.\n'
-                'Print plate 25 in TPU 95A, upside down on its flat top edge, without supports or brim.\n'
+                'Print plate 27 in TPU 95A, upside down on its flat top edge, without supports or brim.\n'
                 'It lies from corner to corner of the build plate, with the two knobs beside it.\n'
                 'Feed the TPU from the external spool holder, not from the AMS.',
                 warning='The outer third of each side is a thin wall, 100 mm tall. It can sway near the top of the print.'),
@@ -703,20 +783,20 @@ CHAPTERS = {
                 warning='Push snow slowly. A fast hit can break the adapter.'),
         ]),
     'plow': Chapter(
-        plate='26, 27 and 28',
+        plate='28, 29 and 30',
         inserts='2 × M3 insert, 2 × M4 insert',
         screws='2 × M4×16, 7 × M3×20, 2 × M3×12',
         nuts='7 × M3 lock nut, 2 × metal M4 washer',
         optional=(
-            '<p>Optional. Plates 26, 27 and 28 make a snow plow that goes on the front quick connect in place of the bumper. Its blade rests on the road on a soft strip, rises and falls with the car’s nose, and faces straight or 25° to either side. A screw sets how high its edge rides.</p>'
+            '<p>Optional. Plates 28, 29 and 30 make a snow plow that goes on the front quick connect in place of the bumper. Its blade rests on the road on a soft strip, rises and falls with the car’s nose, and faces straight or 25° to either side. A screw sets how high its edge rides.</p>'
             '<ul>'
-            '<li>Only one of bumper, V snow shovel and snow plow is on the car at a time. Each keeps its own adapter and screws.</li></ul>'),
+            '<li>Only one front accessory is on the car at a time. Each keeps its own adapter and screws.</li></ul>'),
         steps=[
             Step(
                 'Print the parts',
-                'Print plates 26 and 27 in PETG and plate 28 in TPU 95A, all without supports or brim.\n'
-                'Plate 27: the two blade halves stand on end, 172 mm tall. Clean the build plate first.\n'
-                'Plate 28: rub a thin layer of glue stick on the build plate first, and feed the TPU from the external spool holder, not from the AMS.'),
+                'Print plates 28 and 29 in PETG and plate 30 in TPU 95A, all without supports or brim.\n'
+                'Plate 29: the two blade halves stand on end, 172 mm tall. Clean the build plate first.\n'
+                'Plate 30: rub a thin layer of glue stick on the build plate first, and feed the TPU from the external spool holder, not from the AMS.'),
             Step(
                 'Melt two inserts into the swivel',
                 'Turn the swivel over, ears up.\n'
@@ -776,19 +856,19 @@ CHAPTERS = {
                 warning='Stop before a curb. Nothing lifts the blade over it.'),
         ]),
     'spoiler': Chapter(
-        plate='29',
+        plate='31',
         inserts='None',
         screws='2 × M4×16',
         nuts='2 × metal M4 washer',
         optional=(
-            '<p>Optional. Plate 29 fits the two inserts in the rear face of the rear gearbox.</p>'
+            '<p>Optional. Plate 31 fits the two inserts in the rear face of the rear gearbox.</p>'
             '<ul>'
             '<li>Fit it after everything else at the rear. The wing covers the rear shock mount’s two screws.</li>'
             '<li>The notches under the wing let a 2.5 mm hex key reach the rear shocks’ upper screws, at the usual shock height.</li></ul>'),
         steps=[
             Step(
                 'Print it',
-                'Print plate 29 in PETG as it lies, upside down on the wing’s top.\n'
+                'Print plate 31 in PETG as it lies, upside down on the wing’s top.\n'
                 'It needs no supports and no brim.'),
             Step(
                 'Screw it to the rear gearbox',
@@ -799,14 +879,14 @@ CHAPTERS = {
                 warning='Don’t use longer screws. They reach the ends of their holes in the gearbox.'),
         ]),
     'phone': Chapter(
-        plate='30',
+        plate='32',
         inserts='1 × M3 insert',
         screws='4 × M3×25, 2 × M3×12, 1 × M3×16, 4 × M3×16 from the brace',
         nuts='7 × M3 lock nut',
         optional=(
             '<p>Optional, for filming.</p>'
             '<ul>'
-            '<li>Plate 30: the rail, the base, the knob, the holder and the jaw.</li></ul>'),
+            '<li>Plate 32: the rail, the base, the knob, the holder and the jaw.</li></ul>'),
         steps=[
             Step(
                 'Melt in one M3 insert',
@@ -846,7 +926,7 @@ CHAPTERS = {
                 warning='Strap the phone to the brace as well. Take the stand off for normal driving.'),
         ]),
     'wall': Chapter(
-        plate='31',
+        plate='33',
         inserts='None',
         screws='2 × wood screw 4.5 × 50 mm, countersunk',
         nuts='2 wall plugs',

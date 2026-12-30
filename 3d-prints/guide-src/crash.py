@@ -15,7 +15,7 @@ HUB_CURB_N = {'rear': 210, 'front': 214}                            # at the whe
 HUB_SIDE_N = {'rear': 113, 'front': 124}                            # at the tire's foot
 SERVO_LINK_N = 146                                                  # along its length, at its waist
 SERVO_HOLDS_N = 102                                                 # 25 kg cm on its 24 mm arm
-ANTENNA_TIP_N = 16
+ANTENNA_TIP_N = 22                                                  # standing up
 SPOILER_TIP_N = 136
 REAR_INSERTS_N = 260                                                # at the spoiler's tip
 # at the bumper's end

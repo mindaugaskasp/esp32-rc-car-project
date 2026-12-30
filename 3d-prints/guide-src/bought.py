@@ -35,6 +35,7 @@ POST_BEARINGS = 'Ball bearings MR2010ZZ, 10 x 20 x 6 mm, set'
 SHOCKS = 'Shock absorbers, front and rear, set of 4'
 SMALL_BEARING = 'Ball bearings MR105-2RS, 5 x 10 x 4 mm, pack of 10'
 BIG_BEARING = 'Ball bearings 6700-2RS, 10 x 15 x 4 mm, pack of 10'
+LED_KIT = '5 mm LED light kit, 4 white and 4 red'
 PETG_SPOOL = 'PETG filament, SUNLU 1.75 mm, 1 kg spool'
 TPU_SPOOL = 'TPU 95A filament, SUNLU 1.75 mm, 1 kg spool'
 
@@ -84,6 +85,7 @@ NOTES = {
     BALL_HEADS: METAL_LINKS_ONLY,
     M3_ROD: METAL_LINKS_ONLY,
     M3_NUTS: METAL_LINKS_ONLY,
+    LED_KIT: 'Only for the lamps of the optional off-road bumper.',
 }
 
 # rows whose counts stand in another table of the same page: (that table's id, the words of the link)
@@ -107,6 +109,7 @@ DRAWN = {
     'board': BOARD,
     'jack': BOARD,
     'antenna': BOARD,
+    'antenna_nut': BOARD,
     'esc': POWER,
     'motor': POWER,
     'battery': BATTERY,
@@ -134,6 +137,8 @@ DRAWN = {
     'ml_ball': BALL_HEADS,
     'ml_rod': M3_ROD,
     'ml_nut': M3_NUTS,
+    **{mesh: LED_KIT for mesh in ('led_lens', 'led_collar', 'led_joint', 'wires_bumper_red', 'wires_bumper_black',
+                                  'wires_bumper_sleeves', 'wires_car_red', 'wires_car_black')},
 }
 
 PRICED = re.compile(r'^(.*\S)\s+(\d+\.\d\d|-)(\s*\*)?\s*$')

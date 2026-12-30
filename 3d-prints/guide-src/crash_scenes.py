@@ -148,13 +148,13 @@ def _lowest(axis, degrees, without, whole_car):
 def _roll_over(_end, whole_car):
     axis = (0, 1, 0)
     ground = on_moved_car(SPOILER_TIP, axis, UPSIDE_DOWN_AT_HIT)[2]
-    upside_down = ground - _lowest(axis, 180, LEFT_OUT + ['antenna', 'spoiler'], whole_car)
+    upside_down = ground - _lowest(axis, 180, LEFT_OUT + ['antenna', 'antenna_nut', 'spoiler'], whole_car)
     turns = [[0, UPSIDE_DOWN_FROM], [HIT, UPSIDE_DOWN_AT_HIT], [2.6, 180]]
     return Scene(
         SPOILER_TIP, BELOW, axis,
         _keys(lambda share: (-90 * (1 - share), 0, DROP_MM * (1 - share ** 2))) + _after_hit((2.6, (24, 0, upside_down))),
         turns, [(GROUND, (0, 132, ground), None)],
-        [Loose(['antenna'], None, False, (0, 0, 2), (0, 207.4, 58.5), (0, 1, 0), -72, 1.05, HIT + .2),
+        [Loose(['antenna'], None, False, (0, 0, 0), (-43.8, 211.2, 48), (0, 1, 0), -72, 1.05, HIT + .2),
          Loose(['spoiler'], None, False, (-8, -16, -26), (0, -38, 0), (0, 1, 0), -8, HIT, 2.6)],
         ((-40, 16), (0, 90, -10), 215))
 
@@ -166,7 +166,7 @@ LABEL_AT = {
     'arm_front': (62, 272, -58), 'arm_rear': (62, -8, -58), 'lower_front': (62, 272, -58), 'lower_rear': (62, -8, -58),
     'upper_front': (62, 272, -14), 'upper_rear': (62, -8, -14), 'top_front': (12, 259, -4), 'top_rear': (12, 5, -4),
     'plate_front': (24, 291, -56), 'plate_rear': (24, -27, -56), 'hub_front': (102, 272, -50), 'hub_rear': (101, -8, -50),
-    'servo_link': (61, 181, -9), 'servo': (50, 161, -38), 'antenna': (0, 207, 56), 'spoiler': (30, -51, 40),
+    'servo_link': (61, 181, -9), 'servo': (50, 161, -38), 'antenna': (-18, 211, 48), 'spoiler': (30, -51, 40),
     'inserts': (12, -21, -36), 'bumper': (100, 338, -30), 'adapter': (24, 318, -20), 'bottom_front': (12, 291, -36),
 }
 SHOCK_MOUNT_AT = {'front': (20, 294, 25), 'rear': (20, -30, 25)}

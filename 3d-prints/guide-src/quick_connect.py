@@ -34,7 +34,8 @@ KNOB_FROM = (0, 0, 92)
 ON_ADAPTER = add(CAR_ORIGIN, ACCESSORY_FORWARD)
 
 
-def _from_accessory(parts):
+def in_accessory_axes(parts):
+    """Pieces placed in the car's axes, as an accessory's chapter places them."""
     back = negated(ACCESSORY_FORWARD)
     return [dict(a_part, t=[round(float(value), 3) for value in add(a_part['t'], back)]) for a_part in parts]
 
@@ -47,17 +48,17 @@ HAND_SCREW = [part('knob', PRINTED, FRONT_KNOB_ON_CAR),
 
 def adapter(steps, color=PRINTED, apart=(0, 0, 0), label=None):
     """The adapter in an accessory's chapter."""
-    return shown_in(_from_accessory([dict(ADAPTER, c=color)]), steps, apart, label)
+    return shown_in(in_accessory_axes([dict(ADAPTER, c=color)]), steps, apart, label)
 
 
 def slid_on(step_number, accessory):
     """The step that slides an accessory, already on its adapter, onto the socket and locks it."""
     steps = [step_number]
     on_the_car = as_context(GEARBOX[FRONT]) + [SOCKET]
-    return [*shown_in(_from_accessory(on_the_car), steps),
+    return [*shown_in(in_accessory_axes(on_the_car), steps),
             *adapter(steps, apart=SLIDES_DOWN_FROM, label='adapter'),
             *shown_in(accessory, steps, SLIDES_DOWN_FROM),
-            *shown_in(_from_accessory(HAND_SCREW), steps, KNOB_FROM, 'hand screw')]
+            *shown_in(in_accessory_axes(HAND_SCREW), steps, KNOB_FROM, 'hand screw')]
 
 
 CHAPTER = chapter(

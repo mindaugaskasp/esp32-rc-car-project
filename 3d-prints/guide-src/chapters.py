@@ -4,6 +4,7 @@ import attachments
 import chassis_chapters
 import geargap
 import metal_links
+import offroad
 import quick_connect
 import steering_chapter
 from chassis import BOTTOM_PLATE
@@ -166,29 +167,37 @@ BOX_ON_THE_BRACE = chapter(
         step((-50, 38), ['bx_scr'], fit=around([0, 7, 8], 82)),
     ])
 
+ANTENNA_NUT_TURN = [[0, 0, -1], [0, 1, 0], [1, 0, 0]]
+WHOLE_ANTENNA = [part('antenna_nut', ANTENNA_BLACK, ANTENNA), part('antenna', ANTENNA_BLACK, ANTENNA)]
+
 # the board goes in once the lid's antenna lead is there, so that step belongs to the lid's chapter
 LID_AND_BOARD = chapter(
     'lid', 'Box lid and antenna nut',
     at=BOX_ON_BRACE,
     parts=[
-        part('lid', LID, steps=[0, 1, 2, 4]),
-        part('jack', ANTENNA_JACK_BRASS, ANTENNA_JACK, steps=[0], apart=(0, 0, -34)),
-        part('jack', ANTENNA_JACK_BRASS, ANTENNA_JACK, steps=[1, 2, 4]),
-        part('nut', LID, ANTENNA_NUT, steps=[1], apart=(0, 0, 18)),
-        part('nut', LID, ANTENNA_NUT, steps=[2, 4]),
+        part('lid', LID, steps=[0, 1, 2, 4, 5]),
+        part('jack', ANTENNA_JACK_BRASS, ANTENNA_JACK, steps=[0], apart=(24, 0, -20)),
+        part('jack', ANTENNA_JACK_BRASS, ANTENNA_JACK, steps=[1, 2, 4, 5]),
+        part('nut', LID, ANTENNA_NUT, turn=ANTENNA_NUT_TURN, steps=[1], apart=(-18, 0, 0)),
+        part('nut', LID, ANTENNA_NUT, turn=ANTENNA_NUT_TURN, steps=[2, 4, 5]),
         part('foam', FOAM, steps=[2], apart=(0, 0, -14)),
-        part('foam', FOAM, steps=[4]),
-        part('antenna', ANTENNA_BLACK, ANTENNA, steps=[4], apart=(0, 0, 60)),
+        part('foam', FOAM, steps=[4, 5]),
+        *shown_in(WHOLE_ANTENNA, [4], apart=(-40, 0, 0)),
+        part('antenna_nut', ANTENNA_BLACK, ANTENNA, steps=[5]),
+        # it starts lying back and swings up
+        *shown_in(WHOLE_ANTENNA[1:], [5], swing=[list(ANTENNA), [1, 0, 0], 90]),
         part('base', CONTEXT, faint=1, steps=[4]),
+        part('base', BOX, steps=[5]),
         part('base', BOX, steps=[3]),
         part('board', BOARD, BOARD_IN_BOX, steps=[3], apart=(0, 0, 40)),
     ],
     steps=[
-        step((-50, -32)),
-        step((-50, 35)),
-        step((-70, -58)),
+        step((-28, -40), fit=around([0, 20, 34], 60)),
+        step((-150, 30), fit=around([-8, 26, 34], 50)),
+        step((-70, -58), fit=around([0, 7, 34], 62)),
         step((-50, 48), fit=around([0, 7, 12], 82)),
-        step((-50, 35), ['ld_scr']),
+        step((-140, 32), ['ld_scr'], fit=around([-10, 10, 50], 108)),
+        step((-140, 26), fit=around([-16, 0, 60], 112)),
     ])
 
 ESC_HOLDER = chapter(
@@ -280,6 +289,7 @@ CHAPTERS = [
     SIDE_GUARDS,
     quick_connect.CHAPTER,
     attachments.BUMPER,
+    offroad.CHAPTER,
     attachments.SHOVEL,
     attachments.PLOW,
     attachments.SPOILER,

@@ -27,7 +27,7 @@ ACCESSORIES = [
     Accessory(
         chapter='quick',
         name='Front quick connect',
-        what='A socket for the front gearbox. The bumper, the V snow shovel and the snow plow slide onto it, each on its own adapter.',
+        what='A socket for the front gearbox. The bumpers, the V snow shovel and the snow plow slide onto it, each on its own adapter.',
         material='PETG',
         view=(52, 34),
         shown=['front_socket'],
@@ -40,6 +40,15 @@ ACCESSORIES = [
         material='TPU 95A',
         view=(128, 38),
         shown=['bumper']),
+    Accessory(
+        chapter='offroad',
+        name='Off-road front bumper',
+        what='A truck-style bumper with a tube guard and four lamps for 5 mm LEDs. Goes on in place of the front bumper.',
+        material='TPU 95A and PETG',
+        view=(150, 20),
+        shown=['offroad_bumper', 'grille_guard_fitted', 'led_lens', 'led_collar'],
+        step=8,
+        hardware=['or_gwash', 'or_gscr']),
     Accessory(
         chapter='shovel',
         name='V snow shovel',

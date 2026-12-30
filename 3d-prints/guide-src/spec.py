@@ -32,10 +32,9 @@ BOX_BOSS_TOP = 29.4 - 4.2 + .35
 LID_LUG_TOP = 29.4 - 4.2 + .4 + 6
 BOX_ON_BRACE_Y = 234.5 - (BOX_SCREW_STEERING_END_Y + 4.3 + 2.3)
 BOX_ON_BRACE = (0, BOX_ON_BRACE_Y, BRACE_TOP)
-ANTENNA_JACK = (0, 41.2, 40.4)
-# the antenna's nut takes up 5.5 of the jack's 11 mm thread, which leaves it 3.1 above the lid
-ANTENNA = (ANTENNA_JACK[0], ANTENNA_JACK[1], ANTENNA_JACK[2] + 5.5)
-ANTENNA_NUT = (0, 41.2, 42.8)
+ANTENNA_JACK = (-15.8, 45, 35.4)       # it leaves the lid's left wall, and the antenna turns about its line, along x
+ANTENNA_NUT = (-19, 45, 35.4)
+ANTENNA = (-21.3, 45, 35.4)
 BOARD_IN_BOX = (0, 0, 31.9)
 
 # ---- the ESC holder

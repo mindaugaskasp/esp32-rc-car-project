@@ -167,6 +167,24 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `foot` | 1.4 mm | 1.3 to 2 | Lowest disc. Why: upright for more than 1.2 above the bed, or the edge curls up |
 | `head` | 1.2 mm | 1 to 2 | Uppermost edge, which meets the shock's body |
 
+## Cable clip (`parts/cable_clip.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `wide` | 9 mm | 7 to 9 | Width |
+| `band` | 1.8 mm | 1.6 to 3 | Thickness of the band |
+| `front_t` | 1.6 mm | 1.2 to 1.8 | Thickness in front of the mount. Why: the hand screw's knob passes 2.3 in front of the mount when an accessory is lifted off |
+| `web_front` | 5.6 mm |  | Front of the shock mount, with 0.1 of play. Why: the shock mount's own sizes: its front is 5.5 ahead of its screws, it is 15 deep, the opening is 9 high and… |
+| `web_deep` | 15.2 mm | 14.8 to 15.4 | Depth of the shock mount, with play |
+| `web_low` | 8.8 mm | 8.4 to 9 | Top of the opening under the mount, with 0.2 of play |
+| `web_top` | 27.1 mm | 27 to 27.6 | Saddle on top of the mount |
+| `lip` | 1.8 mm | 1.2 to 2.4 | Lips that snap under the mount |
+| `hook_y` | 24 mm | 20 to 30 | Hook, behind the mount's screws |
+| `reach` | 56 mm | 40 to 57 | End of the strip, behind the mount's screws. Why: it ends just before the ESP32 box |
+| `strip_t` | 3 mm | 2.4 to 3.6 | Thickness of the strip under the joint. Rough: the kit's joint is about 30 long, 9 wide and 7 thick, read from the shop's photo |
+| `brace_z` | 12.6 mm |  | Top of the brace |
+| `mouth` | 1 mm | 0.8 to 2 | Gap of the hooks. Why: the hooks hold the 8 wires of four lamps, up to 1.6 thick each |
+
 ## Edge cover (`parts/edge_cover.step`)
 
 | Name | Value | Range | Note |
@@ -422,6 +440,22 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `end_head_d` | 7.4 mm | 7.3 to 7.6 | Pockets for those two heads |
 | `column_x` | 27.5 mm | 26 to 28 | Outer side of the two corner columns at the end face, as on the new lower half |
 
+## Grille guard (`parts/grille_guard.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `fitted` | 1 | 0 to 1 | 1 as it sits on the bumper, 0 flat as it prints |
+| `tube` | 6 mm | 5 to 7 | Width of the tubes |
+| `edge` | 1.4 mm | 0.8 to 1.6 | Bevel along the front |
+| `tall` | 64 mm | 40 to 68 | Top, above the deck. Why: higher than the front shocks and their mount, which end 42 above the deck |
+| `side_top` | 55 mm | 34 to 62 | Top of the side loops, above the deck |
+| `cross` | 27 mm | 14 to 40 | Cross tube's middle, above the deck |
+| `out` | 138 mm | 128 to 146 | Side loops' outer tube, along the guard from the middle |
+| `round` | 16 mm | 8 to 24 | Radius of the corners |
+| `strip_l` | 11 mm | 8 to 14 | Length of the bending strips |
+| `strip_t` | 2 mm | 1.5 to 2.4 | Thickness of the bending strips. Why: bent once by 19 degrees over 11, a 2.0 thick strip stretches by about 3 percent |
+| `foot_t` | 4 mm | 3 to 4 | Thickness of the inner feet |
+
 ## Half ball, 8.8 mm (`parts/half_ball.step`)
 
 No named sizes.
@@ -447,8 +481,10 @@ No named sizes.
 | `side_t` | 2 mm | 1.6 to 3 | Wall thickness above the joint |
 | `foam_gap` | 2.2 mm | 2 to 3 | Gap for foam over the USB ports and pins |
 | `solder_h` | 1.2 mm | 0.5 to 2 | Height of the solder tips. Rough: solder tips of the pin rows, by eye from a photo |
-| `jack_y` | 41.2 mm | 40 to 42 | Antenna position |
-| `panel` | 2.4 mm | 1.8 to 3 | Lid thickness under the antenna nut. Why: the washer, the nut and the antenna all need thread above the lid |
+| `jack_y` | 45 mm | 44.8 to 45.1 | Antenna, along the box. Why: as far to the front as the wall allows |
+| `jack_z` | 35.4 mm | 35.3 to 35.6 | Antenna's height above the box's floor |
+| `house_out` | 19 mm | 18.8 to 20 | Outside of the antenna block, from the middle. Why: the jack's seat stands clear of the joint with the box |
+| `panel` | 3.2 mm | 2.4 to 3.4 | Plastic behind the antenna nut. Rough: how long the thread is comes from a photo |
 | `jack_room` | 0.05 mm | 0 to 0.6 | Clearance around the antenna thread |
 | `hook_mouth` | 1.3 mm | 1 to 1.8 | Mouth of the antenna wire hooks. Rough: the antenna lead looks 1.1 to 1.4 thick in a photo |
 | `lug_t` | 6 mm | 4 to 7 | Plastic under the lid's screw heads. Why: the tops slope at 45 degrees, so the lid still prints on its flat top without supports |
@@ -535,6 +571,52 @@ No named sizes.
 | `wing_z` | 16.5 mm | 16.5 to 20 | Underside of the cradle's outer side, over the pad |
 | `band_w` | 9.9 mm | 9 to 11 | Groove for two cable ties side by side, up to 4.8 wide each |
 | `band_y` | -52 mm |  | Cable ties, from the old rail's middle. Why: at -52.3 the motor adjuster in the guard rubbed on the rear tie |
+
+## Off-road front bumper (`parts/offroad_bumper.step`)
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `top` | 28 mm | 24 to 30 | Deck, above the screws |
+| `low` | 12 mm | 8 to 12 | Lower edge in the middle, below the screws. Why: no lower than the bumper that it replaces, 69 above the ground |
+| `nose` | 76 mm | 70 to 80 | Front, from the adapter's face |
+| `flat_half` | 58 mm | 54 to 64 | Half the flat middle |
+| `bend_x` | 112 mm | 104 to 118 | Second bend, from the middle |
+| `bend_y` | 57 mm | 52 to 64 | Second bend, from the adapter's face |
+| `tip_x` | 154 mm | 150 to 154 | Outer end, from the middle. Why: the owner chose 308 wide, to cover the wheels |
+| `tip_y` | 28 mm | 26 to 36 | Outer end, from the adapter's face |
+| `tip_low` | 0 mm | -8 to 6 | Lower edge at the outer end, from the screws |
+| `skin` | 2.1 mm | 2 to 3.2 | Outer walls |
+| `deck` | 1.2 mm | 0.96 to 2 | Deck. Why: thin, so that it buckles in a hit and leaves the folding to the upright walls |
+| `chin_z` | 3 mm | 0 to 6 | Where the lower edge starts to slope back |
+| `chin_a` | 40 deg | 25 to 45 | Slope of the lower edge, from upright |
+| `strut` | 2.4 mm | 2.1 to 3.6 | Struts between the walls |
+| `back_t` | 2.8 mm | 2.1 to 4 | Wall at the back |
+| `leg` | 4.5 mm | 4 to 6 | Legs and ring behind the walls |
+| `inner_low` | 6 mm | 0 to 8 | Lower edge of the walls inside |
+| `screw_x` | 20 mm |  | Screws, from the middle, as in the adapter |
+| `screw_d` | 4.2 mm | 4 to 4.5 | Holes for the M4 screws |
+| `washer_d` | 10.5 mm | 9.5 to 12 | Seats for the M4 washers |
+| `keeper_d` | 3 mm | 2.6 to 3.8 | Narrow ring in each screw hole. Why: tested on a printed strip of rings from 3.0 to 3.8 |
+| `lamp_z` | 13 mm | 11 to 15 | Lamps, above the screws |
+| `lamp_apart` | 19 mm | 17 to 21 | Between the two lamps of a side |
+| `lamp_d` | 13.6 mm | 11 to 14 | Lamp, at its rim |
+| `lamp_in` | 12 deg | 0 to 19 | Lamps turned forward from their face |
+| `lamp_down` | 4 deg | 0 to 8 | Lamps turned down |
+| `lens_d` | 5.3 mm | 5.1 to 5.6 | Slot for the LED's lens. Rough: only the lens, 5 across, is known |
+| `collar_d` | 5.9 mm | 5.4 to 6.8 | Springy cradle for the LED's collar |
+| `cradle_l` | 5.5 mm | 4 to 7 | Length of the cradle |
+| `prong_t` | 2 mm | 1.6 to 2.6 | Thickness of the cradle's two prongs |
+| `collar_at` | 10 mm | 9 to 11 | Front of the collar, behind the lamp's rim |
+| `lug_x` | 47 mm |  | Guard's inner feet, from the middle |
+| `lug_out` | 14 mm | 12 to 20 | Guard's outer feet, from the second bend |
+| `lug_z` | 16 mm | 12 to 18 | Guard's screws, above the bumper's |
+| `lug_w` | 10 mm |  | Width of the guard's inner feet |
+| `foot_w` | 6.4 mm |  | Room for the guard's outer feet, which are 6 wide |
+| `tube_t` | 6 mm |  | Thickness of the guard |
+| `pad` | 1.8 mm |  | Pads in front of the guard's inner feet. Why: the guard's inner feet are 4 thick, and the lock nuts sit behind them |
+| `mouth` | 1 mm | 0.8 to 2 | Gap of the wire hooks |
+| `hook_t` | 3 mm | 2.4 to 5 | Thickness of the ribs at the wire hooks |
+| `plug_z` | 10.5 mm | 9 to 12 | Under the plug of the lamps' wires, above the screws |
 
 ## Phone base (`parts/phone_base.step`)
 

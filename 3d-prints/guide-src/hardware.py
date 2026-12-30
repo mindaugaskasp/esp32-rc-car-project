@@ -63,6 +63,8 @@ from spec import hub_screw_axis
 from spec import post_ball
 from spec import post_screw_axis
 
+GUARD_SCREWS_X = (-47, 47)
+
 # kind: its length in mm as drawn
 LENGTH_MM = {
     's_m3x8': 8,
@@ -387,7 +389,7 @@ HARDWARE = {
     'qc_hand': hardware('s_m3x25', [(0, 192, 43)], DOWN, 'M3×25'),
     # two in each accessory's adapter, in the accessory's own place
     **{key + '_ains': hardware('i_m4', [(x, 183, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 insert')
-       for key in ('bu', 'sv', 'pl')},
+       for key in ('bu', 'or', 'sv', 'pl')},
 
     # ---- wall bracket, with the car's front up
     'wa_scr': hardware('s_wood45x50', [(x, 76, 192) for x in (-50, 50)], TO_FRONT, 'wood screw, 4.5 × 50'),
@@ -399,6 +401,17 @@ HARDWARE = {
     'bu_scr': hardware(
         's_m4x16', [(x, BUMPER_SCREW_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
         TO_REAR, 'M4×16', stands_off=44, comes_from=UP),
+
+    # ---- off-road bumper: its own two screws hang in the open cell from below, and the guard's screws go in from the front
+    'or_wash': hardware(
+        'w_m4', [(x, BUMPER_WASHER_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
+        TO_FRONT, 'M4 washer', stands_off=30, comes_from=DOWN),
+    'or_scr': hardware(
+        's_m4x16', [(x, BUMPER_SCREW_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
+        TO_REAR, 'M4×16', stands_off=44, comes_from=DOWN),
+    'or_gwash': hardware('w_m3', [(x, 259, 31) for x in GUARD_SCREWS_X], TO_FRONT, 'large washer', stands_off=16),
+    'or_gscr': hardware('s_m3x16', [(x, 259.8, 31) for x in GUARD_SCREWS_X], TO_REAR, 'M3×16', stands_off=30),
+    'or_gnut': hardware('n_m3', [(x, 246.75, 31) for x in GUARD_SCREWS_X], TO_FRONT, 'lock nut', stands_off=40, comes_from=DOWN),
 
     # ---- V snow shovel: the same two holes as the bumper. Each screw carries a printed knob
     'sv_wash': hardware(

@@ -36,13 +36,13 @@ Parts of this project are changes and additions to HydranceAK's "Upgraded 100 km
 
 ## Printing rules
 
-Printer: Bambu Lab P2S, 0.4 nozzle, bed 256 × 256 mm, textured PEI. PETG for everything except the parts marked TPU 95A (front bumper, V snow shovel, plow edge strips).
+Printer: Bambu Lab P2S, 0.4 nozzle, bed 256 × 256 mm, textured PEI. PETG for everything except the parts marked TPU 95A (both front bumpers, V snow shovel, plow edge strips).
 
 - Every part prints without brim and without supports. A brim on the motor mount did not peel cleanly (**tested**), so shapes are designed to stand alone: bridges rest on both ends, holes that open sideways stay small, tall parts get a wide enough foot.
 - The first 1.2 mm above the bed is vertical. A wall that slopes outward from the bed curled up on this printer (**tested**).
 - **Trap: the project's global settings are not what prints.** Globally the file shows an 8 mm brim and 120 mm/s outer walls. Each object carries its own overrides: `brim_type no_brim`, supports off, 4 walls (6 on a few), 100 % zig-zag infill, 6 top and bottom layers, seam at the back; and on parts whose edges or fit matter, `outer_wall_speed 50` with `outer_wall_acceleration 2500`. Give every new object the same overrides, copied from a neighbor of the same kind.
 - Filaments in the file: 1 and 2 PETG, 3 PETG with longer retraction and wipe (for the print-in-place steering links, which strung with the stock profile), 4 TPU 95A (230 °C, bed 35 °C). The TPU bumper stuck to the bare textured plate so hard that it would not come off (**tested**): put glue stick on the plate as a release layer before a TPU part.
-- A part wider than the bed lies corner to corner: front bumper 308 mm, V snow shovel 320 mm (6.5 mm to spare, so clump detection stays off for that plate).
+- A part wider than the bed lies corner to corner: both front bumpers 308 mm, V snow shovel 320 mm (6.5 mm to spare, so clump detection stays off for that plate).
 - Check each new or changed plate by slicing it and reading the layers: nothing starts in the air, time and grams are recorded in the guide's plate table.
 - Spend little filament: simple shapes, and a small test piece with the size printed on it before a large part whose fit is unknown.
 
@@ -90,6 +90,7 @@ Settled decisions:
 - The suspension arms turn on short M4 screws, one from each end of a hinge, in the redesigned bottom plate and gearbox tops.
 - The ESC holder fits either way round on the car (**tested**).
 - Redesigned versions of the base car's parts go into the repo like the project's other parts (the owner's decision, 2026-12-29), drawn from scratch in CAD and with the credit to HydranceAK kept. Its original files are not added.
+- The off-road bumper is a second bumper beside the first, not in its place. It works only on the quick connect: straight on the gearbox the turned tires would touch it. Its guard is for looks and light knocks. The guard's lock nuts need M3×16; with M3×12 the nylon ring is not fully on the thread.
 - The front bumper stays 308 mm wide; the owner declined 312 mm (2026-12-28).
 - The new shock mounts hold the shock exactly where the car's own do: same screw axis, same face, no material outside the old part's shape anywhere the shock reaches. Hole and nut pocket are the steering posts' (3.2 mm, 5.7 mm across the flats). A row of upper holes was rejected: the shock's cap runs into the pad below. Risers set the height, about 2 mm of ride height for each 1 mm.
 
@@ -119,13 +120,14 @@ Who holds what:
 - `spec.py`, `hardware.py`: sizes and places; every screw, nut and insert. `chassis.py`: the printed structure in its place. `car.py`: the whole car, and which chapter fits each part. `motion.py`, `steering.py`, `suspension.py`, `drivetrain.py`: how it moves.
 - `plates.py`: what the print file cannot say: time, grams, chapters. `acc.py`: the Accessories cards. `bought.py`: links and notes for `parts.txt`, and `DRAWN`, which maps a drawn mesh to its row.
 - `quick_connect.py`: the front quick connect, the wall bracket, and the step that slides an accessory onto the socket.
+- `offroad.py`: the off-road bumper with its LEDs and wires.
 - `crash.py`, `crash_scenes.py`: what gives first in each crash, and how the finished car plays it.
 - `weights.py`: the weight map on the finished car's card, worked out from the drawn parts' places and each part's grams. A part that changes weight changes there.
 - `print-tools/`: edit and check the print file. Each file starts with what it does and how to run it.
 
 A changed printed part reaches the print file and the guide like this:
 1. Export it from the CAD model as it lies on the bed. The export needs the CAD artifact's own command-line tool, which is not in the repo.
-2. Put it onto its plate with `print-tools/swapmesh.py` (same height, so its place stays). A new plate: `addplate.py`. A plate less: `removeplate.py`.
+2. Put it onto its plate with `print-tools/swapmesh.py` (same height, so its place stays). A new plate: `addplate.py`. A plate less: `removeplate.py`. Another number: `moveplate.py`.
 3. Slice the plate (`BambuStudio --slice N --outputdir DIR --export-3mf out.3mf FILE`), run `print-tools/inair.py` on the G-code, write time and grams into `plates.py`, build.
 4. If the build says the part's outer size changed, export it in its own axes too and run `python3 printfile.py fit`, which prints its new row.
 
@@ -138,10 +140,12 @@ Traps:
 ## Unproven, as of 2026-12-29
 
 - Wide front bumper: its ends reach 1.6 mm past each tire's outer face if the tire's extra width sits outward (**assumed** offset); 312 mm would restore 3.6 mm. A hard corner hit folds its end back onto the tire; it cushions, it does not guard. Head-on crash not re-simulated for the wide shape.
+- Off-road bumper: not printed. Simulated head-on: 145 N at 5 km/h (302 N for the first bumper), about 10 % more than the first from 8 km/h. The guard breaks at about 28 N pushed back and 14 N at an outer corner. Lamps and hooks are drawn for the owner's kit, a GTIWUNG set of 4 white and 4 red 5 mm LEDs on one plug; only the 5 mm lens is known, the rest is read from its photo (collar 5.7 to 7.0 mm fits). Hot glue is the owner's fallback for a loose LED. The cable clip fits only the one-piece shock mount, and the knob passes it by about 1 mm.
 - Snow plow: none of it printed yet. Push estimate 5 to 11 N against 3 to 5 N needed for a few cm of fresh snow. The push frame peaks near 34 % of failure in the rolling scene. The two-screw facing lock and the blade seam are estimates. Tightest tire room 4.0 mm (blade turned 25°, at its up-stop, nose sunk 20 mm).
 - Steering: the wheel link's outer end clears the rim's inner lip by 0.6 mm at full lock in the model, and the lip's shape is a guess. The built car is the check.
 - V snow shovel: free wing ends may sway near the top of a 16 h TPU print.
-- Antenna: a 110 mm stand-in, not measured. It is the first thing to touch the ground in a roll-over; the lid's pocket is estimated to give at about 16 N at the tip.
+- Radio range: the car still responded well through several walls and a closed door, among many Wi-Fi networks (**tested** by the owner, 2026-12-30; the antenna's position was not stated). A lying antenna and long distances outdoors are not tested.
+- Antenna: its jack leaves the lid's left wall, and an antenna with an elbow turns about it: up for range, back along the car for rough driving. The owner's antenna bends at its base and holds its angle (**tested** by hand, 2026-12-30). Its sizes and the jack's are from photos and typical values; the thread has about 0.3 mm to spare through wall and nut. The seat is calculated to give at 16 to 31 N at the tip, depending on the way it is pushed.
 - Shock mounts, servo link, front hubs and front gearbox top with their planned weak spots: calculated. The servo link has little to spare over the servo's own push.
 - Wall bracket: calculated about 10 times the car's weight at first and nearly 3 times after ten years, by extrapolated creep. A pull on the tail lifts the car out from about 30 degrees.
 - Speeds and drop heights in the crash view: rough, from an assumed tire stiffness and shock stroke.

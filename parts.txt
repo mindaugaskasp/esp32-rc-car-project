@@ -43,9 +43,10 @@ LiPo balance charger                                 -
 Hook-and-loop straps                                 -
 Cable ties                                           -
 Foam tape, 1 mm                                      -
+5 mm LED light kit, 4 white and 4 red             6.09
 PETG filament, SUNLU 1.75 mm, 1 kg spool (3 needed) 44.97 *
 TPU 95A filament, SUNLU 1.75 mm, 1 kg spool      20.99 *
-Subtotal                                        394.07
+Subtotal                                        400.16
 
 SHARED
 Voltage sensor modules 30k/7.5k, pack of 5 (2 used)  7.00 *
@@ -54,4 +55,4 @@ Subtotal                                         15.00
 
 Miscellaneous and shipping                       50.00 *
 
-TOTAL                                           518.07
+TOTAL                                           524.16

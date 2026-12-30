@@ -33,7 +33,7 @@ TPU_MARK = 'TPU 95A'
 MATERIALS = ('PETG', TPU_MARK)
 BUMPER_CHAPTER = 'bumper'
 # the chapters that print in TPU, with the words the page uses for what each prints
-TPU_PRINTS = [(BUMPER_CHAPTER, 'front bumper'), ('shovel', 'V snow shovel'), ('plow', 'plow edge strips')]
+TPU_PRINTS = [(BUMPER_CHAPTER, 'front bumper'), ('offroad', 'off-road bumper'), ('shovel', 'V snow shovel'), ('plow', 'plow edge strips')]
 PLATE_MENTION = re.compile(r'[Pp]lates? (\d+(?:, \d+)*(?: and \d+)?)')
 
 
