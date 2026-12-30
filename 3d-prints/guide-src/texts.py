@@ -123,8 +123,9 @@ CHAPTERS = {
             Step(
                 'Put the bearings into the four hubs',
                 'All bearings go in from the hub’s inner side, the small one first.\n'
-                'Press the small bearing, 5 × 10 × 4 mm, into the deep seat, and the big one, 10 × 15 × 4 mm, in after it.\n'
-                'Push the wheel axle in from the inside.',
+                'Press the small bearing, 5 × 10 × 4 mm, into the deep seat until it touches the ring at the end, and the big one, 10 × 15 × 4 mm, in after it.\n'
+                'Push the wheel axle in from the inside.\n'
+                'To take the bearings out later, remove the axle. Push the big one out with a 2.5 mm hex key through the two holes in the outer face, a little on each side in turn. Then push the small one out through the two notches.',
                 warning='Push only on a bearing’s outer ring.'),
             Step(
                 'Hinge the front arms',
@@ -186,9 +187,10 @@ CHAPTERS = {
             Step(
                 'Hang the front shocks',
                 'Above: press a lock nut into each six-sided pocket behind the mount, nylon ring out. Put an M3×25 through the shock’s eye, from the front, and into the nut.\n'
-                'Below: drop a lock nut into the slot behind the lower arm’s inner hole. Put an M3×25 through the shock’s eye, from the front, and into the nut.\n'
+                'Below: press a lock nut into the slot behind the lower arm’s inner hole, from above, nylon ring away from the shock. Put an M3×25 through the shock’s eye, from the front, and into the nut.\n'
                 'Tighten until each eye sits firm. The shock must still swing on its ball.\n'
-                'The arm’s outer hole lowers the car about 7 mm and makes the springs about a quarter stiffer. Use the same holes left and right.'),
+                'The arm’s outer hole lowers the car about 7 mm and makes the springs about a quarter stiffer. Use the same holes left and right.\n'
+                'To take a nut out of the arm, remove the screw and push the nut up from below with a 2.5 mm hex key.'),
             Step(
                 'Do the same at the rear',
                 'The rear mount faces backward, and its shocks hang behind it.\n'

@@ -7,12 +7,12 @@ from collections import namedtuple
 # the part's plate, for a short load. A part that changes there changes here
 LANDING_N = {'arm_front': 208, 'arm_rear': 216, 'top_front': 272, 'top_rear': 234, 'mount': 169,
              'plate_front': 324, 'plate_rear': 348}                 # the shock's push
-CURB_N = {'plate_front': 156, 'plate_rear': 147, 'lower_front': 190, 'lower_rear': 204,
+CURB_N = {'plate_front': 156, 'plate_rear': 147, 'lower_front': 188, 'lower_rear': 204,
           'upper_front': 165, 'upper_rear': 192}                    # on one arm, along the car
 SIDE_LOWER_N = {'lower_front': 1104, 'lower_rear': 816, 'plate_front': 1176, 'plate_rear': 1110}    # along the lower arm
 SIDE_UPPER_N = {'top_front': 753, 'top_rear': 735}                  # along the upper arm
-HUB_CURB_N = {'rear': 210, 'front': 214}                            # at the wheel
-HUB_SIDE_N = {'rear': 113, 'front': 124}                            # at the tire's foot
+HUB_CURB_N = {'rear': 200, 'front': 214}                            # at the wheel
+HUB_SIDE_N = {'rear': 115, 'front': 120}                            # at the tire's foot
 SERVO_LINK_N = 146                                                  # along its length, at its waist
 SERVO_HOLDS_N = 102                                                 # 25 kg cm on its 24 mm arm
 ANTENNA_TIP_N = 22                                                  # standing up

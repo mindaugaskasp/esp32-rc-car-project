@@ -31,7 +31,7 @@ Parts of this project are changes and additions to HydranceAK's "Upgraded 100 km
 - Wheel drive: four 89.5 mm steel dog bones with four wheel stub axles (one bought set); 12 mm hex adapters, set of four.
 - Steering servo 25 kg, with the arm that came with it. Wheels steer about ±20° (inside wheel 25°).
 - Suspension travel used in every clearance check: body 20 mm down, 15 mm up. Shocks 100 mm.
-- Hub bearings 5 × 10 × 4 and 10 × 15 × 4 mm. The hubs' seat for the 5 × 10 × 4 bearing was a bit too tight in the owner's print (**tested**) and is 0.1 mm wider since 2026-12-30: 10.3 mm in the front hubs, 10.1 mm in the rear ones. The gearboxes' seats for the same bearing are 10.0 mm. The large bearing's seats copy the base car's hubs, whose fit is **tested**; keep those sizes.
+- Hub bearings 5 × 10 × 4 and 10 × 15 × 4 mm. The hubs' seat for the 5 × 10 × 4 bearing was a bit too tight in the owner's print (**tested**) and is 0.1 mm wider since 2026-12-30: 10.3 mm in the front hubs, 10.1 mm in the rear ones. The gearboxes' seats for the same bearing are 10.1 mm (not printed yet at that size). The large bearing's seats copy the base car's hubs, whose fit is **tested**; keep those sizes.
 - Left and right are as seen from behind the car. The motor is at the rear.
 
 ## Printing rules
@@ -79,7 +79,7 @@ The owner also saves this file from Bambu Studio, sometimes from a window opened
 Weak links (the owner's rule, 2026-12-29): some printed parts are left weak on purpose, so a crash breaks a cheap part that is quick to replace and not an expensive one (servo, motor, ESC, board, differentials, shocks). Before making a part stronger, ask what breaks next if it holds. `guide-src/crash.py` holds each part's calculated strength and prints the order (`python3 crash.py`); a redesigned part gets its new figure there. All figures are calculated. What gives first, on purpose:
 - Servo link: a waist, 146 N along the link, against the servo's 102 N at stall. Keep this link printed when metal links go on: they would pass a hit straight to the servo.
 - Shock mounts: a groove across each end, about 170 N of shock push, as the base car's own mount. TPU bump stops do not suit them: with stops they would give from a drop of about 20 cm, so the stops stay off the plates.
-- Hubs, front and rear: necks that give at about 210 N at the wheel in a curb hit, before the arms (330 N) and the bottom plate (290 to 310 N). A broken hub lets the wheel go.
+- Hubs, front and rear: necks that give at about 200 to 214 N at the wheel in a curb hit, before the arms (330 N) and the bottom plate (290 to 310 N). A broken hub lets the wheel go.
 - Front adapter: its jaw walls give before the gearbox bottom splits at its inserts (510 N on one screw).
 The gearbox tops hold 234 N (rear) and 272 N (front) of shock push, the lower arms 208 to 216 N.
 
@@ -88,6 +88,9 @@ Settled decisions:
 - Front accessories slide onto one quick connect: a socket that stays on the front gearbox, and an adapter screwed to each accessory, locked by one hand screw. An accessory sits 19.35 mm further forward than on the gearbox itself. The wall bracket holds the car by the same socket; the car goes on and off it without a tool (the owner's wish).
 - The side guards stay solid. Checked on the sliced tool paths: with 6 walls and 25 or 40 % infill the servo-side guard keeps about 66 to 87 % of its bending strength at its weakest sections and about 60 % of the bonded area between layers.
 - The suspension arms turn on short M4 screws, one from each end of a hinge, in the redesigned bottom plate and gearbox tops.
+- The rear hub's lip outside the small bearing is 1.0 mm, no thicker: the axle's cross hole starts about 1.5 mm outside the bearing, and at 1.9 mm the pin of the wheel's hex did not go in on the owner's car (**tested**, 2026-12-30). At the front, 1.5 mm lets the pin in (**tested**). A part that sits next to a bought one is checked with that part's pins and their way in, not only its outline.
+- Bearings and nuts can be pushed out again (the owner's wish, 2026-12-30), all with the 2.5 mm hex key: the big hub bearing through two holes in the outer face, the small one through two notches in the lip, a lower arm's shock nut through a hole in the underside. One hole for both bearings cut the rear lip's hold from 175 to 78 N, so there are two pairs.
+- The lower arms' nut slots are 5.55 mm wide with ribs 5.25 mm apart. At 5.7 mm an ordinary nut turned in the owner's print (**tested**). The plan stays lock nuts; the slot also holds an ordinary one, 2.4 mm thick. The steering base has the old 5.7 mm slot and no way out for its nuts.
 - The ESC holder fits either way round on the car (**tested**).
 - Redesigned versions of the base car's parts go into the repo like the project's other parts (the owner's decision, 2026-12-29), drawn from scratch in CAD and with the credit to HydranceAK kept. Its original files are not added.
 - The off-road bumper is a second bumper beside the first, not in its place. It works only on the quick connect: straight on the gearbox the turned tires would touch it. Its guard is for looks and light knocks. The guard's lock nuts need M3×16; with M3×12 the nylon ring is not fully on the thread.

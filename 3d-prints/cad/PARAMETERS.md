@@ -332,6 +332,9 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `neck_r` | 2.5 mm |  | Rounding of the notches |
 | `hole_end` | 12.3 mm | 12 to 12.4 | Bottom of the arms' screw holes, from the axle. Why: the M3 x 16 ends 12.8 from the axle |
 | `rim` | 1.6 mm | 1.2 to 2 | Raised rim round the inner bearing. Why: with narrow necks the wall over this bearing bends more when the tire slides sideways into a curb |
+| `push_d` | 3.1 mm | 3 to 3.4 | Holes for the hex key, in front of the axle and behind it. Why: a bearing sits tight and there was nothing to push on |
+| `push_r` | 8.25 mm | 8 to 8.5 | Those holes, from the axle. Why: far enough out for the key to press on the big bearing's outer ring only, and to leave a firm wall round the… |
+| `notch_r` | 4.8 mm | 4.5 to 4.85 | How far the two notches in the lip reach out, from the axle. Why: the small bearing's lip still touches its outer ring all round, so it holds as well as before |
 | `pin_lean` | 12 deg | 0 to 15 | How far the link's screw leans outward. Why: upright, the ball ends reached the end of their tilt with the suspension arms hanging 18 degrees, and the… |
 
 ## Front lower arm (`parts/arm_front_lower_right.step`, `parts/arm_front_lower_left.step`)
@@ -350,7 +353,11 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `foot_z` | -1.8 mm |  | Shock's holes, from the hinge's height |
 | `boss_y` | 20 mm |  | Shock's face, from the middle. Why: the shock's eye sits against this face, in the same plane as on the car's own arm |
 | `bolt_d` | 3.2 mm | 3.1 to 3.5 | Holes for the shock's M3 x 25. Why: the same screw, nut and grip as in the new shock mount |
-| `nut_w` | 5.7 mm | 5.6 to 5.9 | Slots for an M3 lock nut, dropped in from above |
+| `nut_w` | 5.55 mm | 5.5 to 5.7 | Slots for an M3 nut, dropped in from above, across its flats. Why: at 5.7 an ordinary nut turned in the printed slot |
+| `nut_room` | 4.2 mm | 4.1 to 4.4 | Slots, along the screw. Why: long enough for a lock nut, 4 thick |
+| `grip` | 0.15 mm | 0.05 to 0.25 | How far the ribs beside a nut reach in. Why: the ribs give way to the widest nut and still hold the narrowest one, so neither turns or falls out before… |
+| `stop` | 0.3 mm | 0.2 to 0.4 | How far the ribs behind an ordinary nut reach in. Why: they stop an ordinary nut from sliding back, and only a lock nut's round collar passes between them |
+| `push_d` | 3.2 mm | 3 to 3.6 | Holes in the underside, below the nuts. Why: a nut has to come out again |
 | `nut_floor` | 9.9 mm | 9 to 11 | From the shock's face to the nut's seat |
 | `seat_r` | 5.3 mm | 5.25 to 5.4 | Round seat of the ball. Why: 0.2 of room round the printed ball, as in the steering links, which print and turn well |
 | `mouth_r` | 4.6 mm | 4.5 to 4.7 | Openings above and below the ball |
@@ -407,6 +414,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `plate_deep` | 11.5 mm | 10 to 12 | Depth of the holes for the floor's screws. Why: the screws only reached 6 into holes 10 deep |
 | `insert_d` | 5.6 mm | 5.5 to 5.7 | Pockets for two Ruthex M4 x 8.1 heat inserts. Why: bumper, shovel, plow mount and spoiler share these two holes, and every change wore the plastic thread |
 | `insert_deep` | 9.6 mm | 9.1 to 10 | Depth of the pockets, 1.5 more than the insert |
+| `pinion_seat_d` | 10.1 mm | 10 to 10.3 | Seats of the drive gear's two 5 x 10 x 4 bearings, on the seam. Why: the owner's hub print was a bit too tight at 10.0, 2026-12-30, so these seats are 0.1 wider too |
 
 ## Gearbox top (`parts/gearbox_top.step`)
 
@@ -424,6 +432,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `end_hinge_d` | 7.4 mm | 7.3 to 7.6 | Pockets for the hinge screws' heads at the end face |
 | `pocket_round` | 0.3 mm | 0.2 to 0.3 | Rounding of the floor under the slanted screws' heads at the end face. Why: the layers part first at the sharp corner of a pocket's floor |
 | `column_x` | 27.5 mm | 26 to 28 | Outer side of the two corner columns at the end face, as on the lower half |
+| `pinion_seat_d` | 10.1 mm | 10 to 10.3 | Seats of the drive gear's two 5 x 10 x 4 bearings, on the seam. Why: the owner's hub print was a bit too tight at 10.0, 2026-12-30, so these seats are 0.1 wider too |
 
 ## Gearbox top, rear (`parts/gearbox_top_rear.step`)
 
@@ -439,6 +448,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 | `end_seat` | 4.5 mm | 4.2 to 5 | Plastic under the heads at the end face, along the screw. Why: in the car's own part it is 5, and the cap heads stand 1.8 out of the end face |
 | `end_head_d` | 7.4 mm | 7.3 to 7.6 | Pockets for those two heads |
 | `column_x` | 27.5 mm | 26 to 28 | Outer side of the two corner columns at the end face, as on the new lower half |
+| `pinion_seat_d` | 10.1 mm | 10 to 10.3 | Seats of the drive gear's two 5 x 10 x 4 bearings, on the seam. Why: the owner's hub print was a bit too tight at 10.0, 2026-12-30, so these seats are 0.1 wider too |
 
 ## Grille guard (`parts/grille_guard.step`)
 
@@ -711,7 +721,10 @@ No named sizes.
 | `big_d` | 15 mm | 14.9 to 15.3 | Inner seat, for the 10 x 15 x 4 bearing. Why: the bearing fits well in the car's own rear hubs, so this seat is exactly as wide as there |
 | `small_d` | 10.1 mm | 9.9 to 10.3 | Outer seat, for the 5 x 10 x 4 bearing. Why: the owner's print was a bit too tight at 10.0, 2026-12-30, so it is 0.1 wider than in the car's own hubs |
 | `big_end` | 2.5 mm |  | Inner seat's end |
-| `lip` | 1.9 mm | 1.4 to 2 | Lip outside the small bearing |
+| `lip` | 1 mm | 0.8 to 1.2 | Lip outside the small bearing. Why: a thicker lip covers the axle's cross hole, so the pin of the wheel's hex doesn't go in, 2026-12-30 |
+| `push_d` | 3.1 mm | 3 to 3.4 | Holes for the hex key, in front of the axle and behind it. Why: a bearing sits tight and there was nothing to push on |
+| `push_r` | 8.1 mm | 7.9 to 8.3 | Those holes, from the axle. Why: far enough out for the key to press on the big bearing's outer ring only |
+| `notch_r` | 4.8 mm | 4.5 to 4.85 | How far the two notches in the lip reach out, from the axle. Why: the small bearing's lip still touches its outer ring all round, so it holds as well as before |
 
 ## Rear lower arm (`parts/arm_rear_lower_right.step`, `parts/arm_rear_lower_left.step`)
 
@@ -731,7 +744,11 @@ No named sizes.
 | `foot_2_z` | -2 mm |  | Its height, from the hinge's |
 | `boss_y` | 20 mm |  | Shock's face, from the middle. Why: the shock's eye sits against this face, in the same plane as on the car's own arm |
 | `bolt_d` | 3.2 mm | 3.1 to 3.5 | Holes for the shock's M3 x 25. Why: the same screw, nut and grip as in the new shock mount |
-| `nut_w` | 5.7 mm | 5.6 to 5.9 | Slots for an M3 lock nut, dropped in from above |
+| `nut_w` | 5.55 mm | 5.5 to 5.7 | Slots for an M3 nut, dropped in from above, across its flats. Why: at 5.7 an ordinary nut turned in the printed slot |
+| `nut_room` | 4.2 mm | 4.1 to 4.4 | Slots, along the screw. Why: long enough for a lock nut, 4 thick |
+| `grip` | 0.15 mm | 0.05 to 0.25 | How far the ribs beside a nut reach in. Why: the ribs give way to the widest nut and still hold the narrowest one, so neither turns or falls out before… |
+| `stop` | 0.3 mm | 0.2 to 0.4 | How far the ribs behind an ordinary nut reach in. Why: they stop an ordinary nut from sliding back, and only a lock nut's round collar passes between them |
+| `push_d` | 3.2 mm | 3 to 3.6 | Holes in the underside, below the nuts. Why: a nut has to come out again |
 | `nut_floor` | 9.9 mm | 9 to 11 | From the shock's face to the nut's seat |
 | `pin_head_d` | 7.6 mm | 7.4 to 8 | Pocket for the M4 cap head, which is 7 across and 4 high. Why: head and nut are sunk, so an M4 x 25 is enough and nothing stands out towards the rim, which passes close by |
 | `pin_head_deep` | 4 mm |  | Its depth |

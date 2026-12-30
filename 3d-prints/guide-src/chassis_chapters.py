@@ -133,8 +133,8 @@ GEARBOXES = chapter(
 # ---- the suspension arms and the hubs. The loose pieces lie in front of the car, each in its own axes
 ARM_BENCH_AT = add(CAR_ORIGIN, (0, 215, 60))
 HUB_BENCH_X = 46
-REAR_HUB_SMALL_BEARING_X = 3.6
-WHEEL_AXLE_ON_REAR_HUB_X = 1.2
+REAR_HUB_SMALL_BEARING_X = 4.5
+WHEEL_AXLE_ON_REAR_HUB_X = 2.1
 
 
 def _rear_hub_set(side):
