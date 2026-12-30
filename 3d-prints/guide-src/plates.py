@@ -30,7 +30,7 @@ PLATE_FACTS = [
     (22, '3 h 16 min',    123, ['guard']),
     (23, '3 h 46 min',     86, ['quick']),
     (24, '8 h 56 min',    128, ['bumper']),
-    (25, '10 h 12 min',   140, ['offroad']),
+    (25, '10 h 14 min',   140, ['offroad']),
     (26, '2 h 25 min',     52, ['offroad']),
     (27, '15 h 52 min',   238, ['shovel']),
     (28, '6 h 1 min',     177, ['plow']),

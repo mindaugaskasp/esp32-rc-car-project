@@ -43,7 +43,7 @@ Printer: Bambu Lab P2S, 0.4 nozzle, bed 256 × 256 mm, textured PEI. PETG for ev
 - **Trap: the project's global settings are not what prints.** Globally the file shows an 8 mm brim and 120 mm/s outer walls. Each object carries its own overrides: `brim_type no_brim`, supports off, 4 walls (6 on a few), 100 % zig-zag infill, 6 top and bottom layers, seam at the back; and on parts whose edges or fit matter, `outer_wall_speed 50` with `outer_wall_acceleration 2500`. Give every new object the same overrides, copied from a neighbor of the same kind.
 - Filaments in the file: 1 and 2 PETG, 3 PETG with longer retraction and wipe (for the print-in-place steering links, which strung with the stock profile), 4 TPU 95A (230 °C, bed 35 °C). The TPU bumper stuck to the bare textured plate so hard that it would not come off (**tested**): put glue stick on the plate as a release layer before a TPU part.
 - A part wider than the bed lies corner to corner: both front bumpers 308 mm, V snow shovel 320 mm (6.5 mm to spare, so clump detection stays off for that plate).
-- Check each new or changed plate by slicing it and reading the layers: nothing starts in the air, time and grams are recorded in the guide's plate table.
+- Check each new or changed plate by slicing it and reading the layers: nothing starts in the air, the slicer gives no warning, time and grams are recorded in the guide's plate table. A long line that `inair.py` flags is looked at in the model, not judged harmless: on the off-road bumper it was a 0.25 mm slit, and a 55 mm strip of wall above it started in the air. Only plate 21 keeps a warning (floating regions): the ball in the servo link's upright eye is loose on purpose.
 - Spend little filament: simple shapes, and a small test piece with the size printed on it before a large part whose fit is unknown.
 
 ## Hardware conventions
@@ -128,7 +128,7 @@ Who holds what:
 A changed printed part reaches the print file and the guide like this:
 1. Export it from the CAD model as it lies on the bed. The export needs the CAD artifact's own command-line tool, which is not in the repo.
 2. Put it onto its plate with `print-tools/swapmesh.py` (same height, so its place stays). A new plate: `addplate.py`. A plate less: `removeplate.py`. Another number: `moveplate.py`.
-3. Slice the plate (`BambuStudio --slice N --outputdir DIR --export-3mf out.3mf FILE`), run `print-tools/inair.py` on the G-code, write time and grams into `plates.py`, build.
+3. Slice the plate (`BambuStudio --slice N --outputdir DIR --export-3mf out.3mf FILE`), read the slicer's own warning in `DIR/result.json` (`sliced_plates[0].warning_message`, empty when all is well), run `print-tools/inair.py` on the G-code, write time and grams into `plates.py`, build.
 4. If the build says the part's outer size changed, export it in its own axes too and run `python3 printfile.py fit`, which prints its new row.
 
 Traps:
