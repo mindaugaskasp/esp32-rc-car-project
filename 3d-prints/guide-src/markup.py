@@ -208,7 +208,7 @@ def wiring(key, name, intro, parts, diagram, is_shown):
                       for part in parts)
     return ('<div class="wiring" id="wiring-%s"%s>\n'
             '<div class="wiring-parts" role="group" aria-label="Parts of the %s"><button type="button" data-wire="" aria-pressed="true">All wires</button>%s</div>\n'
-            '<div class="wiring-card"><section data-wired=""><h3>All wires</h3><p>%s</p><p>Pick a part to see its wires.</p></section>%s\n'
+            '<div class="wiring-card"><section data-wired=""><h3>All wires</h3><p>%s</p><p>Press a part in the list or in the diagram to see its wires.</p></section>%s\n'
             '<p class="buttons"><button type="button" class="button wiring-next">Next part</button></p></div>\n'
             '<div class="wiring-diagram">\n%s\n</div>\n</div>'
             % (key, '' if is_shown else ' hidden', escape(name.lower()), buttons, escape(intro), ''.join(map(_wired_part, parts)), diagram.strip()))

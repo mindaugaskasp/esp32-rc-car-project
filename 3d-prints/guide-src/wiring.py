@@ -1,6 +1,7 @@
 # The Wiring page: each part's wires, and the wiring diagram of ../../docs/ with that part's wires lit.
 # wiring.json lists the wires. A wire's "pin" is a constant of the firmware's pin map, read here, so the page shows the pins the firmware uses.
-# In a diagram, data-part names the parts, by their ids in wiring.json, that a group of shapes belongs to.
+# In a diagram, data-part names the parts, by their ids in wiring.json, that a group of shapes belongs to. The first is the one a press on it picks.
+# data-pick names the part that a press on an always lit shape picks.
 import json
 import os
 import re

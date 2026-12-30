@@ -1478,6 +1478,27 @@ td:nth-child(3) {
   opacity: .12;
 }
 
+.wiring-diagram g[data-part],
+.wiring-diagram g[data-pick] {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .wiring-diagram g[data-part]:hover {
+    filter: brightness(1.25);
+  }
+
+  .wiring-diagram.choosing g[data-part]:not(.lit):hover {
+    opacity: .5;
+  }
+}
+
+.wiring-diagram .wide-wire {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+}
+
 .column .wire-key {
   display: flex;
   flex-wrap: wrap;

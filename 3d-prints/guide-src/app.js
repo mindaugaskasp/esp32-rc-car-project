@@ -2703,6 +2703,22 @@ function slideToLitWires(diagram) {
   diagram.scrollLeft += middle - (frame.left + frame.width / 2);
 }
 
+// A press in the diagram picks the part whose shape or wire it lands on; a press beside them shows all wires.
+// data-part names one part or several, the one it stands for first. data-pick is the same for a shape that never fades.
+function pickInDiagram(wiring, event) {
+  const group = event.target.closest('[data-part], [data-pick]');
+  showWiresOf(wiring, group ? (group.dataset.part || group.dataset.pick).split(' ')[0] : '');
+}
+
+// The wires are thin, so each gets an invisible wide one to press.
+function widenWires(diagram) {
+  diagram.querySelectorAll('[data-part] .wire').forEach((wire) => {
+    const wide = wire.cloneNode();
+    wide.setAttribute('class', 'wide-wire');
+    wire.before(wide);
+  });
+}
+
 function wireWiring() {
   document.querySelectorAll('[data-wiring]').forEach((button) => {
     button.onclick = () => showWiringOf(button.dataset.wiring);
@@ -2712,6 +2728,9 @@ function wireWiring() {
     buttons.forEach((button) => {
       button.onclick = () => showWiresOf(wiring, button.dataset.wire);
     });
+    const diagram = wiring.querySelector('.wiring-diagram');
+    widenWires(diagram);
+    diagram.onclick = (event) => pickInDiagram(wiring, event);
     wiring.querySelector('.wiring-next').onclick = () => {
       const shownNow = buttons.findIndex((button) => button.getAttribute('aria-pressed') === 'true');
       const next = buttons[(shownNow + 1) % buttons.length];
