@@ -3,7 +3,7 @@
 #include "comm/FirmwareVersion.h"
 #include "comm/LinkModeController.h"
 #include "comm/TelemetryLink.h"
-#include "drivers/controls/DebugModeSwitch.h"
+#include "config/DebugConfig.h"
 #include "ui/ModeSelectMenu.h"
 #include <algorithm>
 #include <iterator>
@@ -91,14 +91,13 @@ static bool refreshPageRows() {
 }
 
 static void openPage(MenuPage page, const MenuEntry* cursorEntry) {
-    const bool debugActive = isDebugModeActive();
     formatFirmwareVersion(builtFirmwareVersion(), versionText, sizeof(versionText));
     snprintf(pinionText, sizeof(pinionText), "%dT", activeSettings().pinionTeeth);
     currentPage = page;
     pageRowCount = 0;
     int8_t cursor = 0;
     for (const MenuEntry& entry : MENU) {
-        if (entry.page != page || (entry.debugOnly && !debugActive)) continue;
+        if (entry.page != page || (entry.debugOnly && !DEBUG_MODE_ENABLED)) continue;
         if (&entry == cursorEntry) cursor = pageRowCount;
         pageEntries[pageRowCount] = &entry;
         pageRows[pageRowCount] = MenuRow{};

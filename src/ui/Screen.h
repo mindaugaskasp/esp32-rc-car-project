@@ -16,7 +16,7 @@ struct DashboardData {
     int latencyMs; // -1 = not yet measured
     int lossPercent; // -1 = not yet available
     int jitterMs; // -1 = not yet available
-    bool debugMode; // true while the physical DEBUG switch is on
+    bool debugMode;
 };
 
 class Screen {

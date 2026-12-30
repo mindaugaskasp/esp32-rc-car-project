@@ -14,7 +14,6 @@
 #include "config/WatchdogConfig.h"
 #include "config/WifiConfig.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
-#include "drivers/controls/DebugModeSwitch.h"
 #include "drivers/controls/NavigationInput.h"
 #include "drivers/debug/DebugLogger.h"
 #include "drivers/debug/ResetReason.h"
@@ -59,7 +58,6 @@ static void initRemoteHardware() {
 
     initSettingsStore();  // before anything reads a tuned value
     initNavigationInput();
-    initDebugModeSwitch();
     initBatteryMonitor();
     screen.begin();  // shows the boot screen
 }

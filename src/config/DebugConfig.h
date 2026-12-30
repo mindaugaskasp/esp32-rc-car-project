@@ -1,10 +1,10 @@
 #pragma once
 
 // Serial logging gates — set to false to silence subsystem logs over USB. These
-// stay compile-time flags, independent of the transmitter's runtime DEBUG switch:
+// stay compile-time flags, independent of DEBUG_MODE_ENABLED below:
 // DEBUG_JOYSTICK_TO_SERIAL logs raw stick reads on the transmitter, and
 // DEBUG_ESC_TO_SERIAL logs ESC output micros on the headless receiver — which has
-// neither a screen nor a physical switch, so a compile-time gate is all it needs.
+// no screen, so a compile-time gate is all it needs.
 // Both print on every command, so they are bench aids: leave them off for driving.
 #define DEBUG_JOYSTICK_TO_SERIAL false
 #define DEBUG_ESC_TO_SERIAL false
@@ -56,15 +56,12 @@
 // for an even slower feed while eyeballing wiring/calibration values.
 #define DEBUG_LOG_MIN_INTERVAL_MS 0
 
-// Forces the transmitter's runtime DEBUG mode on without the physical switch on
-// DEBUG_MODE_SWITCH_PIN, for bench work on a board where that switch is not wired.
-// The switch still turns it on; this only removes the requirement. Set false to put
-// the switch back in sole control.
-#define DEBUG_MODE_FORCE_ON true
+// Shows the remote's Debug Info menu entry, the DEBUG mark on the home screen and the
+// rotating link-stat readout.
+#define DEBUG_MODE_ENABLED true
 
 // Dwell time per rotating dashboard link-stat (latency / loss / jitter) shown in
-// the battery row while the transmitter's physical DEBUG switch is ON (see
-// DEBUG_MODE_SWITCH_PIN in config/controller/Esp32PinsTransmitter.h).
+// the battery row while DEBUG_MODE_ENABLED is true.
 #define DASHBOARD_STAT_DWELL_MS 2500
 
 // How long setup() waits after opening the port for a serial monitor to attach, so the

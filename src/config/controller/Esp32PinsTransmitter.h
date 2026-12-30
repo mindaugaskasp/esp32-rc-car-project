@@ -16,12 +16,6 @@ constexpr int STEERING_X_PIN = 9; // ADC1_CH8 — right stick, steering
 // deliberately unused and need not be wired; GPIO5 is free.
 constexpr int STEERING_SW_PIN = 10; // right stick (steering) button — the navigation button
 
-// Physical DEBUG-mode toggle switch (active LOW, INPUT_PULLUP): wire one leg to
-// this pin and the other to GND. While ON it reveals the Debug Info menu entry,
-// the dashboard DEBUG MODE badge, and the rotating link-stat readout. GPIO15 is a
-// free, non-strapping pin; change it here if you wired the switch elsewhere.
-constexpr int DEBUG_MODE_SWITCH_PIN = 15;
-
 // Battery voltage sense — remote battery + through a divider module (values in
 // BatteryConfig.h), never directly. GPIO1 is on ADC1 (usable while WiFi/ESP-NOW
 // is active). The receiver keeps its own sense pin; only the divider math is shared.

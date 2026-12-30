@@ -52,7 +52,7 @@ Home  (root, shown with or without the car; left stick is live throttle)
                ├─ Motor ──────────────── R> ───→ MOTOR
                │                                   ├─ Throttle Feel    ¹
                │                                   └─ Gearing          (pinion teeth; scales the slow modes)
-               ├─ Debug Info        ¹ (3 pages; listed only while the DEBUG switch is on)
+               ├─ Debug Info        ¹ (3 pages; listed only while `DEBUG_MODE_ENABLED` is true)
                ├─ Radio             ¹ ── R> ───→ RADIO
                │                                   ├─ Long Range
                │                                   └─ WiFi Ping

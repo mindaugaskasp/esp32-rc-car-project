@@ -4,8 +4,8 @@
 #include "comm/ChannelScanner.h"
 #include "comm/TelemetryLink.h"
 #include "comm/JoystickSender.h"
-#include "drivers/controls/DebugModeSwitch.h"
 #include "config/ControlConfig.h"
+#include "config/DebugConfig.h"
 #include "ui/Screen.h"
 #include "drivers/battery/BatteryLogic.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
@@ -71,7 +71,7 @@ void DashboardMode::show() {
     dashboard.latencyMs = telemetryLink.getLatencyMs();
     dashboard.lossPercent = _lossPercent;
     dashboard.jitterMs = _jitterMs;
-    dashboard.debugMode = isDebugModeActive();
+    dashboard.debugMode = DEBUG_MODE_ENABLED;
     screen.showDashboard(dashboard);
 }
 

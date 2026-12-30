@@ -12,9 +12,9 @@
     "semantic_hash": "415fa1a6e9d35fbb3973a72c71177cc3"
   },
   "src/app/DashboardMode.cpp": {
-    "mtime": 1798131195.7269304,
-    "seen": 1798131416.65714,
-    "ast_hash": "abefc472dd8420f86d1dc53f1ce74c13",
+    "mtime": 1798651885.6723769,
+    "seen": 1798652011.9128058,
+    "ast_hash": "41dbeae6c2cf892c368d9655cbb482d1",
     "semantic_hash": ""
   },
   "src/app/DashboardMode.h": {
@@ -36,8 +36,8 @@
     "semantic_hash": "3fbd630dc37c25ac26ad9579fb854a72"
   },
   "src/app/DriveModeSelector.cpp": {
-    "mtime": 1798334515.8283505,
-    "seen": 1798334813.71386,
+    "mtime": 1798334831.431103,
+    "seen": 1798652011.912809,
     "ast_hash": "0f0bcb11d984b179f935f5a0aef69329",
     "semantic_hash": ""
   },
@@ -126,20 +126,20 @@
     "semantic_hash": ""
   },
   "src/app/TransmitterMenu.cpp": {
-    "mtime": 1798334567.8178015,
-    "seen": 1798334813.713872,
-    "ast_hash": "54c9e242e9cce58bd2139c476bbbf5e8",
+    "mtime": 1798651849.7648118,
+    "seen": 1798652011.912822,
+    "ast_hash": "d5bebe60a8c4251c43b2cd7e63a2e04c",
     "semantic_hash": ""
   },
   "src/app/TransmitterMenu.h": {
-    "mtime": 1798334567.817013,
-    "seen": 1798334813.713873,
+    "mtime": 1798334831.431487,
+    "seen": 1798652011.912823,
     "ast_hash": "a5f21d6bc2a1a0c663e5dd54a5e34dd0",
     "semantic_hash": ""
   },
   "src/app/TransmitterModeMachine.cpp": {
-    "mtime": 1798334567.8181584,
-    "seen": 1798334813.7138739,
+    "mtime": 1798334831.4316092,
+    "seen": 1798652011.9128242,
     "ast_hash": "b7031ea73544270647e7c6f63609b56e",
     "semantic_hash": ""
   },
@@ -174,20 +174,20 @@
     "semantic_hash": ""
   },
   "src/app/persistence/SettingsSchema.h": {
-    "mtime": 1798334515.8270974,
-    "seen": 1798334813.713878,
+    "mtime": 1798334831.4317238,
+    "seen": 1798652011.912828,
     "ast_hash": "65548131ca560998894fc9cb843072e7",
     "semantic_hash": ""
   },
   "src/app/persistence/SettingsStore.cpp": {
-    "mtime": 1798334515.8274846,
-    "seen": 1798334813.713878,
+    "mtime": 1798334831.4318507,
+    "seen": 1798652011.912829,
     "ast_hash": "559c6d92df9c927a1b2f740747f6781e",
     "semantic_hash": ""
   },
   "src/app/persistence/SettingsStore.h": {
-    "mtime": 1798334515.8272362,
-    "seen": 1798334813.713879,
+    "mtime": 1798334831.431959,
+    "seen": 1798652011.912829,
     "ast_hash": "b3d77020ce5ea8b84ff097e3845826ac",
     "semantic_hash": ""
   },
@@ -312,8 +312,8 @@
     "semantic_hash": "b97c69c9a0f359f93826205298921c3a"
   },
   "src/comm/JoystickSender.cpp": {
-    "mtime": 1798334515.827712,
-    "seen": 1798334813.713894,
+    "mtime": 1798334831.432065,
+    "seen": 1798652011.912844,
     "ast_hash": "a658ee90d1227640da90370ff588455f",
     "semantic_hash": ""
   },
@@ -432,14 +432,14 @@
     "semantic_hash": "e446c937b6225e91a3ff6b949d5bc680"
   },
   "src/config/DebugConfig.h": {
-    "mtime": 1798061050.682262,
-    "seen": 1798112737.7886562,
-    "ast_hash": "84ee95c3ae79d9d1f060a747c901484d",
-    "semantic_hash": "84ee95c3ae79d9d1f060a747c901484d"
+    "mtime": 1798651849.7662067,
+    "seen": 1798652011.912857,
+    "ast_hash": "dc82d89bf466c6cb8c11465b60c19228",
+    "semantic_hash": ""
   },
   "src/config/DriveModeConfig.h": {
-    "mtime": 1798334515.8263965,
-    "seen": 1798334813.71391,
+    "mtime": 1798334831.4321675,
+    "seen": 1798652011.912858,
     "ast_hash": "21745b1a7c31eac82659608df41df838",
     "semantic_hash": ""
   },
@@ -528,10 +528,10 @@
     "semantic_hash": "0d3d5514f3092d10cf390ce6e737dd04"
   },
   "src/config/controller/Esp32PinsTransmitter.h": {
-    "mtime": 1798049002.5644405,
-    "seen": 1798112737.788666,
-    "ast_hash": "8ff9923d0ff219f705fb15f45ac934fc",
-    "semantic_hash": "8ff9923d0ff219f705fb15f45ac934fc"
+    "mtime": 1798651849.7659006,
+    "seen": 1798652011.912868,
+    "ast_hash": "607a4aad30d99793b3db38f5e0692c16",
+    "semantic_hash": ""
   },
   "src/drivers/battery/BatteryLogic.h": {
     "mtime": 1798131195.7284012,
@@ -563,21 +563,9 @@
     "ast_hash": "06006ea066b371c3a3bf216b22a4806a",
     "semantic_hash": "06006ea066b371c3a3bf216b22a4806a"
   },
-  "src/drivers/controls/DebugModeSwitch.cpp": {
-    "mtime": 1798049002.5646756,
-    "seen": 1798112737.78867,
-    "ast_hash": "af586660b8456e5af5c4812d45b1d168",
-    "semantic_hash": "af586660b8456e5af5c4812d45b1d168"
-  },
-  "src/drivers/controls/DebugModeSwitch.h": {
-    "mtime": 1789725093.3921237,
-    "seen": 1798112737.788671,
-    "ast_hash": "611bee846bd73f32c69cce0f587f5118",
-    "semantic_hash": "611bee846bd73f32c69cce0f587f5118"
-  },
   "src/drivers/controls/DriveModeLogic.h": {
-    "mtime": 1798334515.826669,
-    "seen": 1798334813.7139258,
+    "mtime": 1798334831.4322793,
+    "seen": 1798652011.912873,
     "ast_hash": "6c092446aeeeeb04c22e01e8a706480a",
     "semantic_hash": ""
   },
@@ -618,8 +606,8 @@
     "semantic_hash": "5895d519f5ca3532accb1c5097b1cb3c"
   },
   "src/drivers/controls/RuntimeSettingsLogic.h": {
-    "mtime": 1798334515.8269434,
-    "seen": 1798334813.713931,
+    "mtime": 1798334831.432403,
+    "seen": 1798652011.912878,
     "ast_hash": "50f408d9d2fcc0a939b8ca99382cbc27",
     "semantic_hash": ""
   },
@@ -930,9 +918,9 @@
     "semantic_hash": ""
   },
   "src/main_transmitter.cpp": {
-    "mtime": 1798313563.3116796,
-    "seen": 1798334813.713968,
-    "ast_hash": "45069f969a4b265a9a68230e7cab5596",
+    "mtime": 1798651849.7653615,
+    "seen": 1798652011.912916,
+    "ast_hash": "bbc1282c8341fbaf43fa8e81337d5378",
     "semantic_hash": ""
   },
   "src/ui/BootScreen.cpp": {
@@ -960,14 +948,14 @@
     "semantic_hash": "fc688b5fa2df55e405ccd18261fadb60"
   },
   "src/ui/DriveModeScreen.cpp": {
-    "mtime": 1798334515.8281937,
-    "seen": 1798334813.713971,
+    "mtime": 1798334831.432526,
+    "seen": 1798652011.912919,
     "ast_hash": "42d6b9fe1b84f873dba31f036a2f6623",
     "semantic_hash": ""
   },
   "src/ui/DriveModeScreen.h": {
-    "mtime": 1798334515.8280902,
-    "seen": 1798334813.7139719,
+    "mtime": 1798334831.4326262,
+    "seen": 1798652011.91292,
     "ast_hash": "5a437d2011fdc3aad6f5dbfdb13d15e4",
     "semantic_hash": ""
   },
@@ -1032,9 +1020,9 @@
     "semantic_hash": ""
   },
   "src/ui/Screen.h": {
-    "mtime": 1798116571.2969925,
-    "seen": 1798129213.841015,
-    "ast_hash": "223f0d3a918b022312bebd16ba1b96f7",
+    "mtime": 1798651849.7655413,
+    "seen": 1798652011.912929,
+    "ast_hash": "e7b4e38536036702837a844c760c8954",
     "semantic_hash": ""
   },
   "src/ui/ScreenUtils.cpp": {
@@ -1086,14 +1074,14 @@
     "semantic_hash": "595baad47d7b6c5ed5c7d2e7352dd57d"
   },
   "src/ui/calibration/CalibrationFlow.cpp": {
-    "mtime": 1798334567.8191166,
-    "seen": 1798334813.713987,
+    "mtime": 1798334831.4328783,
+    "seen": 1798652011.912935,
     "ast_hash": "4bfc50a75bb4e36af4687e50461f6512",
     "semantic_hash": ""
   },
   "src/ui/calibration/CalibrationFlow.h": {
-    "mtime": 1798334567.8183722,
-    "seen": 1798334813.713988,
+    "mtime": 1798334831.4329865,
+    "seen": 1798652011.912936,
     "ast_hash": "fb409d79cecaee1013a4efff7aa82a38",
     "semantic_hash": ""
   },
@@ -1158,8 +1146,8 @@
     "semantic_hash": "a40e327536ef918d4274def597645367"
   },
   "src/ui/calibration/ThrottleTestScreen.cpp": {
-    "mtime": 1798334515.8279011,
-    "seen": 1798334813.713995,
+    "mtime": 1798334831.4330983,
+    "seen": 1798652011.912944,
     "ast_hash": "b9d68682fd32b85ac8ec0bdbf01747bb",
     "semantic_hash": ""
   },
@@ -1194,8 +1182,8 @@
     "semantic_hash": "fc7ee85a7fddd60523abbd30a4391203"
   },
   "test/test_drive_mode_logic/test_drive_mode_logic.cpp": {
-    "mtime": 1798334611.5167625,
-    "seen": 1798334813.713999,
+    "mtime": 1798334831.4332616,
+    "seen": 1798652011.912948,
     "ast_hash": "413c8dd6d31f4e61c8defe28664d1446",
     "semantic_hash": ""
   },
@@ -1296,8 +1284,8 @@
     "semantic_hash": "d41ed5bf79383666755276b7ea1d43fe"
   },
   "test/test_runtime_settings_logic/test_runtime_settings_logic.cpp": {
-    "mtime": 1798334611.5171838,
-    "seen": 1798334813.714012,
+    "mtime": 1798334831.43339,
+    "seen": 1798652011.91296,
     "ast_hash": "0d1ec8d4c820ba7204085ca3ec1e56a3",
     "semantic_hash": ""
   },
@@ -1326,21 +1314,21 @@
     "semantic_hash": "27e17920e5c2528517de032f950debe3"
   },
   "test/test_throttle_test_logic/test_throttle_test_logic.cpp": {
-    "mtime": 1798334611.5169272,
-    "seen": 1798334813.714016,
+    "mtime": 1798334831.4335043,
+    "seen": 1798652011.912964,
     "ast_hash": "1a74a22fb562125f71a5d65aec173e46",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1798061050.6726198,
-    "seen": 1798112737.7887511,
-    "ast_hash": "375c2bdcee3bb4c9880bb15856748f68",
-    "semantic_hash": "375c2bdcee3bb4c9880bb15856748f68"
+    "mtime": 1798490980.7549548,
+    "seen": 1798652011.912968,
+    "ast_hash": "c5d979092237bcb20302b14e73819200",
+    "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798334633.1542668,
-    "seen": 1798334813.714019,
-    "ast_hash": "afefe19f89eddeaca808b89a1b57e614",
+    "mtime": 1798573686.3355243,
+    "seen": 1798652011.9129689,
+    "ast_hash": "dce7965262868d2bb5fb6ec2ac00edfd",
     "semantic_hash": ""
   },
   "docs/status-led.md": {
@@ -1350,16 +1338,16 @@
     "semantic_hash": ""
   },
   "docs/user-journey.md": {
-    "mtime": 1798334633.1539114,
-    "seen": 1798334813.71402,
-    "ast_hash": "06a969f46f8e8b1f21423a2e2fa0f2f3",
+    "mtime": 1798651849.7664084,
+    "seen": 1798652011.91297,
+    "ast_hash": "d32fec6a5d8a037eeaf6d8344d24b513",
     "semantic_hash": ""
   },
   "parts.txt": {
-    "mtime": 1798061050.6733289,
-    "seen": 1798112737.7887528,
-    "ast_hash": "d86b1bf0d3cc93fa719cfb7077e7b896",
-    "semantic_hash": "d86b1bf0d3cc93fa719cfb7077e7b896"
+    "mtime": 1798589620.2351959,
+    "seen": 1798652011.912971,
+    "ast_hash": "f16f934b9c10ae3286f430f7b116982f",
+    "semantic_hash": ""
   },
   "hardware/remote-mainboard/fab/remote-mainboard-assembly-drawing.pdf": {
     "mtime": 1798112263.3576443,
@@ -1374,10 +1362,10 @@
     "semantic_hash": "a95e907a936363a2ec53f71b127edaa6"
   },
   "docs/remote-screens.svg": {
-    "mtime": 1798111963.7445116,
-    "seen": 1798112737.788755,
-    "ast_hash": "454feffdc8571b7a5a48c58fdb59b94a",
-    "semantic_hash": "454feffdc8571b7a5a48c58fdb59b94a"
+    "mtime": 1798651849.7668638,
+    "seen": 1798652011.9129732,
+    "ast_hash": "ffc9638db5606999fb5d96ef52f6f9e4",
+    "semantic_hash": ""
   },
   "docs/status-led.svg": {
     "mtime": 1798313563.3061256,
@@ -1386,15 +1374,15 @@
     "semantic_hash": ""
   },
   "docs/wiring-car.svg": {
-    "mtime": 1798051403.3547516,
-    "seen": 1798112737.788756,
-    "ast_hash": "2a9336aa90f3f2bd0fb58763ed16ad26",
-    "semantic_hash": "2a9336aa90f3f2bd0fb58763ed16ad26"
+    "mtime": 1798573686.3359354,
+    "seen": 1798652011.912975,
+    "ast_hash": "9626cb17476aa57f9f41ce98b57e712d",
+    "semantic_hash": ""
   },
   "docs/wiring-remote.svg": {
-    "mtime": 1798115716.1774163,
-    "seen": 1798116296.7220511,
-    "ast_hash": "63d1ead90ae547c7e13b0eccea1ffb3b",
+    "mtime": 1798651849.7671611,
+    "seen": 1798652011.912975,
+    "ast_hash": "75d43e1c51d78614f609d8c400003f0e",
     "semantic_hash": ""
   },
   "scripts/hooks/pre-commit": {
@@ -1422,9 +1410,9 @@
     "semantic_hash": ""
   },
   "3d-prints/assembly-guide.html": {
-    "mtime": 1798331130.4070878,
-    "seen": 1798334813.714017,
-    "ast_hash": "00f647554e793ef3306bf8c57aca7698",
+    "mtime": 1798651353.9545455,
+    "seen": 1798652011.9129658,
+    "ast_hash": "7bb574ccfab789bfe3939e8cf44e49c5",
     "semantic_hash": ""
   },
   ".github/workflows/assembly-guide-pages.yml": {
@@ -1434,27 +1422,327 @@
     "semantic_hash": ""
   },
   "src/app/GearingSelector.cpp": {
-    "mtime": 1798334515.8369687,
-    "seen": 1798334813.713863,
+    "mtime": 1798334831.4311767,
+    "seen": 1798652011.912813,
     "ast_hash": "f2fddff45af15e0ba1193c05786f9398",
     "semantic_hash": ""
   },
   "src/app/GearingSelector.h": {
-    "mtime": 1798334515.835357,
-    "seen": 1798334813.713863,
+    "mtime": 1798334831.4312518,
+    "seen": 1798652011.912813,
     "ast_hash": "533ca6a1694f59d88381fe7958689c23",
     "semantic_hash": ""
   },
   "src/ui/GearingScreen.cpp": {
-    "mtime": 1798334515.83356,
-    "seen": 1798334813.713974,
+    "mtime": 1798334831.4326947,
+    "seen": 1798652011.9129221,
     "ast_hash": "c8a5315540e173e3fc567696d4ac92fc",
     "semantic_hash": ""
   },
   "src/ui/GearingScreen.h": {
-    "mtime": 1798334515.831833,
-    "seen": 1798334813.713975,
+    "mtime": 1798334831.4327621,
+    "seen": 1798652011.9129229,
     "ast_hash": "57aac04a46093ba80dcdfaf5a8d317c2",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/acc.py": {
+    "mtime": 1798651126.698165,
+    "seen": 1798652011.9127731,
+    "ast_hash": "a9c83b3bfedbef110c2d3a43703547e1",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/app.js": {
+    "mtime": 1798581746.975349,
+    "seen": 1798652011.9127738,
+    "ast_hash": "b4fac7a9cd6531d0731f417dc5c44f50",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/attachments.py": {
+    "mtime": 1798584914.4470212,
+    "seen": 1798652011.9127748,
+    "ast_hash": "02ee0b6e81c153b89f54b571dbae5fd6",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/bought.py": {
+    "mtime": 1798651126.7002983,
+    "seen": 1798652011.9127748,
+    "ast_hash": "cbbb788c645c3c39105d5dc1fee5fd96",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/bought_meshes.py": {
+    "mtime": 1798584914.446686,
+    "seen": 1798652011.912776,
+    "ast_hash": "0e8bd602e69bf76f17339b160ee22f45",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/build.py": {
+    "mtime": 1798651126.6980014,
+    "seen": 1798652011.912777,
+    "ast_hash": "013939cef758fb79bf2afa6d95ff206c",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/car.py": {
+    "mtime": 1798647527.9232163,
+    "seen": 1798652011.912778,
+    "ast_hash": "693bbb05f72f564a813c037e2df24f7d",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/chapters.py": {
+    "mtime": 1798651126.695965,
+    "seen": 1798652011.912779,
+    "ast_hash": "1197e7b4f9486cc00698334572e2a9ff",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/chassis.py": {
+    "mtime": 1798574136.5145063,
+    "seen": 1798652011.912779,
+    "ast_hash": "ce843840cccd717d88b1295100190e72",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/chassis_chapters.py": {
+    "mtime": 1798639152.9879205,
+    "seen": 1798652011.91278,
+    "ast_hash": "e0c8518daade22184da11c3b5151efa0",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/crash.py": {
+    "mtime": 1798640459.7271316,
+    "seen": 1798652011.91278,
+    "ast_hash": "cf8828fdc4db930c191e8c3ad5e22aaf",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/crash_scenes.py": {
+    "mtime": 1798647527.9238923,
+    "seen": 1798652011.912781,
+    "ast_hash": "e5aed6d8fbf8ebb4c926c2f67e7d5a15",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/drawing.py": {
+    "mtime": 1798574233.8817058,
+    "seen": 1798652011.9127822,
+    "ast_hash": "32cea6571fdd7c7b67f8436816026e99",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/drivetrain.py": {
+    "mtime": 1798574033.4064884,
+    "seen": 1798652011.9127822,
+    "ast_hash": "94ae85837de6f55bf7642d326142b01d",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/geargap.py": {
+    "mtime": 1798580572.1400602,
+    "seen": 1798652011.9127831,
+    "ast_hash": "b8d247b785163734d729aec98a093a46",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/geometry.py": {
+    "mtime": 1798503098.2384686,
+    "seen": 1798652011.9127839,
+    "ast_hash": "410e754b741106eb8a22968c2b042c73",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/hardware.py": {
+    "mtime": 1798651126.6953506,
+    "seen": 1798652011.9127839,
+    "ast_hash": "4c20d3239bfeab3a260cee43843ac7ac",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/markup.py": {
+    "mtime": 1798581746.9747777,
+    "seen": 1798652011.9127848,
+    "ast_hash": "f285962a833a21d29a0d2e8e7c74bf2a",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/mesh.py": {
+    "mtime": 1798574233.882156,
+    "seen": 1798652011.9127848,
+    "ast_hash": "d7945d5b33416839f0d53ddb3351a692",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/metal_links.py": {
+    "mtime": 1798574233.8818061,
+    "seen": 1798652011.912786,
+    "ast_hash": "80c9eb35a2636634311990eb1b4466e0",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/motion.py": {
+    "mtime": 1798503098.2448153,
+    "seen": 1798652011.912787,
+    "ast_hash": "de9dae5594f1d29ad1b52649f6313e26",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/offroad.py": {
+    "mtime": 1798651126.6950104,
+    "seen": 1798652011.912787,
+    "ast_hash": "d04480d6b1e6f65706c39903f2b68363",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/plates.py": {
+    "mtime": 1798651195.5606308,
+    "seen": 1798652011.912788,
+    "ast_hash": "446ffd5875a22ed41efbacd17a7792c6",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/addplate.py": {
+    "mtime": 1798567878.8392146,
+    "seen": 1798652011.912789,
+    "ast_hash": "f2b52e273efeaf141a6ffb5fac673817",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/bambu.py": {
+    "mtime": 1798567878.8386745,
+    "seen": 1798652011.912789,
+    "ast_hash": "d71b4b9e475146562791daf49b79440d",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/gcode.py": {
+    "mtime": 1798503543.3844953,
+    "seen": 1798652011.91279,
+    "ast_hash": "e7dd4a9e924cc88dac71d6bd86b0fb4f",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/inair.py": {
+    "mtime": 1798503543.3870833,
+    "seen": 1798652011.91279,
+    "ast_hash": "e692be782970b6646444723bf7aa8ccb",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/meshcheck.py": {
+    "mtime": 1798503543.3924425,
+    "seen": 1798652011.912791,
+    "ast_hash": "b6270226371c7dad923bdb4c7fd0bc52",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/moveplate.py": {
+    "mtime": 1798589467.6465566,
+    "seen": 1798652011.912792,
+    "ast_hash": "03108bfe0168b43b160c086e67679e66",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/removeplate.py": {
+    "mtime": 1798567878.8390012,
+    "seen": 1798652011.912792,
+    "ast_hash": "fb64f8c969848ca8d316f76150040e52",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/rename3mf.py": {
+    "mtime": 1798503392.5022063,
+    "seen": 1798652011.9127932,
+    "ast_hash": "d1b1a9ca9d59416b04fadaa26f6ae180",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/roofcheck.py": {
+    "mtime": 1798503543.3896494,
+    "seen": 1798652011.912794,
+    "ast_hash": "601e1f3dc15f2e9e3119d15e747c59a8",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/rot180.py": {
+    "mtime": 1798503392.5041437,
+    "seen": 1798652011.912794,
+    "ast_hash": "f3961c92ce2137314bd22d13de1e1863",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/print-tools/swapmesh.py": {
+    "mtime": 1798647527.9220326,
+    "seen": 1798652011.9127948,
+    "ast_hash": "e6d19c550bdc2cc936b6af395268695b",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/printfile.py": {
+    "mtime": 1798651126.704013,
+    "seen": 1798652011.9127948,
+    "ast_hash": "d3b6213ca54a0d1954784e6b2fc58685",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/quick_connect.py": {
+    "mtime": 1798647527.9241526,
+    "seen": 1798652011.912796,
+    "ast_hash": "b62cd1ce240b44285e1cfe70526cc664",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/shaftline.py": {
+    "mtime": 1798574524.4456954,
+    "seen": 1798652011.912796,
+    "ast_hash": "370c137a687b0ad24aad07fb49d5ff95",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/shock.py": {
+    "mtime": 1798574358.0539265,
+    "seen": 1798652011.912797,
+    "ast_hash": "b26d11e9af5d8229a403e4fa1fbcb1bb",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/solids.py": {
+    "mtime": 1798503834.818996,
+    "seen": 1798652011.912798,
+    "ast_hash": "3fdf9a8a082d9faa03be91634e477788",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/spec.py": {
+    "mtime": 1798647527.9247017,
+    "seen": 1798652011.912798,
+    "ast_hash": "e7364c7766852805cafe197ebac49db0",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/steering.py": {
+    "mtime": 1798574233.8813443,
+    "seen": 1798652011.912799,
+    "ast_hash": "b197ff30b75182ba0c6e9100cfa55c22",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/steering_chapter.py": {
+    "mtime": 1798574197.440705,
+    "seen": 1798652011.912799,
+    "ast_hash": "8515cfd358fcd653fc8f068ce37f4cce",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/suspension.py": {
+    "mtime": 1798574233.8815916,
+    "seen": 1798652011.9128,
+    "ast_hash": "59e6f0ded3261680ea8770364dbd6450",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/tail.py": {
+    "mtime": 1798651227.8939528,
+    "seen": 1798652011.912801,
+    "ast_hash": "d5c4ec43a86e526706296d6300b2917c",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/texts.py": {
+    "mtime": 1798651126.7028887,
+    "seen": 1798652011.912801,
+    "ast_hash": "d5096e6125ddc639cb52b66aa71f469d",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/threemf.py": {
+    "mtime": 1798574716.0661056,
+    "seen": 1798652011.912802,
+    "ast_hash": "a7cf16e75e6c4a8514006a67c4513eba",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/weights.py": {
+    "mtime": 1798647527.9245455,
+    "seen": 1798652011.912802,
+    "ast_hash": "159c15d5d0f9bb3ded8b97b9a587a09c",
+    "semantic_hash": ""
+  },
+  "3d-prints/CLAUDE.md": {
+    "mtime": 1798651227.8957307,
+    "seen": 1798652011.912965,
+    "ast_hash": "516b0ee543c496401b19ffc9b0709307",
+    "semantic_hash": ""
+  },
+  "3d-prints/cad/PARAMETERS.md": {
+    "mtime": 1798651353.0137827,
+    "seen": 1798652011.912967,
+    "ast_hash": "7a1f97f85baaa5006dd58c2f43d53f9a",
+    "semantic_hash": ""
+  },
+  "3d-prints/guide-src/template.html": {
+    "mtime": 1798589620.2353942,
+    "seen": 1798652011.912967,
+    "ast_hash": "798ac093e72cf03cb4d9e83507f21d29",
     "semantic_hash": ""
   }
 }
