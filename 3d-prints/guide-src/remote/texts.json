@@ -22,14 +22,19 @@
       "steps": [
         {
           "t": "Print plate 1 first",
-          "d": "Plate 1 holds the remote’s tight fits, so a bad one shows before the large prints.\nMeasure the fit test’s long side, marked 50.0. It is drawn 50.0 mm long, and about 49.85 mm is right: PETG shrinks a little as it cools.\nIf the slanted edge of the corner test curls up, print the front with 0.12 mm layers.",
+          "d": "Plate 1 holds the remote’s tight fits, so a bad one shows before the large prints.\nMeasure the fit test’s long side, marked 50. It is drawn 50.0 mm long, and about 49.85 mm is right: PETG shrinks a little as it cools.\nIf the slanted edge of the corner test curls up, print the front with 0.12 mm layers.",
           "warn": null
         },
         {
           "t": "Try the parts in it",
           "d": "Each shape copies one tight place of the remote. Try the real part in it before you print the rest.",
           "warn": "If a part doesn’t go in or falls out, change that size in the CAD model before you print the rest.",
-          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">Shape</th><th scope=\"col\">What goes in</th><th scope=\"col\">A good fit</th></tr></thead><tbody><tr><td>Two posts, M3 and M4</td><td>A heat insert in each. The sizes under each name are the hole’s width at the top, in the middle and at the bottom.</td><td>The insert’s narrow end goes in by hand, and the insert stands straight.</td></tr><tr><td>Square pocket under “5.0”</td><td>A pixel, 5 mm wide, pressed in from the smooth underside.</td><td>It holds by itself. A 2.5 mm hex key pushes it out again.</td></tr><tr><td>Round pocket</td><td>A screw cap from plate 8, pressed in from the smooth underside.</td><td>It holds by itself. The hex key pushes it out again.</td></tr><tr><td>Low frame with two lips</td><td>A lever connector, slid in between the lips.</td><td>The lips hold it, and it comes out again by hand.</td></tr><tr><td>Upright wall with a slot</td><td>The charging board’s USB-C port.</td><td>It slips in without force.</td></tr></tbody></table></div>"
+          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">Shape</th><th scope=\"col\">What goes in</th><th scope=\"col\">A good fit</th></tr></thead><tbody><tr><td>Two posts, M3 and M4</td><td>A heat insert in each. The holes are 4.8, 4.1 and 4.0 mm wide for M3, and 6.5, 5.7 and 5.6 mm for M4, from top to bottom.</td><td>The insert’s narrow end goes in by hand, and the insert stands straight.</td></tr><tr><td>Square pocket beside the 5</td><td>A pixel, 5 mm wide, pressed in from the smooth underside.</td><td>It holds by itself. A 2.5 mm hex key pushes it out again.</td></tr><tr><td>Round pocket</td><td>A screw cap from plate 8, pressed in from the smooth underside.</td><td>It holds by itself. The hex key pushes it out again.</td></tr><tr><td>Low frame with two lips</td><td>A lever connector, slid in between the lips.</td><td>The lips hold it, and it comes out again by hand.</td></tr><tr><td>Upright wall with a slot</td><td>The charging board’s USB-C port.</td><td>It slips in without force.</td></tr></tbody></table></div>"
+        },
+        {
+          "t": "Press a pixel and a cap in",
+          "d": "Stand the test piece on its posts, smooth side up.\nPress the pixel into the square pocket and the screw cap into the round one with your thumb.\nTurn the piece over and shake it. Both should stay in.\nPush each one out again from behind with a 2.5 mm hex key. It should take a firm push.",
+          "warn": null
         }
       ]
     },
@@ -63,7 +68,7 @@
       "nut": "None",
       "extra": "one joystick with its plug, hot glue, the insert alignment tool, a soldering iron with insert tips",
       "opt": "",
-      "note": "This plate takes about an hour to print and shows whether your joystick fits, before you print the big front. Its loose parts go into the remote later.",
+      "note": "This plate takes under two hours to print and shows whether your joystick fits, before you print the big front. Its loose parts go into the remote later.",
       "steps": [
         {
           "t": "Press the two inserts in",
@@ -71,21 +76,21 @@
           "warn": "The iron and a fresh insert burn skin. Air the room."
         },
         {
-          "t": "Build one joystick into the test piece",
-          "d": "Pull the joystick’s thumb cap off. Push its plug on and glue it.\nLay in the 1 mm spacer (one notch), its open side toward the plug, then the joystick.\nPush the thin skin out of the clamp’s screw holes. Lay the clamp on the back of the board, hollow side toward it. The board’s corners rest on the clamp’s rim, not in the hollow.\nScrew the clamp on with two M3×8, loose enough for the joystick to slide.",
-          "warn": null,
-          "more": "<p>Where the glue goes: <a href=\"#sticks\">Joysticks</a>, step 1.</p>"
-        },
-        {
-          "t": "Center the stick",
-          "d": "Set the centering tool over the bare stick from outside, its four dents toward the sides of the board. Press it lightly straight down and don’t turn it.\nSlide the joystick from behind until the tool’s cone drops into the round hole of the metal body.\nHold the tool and tighten the two screws.\nPull the tool out.",
+          "t": "Snap the spacer on and set up the tool",
+          "d": "Turn the test piece over, posts up.\nSnap the 3 mm spacer (three notches) onto the two posts. It goes on only one way round and should hold by itself.\nStand the centering tool on the table, fingers up, and lay the test piece over it.",
           "warn": null
         },
         {
+          "t": "Build one joystick in",
+          "d": "Pull the joystick’s thumb cap off. Push its plug on and glue it.\nLower the joystick, stick first, between the tool’s four fingers. Slide it until the board lies flat on the spacer.\nPush the thin skin out of the clamp’s screw holes. Lay the clamp on: the board’s four corners go in its seats, inside the low lips.\nTighten two M3×8 in turns until the clamp sits firmly.\nLift it off the tool.",
+          "warn": "Check all four corners before you tighten. A corner on top of a lip makes the board tilt.",
+          "more": "<p>Where the plug’s glue goes: <a href=\"#sticks\">Joysticks</a>, step 1.</p>"
+        },
+        {
           "t": "Roll the stick",
-          "d": "Push the thumb cap on and press the ring in, without glue.\nRoll the stick all the way around and click it. It shouldn’t touch anything.\nIf it rubs, take the ring and the cap off, change the spacer as below and center the stick again. Use one spacer at a time, never two together.\nWrite down the spacer that fits, then take it apart. You need every part for the remote, except the test piece and its inserts.",
-          "warn": null,
-          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">What you see</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>The plug catches</td><td>Trim the glue</td></tr><tr><td>The cap’s dome rubs on the ring</td><td>Use the next thicker spacer: 2 mm has two notches, 3 mm has three</td></tr><tr><td>The cap touches at full tilt</td><td>Use a thinner spacer</td></tr><tr><td>It rubs on one side only</td><td>Center the stick again</td></tr><tr><td>The joystick moves when you push it</td><td>Tighten the clamp a little</td></tr></tbody></table></div>"
+          "d": "Push the thumb cap on and press the ring in, without glue.\nRoll the stick all the way around and click it. It shouldn’t touch anything.\nIf it rubs, change the spacer as below. Use one spacer at a time, never two together.\nWrite down the spacer that fits, then take it apart. You need every part for the remote, except the test piece and its inserts.",
+          "warn": "Never use M3×10 with the 1 mm spacer: it reaches the end of the insert’s hole.",
+          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">What you see</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>The plug catches</td><td>Trim the glue</td></tr><tr><td>The cap’s dome rubs on the ring</td><td>Use the 4 mm spacer with two M3×10 and the low ring</td></tr><tr><td>The cap touches at full tilt</td><td>Try the low ring, then the 2 mm spacer</td></tr><tr><td>It rubs on one side only</td><td>Loosen the clamp and center the stick again</td></tr><tr><td>The joystick moves when you push it</td><td>Tighten the clamp a little</td></tr></tbody></table></div><p>3 mm fits HW-504 joysticks. The 1, 2 and 4 mm spacers are for other ones, one notch for each millimeter.</p>"
         }
       ]
     },
@@ -159,29 +164,30 @@
           "warn": "A loose plug makes the stick jump, and the car with it. Let the glue cool before you move the wires."
         },
         {
-          "t": "Lay in the spacers and joysticks",
-          "d": "Lay one spacer on each pair of posts, the thickness you found in the joystick test, its open side toward the screen.\nLay the joysticks on them, plugs toward the screen.",
+          "t": "Snap the spacers on",
+          "d": "Lay the front on its face.\nSnap one spacer onto each pair of posts, the thickness you found in the joystick test. It goes on only one way round, its open side toward the screen.",
           "warn": null
         },
         {
-          "t": "Hang the clamps on loosely",
-          "d": "Push the thin skin out of the clamps’ screw holes with a hex key.\nLay a clamp on the back of each joystick, hollow side toward the board, open side toward the screen. The board’s corners rest on the clamp’s rim, not in the hollow.\nPut in two M3×8 for each clamp.\nStop turning while the joystick still slides.",
+          "t": "Lay the front on the centering tools",
+          "d": "Stand both centering tools on the table, fingers up.\nLay the front over them, face down, so that each tool sits in a stick opening.",
           "warn": null
         },
         {
-          "t": "Put the centering tool in",
-          "d": "Hold the front upright, so you reach both sides.\nSet the tool over a bare stick from outside, its four dents toward the sides of the board. Its cone goes into the round hole of the metal body.",
-          "warn": null
+          "t": "Put the joysticks in",
+          "d": "Lower each joystick, stick first, between its tool’s four fingers, the plug toward the screen.\nSlide it until the board lies flat on the spacer.",
+          "warn": null,
+          "more": "<p>To see it move: <a href=\"#sticktest\">Joystick test</a>, step 3.</p>"
         },
         {
-          "t": "Center the stick",
-          "d": "Press the tool lightly straight down with one hand. Don’t turn it.\nSlide the joystick from behind with the other hand until the tool’s cone drops into the round hole of the metal body.\nHold the tool and tighten the clamp’s two screws.\nPull the tool out and center the other stick. It can need another spacer.",
-          "warn": "Set the tool on once more after tightening. It should still drop in."
+          "t": "Screw the clamps on",
+          "d": "Push the thin skin out of the clamps’ screw holes with a hex key.\nLay a clamp on each joystick, its open side toward the screen. The board’s four corners go in its seats, inside the low lips.\nTighten the two M3×8 of each clamp in turns until it sits firmly.\nLift the front off the tools.",
+          "warn": "With the 4 mm spacer use M3×10 instead of M3×8."
         },
         {
           "t": "Fix the joysticks with hot glue",
-          "d": "Put a dab of hot glue on the two open corners beside each plug, from the back.\nIt holds the joystick to the front, so a knock can’t push it off center.\nTo center it again, peel the dabs off.",
-          "warn": null
+          "d": "Put a dab of hot glue beside each plug, on both long edges of the board.\nPush the nozzle in deep: the glue should hold the board, the clamp and the front together.\nDon’t skip this. The clamp alone can let the stick shift when the remote falls.\nTo center it again, peel the dabs off.",
+          "warn": "Let the glue cool before you turn the remote over."
         },
         {
           "t": "Push the thumb caps on",
@@ -190,7 +196,7 @@
         },
         {
           "t": "Glue the rings in",
-          "d": "Lay each ring over its cap into the recess, flat side down, and roll the stick. Nothing should rub.\nLift the ring out, put three small drops of glue for 3D prints into the recess and press it in.\nLet the glue dry before you move the stick.",
+          "d": "Lay each ring over its cap into the recess, thin edge down, and roll the stick. Nothing should rub.\nLift the ring out, put three small drops of glue for 3D prints into the recess and press it in.\nLet the glue dry before you move the stick.",
           "warn": "Glue the rings last: the centering tool doesn’t fit through them."
         }
       ]
@@ -256,7 +262,7 @@
       "steps": [
         {
           "t": "Press in the lever connectors",
-          "d": "Press two into the pockets in each lower corner, levers toward you.\nGND joins the ground wires, 3V3 the 3.3 V supply.",
+          "d": "Press two into the pockets in each lower corner, levers toward you. If one sits loose, hold it with a small dab of hot glue and keep the glue off the levers and the wire holes.\nThe pocket marked + is for 3V3, the 3.3 V supply. The one marked − is for GND, the ground wires.",
           "warn": null
         },
         {
@@ -368,6 +374,28 @@
           "t": "Add the blue, red and black ones",
           "d": "The picture shows the pattern. Any other works too.\nTo take one out, open the back and push it through the hole behind it with a 2.5 mm hex key.",
           "warn": "Lay the remote on a soft cloth and press with your thumb. Don’t lean on the screen or the sticks."
+        }
+      ]
+    },
+    "qr": {
+      "name": "QR code tile",
+      "plate": "5 and 13",
+      "ins": "None",
+      "scr": "None",
+      "nut": "None",
+      "extra": "white and black PETG",
+      "opt": "The remote works without it. A phone that scans the code opens this guide.",
+      "note": "",
+      "steps": [
+        {
+          "t": "Print the tile in two colors",
+          "d": "Start plate 13 with white PETG.\nThe printer stops at 1.2 mm, when the white part is done. Change to black PETG on the printer’s screen and resume.",
+          "warn": "Wait until the filament comes out pure black before you resume."
+        },
+        {
+          "t": "Pin the tile to the back",
+          "d": "Lay the tile on the back panel, black side out, its corners over the four square pockets.\nPress a white pin through each corner until its head sits flat.\nScan it with a phone to check.\nTo take it off, open the back, take the battery out and push the pins out from inside with a 2.5 mm hex key.",
+          "warn": null
         }
       ]
     }

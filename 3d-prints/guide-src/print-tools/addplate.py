@@ -4,6 +4,7 @@
 #   EDGE=12     (environment) allows objects this close to the plate's edge, in mm, in place of 20
 #   NESTED=1    (environment) allows one object inside another's box, once their gap was checked on the outlines
 #   SET='sparse_infill_density=25% wall_loops=6'    (environment) print settings the new objects have instead
+#   ONTO=3      (environment) puts the objects onto this plate, beside what stands there, in place of a new one. The name is then not used
 import os
 import re
 import sys
@@ -31,6 +32,7 @@ from bambu import way_between
 EDGE_MM = float(os.environ.get('EDGE', '20'))
 BOXES_MAY_OVERLAP = os.environ.get('NESTED') == '1'
 OWN_SETTINGS = dict(setting.split('=', 1) for setting in os.environ.get('SET', '').split())
+ONTO_PLATE = int(os.environ.get('ONTO', '0'))
 GAP_MM = 6
 
 NO_MOVE = '1 0 0 0 1 0 0 0 1 0 0 0'
@@ -143,12 +145,31 @@ def check_places(boxes):
             stop_unless(apart or BOXES_MAY_OVERLAP, 'two objects are less than %g mm apart: %s %s' % (GAP_MM, box, other))
 
 
+def check_name(plate_name, settings):
+    stop_unless(not set(plate_name) & set(FORBIDDEN_IN_A_NAME), 'a plate name may not hold any of %s' % FORBIDDEN_IN_A_NAME)
+    stop_unless(plate_name not in settings, 'the name %r is already in the file' % plate_name)
+
+
+def with_new_plate(settings, old_plates, plate_number, plate_name, copies):
+    plate_settings = re.search(r'(    <metadata key="locked".*?)    <model_instance>', old_plates[-1], re.S)[1]
+    new_plate = ('  <plate>\n    <metadata key="plater_id" value="%d"/>\n    <metadata key="plater_name" value="%s"/>\n'
+                 % (plate_number, plate_name) + plate_settings + copies + '  </plate>\n')
+    after_plates = settings.rindex('</plate>') + len('</plate>\n')
+    return settings[:after_plates] + new_plate + settings[after_plates:]
+
+
+def with_copies_on(settings, plate_number, copies):
+    block = plate_blocks(settings)[plate_number - 1]
+    return settings.replace(block, block.replace('  </plate>\n', copies + '  </plate>\n'))
+
+
 def main(source, result, plate_name, pattern_name, *parts):
     project = Project(source)
     model, settings, relationships = project.text(MODEL), project.text(SETTINGS), project.text(RELATIONSHIPS)
     old_plates = plate_blocks(settings)
-    plate_number = len(old_plates) + 1
-    columns, old_columns = grid_columns(plate_number), grid_columns(plate_number - 1)
+    plate_number = ONTO_PLATE or len(old_plates) + 1
+    plate_count = max(plate_number, len(old_plates))
+    columns, old_columns = grid_columns(plate_count), grid_columns(len(old_plates))
     if columns != old_columns:      # Bambu Studio lays the plates out anew, so every object moves with its plate
         plate_of = plate_of_each_copy(old_plates)
 
@@ -157,8 +178,8 @@ def main(source, result, plate_name, pattern_name, *parts):
             return way_between(plate, old_columns, plate, columns)
 
         model, settings = move_in_model(model, shift_of), move_in_assembly(settings, shift_of)
-    stop_unless(not set(plate_name) & set(FORBIDDEN_IN_A_NAME), 'a plate name may not hold any of %s' % FORBIDDEN_IN_A_NAME)
-    stop_unless(plate_name not in settings, 'the name %r is already in the file' % plate_name)
+    if not ONTO_PLATE:
+        check_name(plate_name, settings)
     plate_x, plate_y = grid_position(plate_number, columns)
     pattern = Pattern(project, model, settings, pattern_name)
     tags = free_uuid_tags(project, model, settings, pattern)
@@ -199,11 +220,10 @@ def main(source, result, plate_name, pattern_name, *parts):
         print('added', name, len(mesh.faces), 'faces at', transform, 'size', [round(side, 1) for side in mesh.size])
     check_places(boxes)
 
-    plate_settings = re.search(r'(    <metadata key="locked".*?)    <model_instance>', old_plates[-1], re.S)[1]
-    new_plate = ('  <plate>\n    <metadata key="plater_id" value="%d"/>\n    <metadata key="plater_name" value="%s"/>\n'
-                 % (plate_number, plate_name) + plate_settings + copies + '  </plate>\n')
-    after_plates = settings.rindex('</plate>') + len('</plate>\n')
-    settings = settings[:after_plates] + new_plate + settings[after_plates:]
+    if ONTO_PLATE:
+        settings = with_copies_on(settings, plate_number, copies)
+    else:
+        settings = with_new_plate(settings, old_plates, plate_number, plate_name, copies)
     object_count = len(re.findall(r'  <object id="\d+">', settings))
     changed = {
         MODEL: model,

@@ -23,18 +23,19 @@ Plate = namedtuple('Plate', 'number name time grams chapters')
 
 # (plate number, print time, grams, chapters), time and grams from the slice
 PLATE_FACTS = [
-    ( 1, '1 h 3 min',     19, ['fit']),
-    ( 2, '52 min',        13, ['alignment', 'inserts']),
-    ( 3, '1 h 14 min',    23, ['sticktest', 'sticks']),
-    ( 4, '6 h 43 min',   144, ['inserts']),
-    ( 5, '2 h',           52, ['sticks', 'antenna', 'boards', 'battery']),
-    ( 6, '2 h 5 min',     52, ['sticks', 'antenna', 'grips']),
+    ( 1, '1 h 5 min',     19, ['fit']),
+    ( 2, '53 min',        13, ['alignment', 'inserts']),
+    ( 3, '1 h 44 min',    29, ['sticktest', 'sticks']),
+    ( 4, '6 h 42 min',   144, ['inserts']),
+    ( 5, '2 h 24 min',    58, ['sticks', 'antenna', 'boards', 'battery', 'qr']),
+    ( 6, '2 h 8 min',     52, ['sticks', 'antenna', 'grips']),
     ( 7, '24 min',         7, ['screen', 'antenna']),
     ( 8, '24 min',         4, ['grips', 'caps']),
     ( 9, '16 min',         2, ['pixels']),
     (10, '11 min',         1, ['pixels']),
-    (11, '10 min',         1, ['pixels']),
-    (12, '10 min',         1, ['pixels']),
+    (11, '9 min',          1, ['pixels']),
+    (12, '9 min',          1, ['pixels']),
+    (13, '26 min',         7, ['qr']),
 ]
 
 FRONT_MESH = 'front_0'
@@ -47,12 +48,12 @@ def read(name):
 
 
 def shows_front(scene, step_number):
-    return any(part['m'] == FRONT_MESH and not part['g'] and (part['steps'] is None or step_number in part['steps'])
+    return any(part['m'] == FRONT_MESH and not part['g'] and not part['r'] and (part['steps'] is None or step_number in part['steps'])
                for part in scene['parts'])
 
 
 def show_earlier_hardware(scenes):
-    """Every step that shows the front, and not only faintly, also shows the inserts and screws fitted before it."""
+    """Every step that shows the front, not faint and not turned over, also shows the inserts and screws fitted before it."""
     fitted = []
     for scene in scenes.values():
         for number, a_step in enumerate(scene['steps']):

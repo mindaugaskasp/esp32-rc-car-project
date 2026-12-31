@@ -4,7 +4,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 
 "Rough" marks a size that is assumed or read from a photo, not measured. Each part also lists what it assumes about bought parts.
 
-`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the two thicker height spacers, the antenna blank, the test pieces, the insert practice piece and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
+`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the loose height spacers (1, 2 and 4 mm), the antenna blank, the test pieces, the insert practice piece and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
 
 ## Antenna blank (`parts/antenna_blank.step`)
 
@@ -26,7 +26,7 @@ Assumed: the antenna's thread (usual SMA size).
 
 ## Back panel (`parts/panel.step`)
 
-Material: PETG.
+Material: PETG. Four pockets in its outer face, made as the pixels' pockets, take the pins of the QR code tile.
 
 Assumed: nothing about the battery any more: it is a PKCELL LP785060, and its largest sizes, 62.5 x 50.5 x 8.1 mm, are from the maker's drawing. That it swells by up to 0.8 mm is a rule of thumb.
 
@@ -44,6 +44,31 @@ Assumed: nothing about the battery any more: it is a PKCELL LP785060, and its la
 | `wall_2` | 1.2 mm | 0.8 to 1.4 | Second wall round the battery. Why: in a fall the battery hits these walls with about 50 N |
 | `rib_h` | 4 mm | 2 to 5 | Height of the ribs. Why: without them a squeeze of 60 N in the middle bends the panel 3.6 mm |
 | `strap_x` | 82 mm | 78 to 84 | Middle of the strap. Why: nothing of it stands outside the walls, where the plugs of the ESP32 are, and it does not cross the plug of the screen |
+| `code_x` | 97.9 mm | 97 to 99 | Middle of the QR code tile, across. Why: the tile only lies on the face, so the panel keeps its thickness everywhere else. The pockets stay clear of the strap's groove, and the holes open inside the battery's pocket or below it |
+| `code_y` | 48.5 mm | 46 to 50 | Middle of the QR code tile, up |
+| `pin_at` | 29.9 mm | 28 to 31 | Pins of the tile, from its middle |
+
+## QR code tile (`parts/qr_tile.step`)
+
+Material: PETG, white up to 1.0 mm, then black: one filament change. It lies on the outside of the back panel and stands out 1.4 mm. The code is version 3 with error correction L, 29 x 29 squares, and holds https://mindaugaskasp.github.io/esp32-rc-car-project. Another address needs a new pattern of squares.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `q` | 1.8 mm | 1.6 to 1.9 | Size of one square. Why: the owner's idea of blocks that snap in, as one tile, because the pattern has many loose pieces, most of them single squares. A pocket for the whole tile would need a bridge of over 60 mm, and a window is not possible, because the battery's walls stand right behind. It prints flat side down, with one filament change for the whole tile: white up to 1.0, then black. The code holds https://mindaugaskasp.github.io/esp32-rc-car-project and nothing else: version 3, 29 x 29 squares, error correction level L. Around it lie four squares of white, and 1 mm more. Why: larger squares and the simplest pattern read best; the code still reads when all dark or all white squares spread by 0.3 (tested on the sliced lines) |
+| `base` | 1 mm | 0.8 to 1.4 | White plate, thickness |
+| `block` | 0.4 mm | 0.4 to 0.6 | Dark squares, height |
+| `grow` | 0.03 mm | 0 to 0.1 | How much wider the dark squares are, on each side. Why: squares that meet at a corner then join by a small bridge |
+| `pin_at` | 29.9 mm | 28 to 31 | Pins, from the middle, both ways |
+
+## QR tile pin (`parts/qr_pin.step`)
+
+Material: PETG, white. Four of them hold the QR code tile in pockets of the back panel. A 2.5 mm hex key pushes them out from inside.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `size` | 4.7 mm | 4.5 to 4.9 | Shank, across |
+| `rib` | 0.2 mm | 0.05 to 0.25 | How far the grip ribs stand out. Why: the same ribs as on the pixels, 0.1 tighter in all than just touching, after the owner's fit test on 2026-12-31 |
+| `long` | 2.2 mm | 1.8 to 2.4 | Length with the head |
 
 ## Board clamp (`parts/clamp_short.step`, `parts/clamp_long.step`)
 
@@ -62,21 +87,23 @@ Material: PETG. The table shows the drawing's own values. The long one, for the 
 
 Material: PETG. Used only to set the sticks, not part of the remote.
 
-Assumed: the round opening in the stick's metal top, 11.3 to 12.5 mm across (photos of the owner's module), and the height of that top, 12.9 mm above the board.
+Four springy fingers grip the bare stem, four feet stand flat on the face and the guides on them fit the front's round opening. It works with all four spacers, before the stick ring is glued in.
+
+Assumed: the stem, 4.15 x 3.3 mm, good to about 0.4, and 5.4 above the metal top (photos of the owner's module).
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `opening` | 11.9 mm | 11 to 13 | Opening in the stick's metal top. Rough: read from photos. Why: the cone sits on the rim of this opening, which is concentric with the stick. The edges of the metal body are not free: the potentiometers' clips hook over them |
-| `cone` | 60 deg | 45 to 65 | Cone, from its axis. Why: so blunt, a 0.6 wider opening lets the tool sink by only 0.17 |
-| `reach` | 0.4 mm | 0.3 to 0.6 | Cone, below the metal top |
-| `bore` | 8.4 mm | 7.6 to 9 | Hole for the stem. Why: room for the 4 mm stem, which leans a little, and for the steel strap in the opening |
-| `plug_d` | 28.2 mm | 27.5 to 28.4 | Guides that fit the front's opening, across. Why: that opening is 28.6 at its narrowest |
-| `deepest` | 3.6 mm | 1.6 to 4.6 | Metal top below the face, with the thickest spacer. Why: the cone must reach the metal top with every spacer; it lies 1.6, 2.6 or 3.6 below the face with 1, 2 or 3 mm |
-| `rim_gap` | 1.7 mm | 0.4 to 2 | Rim above the face, with the thickest spacer; 2.7 with 2 mm and 3.7 with 1 mm |
+| `gap` | 3 mm | 2.7 to 3.6 | Between the fingers, at rest. Why: the first tool had only a cone and did not hold on to the stick (tested). Rough: the stem's size is read from photos; the fingers take stems from 3.1 to 4.6, whichever way the flats lie |
+| `finger` | 1.35 mm | 1 to 1.8 | Fingers, thickness. Why: at 1.35 a finger pushes with about 1.8 N for each mm it is bent (simulated). The tool then holds on with about 0.5 to 1.5 N: more than the loose stick weighs, too little to move it once it is clamped |
+| `slit` | 0.7 mm | 0.6 to 1 | Slits between the fingers |
+| `plug_d` | 28.2 mm | 27.5 to 28.4 | Guides that fit the front's opening, across. Why: the front's opening is 28.6 at its narrowest, 1.0 to 1.4 below the face |
+| `foot_d` | 39 mm | 37 to 41 | Feet on the face, across |
 
 ## Fit test (`parts/fit_test.step`)
 
 Material: PETG. No named sizes of its own; it takes them from the front. Print it first. Its plate is drawn exactly 50.0 mm long, which shows the real shrinkage.
+
+It carries only M3, M4, 5 and 50, 7 to 9 mm high and 1.4 raised. The hole sizes are `mouth3_d`, `lead3_d` and `insert3_d` (4.8, 4.1 and 4.0 mm) and `mouth4_d`, `lead4_d` and `insert4_d` (6.5, 5.7 and 5.6 mm) of the front, from the top of each hole to its bottom.
 
 ## Front with the side walls (`parts/front.step`)
 
@@ -145,17 +172,18 @@ Assumed: the shape. It suits an average adult hand, not a measured one.
 | `high` | 12 mm | 6 to 14 | Height of the grip over the panel |
 | `x0` | 44 mm | 42 to 46 | Seam to the back panel |
 
-## Height spacer (`parts/height_spacer_1.step`, `parts/height_spacer_2.step`, `parts/height_spacer_3.step`)
+## Height spacer (`parts/height_spacer_1.step`, `parts/height_spacer_2.step`, `parts/height_spacer_3.step`, `parts/height_spacer_4.step`)
 
-Material: PETG. Three thicknesses, one for each stick and never stacked, told apart by one, two or three notches.
+Material: PETG, solid. One single piece for each stick, never two together. **3 mm is the standard for HW-504 joysticks** (tested with cap and ring). 1, 2 and 4 mm are for other joysticks. One notch for each millimeter.
 
-Assumed: the joystick board, 34 x 26 to 35.5 x 28 mm.
+Four arms snap it onto the two screw posts, so it stays there upside down. It goes on only one way round. The 4 mm one needs M3x10 screws in place of M3x8. Never use M3x10 with the 1 mm one: it ends only 0.2 above the floor of the insert's pocket.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `t` | 1 mm | 1 to 3 | Thickness: 1, 2 or 3 mm. Thicker sets the stick lower. Start with 1. The M3x8 screws of the clamp fit all three. Why: from about 3.5 on, the clamp behind the stick comes too close to the grip shell. It is hard plastic, because the screws press through the spacer, and they should clamp PETG on PETG only |
-| `marks` | 1 | 1 to 3 | Notches: one for 1 mm, two for 2 mm, three for 3 mm |
-| `bar` | 3 mm | 2.4 to 4 | Bar width. Rough: allows for boards from 34 x 26 to 35.5 x 28 |
+| `t` | 3 mm | 1 to 4 | Thickness. Why: it is hard plastic, because the screws press through the spacer, and they should clamp PETG on PETG only. Soft plastic would creep, and the stick would come loose. One for each stick, never two together. 3 mm is the standard for HW-504 joysticks: tested by the owner on 2026-12-31 with cap and ring, nothing touches. 1, 2 and 4 mm are for other joysticks |
+| `marks` | 3 | 1 to 4 | Notches |
+| `grip` | 0.15 mm | 0 to 0.3 | How far each arm is bent by the 10.0 post. Why: the first spacers lay loose and slipped while the board was laid in |
+| `arm_h` | 2 mm | 1.6 to 2.2 | Arms, height above the plate |
 
 ## Insert alignment tool (`parts/insert_alignment_tool.step`)
 
@@ -179,12 +207,18 @@ Assumed: a DIN 912 head, 2.86 to 3.0 mm high.
 
 Material: PETG.
 
-Assumed: the joystick board, 34 x 26 to 35.5 x 28 mm.
+The joystick board lies in the clamp, back down: its four corners rest on the seats, with low lips outside them. The solder joints hang free in the hollow between the seats.
+
+Assumed: the joystick board, 33 x 25 to 36 x 28 mm, and its solder joints, up to 2 mm high, at the places read from photos of the owner's module.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `t` | 5 mm | 4.4 to 5.4 | Thickness. Why: a hard click of 30 N should bend it by no more than about 0.15 |
-| `bar` | 3 mm | 2.4 to 4 | Bar width. Rough: allows for boards from 34 x 26 to 35.5 x 28 |
+| `t` | 4.6 mm | 4.2 to 5.4 | Thickness. Why: a hard click of 30 N should bend it by no more than about 0.2. At 5.0, as before, it would touch the grip shell with the 4 mm spacer |
+| `room_x` | 20 mm | 19 to 20.5 | Lips at the board's ends, from the middle. Why: the low lips outside the corners show where the board goes and keep it from sliding off. The first clamp had none, and the hollow was taken for the board's place. Rough: for boards from 33 x 25 to 36 x 28. Even the largest still slides 1.5 each way and turns by 2 degrees to center the stick |
+| `room_y` | 16.1 mm | 15.2 to 16.5 | Lips along the board's long sides, from the middle |
+| `lip_h` | 0.8 mm | 0.6 to 1 | Lips, height |
+| `lip_w` | 1.2 mm | 0.8 to 1.6 | Lips, width |
+| `hollow` | 2.6 mm | 2.5 to 3.2 | Hollow for the solder joints, depth. Why: the joints stand up to 2 out of the board's back |
 
 ## Joystick mount test (`parts/joystick_test.step`)
 
@@ -200,7 +234,7 @@ It is cut out of the front at the place of the left stick, so it has no sizes of
 | `post3_d` | 10 mm | Round tops for the insert alignment tool |
 | `post_reach` | 20 mm | Distance of the screws from the middle of the board |
 
-Only two things differ from the front: one pixel pocket at the lower edge is closed, and the name STICK is engraved 0.4 mm deep under the plug.
+Only one thing differs from the front: one pixel pocket at the lower edge is closed. At that edge a short stub of the front's plus mark is left; it touches nothing.
 
 Assumed: the joystick board and the stick's place on it (photos of the module, good to about 0.5 mm).
 
@@ -222,7 +256,7 @@ Material: PETG. One shape for all four colors: 33 light blue, 14 blue, 6 red and
 |---|---|---|---|
 | `size` | 4.7 mm | 4.5 to 4.9 | Tile, across |
 | `thick` | 1.6 mm | 1.4 to 2 | Tile thickness |
-| `rib` | 0.15 mm | 0.05 to 0.25 | How far the grip ribs stand out. Why: the small ribs press on the pocket's walls and give way, so the tile holds. They are drawn just touching, because pockets on this printer come out 0.1 to 0.2 tighter than drawn. It then comes out with a push from inside |
+| `rib` | 0.2 mm | 0.05 to 0.25 | How far the grip ribs stand out. Why: the small ribs press on the pocket's walls and give way, so the tile holds. Tested by the owner on 2026-12-31 in the printed fit test: at 0.15 the tile had about 0.07 of play in all. At 0.2 it measures 0.1 more across its ribs, which takes up the play and leaves about 0.03 of press. It still comes out with a push from inside |
 
 ## Insert practice piece (`parts/insert_practice_piece.step`)
 
@@ -281,15 +315,17 @@ Material: TPU 95A.
 
 ## Stick ring (`parts/stick_ring.step`)
 
-Material: PETG.
+Material: PETG, 0.12 mm layers, printed on its visible face, seam at the back (in the notch).
 
-Assumed: the thumb cap's dome (photos) and the stick's largest tilt of 33 degrees (maker's figure for this type; clones may differ).
+Assumed: the thumb cap, read from photos to about 0.7 mm, and the stick's largest tilt of 33 degrees (maker's figure for this type; clones may differ). Made for the 3 mm spacer; it also suits 1 and 2 mm. With 4 mm the cap may touch it near full tilt.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `gap` | 1.05 mm | 0.7 to 2 | Smallest gap to the dome. Why: the first 1.2 mm stand upright, so no edge curls up; both bevels come above that, on the side one sees. The upright outer edge sits in the front's recess and centers the ring. Three small ribs press it in, so it needs no glue and comes out again to center the stick. Rough: the dome's size and height come from photos of the cap, not from a measurement. If the cap rubs, make the gap wider |
-| `high` | 1 mm | 0.6 to 1.2 | Height above the face |
-| `across` | 32 mm | 31.6 to 32.1 | Outside diameter |
+| `high` | 1.76 mm | 1 to 2 | Height above the face. Why: no higher and no wider, because at full tilt the thumb plate comes down to about 0.5 above the face at a radius of 19. Worked out for the 3 mm spacer, the stick at 33 degrees, 0.5 off center and clicked down |
+| `across` | 34.4 mm | 33.4 to 35.4 | Outside diameter |
+| `spigot` | 32 mm | 31.6 to 32.1 | Spigot in the recess, across |
+| `inside` | 30.2 mm | 29.4 to 31 | Opening at the top, across. Rough: from photos; at full tilt the neck of the cap leans toward this edge |
+| `soft` | 0.4 mm | 0.2 to 0.5 | Rounding of the edges one touches |
 | `grip_rib` | 0.25 mm | 0.15 to 0.35 | How far the three ribs stand out |
 
 ## Switch nut cap (`parts/switch_nut_cap.step`)

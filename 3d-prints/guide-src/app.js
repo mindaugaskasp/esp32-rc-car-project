@@ -459,8 +459,11 @@ function drawOutlined(pieces, widthPx, heightPx, pixelRatio) {
 
 // ---- The build as one timeline: a start, every step in order, and the finished car
 
+const KEYBOARD_TIP = 'The arrow keys ← and → move the animation a few frames. Hold one down to skim. With Shift they go to the next or previous step.';
+
 function timelineOf(drawings) {
-  const entries = [{ kind: 'start', title: drawings.start[0], text: drawings.start[1] }];
+  const tips = matchMedia('(hover: hover)').matches ? KEYBOARD_TIP : '';
+  const entries = [{ kind: 'start', title: drawings.start[0], text: drawings.start[1], tips }];
   drawings.order.forEach((chapterId, chapterNumber) => {
     const chapter = drawings.scenes[chapterId];
     chapter.steps.forEach((step, stepNumber) => {
@@ -1440,12 +1443,18 @@ function hardwareAnchor(label, apart) {
   return anchor;
 }
 
+// Where a labeled piece of the step is now, also while a procedure moves it.
+function placeOfLabeledPiece(piece, apart) {
+  const place = placeInStep(piece, apart, shown.origin);
+  return piece.tk ? placeInProcedure(piece.tk, place, shown.seconds, shown.origin) : place;
+}
+
 // The point in space a label points at.
 function anchorOf(label, apart) {
   if (label.mark) return placeInCrash({ t: label.mark.at, r: null }, 'car', label.mark.car[0]).t;
   if (label.piece) {
     const piece = label.piece;
-    const place = label.chapterId ? piece : placeInStep(piece, apart, shown.origin);
+    const place = label.chapterId ? piece : placeOfLabeledPiece(piece, apart);
     return add(rotate(place.r, boxMiddle(guide.mesh[piece.m])), place.t);
   }
   if (label.point) return add(label.point, shown.origin);
@@ -1532,7 +1541,7 @@ function outlinesOfStep(apart, width, height) {
   const screws = shown.hardware.flatMap((hardware) => endsOfHardware(hardware, apart));
   const all = stepPieces(apart).filter((piece) => piece.solid && piece.mesh !== TABLE_MESH).flatMap((piece) => cornersOfPiece(piece.mesh, piece));
   const labeled = labels.filter((label) => label.piece)
-    .flatMap(({ piece }) => cornersOfPiece(piece.m, placeInStep(piece, apart, shown.origin)));
+    .flatMap(({ piece }) => cornersOfPiece(piece.m, placeOfLabeledPiece(piece, apart)));
   return [all, labeled].map((points) => points.concat(screws)).filter((points) => points.length)
     .map((points) => outlineOf(points, width, height));
 }
@@ -1541,7 +1550,7 @@ function outlinesOfStep(apart, width, height) {
 function anchorTowards(box, side, apart, width, height) {
   const { piece, hardware, placeNumber } = box.label;
   let points = [];
-  if (piece) points = cornersOfPiece(piece.m, placeInStep(piece, apart, shown.origin));
+  if (piece) points = cornersOfPiece(piece.m, placeOfLabeledPiece(piece, apart));
   else if (hardware && !hardware.at && placeNumber < 0) {
     points = hardware.pos.map((place, i) => hardwareAnchor({ hardware, placeNumber: i }, apart));
   }
@@ -1940,6 +1949,7 @@ function playOn(dt) {
 // Returns whether time is running.
 function advanceTime(dt) {
   if (playback.goal !== null) runTowardsGoal(dt);
+  else if (skim.direction) skimOn(dt);
   else if (car.spinning) car.motorTurn += dt * SPIN_RADIANS_PER_SECOND;
   else if (playback.playing) playOn(dt);
   else return false;
@@ -2403,17 +2413,101 @@ function wireProcedureControls() {
   byId('procedure-play').onclick = toggleProcedure;
 }
 
+// ---- Skimming with the arrow keys: a press moves a few frames, a held key runs on, faster and faster
+
+const SECONDS_PER_PRESS = 0.15;
+const HELD_AFTER_SECONDS = 0.25;
+const SLOWEST_SKIM = 1.5; // times the speed the animation plays at
+const FASTEST_SKIM = 8;
+const FASTEST_AFTER_SECONDS = 2.5;
+const skim = { key: null, direction: 0, heldFor: 0 };
+
+// At the end of a step this leads into the next one, at its beginning into the one before.
+function moveBySeconds(seconds) {
+  const direction = Math.sign(seconds);
+  const index = shownEntryIndex();
+  const procedure = procedureAt(playback.time);
+  const share = playback.time - index + seconds / (procedure ? procedure.len : STEP_SECONDS);
+  const leaves = !isStep(timeline[index]) || (direction > 0 ? share > STEP_DONE : share < STEP_BEGUN);
+  if (!leaves) {
+    scrubTo(index + share);
+    return;
+  }
+  const neighbor = clamp(neighborOf(index, direction), 0, LAST);
+  if (neighbor === index) return;
+  const enteredAt = direction > 0 ? STEP_BEGUN : STEP_DONE;
+  scrubTo(neighbor + (isStep(timeline[neighbor]) ? enteredAt : 0));
+  history.replaceState(null, '', `#${hashOf(neighbor)}`);
+}
+
+function skimOn(dt) {
+  skim.heldFor += dt;
+  if (skim.heldFor < HELD_AFTER_SECONDS) return;
+  const ramp = Math.min(1, (skim.heldFor - HELD_AFTER_SECONDS) / FASTEST_AFTER_SECONDS);
+  moveBySeconds(skim.direction * dt * (SLOWEST_SKIM + (FASTEST_SKIM - SLOWEST_SKIM) * ramp));
+}
+
+function showHeldKey() {
+  document.querySelectorAll('[data-skim]').forEach((button) => button.classList.toggle('held', button.dataset.skim === skim.key));
+}
+
+function startSkimming(key) {
+  const direction = key === 'ArrowRight' ? 1 : -1;
+  moveBySeconds(direction * SECONDS_PER_PRESS);
+  Object.assign(skim, { key, direction, heldFor: 0 });
+  showHeldKey();
+  wake();
+}
+
+function stopSkimming() {
+  skim.direction = 0;
+  skim.key = null;
+  showHeldKey();
+}
+
+// The two keys in the player bar work under a finger or the mouse as the real ones do.
+function wireArrowKeys() {
+  document.querySelectorAll('[data-skim]').forEach((button) => {
+    button.onpointerdown = (event) => {
+      if (event.button) return;
+      button.setPointerCapture(event.pointerId);
+      startSkimming(button.dataset.skim);
+    };
+    button.onpointerup = stopSkimming;
+    button.onlostpointercapture = stopSkimming;
+    button.oncontextmenu = (event) => event.preventDefault();
+    // Enter and the space bar click without a pointer
+    button.onclick = (event) => {
+      if (event.detail === 0) moveBySeconds((button.dataset.skim === 'ArrowRight' ? 1 : -1) * SECONDS_PER_PRESS);
+    };
+  });
+  addEventListener('blur', stopSkimming);
+  document.addEventListener('keyup', onKeyUp);
+}
+
+function onArrowKey(event) {
+  event.preventDefault();
+  if (event.target.matches('input[type=range]')) event.target.blur(); // a slider in use would not follow
+  if (event.shiftKey) goTo(neighborOf(shownEntryIndex(), event.key === 'ArrowRight' ? 1 : -1));
+  else if (!event.repeat) startSkimming(event.key);
+}
+
+function onKeyUp(event) {
+  if (event.key === skim.key) stopSkimming();
+}
+
 function onKeyDown(event) {
+  if (event.key !== skim.key) stopSkimming();
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.key === 'Escape' && clickedPart && !byId('viewer').open) {
     letGoOfPart();
     return;
   }
-  const typing = /INPUT|SELECT|TEXTAREA/.test(event.target.tagName);
-  if (typing || document.body.dataset.page !== 'guide') return;
+  const ownsArrows = event.target.matches('select, textarea, input:not([type=checkbox], #scrubber, #procedure-slider)');
+  if (ownsArrows || document.body.dataset.page !== 'guide') return;
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-    event.preventDefault();
-    goTo(neighborOf(shownEntryIndex(), event.key === 'ArrowRight' ? 1 : -1));
-  } else if (event.key === ' ' && event.target.tagName !== 'BUTTON') {
+    onArrowKey(event);
+  } else if (event.key === ' ' && !event.target.matches('button, input')) {
     event.preventDefault();
     byId('play').click();
   }
@@ -3429,6 +3523,7 @@ function start() {
   wireWiring();
   wireViewer();
   document.addEventListener('keydown', onKeyDown);
+  wireArrowKeys();
   showBambuStudioLinks();
   buildMenu();
   buildProgressBar();
