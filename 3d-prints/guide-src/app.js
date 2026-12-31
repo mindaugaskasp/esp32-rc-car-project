@@ -591,7 +591,7 @@ function restOfCarAt(index) {
   entry.chapter.hide.concat(entry.step.hide || []).forEach((meshName) => {
     drawnByStep[meshName] = true;
   });
-  return guide.car.filter((piece) => piece.sec < entry.chapterNumber && !drawnByStep[piece.m]);
+  return [...guide.car, ...guide.drive].filter((piece) => piece.sec < entry.chapterNumber && !drawnByStep[piece.m]);
 }
 
 // 1: pulled apart, 0: fitted. A step starts apart, comes together and then rests.
@@ -963,6 +963,7 @@ function lookOfCarPiece(piece) {
 function restOfCarPieces() {
   const pieces = [];
   shown.restOfCar.forEach((piece) => {
+    if (shown.carMoves && guide.drive.includes(piece)) return; // driveTrainPieces draws them then
     const look = lookOfCarPiece(piece);
     if (look) pieces.push(drawnPiece(piece, placeOnCar(piece), look));
   });
@@ -1656,11 +1657,15 @@ function labelsTop() {
   return byId('view-tools').offsetHeight + 20;
 }
 
+function barsAtTheBottom() {
+  return [byId('car-controls'), byId('procedure-controls'), byId('overview-note')].filter((bar) => !bar.hidden);
+}
+
 // Labels that overlap push each other apart, and all stay inside the picture: below the buttons at the top
 // and above the bars of controls at the bottom.
 function spreadLabels(boxes, width, height) {
   const top = labelsTop();
-  const bars = [byId('car-controls'), byId('procedure-controls')].filter((bar) => !bar.hidden);
+  const bars = barsAtTheBottom();
   const floorOf = (box) => {
     let floor = height - 8;
     bars.forEach((bar) => {
@@ -1812,6 +1817,7 @@ function enterEntry(index) {
   makeLabels(entry);
   shown.seconds = 0;
   byId('procedure-controls').hidden = !procedureAt(index);
+  byId('overview-note').hidden = !(isStep(entry) && entry.step.overview);
   showCard(index);
   letGoOfPart();
   listBoughtParts();
@@ -2908,7 +2914,7 @@ function placeBubble() {
     letGoOfPart();
     return;
   }
-  const bars = [byId('car-controls'), byId('procedure-controls')].filter((bar) => !bar.hidden);
+  const bars = barsAtTheBottom();
   const height = byId('stage').clientHeight;
   const lowest = bars.reduce((top, bar) => Math.min(top, bar.offsetTop), height);
   byId('bubble').style.bottom = `${height - lowest + BUBBLE_FROM_EDGE}px`;

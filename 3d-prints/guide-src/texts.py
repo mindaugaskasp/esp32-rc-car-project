@@ -270,7 +270,7 @@ CHAPTERS = {
         steps=[
             Step(
                 'What it looks like',
-                'Two posts turn on the steering base, joined by a bar and held down by the cover plate.\n'
+                'Two posts turn on the steering base, each on its own bearing. A bar joins them, and the cover plate holds them down.\n'
                 'Two wheel links join the posts to the hubs.\n'
                 'The servo turns the right post through the servo link, which goes on after the wheels.'),
             Step(
@@ -322,7 +322,7 @@ CHAPTERS = {
         inserts='None',
         screws='2 × M3×8, 3 × M3×16, 1 × M3×12',
         nuts='4 × M3 lock nut',
-        extra='4 large M3 washers, 2 cable ties',
+        extra='the motor, the small gear with its lock screw and a hex key for it, 4 large M3 washers, 2 cable ties',
         steps=[
             Step(
                 'Put in the four lock nuts',
@@ -344,7 +344,7 @@ CHAPTERS = {
                 'Pull them tight, heads at the top, and trim the ends.'),
             Step(
                 'Slide the mount in',
-                'Push the small gear loosely onto the motor’s shaft. Later there is no room for it.\n'
+                'Push the small gear loosely onto the motor’s shaft. Later there is no room for it. You lock it at the end of this chapter.\n'
                 'Slide the mount in from the car’s right side, until the two keys under it drop into the long slots of the bottom plate.'),
             Step(
                 'Screw the mount to the car',
@@ -353,9 +353,15 @@ CHAPTERS = {
                 'Nearer the rear: the bar with the notch. The notch points to the rear.\n'
                 'Put a large washer on each screw. The M3×12 goes through the recess, under the motor, the three M3×16 into the other holes.\n'
                 'Leave the four screws slightly loose. The next chapter, Gear gap, tightens them.\n'
-                'Slide the small gear level with the big one and fasten it.\n'
                 'To take the rear right lower arm off later, pull its middle screw out through the notch.',
                 warning='Under the motor, use only the M3×12. A longer screw presses on the motor.\nUse washers 0.8 mm thick, like the printed ones on plate 15. With thinner ones the screws reach the ends of their holes.'),
+            Step(
+                'Lock the small gear',
+                'Slide the small gear along the shaft until it’s level with the big one.\n'
+                'If the shaft has a flat side, turn the gear until its small screw sits on it.\n'
+                'Tighten the screw. It needs a small hex key, usually 1.5 mm.\n'
+                'Try to turn and pull the gear by hand. It shouldn’t slip.',
+                warning='If this screw is loose, the motor spins but the car doesn’t drive.'),
         ]),
     'gap': Chapter(
         plate='15',

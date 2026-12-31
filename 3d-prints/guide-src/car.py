@@ -2,6 +2,7 @@
 # and the chapter that fits each one.
 import chassis
 import chassis_chapters
+import drivetrain
 import phone
 import steering
 import suspension
@@ -64,6 +65,13 @@ FITTED_IN = {
     'pinion': 'motor',
     'spur': 'shaft',
     **{mesh: 'phone' for mesh in phone.MESHES},
+}
+# The same for the parts that turn when the car drives. The wheels are missing here on purpose: around the steps of later
+# chapters the tires would cover what the step shows
+TURNING_FITTED_IN = {
+    **dict.fromkeys(('dr_diff', 'dr_gear', 'dr_input'), 'gear'),
+    'dr_bone': 'arms',
+    **dict.fromkeys(('dr_shaft', 'coupler'), 'shaft'),
 }
 
 
@@ -139,3 +147,9 @@ def whole_car(chapter_ids):
     for chapter_id, parts in UNLABELED:
         car += [on_car(a_part, sec=number_of[chapter_id]) for a_part in parts]
     return car
+
+
+def drive_train(chapter_ids):
+    """Every part that turns when the car drives. Those drawn around later steps have the number of their chapter (sec)."""
+    return [dict(piece, sec=chapter_ids.index(TURNING_FITTED_IN[piece['m']])) if piece['m'] in TURNING_FITTED_IN else piece
+            for piece in drivetrain.on_page()]

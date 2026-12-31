@@ -128,6 +128,7 @@ DRAWN = {
     'sx_servo_arm': SERVO,
     'spur': GEAR_ROW,
     'pinion': PINIONS,
+    'lock_screw': PINIONS,
     'dr_diff': DIFFERENTIALS,
     'dr_gear': DIFFERENTIALS,
     'dr_input': DIFFERENTIALS,

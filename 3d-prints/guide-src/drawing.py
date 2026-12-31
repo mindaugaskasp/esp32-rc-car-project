@@ -87,6 +87,7 @@ def step(camera, hardware=(), fit=None, **more):
            play   a procedure that the step plays over time
            inPlay the hardware of hw that the procedure itself shows going in
            hide   meshes of the whole car that the step's picture leaves out
+           overview  nothing to do yet: the picture says that it shows the next steps
     """
     return dict(hw=list(hardware), cam=list(camera), fit=fit, **more)
 

@@ -332,6 +332,17 @@ def hex_key_2_5():
     return read_stl(os.path.join(STL_FOLDER, 'x_key.stl')) * (2.5 / 3, 1, 2.5 / 3)
 
 
+def hex_key_1_5():
+    """The 3 mm key's shape at half its thickness, and shorter."""
+    return read_stl(os.path.join(STL_FOLDER, 'x_key.stl')) * (.5, .6, .6)
+
+
+def lock_screw():
+    """The headless M3 screw in the small gear's collar. Its tip is at zero, its socket at the other end."""
+    outside, socket, length, socket_deep = circle(1.5, 24), circle(.87, 24), 4, 1.6
+    return prism(outside, 0, length - socket_deep) + band(socket, outside, length - socket_deep, length)
+
+
 def paper_strip():
     """0.1 mm thick, hanging between the gears: x across it, z along it."""
     return box((-.05, -3.5, -14), (.05, 3.5, 50))
@@ -389,6 +400,8 @@ MESHES = {
     'pinion': pinion,
     'motor': motor,
     'x_key25': hex_key_2_5,
+    'x_key15': hex_key_1_5,
+    'lock_screw': lock_screw,
     'paper': paper_strip,
     **PHONE_PIECES,
     **soldering.INSERTS,

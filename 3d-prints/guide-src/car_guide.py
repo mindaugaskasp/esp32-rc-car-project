@@ -52,6 +52,8 @@ def page_step(drawn, words, chapter_marks):
         as_page['play'] = drawn['play']
     if drawn.get('inPlay'):
         as_page['inPlay'] = list(drawn['inPlay'])
+    if drawn.get('overview'):
+        as_page['overview'] = 1
     if drawn.get('hide'):
         as_page['hide'] = list(drawn['hide'])
     if words.more:
@@ -213,7 +215,7 @@ def page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, b
         order=list(scenes),
         car=whole_car,
         hw=hardware.HARDWARE,
-        drive=drivetrain.on_page(),
+        drive=car.drive_train(list(scenes)),
         move=motion.moves_for_page(),
         sus=motion.SUSPENSION,
         ch=list(CAR_ORIGIN),

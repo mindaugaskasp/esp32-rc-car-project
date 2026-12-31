@@ -11,6 +11,9 @@ from drawing import labeled
 from drawing import part
 from drawing import shown_in
 from drawing import step
+from drivetrain import CENTER_ROD
+from drivetrain import COUPLERS
+from drivetrain import FRONT_INPUT_SHAFT
 from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import Y_UP_Z_TO_REAR
 from geometry import add
@@ -75,11 +78,13 @@ from suspension import following_suspension
 
 LOOSE_LINKS_AT = add(CAR_ORIGIN, (0, 215, 80))      # where a chapter shows its loose links
 FRONT_END = as_context(FRONT_ARMS + BOTH_HUBS)
+SHAFT_THROUGH_BASE = as_context([CENTER_ROD, *COUPLERS, FRONT_INPUT_SHAFT])
 NOWHERE = [0, 0, 0]
 POSTS_COME_FROM = (0, 0, 16)
 BEARING_COMES_FROM = 24
 POST_ARM_TOP_Z = 38       # just above the posts' front arms
 MEASURED_BESIDE_ARM_X = 69
+POST_BEARINGS = [part('post_bearing', ALUMINUM, (side * POST_X, POST_Y, POST_Z)) for side in (RIGHT, LEFT)]
 
 
 def _link_set(side):
@@ -88,15 +93,16 @@ def _link_set(side):
 
 def _overview(number):
     steps = [number]
-    return (shown_in(FRONT_END, steps)
+    return (shown_in(FRONT_END + SHAFT_THROUGH_BASE, steps)
             + shown_in([STEERING_BASE], steps, label='steering base')
             + shown_in([SERVO_BODY], steps, (30, 0, 0), 'servo')
             + shown_in([COVER_PLATE], steps, (0, 0, 88), 'cover plate')
             + shown_in([RIGHT_POST], steps, (0, 0, 34), 'post')
-            + shown_in([LEFT_POST], steps, (0, 0, 34), 'post')
+            + shown_in([LEFT_POST], steps, (0, 0, 34))
+            + shown_in(POST_BEARINGS, steps, (0, 0, 34 + BEARING_COMES_FROM / 2), 'bearing')
             + shown_in([BAR], steps, (0, 0, 62), 'bar')
             + shown_in(_link_set(RIGHT), steps, (14, 0, 34), 'wheel link')
-            + shown_in(_link_set(LEFT), steps, (-14, 0, 34), 'wheel link'))
+            + shown_in(_link_set(LEFT), steps, (-14, 0, 34)))
 
 
 def _wheel_link_on_the_bench(number):
@@ -141,9 +147,6 @@ def _half_balls_go_in(number):
     return link + [halves[0], labeled(halves[1], 'half balls')]
 
 
-POST_BEARINGS = [part('post_bearing', ALUMINUM, (side * POST_X, POST_Y, POST_Z)) for side in (RIGHT, LEFT)]
-
-
 def _posts_on_the_bench(number):
     steps = [number]
     return (shown_in([RIGHT_POST], steps, label='right post, two arms') + shown_in([LEFT_POST], steps, label='left post')
@@ -154,7 +157,7 @@ def _posts_and_bar(number):
     """The bar fits once the front arms' holes stand right. Seen from above."""
     steps = [number]
     holes = [(side * POST_FRONT_ARM_BALL[0], POST_FRONT_ARM_BALL[1], POST_ARM_TOP_Z) for side in (LEFT, RIGHT)]
-    return (shown_in(as_context([STEERING_BASE]), steps)
+    return (shown_in(as_context([STEERING_BASE]) + SHAFT_THROUGH_BASE, steps)
             + shown_in([RIGHT_POST, LEFT_POST] + POST_BEARINGS, steps, POSTS_COME_FROM)
             + [named('front arm', add(hole, (0, -6, 0)), steps, POSTS_COME_FROM) for hole in holes]
             + [dict(measure('line_posts', *holes, '91 mm', steps), ex=list(POSTS_COME_FROM))]
@@ -163,7 +166,7 @@ def _posts_and_bar(number):
 
 def _cover_plate_goes_on(number):
     steps = [number]
-    return (shown_in(as_context([STEERING_BASE] + POSTS_AND_BAR), steps)
+    return (shown_in(as_context([STEERING_BASE] + POSTS_AND_BAR) + POST_BEARINGS + SHAFT_THROUGH_BASE, steps)
             + shown_in([COVER_PLATE], steps, (0, 0, 26), 'cover plate'))
 
 
@@ -185,7 +188,7 @@ def _link_under_its_post(side, steps):
 
 def _links_under_the_posts(number):
     steps = [number]
-    return (shown_in(BASE_AND_COVER + FRONT_END, steps)
+    return (shown_in(BASE_AND_COVER + FRONT_END + SHAFT_THROUGH_BASE, steps)
             + shown_in([RIGHT_POST], steps, label='right post, front arm')
             + shown_in([LEFT_POST, BAR], steps)
             + _link_under_its_post(RIGHT, steps)
@@ -203,7 +206,8 @@ def _link_onto_its_hub(side, steps):
 
 def _links_on_the_hubs(number):
     steps = [number]
-    return (shown_in(BASE_AND_COVER + POSTS_AND_BAR + as_context(FRONT_ARMS) + ALL_POST_SPACERS + BALLS_AT_POSTS, steps)
+    return (shown_in(BASE_AND_COVER + POSTS_AND_BAR + as_context(FRONT_ARMS) + ALL_POST_SPACERS + BALLS_AT_POSTS
+                     + SHAFT_THROUGH_BASE, steps)
             + shown_in(HUB[RIGHT], steps, label='hub’s arm, raised ring on top')
             + shown_in(HUB[LEFT], steps)
             + _link_onto_its_hub(RIGHT, steps)
@@ -212,7 +216,7 @@ def _links_on_the_hubs(number):
 
 def _servo_goes_on(number):
     steps = [number]
-    return (shown_in(BASE_AND_COVER + as_context(POSTS_AND_BAR), steps)
+    return (shown_in(BASE_AND_COVER + as_context(POSTS_AND_BAR) + SHAFT_THROUGH_BASE, steps)
             + shown_in([SERVO_BODY], steps, (40, 0, 0), 'servo'))
 
 
@@ -221,14 +225,14 @@ WHOLE_SERVO_LINK = SERVO_LINK + SERVO_LINK_BALL_AT_POST + SERVO_LINK_BALL_AT_ARM
 
 def _servo_is_centered(number):
     steps = [number]
-    return (shown_in(as_context([STEERING_BASE, RIGHT_POST]), steps) + shown_in([SERVO_BODY], steps, label='servo')
+    return (shown_in(as_context([STEERING_BASE, RIGHT_POST]) + POST_BEARINGS[:1] + SHAFT_THROUGH_BASE, steps) + shown_in([SERVO_BODY], steps, label='servo')
             + shown_in([SERVOS_ARM], steps, (26, 0, 0), 'servo’s arm, straight up'))
 
 
 def _servo_link_at_the_post(number):
     steps = [number]
     return (shown_in(BASE_AND_COVER + [SERVO_BODY, SERVOS_ARM] + FRONT_END + BOTH_WHEEL_LINKS + ALL_POST_SPACERS
-                     + ALL_HUB_SPACERS + BALLS_AT_POSTS + BALLS_AT_HUBS, steps)
+                     + ALL_HUB_SPACERS + BALLS_AT_POSTS + BALLS_AT_HUBS + SHAFT_THROUGH_BASE, steps)
             + shown_in([RIGHT_POST], steps, label='right post, outer arm')
             + shown_in([LEFT_POST, BAR], steps)
             + shown_in(WHOLE_SERVO_LINK, steps, (0, 0, 17), 'servo link, plain side up')
@@ -239,7 +243,7 @@ def _servo_link_at_the_servo(number):
     """Close up: the ball, the spacer and the servo's arm on one screw."""
     steps = [number]
     shaft = (MEASURED_BESIDE_ARM_X, SERVO_SHAFT_Y, SERVO_SHAFT_Z)
-    return (shown_in(as_context([STEERING_BASE, RIGHT_POST]) + [SERVO_BODY], steps)
+    return (shown_in(as_context([STEERING_BASE, RIGHT_POST]) + POST_BEARINGS[:1] + SHAFT_THROUGH_BASE + [SERVO_BODY], steps)
             + shown_in([SERVOS_ARM], steps, label='servo’s arm')
             + shown_in(WHOLE_SERVO_LINK + [SPACER_ON_POSTS_OUTER_ARM], steps)
             + [named('upright eye', add(SERVO_LINK_AT_ARM, (-2.9, 0, 5.4)), steps)]
@@ -260,6 +264,7 @@ COVER_PLATE_HARDWARE = ['sb_top', 'sb_nutR', 'sb_nutL']
 KINGPINS = ['st_king', 'st_king2']      # the screws the front hubs turn on
 POST_JOINTS = ['st_arm', 'st_armn', 'st_armL', 'st_armnL']
 HUB_JOINTS = ['st_hub', 'st_hubn', 'st_hubL', 'st_hubnL']
+OVERVIEW_SCREWS = ['st_bar', 'sb_top', 'st_arm', 'st_armL', 'st_hub', 'st_hubL']      # without their nuts: the picture is full
 SERVO_LINK_JOINTS = ['st_srv', 'st_srvn', 'st_horn', 'st_hornn']
 BUILT_SO_FAR = BAR_HARDWARE + ['sb_top'] + KINGPINS
 
@@ -268,7 +273,7 @@ STEERING = chapter(
     parts=(_overview(0) + _wheel_link_on_the_bench(1) + _posts_on_the_bench(2) + _posts_and_bar(3)
            + _cover_plate_goes_on(4) + _links_under_the_posts(5) + _links_on_the_hubs(6) + _servo_goes_on(7)),
     steps=[
-        step((-58, 36), fit=around([0, 118, 40], 146), old=[]),
+        step((-58, 36), OVERVIEW_SCREWS, fit=around([0, 118, 40], 146), old=[], overview=True),
         step((-50, 36), fit=around([0, 0, 2], 44), old=[], at=LOOSE_LINKS_AT),
         step((-60, 34), POST_INSERTS, fit=around([0, 106, 40], 86), old=[], alone=True),
         step((-90, 70), BAR_SCREWS, fit=around([0, 110, 40], 74), old=[], rides=(POST_INSERTS, POSTS_COME_FROM)),

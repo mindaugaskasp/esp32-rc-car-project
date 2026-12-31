@@ -318,7 +318,8 @@ body:not([data-page="guide"]) #step-count {
 }
 
 #car-controls,
-#procedure-controls {
+#procedure-controls,
+#overview-note {
   position: absolute;
   left: 14px;
   bottom: 14px;
@@ -336,7 +337,8 @@ body:not([data-page="guide"]) #step-count {
 }
 
 #car-controls p,
-#procedure-controls p {
+#procedure-controls p,
+#overview-note {
   margin: 0;
   font-size: 13px;
   color: var(--on-stage-ink);
@@ -373,7 +375,8 @@ body:not([data-page="guide"]) #step-count {
 
 #travel-reading,
 #crash-reading,
-#procedure-phase {
+#procedure-phase,
+#overview-note {
   font-weight: 600;
 }
 
@@ -2283,6 +2286,8 @@ button.button {
           <p id="procedure-gauge"></p>
         </div>
       </div>
+
+      <p id="overview-note" hidden>Overview of next steps</p>
 
       <p id="no-webgl" hidden>This browser can’t show 3D pictures. The written steps still apply.</p>
 
