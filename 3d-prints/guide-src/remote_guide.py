@@ -24,9 +24,9 @@ Plate = namedtuple('Plate', 'number name time grams chapters')
 # (plate number, print time, grams, chapters), time and grams from the slice
 PLATE_FACTS = [
     ( 1, '1 h 33 min',    26, ['fit', 'alignment', 'inserts']),
-    ( 2, '1 h 9 min',     21, ['sticktest', 'sticks']),
+    ( 2, '1 h 14 min',    23, ['sticktest', 'sticks']),
     ( 3, '6 h 43 min',   144, ['inserts']),
-    ( 4, '1 h 53 min',    49, ['sticks', 'antenna', 'boards', 'battery']),
+    ( 4, '2 h',           52, ['sticks', 'antenna', 'boards', 'battery']),
     ( 5, '2 h 5 min',     52, ['sticks', 'antenna', 'grips']),
     ( 6, '24 min',         7, ['screen', 'antenna']),
     ( 7, '24 min',         4, ['grips', 'caps']),

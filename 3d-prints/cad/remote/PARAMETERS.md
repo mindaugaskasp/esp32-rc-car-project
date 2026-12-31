@@ -4,7 +4,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 
 "Rough" marks a size that is assumed or read from a photo, not measured. Each part also lists what it assumes about bought parts.
 
-`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the two thin shims, the antenna blank, the test pieces, the practice post and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
+`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the two thicker height spacers, the antenna blank, the test pieces, the practice post and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
 
 ## Antenna blank (`parts/antenna_blank.step`)
 
@@ -62,13 +62,17 @@ Material: PETG. The table shows the drawing's own values. The long one, for the 
 
 Material: PETG. Used only to set the sticks, not part of the remote.
 
-Assumed: the stick's metal body, 16 x 16 mm (maker's drawing of this type; clones may differ).
+Assumed: the round opening in the stick's metal top, 11.3 to 12.5 mm across (photos of the owner's module), and the height of that top, 12.9 mm above the board.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `body` | 16 mm | 15 to 17 | Stick body, across. Rough: the metal body of this kind of stick is 16 x 16 on the maker's drawing of the type (Alps RKJXK); clones may differ by about 0.3 |
-| `plug_d` | 28.2 mm | 27.5 to 28.4 | Plug that fits the opening. Why: the opening is 28.6 at its narrowest. The stick ring comes out first; it is pressed in without glue |
-| `gauge` | 0.6 mm | 0.4 to 0.8 | Gap under the rim at the right height. Why: at the drawn height the rim ends 0.6 above the face. The shims are the feeler: the 0.4 one slips under the rim and the 1.0 one does not. So the height of the module shows without measuring. How high the thumb cap sits on it differs from cap to cap, so the last test is to roll the stick with the cap on and the ring in |
+| `opening` | 11.9 mm | 11 to 13 | Opening in the stick's metal top. Rough: read from photos. Why: the cone sits on the rim of this opening, which is concentric with the stick. The edges of the metal body are not free: the potentiometers' clips hook over them |
+| `cone` | 60 deg | 45 to 65 | Cone, from its axis. Why: so blunt, a 0.6 wider opening lets the tool sink by only 0.17 |
+| `reach` | 0.4 mm | 0.3 to 0.6 | Cone, below the metal top |
+| `bore` | 8.4 mm | 7.6 to 9 | Hole for the stem. Why: room for the 4 mm stem, which leans a little, and for the steel strap in the opening |
+| `plug_d` | 28.2 mm | 27.5 to 28.4 | Guides that fit the front's opening, across. Why: that opening is 28.6 at its narrowest |
+| `deepest` | 3.6 mm | 1.6 to 4.6 | Metal top below the face, with the thickest spacer. Why: the cone must reach the metal top with every spacer; it lies 1.6, 2.6 or 3.6 below the face with 1, 2 or 3 mm |
+| `rim_gap` | 1.7 mm | 0.4 to 2 | Rim above the face, with the thickest spacer; 2.7 with 2 mm and 3.7 with 1 mm |
 
 ## Fit test (`parts/fit_test.step`)
 
@@ -91,7 +95,7 @@ Assumed: the joystick board and the stick's place on it (photos of the module, g
 | `pocket` | 5 mm | 4.6 to 5 | Pixel pockets, across |
 | `pocket_deep` | 1.4 mm | 1.2 to 1.5 | Pixel pockets, depth |
 | `push_d` | 3 mm | 2.9 to 3.2 | Push-out holes, for a 2.5 mm hex key |
-| `land` | 10.5 mm | 9.5 to 13 | Height of the stick posts. Why: on photos of the owner's module the stem stands about 5.4 over the metal body and not 6.4, so the thumb cap sits about 1 lower on it. With 1.0 of shims the cap then ends where it was drawn; 0 to 2.0 allow for 1 more or less |
+| `land` | 10.5 mm | 9.5 to 13 | Height of the stick posts. Why: on photos of the owner's module the stem stands about 5.4 over the metal body and not 6.4, so the thumb cap sits about 1 lower on it. With the 1 mm spacer the cap then ends where it was drawn; the 2 and 3 mm ones set it lower |
 | `insert3_d` | 4 mm | 3.9 to 4.2 | Pocket for M3 inserts |
 | `insert4_d` | 5.6 mm | 5.5 to 5.8 | Pocket for M4 inserts |
 | `post_reach` | 20 mm | 20 to 22 | Stick screws, from the module's middle |
@@ -141,16 +145,16 @@ Assumed: the shape. It suits an average adult hand, not a measured one.
 | `high` | 12 mm | 6 to 14 | Height of the grip over the panel |
 | `x0` | 44 mm | 42 to 46 | Seam to the back panel |
 
-## Height shim (`parts/height_shim_04.step`, `parts/height_shim_06.step`, `parts/height_shim_10.step`)
+## Height spacer (`parts/height_spacer_1.step`, `parts/height_spacer_2.step`, `parts/height_spacer_3.step`)
 
-Material: PETG. Three thicknesses for each stick, told apart by their notches.
+Material: PETG. Three thicknesses, one for each stick and never stacked, told apart by one, two or three notches.
 
 Assumed: the joystick board, 34 x 26 to 35.5 x 28 mm.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `t` | 1 mm | 0.4 to 2 | Thickness. Why: it is hard plastic, because the screws press through the shim, and they should clamp PETG on PETG only. Soft plastic would creep, and the stick would come loose. A set for each stick: 0.4, 0.6 and 1.0. Alone or stacked they give 0, 0.4, 0.6, 1.0, 1.4, 1.6 and 2.0. Start with 1.0 |
-| `marks` | 3 | 1 to 3 | Notches |
+| `t` | 1 mm | 1 to 3 | Thickness: 1, 2 or 3 mm. Thicker sets the stick lower. Start with 1. The M3x8 screws of the clamp fit all three. Why: from about 3.5 on, the clamp behind the stick comes too close to the grip shell. It is hard plastic, because the screws press through the spacer, and they should clamp PETG on PETG only |
+| `marks` | 1 | 1 to 3 | Notches: one for 1 mm, two for 2 mm, three for 3 mm |
 | `bar` | 3 mm | 2.4 to 4 | Bar width. Rough: allows for boards from 34 x 26 to 35.5 x 28 |
 
 ## Insert alignment tool (`parts/insert_alignment_tool.step`)
