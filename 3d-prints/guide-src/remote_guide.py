@@ -15,6 +15,7 @@ import mesh
 import numpy as np
 import soldering
 import tables
+import usb_cable
 from threemf import ThreeMF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,12 +57,13 @@ def shows_front(scene, step_number):
 
 
 def show_earlier_hardware(scenes):
-    """Every step that shows the front, not faint and not turned over, also shows the inserts and screws fitted before it."""
+    """Every step that shows the front, not faint and not turned over, also shows the inserts and screws fitted before it.
+    out: the ones that this step takes out and shows itself."""
     fitted = []
     for scene in scenes.values():
         for number, a_step in enumerate(scene['steps']):
             if shows_front(scene, number):
-                a_step['old'] = list(fitted)
+                a_step['old'] = [key for key in fitted if key not in a_step.get('out', [])]
                 fitted += a_step['hw']
 
 
@@ -103,11 +105,12 @@ def grams_of(plates, is_tpu):
 
 
 def all_meshes():
-    """The remote's own shapes, those it shares with the car, and the soldering iron."""
+    """The remote's own shapes, those it shares with the car, the soldering iron and the USB cable."""
     of_the_car = mesh.meshes()
     shared = {name: of_the_car[name] for name in (tables.SCREW_ARROW, *soldering.INSERTS)}
-    iron = {name: mesh.packed(np.array(draw(), float)) for name, draw in soldering.IRON.items()}
-    return {**read('meshes.json'), **shared, **iron}
+    drawn = {name: mesh.packed(np.array(draw(), float))
+             for name, draw in {**soldering.IRON, 'usb_cable_0': usb_cable.usb_cable}.items()}
+    return {**read('meshes.json'), **shared, **drawn}
 
 
 def read_guide():

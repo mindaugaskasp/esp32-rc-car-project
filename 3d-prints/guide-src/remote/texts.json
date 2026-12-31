@@ -464,12 +464,13 @@
       "steps": [
         {
           "t": "Fit the ESP32",
-          "d": "Solder the connectors on the side with the parts. Upright JST XH ones fit.\nThat side faces you, and the USB end points to the right stick.\nSlide the USB end under the two sloped lips and lay the other end down.\nPush the thin skin out of the clamp with the long foot. Hold the end down with it and one M3×8.\nPush the antenna’s small plug onto the ESP32 until it clicks.",
-          "warn": "Tighten only until the clamp holds. The board shouldn’t bend."
+          "d": "Tip: load the firmware now, while the board is still in your hand. The USB cable powers it, and nothing covers the port yet.\nSolder the connectors on the side with the parts. Upright JST XH ones fit.\nThat side faces you, and the USB end points to the right stick.\nSlide the USB end under the two sloped lips and lay the other end down.\nPush the thin skin out of the clamp with the long foot. Hold the end down with it and one M3×8.\nPush the antenna’s small plug onto the ESP32 until it clicks.",
+          "warn": "Tighten only until the clamp holds. The board shouldn’t bend.",
+          "more": "<p>How to load it: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#firmware\">Firmware</a>.</p>"
         },
         {
           "t": "Fit the charging board",
-          "d": "Load the firmware first: the charging board covers the ESP32’s USB port.\nThe parts face you. Push the front edge into the slot in the lower wall until the USB-C port is level with the outside.\nSet the rear corner on the small peg.\nPush the thin skin out of the other clamp. Hold the board with it and one M3×8.",
+          "d": "This board covers the ESP32’s USB port. Load the firmware before you fit it, so you don’t have to take it out again.\nThe parts face you. Push the front edge into the slot in the lower wall until the USB-C port is level with the outside.\nSet the rear corner on the small peg.\nPush the thin skin out of the other clamp. Hold the board with it and one M3×8.",
           "warn": null
         }
       ]
@@ -536,10 +537,16 @@
       "ins": "None",
       "scr": "2 × M3×8",
       "nut": "None",
-      "extra": "the battery, a hook-and-loop strap 20 mm wide, soft foam tape 1 mm thick",
+      "extra": "a USB cable, the battery, a hook-and-loop strap 20 mm wide, soft foam tape 1 mm thick",
       "opt": "",
       "note": "",
       "steps": [
+        {
+          "t": "Load the firmware",
+          "d": "Already loaded when you fitted the ESP32? Then skip this step.\nIf not, do it now, before the battery goes in. The USB cable powers the board.\nThe charging board covers the ESP32’s USB port. Undo its one screw and take it out. Its wires can stay on.\nPlug a USB cable into the ESP32 and load the remote’s firmware.\nPull the cable out and put the charging board back.",
+          "warn": "Keep the battery unplugged while the USB cable is in.",
+          "more": "<p>How to load it: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#firmware\">Firmware</a>. Later updates work without a cable.</p>"
+        },
         {
           "t": "Strap the battery into the panel",
           "d": "Lay the strap into the groove across the pocket.\nStick foam tape on the end where the leads come out and along one long side, so the battery can’t slide.\nLay the battery in, its leads at the opening in the short wall. Close the strap over it.",
@@ -551,10 +558,9 @@
           "warn": "The plug’s plus and minus must match the marks on the charging board."
         },
         {
-          "t": "Load the firmware, then close the panel",
-          "d": "Is the firmware on the remote? If not, load it now, before you screw the back on.\nHook the panel’s top edge under the two ledges in the top wall and swing it down.\nPush the thin skin out of its two screw holes. Tighten the two M3×8 until the panel sits flat.\nIt doesn’t go down by itself? Move the wires. Don’t press: the battery lies behind it.",
-          "warn": "The first time, the firmware only goes in over USB. The charging board covers the ESP32’s USB port, so take it out for that.",
-          "more": "<p>How to load it: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#firmware\">Firmware</a>. Later updates work without a cable.</p>"
+          "t": "Close the panel",
+          "d": "Hook the panel’s top edge under the two ledges in the top wall and swing it down.\nPush the thin skin out of its two screw holes. Tighten the two M3×8 until the panel sits flat.",
+          "warn": "If it doesn’t go down by itself, move the wires. Don’t press: the battery lies behind it."
         }
       ]
     },
