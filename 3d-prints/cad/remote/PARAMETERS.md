@@ -4,7 +4,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 
 "Rough" marks a size that is assumed or read from a photo, not measured. Each part also lists what it assumes about bought parts.
 
-`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the two thin shims, the antenna blank, the test pieces, the practice post and the insert stamp are in neither. Hot glue is drawn as a neat bead.
+`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the two thin shims, the antenna blank, the test pieces, the practice post and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
 
 ## Antenna blank (`parts/antenna_blank.step`)
 
@@ -53,7 +53,7 @@ Material: PETG. The table shows the drawing's own values. The long one, for the 
 |---|---|---|---|
 | `t` | 4 mm | 3.6 to 4.4 | Thickness |
 | `neck_w` | 6.4 mm | 5 to 7 | Neck, width. Why: wide at the screw and as wide as the toe at its end, so nothing beside the toe comes near a connector |
-| `toe_in` | 4.7 mm | 4.4 to 10.4 | Toe, start. Why: the screw posts stand clear of the walls, so the iron and the insert stamp have room. The clamp spans the gap |
+| `toe_in` | 4.7 mm | 4.4 to 10.4 | Toe, start. Why: the screw posts stand clear of the walls, so the iron and the insert alignment tool have room. The clamp spans the gap |
 | `reach` | 8 mm | 6.6 to 13.8 | Reach over the board. Why: on the ESP32 it must end before the first connector, so it is shorter there and its toe wider |
 | `toe_w` | 2.6 mm | 2.4 to 4.6 | Toe, width |
 | `foot` | 1.9 mm | 1.6 to 6.4 | Foot, down to the board |
@@ -104,7 +104,7 @@ Assumed: the joystick board and the stick's place on it (photos of the module, g
 | `post3_d` | 10 mm | 9.6 to 10 | Posts with M3 inserts. Why: 3 of plastic round every insert |
 | `post4_d` | 11.6 mm | 10 to 12 | Posts with M4 inserts |
 | `rib` | 3 mm | 2.4 to 4 | Ribs of the posts |
-| `post_top` | 3.1 mm | 3 to 3.6 | Plain round top of the posts. Why: every post ends in the same round top, 10.0 across, so a insert stamp slips over all of them |
+| `post_top` | 3.1 mm | 3 to 3.6 | Plain round top of the posts. Why: every post ends in the same round top, 10.0 across, so the insert alignment tool slips over all of them |
 | `switch_d` | 6.3 mm | 6.1 to 6.5 | Hole for the on/off switch |
 | `vent` | 3 mm | 2 to 3.4 | Vent holes, across the flats |
 | `port_w` | 9.8 mm | 9.5 to 10.4 | Opening for the port, wide. Why: the port is flush with the outside, so a plug's body stays outside and may have any size. Only the 8.94 x 3.2 port needs room |
@@ -127,7 +127,7 @@ Assumed: the joystick board and the stick's place on it (photos of the module, g
 | `lead3_d` | 4.1 mm | 4 to 4.2 | Lead bore for an M3 insert's narrow end |
 | `mouth4_d` | 6.5 mm | 6.4 to 6.7 | Mouth for an M4 insert's knurl |
 | `lead4_d` | 5.7 mm | 5.6 to 5.8 | Lead bore for an M4 insert's narrow end |
-| `sink3_d` | 5.8 mm | 5.6 to 6 | Top of the M3 pockets, for the head that presses the insert. Why: the insert stamp sets the insert 0.4 below the top with the head of an M3 screw, 5.5 across, which sinks in here |
+| `sink3_d` | 5.8 mm | 5.6 to 6 | Top of the M3 pockets, for the head that presses the insert. Why: the insert alignment tool sets the insert 0.4 below the top with the head of an M3 screw, 5.5 across, which sinks in here |
 
 ## Grip shell (`parts/grip_left.step`, `parts/grip_right.step`)
 
@@ -153,7 +153,7 @@ Assumed: the joystick board, 34 x 26 to 35.5 x 28 mm.
 | `marks` | 3 | 1 to 3 | Notches |
 | `bar` | 3 mm | 2.4 to 4 | Bar width. Rough: allows for boards from 34 x 26 to 35.5 x 28 |
 
-## Insert stamp (`parts/insert_stamp.step`)
+## Insert alignment tool (`parts/insert_alignment_tool.step`)
 
 Material: PETG, with the two M4 inserts pressed last, because they heat it past its softening point. ASA or ABS holds for all. Its face is the head of an M3x8.
 
@@ -193,7 +193,7 @@ It is cut out of the front at the place of the left stick, so it has no sizes of
 | `land` | 10.5 mm | Height of the pads and posts, and so of the stick |
 | `plug_gap` | 26.8 mm | Opening for the plug and its glue |
 | `insert3_d`, `lead3_d`, `mouth3_d`, `sink3_d` | 4, 4.1, 4.8 and 5.8 mm | Pockets for the two M3 inserts |
-| `post3_d` | 10 mm | Round tops for the insert stamp |
+| `post3_d` | 10 mm | Round tops for the insert alignment tool |
 | `post_reach` | 20 mm | Distance of the screws from the middle of the board |
 
 Only two things differ from the front: one pixel pocket at the lower edge is closed, and the name STICK is engraved 0.4 mm deep under the plug.
