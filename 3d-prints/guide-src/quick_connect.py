@@ -115,7 +115,7 @@ WALL_CHAPTER = chapter(
             len=STEP_ENDS,
             read=dict(k=[[seconds, shift[2]] for seconds, shift in CAR_MOVES], label='Lifted by', unit=' mm'),
             caps=[
-                [0, 'Hold the car nose up, about 1 cm high'],
+                [0, 'Hold the car nose up, about 1 cm higher'],
                 [HELD_HIGH, 'Push it onto the bracket, up to the stop'],
                 [LET_DOWN, 'Let it down. It hangs'],
                 [LIFT_AGAIN, 'To take it off, lift it about 1 cm'],

@@ -5,7 +5,7 @@
   ],
   "finished": [
     "The finished remote",
-    "The switch turns the remote on, and the green light shows it.\nThe battery charges through the USB-C port in the lower edge, also while the remote is off.\nOn the first start, calibrate both sticks in the remote’s menu."
+    "The switch turns the remote on, and the green light shows it.\nThe battery charges through the USB-C port in the lower edge, even while the remote is off.\nOn the first start, calibrate both sticks in the remote’s menu."
   ],
   "finished_name": "Finished remote",
   "tips": "Click a name to go to that part.\nDrag to turn the remote.\nPress Colors to try other designs or your own.",
@@ -16,7 +16,7 @@
       "ins": "None",
       "scr": "None",
       "nut": "None",
-      "extra": "a screw cap from plate 8",
+      "extra": "one insert of each size, a screw cap from plate 8, a pixel from plate 9, 10, 11 or 12, a lever connector, the charging board",
       "opt": "",
       "note": "",
       "steps": [
@@ -28,8 +28,8 @@
         {
           "t": "Try the parts in it",
           "d": "Each shape copies one tight place of the remote. Try the real part in it before you print the rest.",
-          "warn": "If a part does not go in or falls out, change that size in the CAD model before you print the rest.",
-          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">Shape</th><th scope=\"col\">What goes in</th><th scope=\"col\">A good fit</th></tr></thead><tbody><tr><td>Two posts, M3 and M4</td><td>A heat insert in each. The sizes under each name are the hole’s width at the top, in the middle and at the bottom.</td><td>The insert starts by hand and the iron sinks it straight.</td></tr><tr><td>Square pocket under “5.0”</td><td>A pixel, 5 mm wide, pressed in from the smooth underside.</td><td>It holds by itself. A 2.5 mm hex key pushes it out again.</td></tr><tr><td>Round pocket</td><td>A screw cap from plate 8, pressed in from the smooth underside.</td><td>It holds by itself. The hex key pushes it out again.</td></tr><tr><td>Low frame with two lips</td><td>A lever connector, slid in between the lips.</td><td>The lips hold it, and it comes out again by hand.</td></tr><tr><td>Upright wall with a slot</td><td>The charging board’s USB-C port.</td><td>It slips in without force.</td></tr></tbody></table></div>"
+          "warn": "If a part doesn’t go in or falls out, change that size in the CAD model before you print the rest.",
+          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">Shape</th><th scope=\"col\">What goes in</th><th scope=\"col\">A good fit</th></tr></thead><tbody><tr><td>Two posts, M3 and M4</td><td>A heat insert in each. The sizes under each name are the hole’s width at the top, in the middle and at the bottom.</td><td>The insert’s narrow end goes in by hand, and the insert stands straight.</td></tr><tr><td>Square pocket under “5.0”</td><td>A pixel, 5 mm wide, pressed in from the smooth underside.</td><td>It holds by itself. A 2.5 mm hex key pushes it out again.</td></tr><tr><td>Round pocket</td><td>A screw cap from plate 8, pressed in from the smooth underside.</td><td>It holds by itself. The hex key pushes it out again.</td></tr><tr><td>Low frame with two lips</td><td>A lever connector, slid in between the lips.</td><td>The lips hold it, and it comes out again by hand.</td></tr><tr><td>Upright wall with a slot</td><td>The charging board’s USB-C port.</td><td>It slips in without force.</td></tr></tbody></table></div>"
         }
       ]
     },
@@ -45,12 +45,12 @@
       "steps": [
         {
           "t": "How to press an insert in straight",
-          "d": "Turn an M3×8 into the alignment tool’s hollow end until it stops. Its cold head presses the insert.\nStand the insert in the post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out above the post.\nAt once, push the alignment tool over the post until it sits flat. The insert must still be hot: only then is the plastic around it soft enough for the last millimeter.\nHold the tool for 10 seconds, or 30 for an M4 insert. The insert then sits about 0.4 mm below the post’s top.\nToo high or crooked? Warm the insert again for 5 to 8 seconds and press once more.",
+          "d": "Turn an M3×8 into the alignment tool’s hollow end until it stops. Its cold head presses the insert.\nStand the insert in the post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out above the post.\nRight away, push the alignment tool over the post until it sits flat. The insert has to be hot still, so the plastic around it is soft enough for the last millimeter.\nHold the tool for 10 seconds, or 30 for an M4 insert. The insert then sits about 0.4 mm below the post’s top.\nToo high or crooked? Warm the insert again for 5 to 8 seconds and press once more.",
           "warn": "The iron and a fresh insert burn skin. Air the room."
         },
         {
           "t": "Practice on an M3 post",
-          "d": "The practice piece has the same holes as the remote’s front, so try here before you work on the front.\nTape it to the table, because it is light.\nPress one M3 insert into an M3 post, as in the step before.\nTurn an M3 screw into it. It must stand straight. The second M3 post is for another try.",
+          "d": "The practice piece has the same holes as the remote’s front, so try here before you work on the front.\nTape it to the table, because it’s light.\nPress one M3 insert into an M3 post, as in the step before.\nTurn an M3 screw into it. It should stand straight. The second M3 post is for another try.",
           "warn": "Leave the M4 posts for later: an M4 insert is hotter and can soften the alignment tool."
         }
       ]
@@ -67,7 +67,7 @@
       "steps": [
         {
           "t": "Press the two inserts in",
-          "d": "Turn the test piece over and lay it on the table, posts up.\nStand an M3 insert in the first post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out above the post.\nAt once, while the insert is hot, push the insert alignment tool over the post until it sits flat. Hold it for 10 seconds.\nDo the same with the second post.",
+          "d": "Turn the test piece over and lay it on the table, posts up.\nStand an M3 insert in the first post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out above the post.\nRight away, while the insert is hot, push the insert alignment tool over the post until it sits flat. Hold it for 10 seconds.\nDo the same with the second post.",
           "warn": "The iron and a fresh insert burn skin. Air the room."
         },
         {
@@ -78,12 +78,12 @@
         },
         {
           "t": "Center the stick",
-          "d": "Set the centering tool over the bare stick from outside, its four dents toward the sides of the board. Press it lightly straight down and do not turn it.\nSlide the joystick from behind until the tool’s cone drops into the round hole of the metal body.\nHold the tool and tighten the two screws.\nPull the tool out.",
+          "d": "Set the centering tool over the bare stick from outside, its four dents toward the sides of the board. Press it lightly straight down and don’t turn it.\nSlide the joystick from behind until the tool’s cone drops into the round hole of the metal body.\nHold the tool and tighten the two screws.\nPull the tool out.",
           "warn": null
         },
         {
           "t": "Roll the stick",
-          "d": "Push the thumb cap on and press the ring in, without glue.\nRoll the stick all the way round and click it. It must touch nothing.\nIf it rubs, take the ring and the cap off, change the spacer as below and center the stick again. Use one spacer at a time, never two together.\nWrite down the spacer that fits, then take it apart. You need every part for the remote, except the test piece and its inserts.",
+          "d": "Push the thumb cap on and press the ring in, without glue.\nRoll the stick all the way around and click it. It shouldn’t touch anything.\nIf it rubs, take the ring and the cap off, change the spacer as below and center the stick again. Use one spacer at a time, never two together.\nWrite down the spacer that fits, then take it apart. You need every part for the remote, except the test piece and its inserts.",
           "warn": null,
           "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">What you see</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>The plug catches</td><td>Trim the glue</td></tr><tr><td>The cap’s dome rubs on the ring</td><td>Use the next thicker spacer: 2 mm has two notches, 3 mm has three</td></tr><tr><td>The cap touches at full tilt</td><td>Use a thinner spacer</td></tr><tr><td>It rubs on one side only</td><td>Center the stick again</td></tr><tr><td>The joystick moves when you push it</td><td>Tighten the clamp a little</td></tr></tbody></table></div>"
         }
@@ -101,12 +101,12 @@
       "steps": [
         {
           "t": "Melt in ten M3 inserts",
-          "d": "Lay the front on its face.\nFour inserts go above and below the stick openings, two into the long posts near the top corners.\nTwo go beside the ESP32’s place, one beside the charger’s, one below the right stick.\nSink each one with the iron until 1 mm still sticks out. Press it in with the alignment tool while it is hot.",
+          "d": "Lay the front on its face.\nFour inserts go above and below the stick openings, two into the long posts near the top corners.\nTwo go beside the ESP32’s place, one beside the charger’s, one below the right stick.\nSink each one with the iron until 1 mm still sticks out. Press it in with the alignment tool while it’s hot.",
           "warn": null
         },
         {
           "t": "Practice on an M4 post",
-          "d": "Finish the M3 inserts first: an M4 insert is hotter and can soften the alignment tool.\nPress one M4 insert into an M4 post of the practice piece. Hold the alignment tool for 30 seconds.\nTurn an M4 screw into it. It must stand straight. The second M4 post is for another try.",
+          "d": "Finish the M3 inserts first: an M4 insert is hotter and can soften the alignment tool.\nPress one M4 insert into an M4 post of the practice piece. Hold the alignment tool for 30 seconds.\nTurn an M4 screw into it. It should stand straight. The second M4 post is for another try.",
           "warn": null
         },
         {
@@ -137,8 +137,8 @@
           "warn": "Stop when the cover sits flat. More force tears the thread out or cracks the screen’s board."
         },
         {
-          "t": "Secure the plug with hot glue (optional)",
-          "d": "Glue keeps the plug from working loose.\nRun it round the plug where it meets the board, at most 3 mm thick.",
+          "t": "Glue the plug (optional)",
+          "d": "A bit of hot glue keeps the plug from working loose.\nRun it around the plug where it meets the board, at most 3 mm thick.",
           "warn": "Keep the glue off the screws and the screen’s flat cable."
         }
       ]
@@ -175,23 +175,23 @@
         },
         {
           "t": "Center the stick",
-          "d": "Press the tool lightly straight down with one hand. Do not turn it.\nSlide the joystick from behind with the other hand until the tool’s cone drops into the round hole of the metal body.\nHold the tool and tighten the clamp’s two screws.\nPull the tool out and center the other stick. It can need another spacer.",
-          "warn": "Set the tool on once more after tightening. It must still drop in."
+          "d": "Press the tool lightly straight down with one hand. Don’t turn it.\nSlide the joystick from behind with the other hand until the tool’s cone drops into the round hole of the metal body.\nHold the tool and tighten the clamp’s two screws.\nPull the tool out and center the other stick. It can need another spacer.",
+          "warn": "Set the tool on once more after tightening. It should still drop in."
         },
         {
           "t": "Fix the joysticks with hot glue",
-          "d": "Put a dab of hot glue on the two open corners beside each plug, from the back.\nIt holds the joystick to the front, so a knock cannot push it off center.\nTo center it again, peel the dabs off.",
+          "d": "Put a dab of hot glue on the two open corners beside each plug, from the back.\nIt holds the joystick to the front, so a knock can’t push it off center.\nTo center it again, peel the dabs off.",
           "warn": null
         },
         {
           "t": "Push the thumb caps on",
-          "d": "Push them on from outside.\nRoll each stick all the way round. It must touch nothing.",
+          "d": "Push them on from outside.\nRoll each stick all the way around. It shouldn’t touch anything.",
           "warn": null
         },
         {
           "t": "Glue the rings in",
-          "d": "Lay each ring over its cap into the recess, flat side down, and roll the stick. Nothing may rub.\nLift the ring out, put three small drops of glue for 3D prints into the recess and press it in.\nLet the glue dry before you move the stick.",
-          "warn": "Glue the rings last: the centering tool does not fit through them."
+          "d": "Lay each ring over its cap into the recess, flat side down, and roll the stick. Nothing should rub.\nLift the ring out, put three small drops of glue for 3D prints into the recess and press it in.\nLet the glue dry before you move the stick.",
+          "warn": "Glue the rings last: the centering tool doesn’t fit through them."
         }
       ]
     },
@@ -234,8 +234,8 @@
       "steps": [
         {
           "t": "Fit the ESP32",
-          "d": "The connectors must be soldered on the side with the parts. Upright JST XH ones fit.\nThat side faces you, the USB end points to the right stick.\nSlide the USB end under the two sloped lips and lay the other end down.\nPush the thin skin out of the clamp with the long foot. Hold the end down with it and one M3×8.\nPush the antenna’s small plug onto the ESP32 until it clicks.",
-          "warn": "Tighten only until the clamp holds. The board must not bend."
+          "d": "Solder the connectors on the side with the parts. Upright JST XH ones fit.\nThat side faces you, and the USB end points to the right stick.\nSlide the USB end under the two sloped lips and lay the other end down.\nPush the thin skin out of the clamp with the long foot. Hold the end down with it and one M3×8.\nPush the antenna’s small plug onto the ESP32 until it clicks.",
+          "warn": "Tighten only until the clamp holds. The board shouldn’t bend."
         },
         {
           "t": "Fit the charging board",
@@ -268,13 +268,13 @@
         {
           "t": "Wire the power",
           "d": "Run one wire from the charging board’s 5 V output to the switch, and one from the switch to the ESP32’s 5V pin. Press both into the narrow combs beside the screen.\nJoin the green light’s long leg to the wire between switch and ESP32. Its short leg goes through the 330 Ω resistor to GND.\nJoin the charging board’s ground to the ESP32’s GND.\nFor the battery reading, join two 100 kΩ resistors in a row from the battery’s plus to ground. Their middle goes to GPIO1.",
-          "warn": "Keep the battery unplugged. Its plus must never reach a GPIO pin without the resistors.",
+          "warn": "Keep the battery unplugged. Never let its plus reach a GPIO pin without the resistors.",
           "more": "<p>Wire by wire: <a href=\"#wiring-remote\">Wiring</a>.</p>"
         },
         {
           "t": "Test, then glue the plugs and joints",
-          "d": "Test first: compare every plug with the table, plug the battery into the charging board and turn the switch on. The green light and the screen must light up. Unplug the battery again.\nGlue the top of each plug on the ESP32, the switch’s two tags, and the green light’s legs with their resistor.\nPut one small dab over the antenna’s plug.\nKeep all glue under 3 mm thick. With 5 mm the remote does not close.",
-          "warn": "Compare the battery plug’s plus and minus with the marks on the charging board. The wrong way destroys the board. Keep the sides of the ESP32’s plugs free of glue: battery and wall sit right beside them."
+          "d": "Test first: compare every plug with the table, plug the battery into the charging board and turn the switch on. The green light and the screen should light up. Unplug the battery again.\nGlue the top of each plug on the ESP32, the switch’s two tags, and the green light’s legs with their resistor.\nPut one small dab over the antenna’s plug.\nKeep all glue under 3 mm thick. With 5 mm the remote doesn’t close.",
+          "warn": "Compare the battery plug’s plus and minus with the marks on the charging board. The wrong way destroys the board. Keep the sides of the ESP32’s plugs free of glue: the battery and the wall sit right beside them."
         }
       ]
     },
@@ -289,14 +289,14 @@
       "note": "",
       "steps": [
         {
-          "t": "Lay the soft band round the edge",
-          "d": "The band is a bumper. It is soft TPU and stands out 0.8 mm all round, so a dropped remote lands on it and not on the hard PETG edges.\nLay it into the step round the walls. Hook its groove behind the small ridge along the lower edge.",
-          "warn": "It is not a seal: the remote is not waterproof."
+          "t": "Lay the soft band around the edge",
+          "d": "The band is a bumper. It’s soft TPU and stands out 0.8 mm all around, so a dropped remote lands on it and not on the hard PETG edges.\nLay it into the step around the walls. Hook its groove behind the small ridge along the lower edge.",
+          "warn": "It’s not a seal: the remote isn’t waterproof."
         },
         {
           "t": "Screw the grips on",
           "d": "Set each grip on its two long posts, the edge of the wall in its groove.\nThe M4×12 goes into the lower hole, the M3×8 into the upper one.\nTighten until the grip sits flat on the band.",
-          "warn": "No wire may lie on the wall or on a post."
+          "warn": "No wire should lie on the wall or on a post."
         }
       ]
     },
@@ -312,18 +312,18 @@
       "steps": [
         {
           "t": "Strap the battery into the panel",
-          "d": "Lay the strap into the groove across the pocket.\nStick foam tape on the end where the leads come out and along one long side, so the battery cannot slide.\nLay the battery in, its leads at the opening in the short wall. Close the strap over it.",
+          "d": "Lay the strap into the groove across the pocket.\nStick foam tape on the end where the leads come out and along one long side, so the battery can’t slide.\nLay the battery in, its leads at the opening in the short wall. Close the strap over it.",
           "warn": "Use a battery with its own protection circuit. Never use a swollen or dented one."
         },
         {
           "t": "Plug it in",
-          "d": "Turn the switch off and plug the battery into the charging board.\nTurn the switch on: the green light and the screen must light up. Turn it off again.",
+          "d": "Turn the switch off and plug the battery into the charging board.\nTurn the switch on: the green light and the screen should light up. Turn it off again.",
           "warn": "The plug’s plus and minus must match the marks on the charging board."
         },
         {
           "t": "Close the panel",
           "d": "Hook the panel’s top edge under the two ledges in the top wall and swing it down.\nPush the thin skin out of its two screw holes. Tighten the two M3×8 until the panel sits flat.",
-          "warn": "If it does not go down by itself, move the wires. Do not press: the battery lies behind it."
+          "warn": "If it doesn’t go down by itself, move the wires. Don’t press: the battery lies behind it."
         }
       ]
     },
@@ -339,7 +339,7 @@
       "steps": [
         {
           "t": "Press the caps over the screws",
-          "d": "The two caps with a ring and a notch go on the panel’s screws, the ones that open the remote. Turn the notches away from the grips.\nPress each cap in until it is level.\nTo take one out, pry at the notch with a small screwdriver. The others come out with a needle in the pit in their middle.",
+          "d": "The two caps with a ring and a notch go on the panel’s screws, the ones that open the remote. Turn the notches away from the grips.\nPress each cap in until it’s level.\nTo take one out, pry at the notch with a small screwdriver. The others come out with a needle in the pit in their middle.",
           "warn": null
         },
         {
@@ -367,7 +367,7 @@
         {
           "t": "Add the blue, red and black ones",
           "d": "The picture shows the pattern. Any other works too.\nTo take one out, open the back and push it through the hole behind it with a 2.5 mm hex key.",
-          "warn": "Lay the remote on a soft cloth and press with your thumb. Do not lean on the screen or the sticks."
+          "warn": "Lay the remote on a soft cloth and press with your thumb. Don’t lean on the screen or the sticks."
         }
       ]
     }

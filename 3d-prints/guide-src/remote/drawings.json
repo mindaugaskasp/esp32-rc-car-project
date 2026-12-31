@@ -10,7 +10,7 @@
 {"m":"fit_test_0","c":"#f1f1ee","t":[0.0,0.0,0.0],"r":null,"g":0,"ex":[0,0,0],"id":null,"steps":null}]},
 "scene alignment":{"at":[0,0,0],"hide":[],
 "steps":[
-{"cam":[-62,16],"fit":{"c":[0,0,5],"r":22},"hw":[],"marks":[],"old":[],"play":{"len":16,"caps":[[0,"Stand the insert in the post, narrow end down"],[2,"Sink it with the iron, until 1 mm still sticks out"],[7.5,"Stop here: 1 mm still sticks out"],[8.6,"At once, while the insert is hot, push the alignment tool on"],[11,"The last millimeter goes in. Hold: 10 seconds for M3, 30 for M4"],[14,"The insert sits straight"]],"read":{"label":"Insert sticks out by","unit":" mm","k":[[0,3.9],[3.5,3.9],[7.5,1.0],[9.8,1.0],[11,0]]}}},
+{"cam":[-62,16],"fit":{"c":[0,0,5],"r":22},"hw":[],"marks":[],"old":[],"play":{"len":16,"caps":[[0,"Stand the insert in the post, narrow end down"],[2,"Sink it with the iron, until 1 mm still sticks out"],[7.5,"Stop here: 1 mm still sticks out"],[8.6,"Right away, while it’s hot: push the alignment tool on"],[11,"The last millimeter goes in. Hold: 10 seconds for M3, 30 for M4"],[14,"The insert sits straight"]],"read":{"label":"Insert sticks out by","unit":" mm","k":[[0,3.9],[3.5,3.9],[7.5,1.0],[9.8,1.0],[11,0]]}}},
 {"cam":[-62,42],"fit":{"c":[4,4,32],"r":54},"hw":["pr_in3"],"marks":[],"old":[]}],
 "parts":[
 {"m":"practice_0","c":"#f1f1ee","t":[0,0,0],"r":null,"g":0,"ex":[0,0,0],"id":null,"steps":[1],"lab":"practice piece"},
@@ -26,9 +26,9 @@
 {"m":"screw_0","c":"#b4bcc6","t":[0,0,30],"r":[[1,0,0],[0,-1,0],[0,0,-1]],"g":0,"ex":[0,0,0],"id":null,"steps":[0],"tk":{"on":[[8.6,16]],"d":[[8.6,[0,0,50]],[9.8,[0,0,1.33]],[11,[0,0,0]],[14,[0,0,0]],[15.4,[0,0,50]]]}}]},
 "scene sticktest":{"at":[0,0,0],"hide":[],
 "steps":[
-{"cam":[-62,34],"fit":{"c":[33.7,66.4,22],"r":46},"hw":["jt_in"],"inPlay":["jt_in"],"marks":[],"old":[],"play":{"len":29.2,"caps":[[0,"Turn the test piece over and lay it on the table"],[3.2,"Stand an insert in the first post, narrow end down"],[5.2,"Sink it with the iron, until 1 mm still sticks out"],[10.7,"Stop here: 1 mm still sticks out"],[11.8,"At once, while the insert is hot, push the alignment tool on"],[14.2,"The last millimeter goes in. Hold it for 10 seconds"],[17.8,"Do the same with the second post"],[27.0,"Both inserts sit straight"]]}},
+{"cam":[-62,34],"fit":{"c":[33.7,66.4,22],"r":46},"hw":["jt_in"],"inPlay":["jt_in"],"marks":[],"old":[],"play":{"len":29.2,"caps":[[0,"Turn the test piece over and lay it on the table"],[3.2,"Stand an insert in the first post, narrow end down"],[5.2,"Sink it with the iron, until 1 mm still sticks out"],[10.7,"Stop here: 1 mm still sticks out"],[11.8,"Right away, while it’s hot: push the alignment tool on"],[14.2,"The last millimeter goes in. Hold it for 10 seconds"],[17.8,"Do the same with the second post"],[27.0,"Both inserts sit straight"]]}},
 {"cam":[76,-40],"fit":{"c":[34,66,-38],"r":60},"hw":["jt_scr"],"marks":[],"old":["jt_in"]},
-{"cam":[-112,26],"fit":{"c":[44,66,6],"r":58},"hw":[],"marks":[],"old":["jt_in","jt_scr"],"play":{"len":15.6,"caps":[[0,"The tool sits high: the stick is off center"],[2.6,"Press lightly and slide the joystick from behind. Do not turn"],[6.8,"The tool drops in: the stick is centered"],[8.4,"Hold the tool and tighten both screws"],[13.4,"Pull the tool out"]],"read":{"label":"Off center by","unit":" mm","k":[[0,1.8],[3.6,1.8],[4.8,1.1],[5.8,0.7],[6.8,0]]}}},
+{"cam":[-112,26],"fit":{"c":[44,66,6],"r":58},"hw":[],"marks":[],"old":["jt_in","jt_scr"],"play":{"len":15.6,"caps":[[0,"The tool sits high: the stick is off center"],[2.6,"Press lightly and slide the joystick from behind. Don’t turn"],[6.8,"The tool drops in: the stick is centered"],[8.4,"Hold the tool and tighten both screws"],[13.4,"Pull the tool out"]],"read":{"label":"Off center by","unit":" mm","k":[[0,1.8],[3.6,1.8],[4.8,1.1],[5.8,0.7],[6.8,0]]}}},
 {"cam":[-112,34],"fit":{"c":[33.4,65.6,16],"r":48},"hw":[],"marks":[],"old":["jt_in","jt_scr"]}],
 "parts":[
 {"m":"table_0","c":"#c79f74","t":[33.7,66.4,-3],"r":null,"g":0,"ex":[0,0,0],"id":null,"steps":[0]},
@@ -123,7 +123,7 @@
 "steps":[
 {"cam":[-104,58],"fit":null,"hw":[],"marks":[],"old":[]},
 {"cam":[76,-56],"fit":{"c":[98.6,51,-12],"r":62},"hw":["sc_scr"],"marks":[],"old":[]},
-{"cam":[76,-50],"fit":{"c":[101.0,67.9,-3.3],"r":34},"hw":[],"marks":[],"old":[],"play":{"len":10.9,"caps":[[0,"Run hot glue round the plug"],[9.3,"At most 3 mm thick"]]}}],
+{"cam":[76,-50],"fit":{"c":[101.0,67.9,-3.3],"r":34},"hw":[],"marks":[],"old":[],"play":{"len":10.9,"caps":[[0,"Run hot glue around the plug"],[9.3,"At most 3 mm thick"]]}}],
 "parts":[
 {"m":"front_0","c":"#f1f1ee","t":[0.0,0.0,0.0],"r":null,"g":0,"ex":[0,0,0],"id":null,"steps":null},
 {"m":"covers_0","c":"#c88e07","t":[0.0,0.0,0.0],"r":null,"g":0,"ex":[0,0,26],"id":null,"steps":[0],"lab":"cover"},
@@ -187,7 +187,7 @@
 {"cam":[76,-56],"fit":null,"hw":[],"marks":[],"old":[]},
 {"cam":[76,-56],"fit":null,"hw":["st_scr"],"marks":[],"old":[]},
 {"cam":[-112,26],"fit":{"c":[33.4,65.6,12],"r":52},"hw":[],"marks":[],"old":["st_scr"]},
-{"cam":[-112,14],"fit":{"c":[44,66,6],"r":58},"hw":[],"marks":[],"old":["st_scr"],"play":{"len":15.6,"caps":[[0,"The tool sits high: the stick is off center"],[2.6,"Press lightly and slide the joystick from behind. Do not turn"],[6.8,"The tool drops in: the stick is centered"],[8.4,"Hold the tool and tighten both screws"],[13.4,"Pull the tool out"]],"read":{"label":"Off center by","unit":" mm","k":[[0,1.8],[3.6,1.8],[4.8,1.1],[5.8,0.7],[6.8,0]]}}},
+{"cam":[-112,14],"fit":{"c":[44,66,6],"r":58},"hw":[],"marks":[],"old":["st_scr"],"play":{"len":15.6,"caps":[[0,"The tool sits high: the stick is off center"],[2.6,"Press lightly and slide the joystick from behind. Don’t turn"],[6.8,"The tool drops in: the stick is centered"],[8.4,"Hold the tool and tighten both screws"],[13.4,"Pull the tool out"]],"read":{"label":"Off center by","unit":" mm","k":[[0,1.8],[3.6,1.8],[4.8,1.1],[5.8,0.7],[6.8,0]]}}},
 {"cam":[76,-50],"fit":{"c":[42,66,-12],"r":36},"hw":[],"marks":[["hot glue",[50,51,-13]],["hot glue",[50,81.5,-13]]],"old":[],"play":{"len":8.4,"caps":[[0,"One dab on each corner beside the plug"],[6.8,"The same on the other joystick"]]}},
 {"cam":[-104,58],"fit":null,"hw":[],"marks":[],"old":[]},
 {"cam":[-104,58],"fit":{"c":[50,64,8],"r":46},"hw":[],"marks":[],"old":[],"play":{"len":11.8,"caps":[[0,"Three small drops of glue in the recess"],[6.6,"Press the ring in"],[9.0,"The same with the other ring"],[10.5,"Let the glue dry"]]}}],

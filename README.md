@@ -21,7 +21,7 @@ One source tree builds both boards, which talk over ESP-NOW.
 - **Drive modes** cap the throttle, from Turtle to Full Power.
 - **Calibration** of sticks, steering and throttle on the remote, without a rebuild.
 - **Battery, signal and link** of the car on the remote's screen.
-- **Updates over WiFi**, with a rollback when a build crashes.
+- **Updates over Wi-Fi**, with a rollback when a build crashes.
 
 Install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html). The two boards find each other by their MAC addresses. Plug in one board at a time over USB and read its address:
 

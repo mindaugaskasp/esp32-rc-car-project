@@ -137,7 +137,8 @@ Settled decisions:
 
 - The guide builds the whole car from printed and bought parts: a reader starts with nothing. "Optional" is only what the car runs without. No text says that a part is new or untested (the owner's decision, 2026-12-29).
 - Concise. Every step follows the printed pieces and the model; nothing is stated that the sources do not show.
-- American spelling: color, tires, center, plow, curb.
+- Everyday language, not formal (the owner's wish, 2026-12-31): contractions, "instead of", "should" for what a check shows. "Must" and "never" only where something breaks or someone gets hurt.
+- American spelling: color, tires, center, plow, curb, toward, around.
 - One meaning per word: "plate" is a print plate; the steering's own cover is the "cover plate"; the bed is the "build plate"; the car's floor is the "bottom plate"; "battery frame" and "push frame" in full; the thin printed links holding a ball are "tabs"; the phone accessory is the "phone stand", its tilting part the "holder".
 - In a picture, labels stand clear of the parts with an arrow to them, a screw hangs behind the part it holds, and an insert goes in from above: a part that takes it from below is shown turned over (the owner's wishes, 2026-12-31). M3×8 screws are silver.
 - The pin through each wheel axle is shown on its own, before the hex adapter that keeps it in, and lies level so it cannot fall out (the owner's wishes, 2026-12-31). The axle shows its thread, and the wheel nut goes on in a step of its own (the owner's wish). Pin 2 × 10 mm, M4 thread and nut, the adapter's slot and the hole's place are drawn by eye and from a photo.

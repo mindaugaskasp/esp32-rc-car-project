@@ -1,11 +1,11 @@
 # Remote user journey
 
 Every screen on the transmitter is driven by **one button: the right (steering) stick's
-click**, on `STEERING_SW_PIN` (GPIO 10). The left stick's click was removed — GPIO 5 is
-free and need not be wired.
+click**, on `STEERING_SW_PIN` (GPIO 10). The left stick's click is not used, so
+its pin needs no wire.
 
 Timings live in [`src/config/NavigationConfig.h`](../src/config/NavigationConfig.h); the
-recogniser is [`src/drivers/controls/NavigationGestureLogic.h`](../src/drivers/controls/NavigationGestureLogic.h),
+recognizer is [`src/drivers/controls/NavigationGestureLogic.h`](../src/drivers/controls/NavigationGestureLogic.h),
 covered by `test/test_navigation_gesture_logic/`.
 
 ## Gestures
@@ -23,7 +23,7 @@ list and the screens opened from the menu. Home, Debug Info and the calibration 
 keep the stick for the car, and Safety Stop ignores both sticks, so none of them swipe.
 
 The **`R`** prefix marks the right stick's click, so a footer reads unambiguously against
-the left stick's `Y:move`. Two consequences of the recogniser are worth knowing:
+the left stick's `Y:move`. Two consequences of the recognizer are worth knowing:
 
 - A single tap is **withheld for 280 ms** so it cannot fire ahead of a double tap. This is
   why every tap has a slight, deliberate lag.
@@ -85,13 +85,13 @@ When a battery runs low its reading is boxed and the line above the state reads
 [`src/config/BatteryConfig.h`](../src/config/BatteryConfig.h).
 
 Menu cursors move one row per push of the left stick, repeat while it is held, and wrap
-from the last row to the first. The stick is ignored until it has been centred once, so
+from the last row to the first. The stick is ignored until it has been centered once, so
 a thumb still on the throttle does not move the cursor.
 
 ## Screen by screen
 
 The panel is 128×64. The footer uses `u8g2_font_4x6_tf` at 4 px per character, so a footer
-string may not exceed **32 characters**.
+string can hold at most **32 characters**.
 
 | Screen | Level | `Rtap` | `R2x` | `Rhold` | Left stick | Footer |
 |---|---|---|---|---|---|---|
@@ -158,8 +158,7 @@ fitted, and each limited mode's cap is multiplied by reference teeth / fitted te
 16T pinion a cap tuned at 24T becomes one and a half times as large. Full Power is never
 changed, a cap never passes 100 %, and the throttle floor is not scaled, because it is
 the slowest the motor itself runs smoothly. The Drive Mode screen shows the resulting
-percentages. Throttle Feel sits on the same Motor page and is no longer in the
-Calibration list.
+percentages. Throttle Feel sits on the same Motor page.
 
 ## Car Battery
 
@@ -179,22 +178,20 @@ and the car's battery are kept in the remote's flash and survive a power cycle �
 ## Why the wizards work this way
 
 `CalibrationFlow::updateRunning()` swallows `Rhold` before dispatching to the active
-wizard. That is what leaves `Rtap` and `R2x` free for each wizard's own steps, and it is
-the reason Throttle/Steering Feel could drop its old hold-to-confirm: confirm moved to
-`R2x`, and the hold became a uniform cancel.
+wizard. That leaves `Rtap` and `R2x` free for each wizard's own steps, and a hold
+cancels in every one of them. Throttle/Steering Feel therefore confirms with `R2x`.
 
 ## Adding a screen
 
 1. Take `NavigationGesture` as an `update()` parameter — never call `readButton()`.
-2. `Rhold` means back. Do not repurpose it; a user who has learned it anywhere has
-   learned it everywhere.
+2. `Rhold` means back. Don't give it another meaning: it works the same on every screen.
 3. `Rtap` is the one obvious forward action. If a screen needs a second, it is `R2x`, and
    its state must be visible on that screen.
 4. Keep the footer ≤ 32 characters and prefix every button gesture with `R`.
 
 ## Firmware Update
 
-Flashes either board over WiFi instead of USB. A board in update mode stops driving, blinks
+Flashes either board over Wi-Fi instead of USB. A board in update mode stops driving, blinks
 blue and opens its own hotspot. `Rtap` picks the board, `R2x` starts — a double tap, because
 neither can be undone from the remote.
 
@@ -203,7 +200,7 @@ neither can be undone from the remote.
 2. **Remote** — join `RC-Remote-Update`, run `make ota-tx`. `Rhold` cancels by rebooting.
 
 Do the car first: it is put into update mode over the control link, which a remote already on
-newer firmware may no longer be able to speak. USB flashing (`make upload-*`) always still works.
+newer firmware may no longer speak. USB flashing (`make upload-*`) always works.
 
 **Rollback.** An uploaded firmware is on probation for `FIRMWARE_PROBATION_MS` (30 s). If the
 board resets in that time — a crash, a watchdog trip — it returns to the previous firmware, so

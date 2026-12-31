@@ -52,7 +52,7 @@ ACCESSORIES = [
     Accessory(
         chapter='offroad',
         name='Off-road front bumper',
-        what='A truck-style bumper with a tube guard and four lamps for 5 mm LEDs. Goes on in place of the front bumper.',
+        what='A truck-style bumper with a tube guard and four lamps for 5 mm LEDs. Goes on instead of the front bumper.',
         material='TPU 95A and PETG',
         view=(150, 20),
         shown=['offroad_bumper', 'grille_guard_fitted', 'led_lens', 'led_collar'],
@@ -61,14 +61,14 @@ ACCESSORIES = [
     Accessory(
         chapter='shovel',
         name='V snow shovel',
-        what='Parts snow to both sides. Goes on in place of the front bumper.',
+        what='Pushes snow to both sides. Goes on instead of the front bumper.',
         material='TPU 95A',
         view=(128, 26),
         shown=['shovel_v', 'screw_knob']),
     Accessory(
         chapter='plow',
         name='Snow plow',
-        what='Clears a strip of fresh snow, straight or to either side. Goes on in place of the front bumper.',
+        what='Clears a strip of fresh snow, straight or to either side. Goes on instead of the front bumper.',
         material='PETG and TPU 95A',
         view=(128, 26),
         shown=['plough_mount', 'plough_swivel', 'plough_frame', 'plough_blade', 'plough_edge'],
