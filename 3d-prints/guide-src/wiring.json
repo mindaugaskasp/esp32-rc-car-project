@@ -26,7 +26,7 @@
         {"from": "Plus", "to": "Voltage sensor", "at": "VCC", "kind": "power", "does": "Battery reading"},
         {"from": "Minus", "to": "Common ground", "kind": "gnd"}],
        "warn": "Plug it in last, with no wheel touching the table."},
-      {"id": "sensor", "name": "Voltage sensor", "what": "A 30k / 7.5k divider. It brings the battery’s voltage down to what the ESP32 can read.", "wires": [
+      {"id": "sensor", "name": "Voltage sensor", "what": "A 30k / 7.5k divider. It lowers the battery’s voltage for the ESP32.", "wires": [
         {"from": "VCC", "to": "Battery", "at": "Plus", "kind": "power", "does": "What it measures"},
         {"from": "GND", "to": "Common ground", "kind": "gnd"},
         {"from": "S", "to": "ESP32", "pin": "BATTERY_SENSE_PIN", "kind": "analog", "does": "Battery reading"}],
@@ -46,14 +46,14 @@
   "remote": {
     "pins": "Esp32PinsTransmitter.h",
     "diagram": "wiring-remote.svg",
-    "intro": "The battery plugs into the charging board. Its 5 V output goes through the on/off switch to the ESP32. The sticks and the screen run on 3.3 V. Leave the battery unplugged while you wire. Hot glue keeps the plugs from working loose: the build steps show where it goes.",
+    "intro": "The battery plugs into the charging board. Its 5 V output goes through the on/off switch to the ESP32. The sticks and the screen run on 3.3 V. Leave the battery unplugged while you wire. The build steps show where hot glue holds the plugs.",
     "parts": [
-      {"id": "stick-left", "name": "Left stick", "what": "An HW-504 module. Its VRx and SW pins stay free.", "wires": [
+      {"id": "stick-left", "name": "Left stick", "what": "An HW-504 joystick. Its VRx and SW pins stay free.", "wires": [
         {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through the left GND connector"},
         {"from": "+5V", "to": "ESP32", "at": "3V3", "kind": "power", "does": "Through the left 3V3 connector"},
         {"from": "VRy", "to": "ESP32", "pin": "THROTTLE_Y_PIN", "kind": "analog", "does": "Throttle and menu"}],
        "warn": "The pin says +5V, but it goes to 3V3. With 5 V the stick would send more than the ESP32’s pins can take."},
-      {"id": "stick-right", "name": "Right stick", "what": "An HW-504 module. Its VRy pin stays free.", "wires": [
+      {"id": "stick-right", "name": "Right stick", "what": "An HW-504 joystick. Its VRy pin stays free.", "wires": [
         {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through the right GND connector"},
         {"from": "+5V", "to": "ESP32", "at": "3V3", "kind": "power", "does": "Through the right 3V3 connector"},
         {"from": "VRx", "to": "ESP32", "pin": "STEERING_X_PIN", "kind": "analog", "does": "Steering"},
@@ -69,7 +69,7 @@
         {"from": "Battery socket", "to": "Battery", "at": "Its plug", "kind": "power", "does": "The battery plugs in here"},
         {"from": "5 V output", "to": "On/off switch", "at": "One tag", "kind": "power", "does": "Power"},
         {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd"}],
-       "warn": "Compare the plug’s plus and minus with the marks on the board first. Batteries come wired both ways, and the wrong way destroys the board."},
+       "warn": "Compare the battery plug’s plus and minus with the marks on the board first. The wrong way destroys the board."},
       {"id": "switch", "name": "On/off switch", "what": "It sits in the 5 V wire.", "wires": [
         {"from": "One tag", "to": "Charging board", "at": "5 V output", "kind": "power", "does": "Comes in"},
         {"from": "Other tag", "to": "ESP32", "at": "5V", "kind": "power", "does": "Goes on when switched on"}],

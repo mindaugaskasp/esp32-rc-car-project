@@ -1,4 +1,5 @@
-# The optional metal steering links: bought M3 ball heads on threaded rod, in place of the three printed links.
+# The optional metal wheel links: bought M3 ball heads on threaded rod, in place of the two printed ones.
+# The servo link stays printed: it breaks first in a hit and protects the servo.
 # Their pieces placed on the car and the chapter's pictures. In the car's axes. The ball heads' sizes are read off photos.
 from chassis import FRONT_ARMS
 from chassis import as_context
@@ -24,9 +25,6 @@ from geometry import unit
 from spec import CAR_ORIGIN
 from spec import LEFT
 from spec import RIGHT
-from spec import SERVO_LINK_AT_ARM
-from spec import SERVO_LINK_AT_POST
-from spec import TO_RIGHT
 from spec import UP
 from spec import hub_ball
 from spec import hub_screw_axis
@@ -36,6 +34,9 @@ from steering import ALL_BALLS
 from steering import BASE_AND_SERVO
 from steering import BOTH_HUBS
 from steering import POSTS_AND_BAR
+from steering import SERVO_LINK
+from steering import SERVO_LINK_BALL_AT_ARM
+from steering import SERVO_LINK_BALL_AT_POST
 from steering import SERVO_LINK_SPACERS
 from steering_chapter import BAR_HARDWARE
 from steering_chapter import HUB_JOINTS
@@ -78,7 +79,7 @@ class MetalLink:
 
 WHEEL_LINK = {side: MetalLink(post_ball(side), hub_ball(side), post_screw_axis(side), hub_screw_axis(side))
               for side in (RIGHT, LEFT)}
-SERVO_LINK = MetalLink(list(SERVO_LINK_AT_POST), list(SERVO_LINK_AT_ARM), UP, TO_RIGHT)
+PRINTED_SERVO_LINK = SERVO_LINK + SERVO_LINK_BALL_AT_POST + SERVO_LINK_BALL_AT_ARM
 BENCH_LINK = MetalLink([-29.15, 0, 0], [29.15, 0, 0], UP, UP)
 
 
@@ -122,14 +123,15 @@ def _what_it_looks_like(number):
     return (shown_in(BASE_AND_SERVO + POSTS_AND_BAR + as_context(FRONT_ARMS) + BOTH_HUBS, steps)
             + shown_in(WHEEL_LINK[RIGHT].pieces, steps, label='metal wheel link')
             + shown_in(WHEEL_LINK[LEFT].pieces, steps)
-            + shown_in(SERVO_LINK.pieces, steps, label='metal servo link')
+            + shown_in(PRINTED_SERVO_LINK, steps)
             + shown_in(SERVO_LINK_SPACERS + POST_SPACERS[RIGHT] + POST_SPACERS[LEFT] + HUB_SPACERS[RIGHT]
                        + HUB_SPACERS[LEFT], steps))
 
 
 def _wheel_links_go_on(number):
     steps = [number]
-    pieces = shown_in(BASE_AND_SERVO + POSTS_AND_BAR + as_context(FRONT_ARMS) + BOTH_HUBS, steps)
+    pieces = shown_in(BASE_AND_SERVO + POSTS_AND_BAR + as_context(FRONT_ARMS) + BOTH_HUBS + PRINTED_SERVO_LINK
+                      + SERVO_LINK_SPACERS, steps)
     for side in (RIGHT, LEFT):
         labels = ('wheel link', 'tall spacer', 'spacer on the hub') if side == RIGHT else (None, None, None)
         pieces += shown_in(WHEEL_LINK[side].pieces, steps, (0, 0, 20), labels[0])
@@ -140,25 +142,16 @@ def _wheel_links_go_on(number):
     return pieces
 
 
-def _servo_link_goes_on(number):
-    steps = [number]
-    return (shown_in(BASE_AND_SERVO + POSTS_AND_BAR + as_context(FRONT_ARMS) + BOTH_HUBS + WHEEL_LINK[RIGHT].pieces
-                     + WHEEL_LINK[LEFT].pieces + POST_SPACERS[RIGHT] + POST_SPACERS[LEFT] + HUB_SPACERS[RIGHT]
-                     + HUB_SPACERS[LEFT] + SERVO_LINK_SPACERS, steps)
-            + shown_in(SERVO_LINK.pieces, steps, (0, 0, 17), 'servo link'))
-
-
 POSTS_AND_HUBS_FITTED = BAR_HARDWARE + KINGPINS + POST_JOINTS + HUB_JOINTS
 PRINTED_LINKS = sorted({ball['m'] for ball in ALL_BALLS} | {'st_wheel_link', 'st_servo_link', 'sx_spacers',
                                                             'st_spacer_tall'})
 
 CHAPTER = chapter(
-    'metal', 'Metal steering links',
+    'metal', 'Metal wheel links',
     hidden=PRINTED_LINKS,
-    parts=(_what_it_looks_like(0) + _link_on_the_bench(1) + _wheel_links_go_on(2) + _servo_link_goes_on(3)),
+    parts=(_what_it_looks_like(0) + _link_on_the_bench(1) + _wheel_links_go_on(2)),
     steps=[
         step((-58, 36), fit=around([0, 112, 26], 118), old=POSTS_AND_HUBS_FITTED + SERVO_LINK_JOINTS),
         step((-20, 38), fit=around([0, 0, 0], 46), old=[], at=LOOSE_LINK_AT),
-        step((-50, 26), fit=around([76, 128, 18], 60), old=BAR_HARDWARE + KINGPINS),
-        step((-38, 28), fit=around([56, 60, 38], 62), old=POSTS_AND_HUBS_FITTED),
+        step((-50, 26), fit=around([76, 128, 18], 60), old=BAR_HARDWARE + KINGPINS + SERVO_LINK_JOINTS),
     ])

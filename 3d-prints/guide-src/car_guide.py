@@ -172,7 +172,8 @@ def drawn_meshes(scenes, whole_car, crashes):
             | {a_part['m'] for a_part in whole_car}
             | {pieces['typ'] for pieces in hardware.HARDWARE.values()}
             | {piece['m'] for piece in drivetrain.DRIVE_TRAIN}
-            | {thing['m'] for scene in crashes for thing in scene['things']})
+            | {thing['m'] for scene in crashes for thing in scene['things']}
+            | {tables.SCREW_ARROW})
 
 
 def page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes):

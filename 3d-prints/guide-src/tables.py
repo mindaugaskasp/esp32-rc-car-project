@@ -8,6 +8,7 @@ import hardware
 import markup
 
 TPU_MARK = 'TPU 95A'
+SCREW_ARROW = 'turn_arrow'      # the mesh app.js draws at every screw that goes in
 MATERIALS = ('PETG', TPU_MARK)
 
 # title, thing: what the page calls itself and what it builds · pages: its written pages as HTML

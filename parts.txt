@@ -37,9 +37,9 @@ M4 cap-head screws, 25 to 35 mm                      -
 Heat inserts Ruthex RX-M3x5.7 and RX-M4x8.1          -
 M3 lock nuts                                         -
 M4 lock nuts (4 used)                                -
-Ball heads (rod ends) M3, aluminum, pack of 10 (6 used) -
-M3 threaded steel rod, 3 pieces of 42 mm             -
-M3 plain nuts (6 used)                               -
+Ball heads (rod ends) M3, aluminum, pack of 10 (4 used) -
+M3 threaded steel rod, 2 pieces of 42 mm             -
+M3 plain nuts (4 used)                               -
 M3 and M4 washers                                    -
 LiPo balance charger                                 -
 Hook-and-loop straps                                 -

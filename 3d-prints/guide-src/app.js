@@ -8,12 +8,13 @@
 //             p: the corners of its triangles · m: their normals · l: the ends of its edge lines (all base64)
 //             n, k: how many corners and line ends
 //   piece     m: mesh · c: color · t: place · r: rotation as three rows (none: as stored) · g: drawn faint
+//             pane: drawn as a tinted pane
 //             lab: label · ex: where it is pulled to while a step shows its pieces apart
 //             sw: [point, axis, degrees] it swings in on
 //             steps: the steps of its chapter that show it · tk: its tracks in a step that plays a procedure
 //   on the car, a piece also has
 //             sec: the number of the chapter that fits it · id: the chapter whose label it carries
-//             pane: drawn as a tinted pane · sg: it stays faint in See through
+//             sg: it stays faint in See through
 //             mv: the group it moves with when the car steers or springs
 //             sp: [point, axis, turns per turn of the motor] it spins on
 //   hardware  typ: mesh · pos: places · dir: the way it points · frm, out: the way and how far it is pulled out
@@ -22,7 +23,7 @@
 //   step      t: title · d: lines · more: HTML under them · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
 //             hw: hardware going in · old: hardware already in · marks: [words, point] · at: where it is drawn
 //             hide: meshes of earlier chapters that it leaves out
-//             play: the procedure it plays, with its length (len), captions (caps) and reading (read)
+//             play: the procedure it plays, with its length (len), captions (caps) and, if it has one, a reading (read)
 //   paint     where the printed parts can be painted: parts: id, name, meshes · designs: name, looks by part id · palette: [name, color]
 //             a look: [color, finish]
 //   page      what a guide says of the thing it builds: finished, its last entry's name · tips: its lines there · framing: what the camera shows
@@ -834,7 +835,7 @@ function crashPieces() {
 
 // ---- The pieces of one frame, in drawing order
 
-const PANE_OPACITY = 0.6; // the bottom plate is a tinted pane: this much of it covers what lies behind
+const PANE_OPACITY = 0.6; // the bottom plate and hot glue are tinted panes: this much of them covers what lies behind
 const PANE_EDGE_OPACITY = 0.95;
 const FAINT_CAR_OPACITY = 0.065;
 const FAINT_CAR_MARKED_OPACITY = 0.16;
@@ -904,6 +905,11 @@ function placeOfStepPart(part, apart) {
   return { t: add(addScaled(part.t, part.ex, apart), origin), r: part.r };
 }
 
+function lookOfStepPart(part) {
+  if (part.g) return { opacity: FAINT_PART_OPACITY, ghost: true };
+  return part.pane ? { opacity: PANE_OPACITY, pane: true } : { solid: true };
+}
+
 function stepPieces(apart) {
   const pieces = [];
   shown.parts.forEach((part) => {
@@ -913,8 +919,7 @@ function stepPieces(apart) {
     const place = placeOfStepPart(part, apart);
     if (!place) return;
     const played = tracks ? placeInProcedure(tracks, place, shown.seconds, shown.origin) : place;
-    const look = part.g ? { opacity: FAINT_PART_OPACITY, ghost: true } : { solid: true };
-    pieces.push(drawnPiece(part, played, look));
+    pieces.push(drawnPiece(part, played, lookOfStepPart(part)));
   });
   return pieces;
 }
@@ -1435,6 +1440,21 @@ function drawHardware(apart) {
   });
 }
 
+// A screw going in shows which way it turns: clockwise, seen from its head.
+function drawScrewArrows(apart) {
+  const MESH = 'turn_arrow';
+  const COLOR = '#e0452b';
+  const TURNS_ON_THE_WAY_IN = 1.5;
+  shown.hardware.filter((hardware) => hardware.typ.startsWith('s_')).forEach((hardware) => {
+    const shift = add(pulledOut(hardware, apart), shown.origin);
+    const turn = rotationAbout(hardware.dir, -apart * TURNS_ON_THE_WAY_IN * 2 * Math.PI);
+    hardware.pos.forEach((position) => {
+      const at = add(position, shift);
+      drawMesh(MESH, colorOf(COLOR), 1, turnedAbout({ t: at, r: rotationFromUp(hardware.dir) }, at, turn));
+    });
+  });
+}
+
 function drawEarlierHardware() {
   shown.earlierHardware.forEach((hardware) => {
     const rotation = rotationFromUp(hardware.dir);
@@ -1477,6 +1497,7 @@ function drawPicture(apart, widthPx, heightPx, pixelRatio) {
   pieces.filter((piece) => piece.solid)
     .forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece, { finish: piece.finish }));
   drawHardware(apart);
+  drawScrewArrows(apart);
   drawEarlierHardware();
   drawPane(pieces.filter((piece) => piece.pane));
   drawFaintPieces(pieces.filter((piece) => !piece.solid && !piece.pane));
@@ -1969,10 +1990,11 @@ function showProcedureReading(procedure) {
   });
   const phaseText = `${phase + 1} of ${procedure.caps.length} · ${procedure.caps[phase][1]}`;
   const reading = procedure.read;
-  const gaugeText = `${reading.label} ${valueAlong(reading.k, seconds).toFixed(1)}${reading.unit}`;
+  const gaugeText = reading ? `${reading.label} ${valueAlong(reading.k, seconds).toFixed(1)}${reading.unit}` : '';
   const slider = byId('procedure-slider');
   if (byId('procedure-phase').textContent !== phaseText) byId('procedure-phase').textContent = phaseText;
   if (byId('procedure-gauge').textContent !== gaugeText) byId('procedure-gauge').textContent = gaugeText;
+  byId('procedure-gauge').hidden = !gaugeText;
   if (document.activeElement !== slider || playback.playing) slider.value = seconds / procedure.len;
 }
 
@@ -2169,8 +2191,12 @@ function pageNamedBy(hash, rows) {
 
 function showPage(page) {
   document.body.dataset.page = page;
-  document.querySelectorAll('header a').forEach((link) => {
+  document.querySelectorAll('header a[data-pages]').forEach((link) => {
     link.classList.toggle('current', link.dataset.pages.split(' ').includes(page));
+  });
+  // the other guide opens on the same view
+  document.querySelectorAll('#guide-switch a:not(.current)').forEach((link) => {
+    if (page === 'guide' || page === 'files') link.hash = page;
   });
   document.querySelectorAll('.page').forEach((section) => {
     section.hidden = section.id !== page;

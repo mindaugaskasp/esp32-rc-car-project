@@ -11,6 +11,7 @@ from collections import namedtuple
 import bought
 import hardware
 import markup
+import mesh
 import tables
 from threemf import ThreeMF
 
@@ -22,7 +23,7 @@ Plate = namedtuple('Plate', 'number name time grams chapters')
 
 # (plate number, print time, grams, chapters), time and grams from the slice
 PLATE_FACTS = [
-    ( 1, '1 h 33 min',    26, ['fit', 'stamp', 'inserts']),
+    ( 1, '1 h 33 min',    26, ['fit', 'alignment', 'inserts']),
     ( 2, '1 h 9 min',     21, ['sticktest', 'sticks']),
     ( 3, '6 h 43 min',   144, ['inserts']),
     ( 4, '1 h 53 min',    49, ['sticks', 'antenna', 'boards', 'battery']),
@@ -35,12 +36,28 @@ PLATE_FACTS = [
     (11, '10 min',         1, ['pixels']),
 ]
 
+FRONT_MESH = 'front_0'
 M2_SCREW = ('s_m2x6', 'M2×6 screw for plastic', 'Self-tapping, small round head. A plain M2×6 also cuts its way in')
 
 
 def read(name):
     with open(os.path.join(FOLDER, name)) as file:
         return json.load(file)
+
+
+def shows_front(scene, step_number):
+    return any(part['m'] == FRONT_MESH and not part['g'] and (part['steps'] is None or step_number in part['steps'])
+               for part in scene['parts'])
+
+
+def show_earlier_hardware(scenes):
+    """Every step that shows the front, and not only faintly, also shows the inserts and screws fitted before it."""
+    fitted = []
+    for scene in scenes.values():
+        for number, a_step in enumerate(scene['steps']):
+            if shows_front(scene, number):
+                a_step['old'] = list(fitted)
+                fitted += a_step['hw']
 
 
 def scenes_of(texts, drawings):
@@ -51,6 +68,7 @@ def scenes_of(texts, drawings):
         assert len(words['steps']) == len(drawn['steps']), (key, len(words['steps']), len(drawn['steps']))
         steps = [{**drawn_step, **step_words} for drawn_step, step_words in zip(drawn['steps'], words['steps'])]
         scenes[key] = {**words, 'at': drawn['at'], 'hide': drawn['hide'], 'parts': drawn['parts'], 'steps': steps}
+    show_earlier_hardware(scenes)
     return scenes
 
 
@@ -91,7 +109,7 @@ def read_guide():
         data=dict(
             page=dict(finished=texts['finished_name'], tips=texts['tips'], framing=drawings['framing']),
             start=texts['start'], finished=texts['finished'], speed='',
-            bought=bought_rows, drawn=drawings['drawn'], mesh=read('meshes.json'), acc=[],
+            bought=bought_rows, drawn=drawings['drawn'], mesh={**read('meshes.json'), tables.SCREW_ARROW: mesh.meshes()[tables.SCREW_ARROW]}, acc=[],
             scenes=scenes, order=list(scenes), car=drawings['car'], hw=drawings['hw'],
             drive=[], move={}, sus=None, paint=read('paint.json'), ch=[0, 0, 0],
             col=hardware.COLOR, len=hardware.LENGTH_MM, crash=[]),

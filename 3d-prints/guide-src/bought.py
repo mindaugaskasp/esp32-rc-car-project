@@ -29,9 +29,9 @@ PINIONS = 'Pinion gear set'
 DRIVE_SHAFTS = 'Wheel drive shafts (dog bones 89.5 mm) with stub axles, set of 4'
 WHEELS = 'Wheels and rims 130 mm, set of 4'
 COUPLERS = 'Shaft couplers 5 mm to 5 mm, pack (2 used)'
-BALL_HEADS = 'Ball heads (rod ends) M3, aluminum, pack of 10 (6 used)'
-M3_ROD = 'M3 threaded steel rod, 3 pieces of 42 mm'
-M3_NUTS = 'M3 plain nuts (6 used)'
+BALL_HEADS = 'Ball heads (rod ends) M3, aluminum, pack of 10 (4 used)'
+M3_ROD = 'M3 threaded steel rod, 2 pieces of 42 mm'
+M3_NUTS = 'M3 plain nuts (4 used)'
 ROD = 'Carbon rod 5 mm (center shaft), pack of 5 (1 used)'
 M4_LOCK_NUTS = 'M4 lock nuts (4 used)'
 HEX_ADAPTERS = 'Wheel hex adapters 12 mm, set of 4'
@@ -78,7 +78,7 @@ LINKS = {
     TPU_SPOOL: amazon('B0BXP11SYL'),
 }
 
-METAL_LINKS_ONLY = 'Only for the optional metal steering links.'
+METAL_LINKS_ONLY = 'Only for the optional metal wheel links.'
 NOTES = {
     GEAR_ROW: 'Choose the size to suit your gearing.',
     POWER: 'Any motor and ESC that fit the mounts will do.',

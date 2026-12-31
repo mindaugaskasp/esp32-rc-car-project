@@ -250,6 +250,11 @@ def data_json(data):
     return ('{\n%s\n}' % ',\n'.join(lines)).replace('</', '<\\/')
 
 
+def guide_link(address, name, is_open):
+    """A guide in the switch between car and remote."""
+    return '<a href="%s"%s>%s</a>' % (attribute(address), ' class="current" aria-current="true"' if is_open else '', escape(name))
+
+
 def guide_card(address, picture, name, what):
     """One of the two guides on the page that asks which to open."""
     return ('      <a class="guide-card" href="%s"><img src="%s" alt="" width="880" height="660"><b>%s</b><span>%s</span></a>'
