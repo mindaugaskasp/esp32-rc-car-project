@@ -134,7 +134,7 @@ def _wheel_links_go_on(number):
                       + SERVO_LINK_SPACERS, steps)
     for side in (RIGHT, LEFT):
         labels = ('wheel link', 'tall spacer', 'spacer on the hub') if side == RIGHT else (None, None, None)
-        pieces += shown_in(WHEEL_LINK[side].pieces, steps, (0, 0, 20), labels[0])
+        pieces += shown_in(WHEEL_LINK[side].pieces, steps, (side * 20, -20, 0), labels[0])
         pieces += shown_in(POST_SPACERS[side], steps)
         plain, tall = HUB_SPACERS[side]
         pieces += shown_in([tall], steps, (0, 0, 32), labels[1])

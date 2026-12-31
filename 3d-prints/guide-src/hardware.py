@@ -16,6 +16,7 @@ from chassis import at_end
 from chassis import on_arm
 from geometry import add
 from geometry import along
+from geometry import from_to
 from geometry import negated
 from geometry import rounded
 from spec import ARM_HINGE_X
@@ -170,6 +171,10 @@ def hardware(kind, places, direction, label=None, stands_off=None, comes_from=No
     lab    its label in the picture
     more:  at     where a piece that sits in no hole is drawn
            first  1 when only the first piece carries the label
+           ways   the side each place's piece comes in from, where they differ
+           early  True where it goes into its part before the step's parts come together
+           into   how the name of the part it goes into begins, where another part lies closer
+           hole   how far a piece first backs straight out of its hole, where comes_from leads aside
            mv     the group it follows when the car's steering or suspension moves
            mvs    one such group for each piece
     """
@@ -186,6 +191,10 @@ def hardware(kind, places, direction, label=None, stands_off=None, comes_from=No
         lab=label,
         at=more.get('at'),
         first=more.get('first'),
+        ways=more.get('ways') and [rounded(way, 4) for way in more['ways']],
+        hole=more.get('hole'),
+        early=more.get('early'),
+        into=more.get('into'),
         mv=more.get('mv'),
         mvs=more.get('mvs'),
     )
@@ -271,6 +280,10 @@ def _on_arms(end, level, point):
     return [on_arm(end, level, side, point) for side in SIDES]
 
 
+def _up_from_arms(end, level):
+    return [from_to(on_arm(end, level, side, (0, 0, 0)), on_arm(end, level, side, (0, 0, 1))) for side in SIDES]
+
+
 def _on_hub_screws(places, arms):
     return [on_arm(REAR, level, side, places[level]) for level, side in arms]
 
@@ -350,8 +363,8 @@ HARDWARE = {
     'ph_ins': hardware('i_m3', [(*HAND_SCREW, 8.6)], DOWN, 'M3 insert'),
     'ph_base': hardware(
         's_m3x25', [(x, y, 5.4) for x in BRACE_END_SCREWS_X for y in (5, 15)], DOWN, '4 × M3×25'),
-    'ph_knut': hardware('n_m3', [(*HAND_SCREW, PHONE_FOOT_TOP)], UP, 'lock nut', stands_off=14, comes_from=UP),
-    'ph_lock': hardware('s_m3x16', [(*HAND_SCREW, KNOB_UNDERSIDE + STAND_KNOB_HEAD_SEAT)], DOWN, 'M3×16', stands_off=44),
+    'ph_knut': hardware('n_m3', [(*HAND_SCREW, PHONE_FOOT_TOP)], UP, 'lock nut', stands_off=14, comes_from=DOWN, early=True),
+    'ph_lock': hardware('s_m3x16', [(*HAND_SCREW, KNOB_UNDERSIDE + STAND_KNOB_HEAD_SEAT)], DOWN, 'M3×16', stands_off=30, early=True),
     'ph_jnut': hardware(
         'n_m3', [(x, PHONE_HINGE_Y + 4 + 5.7, PHONE_JAW_SCREWS_Z) for x in PHONE_JAW_SCREWS_X],
         TO_REAR, 'lock nut', stands_off=24, comes_from=TO_REAR),
@@ -395,7 +408,7 @@ HARDWARE = {
 
     # ---- front quick connect
     'qc_ins': hardware('i_m3', [(0, 192, 26.6)], DOWN, 'M3 insert'),
-    'qc_wash': hardware('w_m4', [(x, 188, 15) for x in BUMPER_HOLES_X], TO_FRONT, 'M4 washer', stands_off=52),
+    'qc_wash': hardware('w_m4', [(x, 188, 15) for x in BUMPER_HOLES_X], TO_FRONT, 'M4 washer', stands_off=52, comes_from=TO_FRONT),
     'qc_scr': hardware('s_m4x16', [(x, 188.8, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4×16', stands_off=66),
     'qc_nut': hardware('n_m3', [(0, 192, 36)], UP, 'lock nut', stands_off=16, comes_from=DOWN),
     'qc_hand': hardware('s_m3x25', [(0, 192, 43)], DOWN, 'M3×25'),
@@ -409,29 +422,29 @@ HARDWARE = {
     # ---- bumper: washer and screw drop into the open cell, then go in from the front
     'bu_wash': hardware(
         'w_m4', [(x, BUMPER_WASHER_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_FRONT, 'M4 washer', stands_off=30, comes_from=UP),
+        TO_FRONT, 'M4 washer', stands_off=44, comes_from=UP, hole=18),
     'bu_scr': hardware(
         's_m4x16', [(x, BUMPER_SCREW_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_REAR, 'M4×16', stands_off=44, comes_from=UP),
+        TO_REAR, 'M4×16', stands_off=44, comes_from=UP, hole=18),
 
     # ---- off-road bumper: its own two screws hang in the open cell from below, and the guard's screws go in from the front
     'or_wash': hardware(
         'w_m4', [(x, BUMPER_WASHER_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_FRONT, 'M4 washer', stands_off=30, comes_from=DOWN),
+        TO_FRONT, 'M4 washer', stands_off=44, comes_from=DOWN, hole=18),
     'or_scr': hardware(
         's_m4x16', [(x, BUMPER_SCREW_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_REAR, 'M4×16', stands_off=44, comes_from=DOWN),
-    'or_gwash': hardware('w_m3', [(x, 259, 31) for x in GUARD_SCREWS_X], TO_FRONT, 'large washer', stands_off=16),
+        TO_REAR, 'M4×16', stands_off=44, comes_from=DOWN, hole=18),
+    'or_gwash': hardware('w_m3', [(x, 259, 31) for x in GUARD_SCREWS_X], TO_FRONT, 'large washer', stands_off=16, comes_from=TO_FRONT),
     'or_gscr': hardware('s_m3x16', [(x, 259.8, 31) for x in GUARD_SCREWS_X], TO_REAR, 'M3×16', stands_off=30),
-    'or_gnut': hardware('n_m3', [(x, 246.75, 31) for x in GUARD_SCREWS_X], TO_FRONT, 'lock nut', stands_off=40, comes_from=DOWN),
+    'or_gnut': hardware('n_m3', [(x, 246.75, 31) for x in GUARD_SCREWS_X], TO_FRONT, 'lock nut', stands_off=40, comes_from=DOWN, hole=8),
 
     # ---- V snow shovel: the same two holes as the bumper. Each screw carries a printed knob
     'sv_wash': hardware(
         'w_m4', [(x, BUMPER_WASHER_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_FRONT, 'M4 washer', stands_off=44, comes_from=UP),
+        TO_FRONT, 'M4 washer', stands_off=44, comes_from=UP, hole=18),
     'sv_scr': hardware(
         's_m4x16', [(x, BUMPER_SCREW_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_REAR, 'M4×16', stands_off=44, comes_from=UP),
+        TO_REAR, 'M4×16', stands_off=44, comes_from=UP, hole=18),
 
     # ---- snow plow, in the bumper's place. The swivel and the push frame share one origin, the hinge
     'pl_ins': hardware('i_m3', [(x, 252.756, -26.5) for x in PLOW_INSERTS_X], DOWN, 'M3 insert'),
@@ -481,7 +494,7 @@ HARDWARE = {
     'ar_low_end': hardware(
         's_m4x25', _hinge_screws(FRONT, LOWER_HINGE_END_HEAD_Y, LOWER_ARM_HINGE_Z), TO_REAR, 'M4×25'),
     'ar_low_mid': hardware(
-        's_m4x20', _hinge_screws(FRONT, LOWER_HINGE_INNER_HEAD_Y, LOWER_ARM_HINGE_Z), TO_FRONT, 'M4×20', stands_off=28),
+        's_m4x20', _hinge_screws(FRONT, LOWER_HINGE_INNER_HEAD_Y, LOWER_ARM_HINGE_Z), TO_FRONT, 'M4×20', stands_off=22),
     'ar_up_end': hardware(
         's_m4x20', _hinge_screws(FRONT, GEARBOX_MIDDLE_Y + UPPER_HINGE_HEAD_FROM_MIDDLE, UPPER_ARM_HINGE_Z),
         TO_REAR, 'M4×20', stands_off=34),
@@ -491,7 +504,7 @@ HARDWARE = {
     'arr_low_end': hardware(
         's_m4x25', _hinge_screws(REAR, LOWER_HINGE_END_HEAD_Y, LOWER_ARM_HINGE_Z), TO_FRONT, 'M4×25'),
     'arr_low_mid': hardware(
-        's_m4x20', _hinge_screws(REAR, LOWER_HINGE_INNER_HEAD_Y, LOWER_ARM_HINGE_Z), TO_REAR, 'M4×20', stands_off=28),
+        's_m4x20', _hinge_screws(REAR, LOWER_HINGE_INNER_HEAD_Y, LOWER_ARM_HINGE_Z), TO_REAR, 'M4×20', stands_off=20),
     'arr_up_end': hardware(
         's_m4x20', _hinge_screws(REAR, GEARBOX_MIDDLE_Y + UPPER_HINGE_HEAD_FROM_MIDDLE, UPPER_ARM_HINGE_Z),
         TO_FRONT, 'M4×20', stands_off=34),
@@ -516,7 +529,7 @@ HARDWARE = {
     'sm_low': hardware(
         's_m3x25', _on_arms(FRONT, LOWER, SHOCK_LOWER_HEAD[FRONT]), TO_REAR, 'M3×25', stands_off=62),
     'sm_lown': hardware(
-        'n_m3', _on_arms(FRONT, LOWER, SHOCK_LOWER_NUT[FRONT]), TO_REAR, 'lock nut', stands_off=22, comes_from=UP),
+        'n_m3', _on_arms(FRONT, LOWER, SHOCK_LOWER_NUT[FRONT]), TO_REAR, 'lock nut', stands_off=22, ways=_up_from_arms(FRONT, LOWER)),
     'smr_m4': hardware(
         's_m4x35', [(x, FRONT_TO_REAR_Y - SHOCK_MOUNT_SCREWS_Y, MOUNT_SCREW_SEAT_Z) for x in MOUNT_SCREWS_X],
         DOWN, 'M4×35'),
@@ -529,7 +542,7 @@ HARDWARE = {
     'smr_low': hardware(
         's_m3x25', _on_arms(REAR, LOWER, SHOCK_LOWER_HEAD[REAR]), TO_FRONT, 'M3×25', stands_off=40),
     'smr_lown': hardware(
-        'n_m3', _on_arms(REAR, LOWER, SHOCK_LOWER_NUT[REAR]), TO_FRONT, 'lock nut', stands_off=22, comes_from=UP),
+        'n_m3', _on_arms(REAR, LOWER, SHOCK_LOWER_NUT[REAR]), TO_FRONT, 'lock nut', stands_off=22, ways=_up_from_arms(REAR, LOWER)),
 
     # ---- steering base: inserts and screws from below, then the cover plate's two screws from above
     'sb_ins4': hardware('i_m4', [(x, STEERING_BASE_SCREWS_Y, 0) for x in STEERING_BASE_M4_X], UP, 'M4 insert', first=1),
@@ -549,20 +562,20 @@ HARDWARE = {
     'tl_anut': hardware('n_m3', [(0, -166, 30.4)], UP, 'lock nut', stands_off=30, comes_from=UP),
     'tl_hnut': hardware('n_m3', [(0, -166, 17.8)], UP, 'lock nut', stands_off=16, comes_from=UP),
     'tl_hand': hardware('s_m3x20', [(0, -166, 15)], UP, 'M3×20', stands_off=44),
-    'tl_wash': hardware('w_m4', [(x, -162, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=52),
+    'tl_wash': hardware('w_m4', [(x, -162, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=52, comes_from=TO_REAR),
     'tl_scr': hardware('s_m4x16', [(x, -162.8, 15) for x in BUMPER_HOLES_X], TO_FRONT, 'M4×16', stands_off=66),
-    'tl_spw': hardware('w_m4', [(x, -183.55, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=30),
+    'tl_spw': hardware('w_m4', [(x, -183.55, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=30, comes_from=TO_REAR),
     'tl_sps': hardware('s_m4x16', [(x, -184.35, 15) for x in BUMPER_HOLES_X], TO_FRONT, 'M4×16', stands_off=44),
-    'tl_buw': hardware('w_m4', [(x, -215.2, 21) for x in (-40, 40)], TO_REAR, 'M4 washer', stands_off=30),
+    'tl_buw': hardware('w_m4', [(x, -215.2, 21) for x in (-40, 40)], TO_REAR, 'M4 washer', stands_off=30, comes_from=TO_REAR),
     'tl_bus': hardware('s_m4x16', [(x, -216, 21) for x in (-40, 40)], TO_FRONT, 'M4×16', stands_off=44),
 
     # ---- rear spoiler
-    'sp_wash': hardware('w_m4', [(x, -164.2, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=30),
+    'sp_wash': hardware('w_m4', [(x, -164.2, 15) for x in BUMPER_HOLES_X], TO_REAR, 'M4 washer', stands_off=30, comes_from=TO_REAR),
     'sp_scr': hardware('s_m4x16', [(x, -165, 15) for x in BUMPER_HOLES_X], TO_FRONT, 'M4×16', stands_off=44),
 
     # ---- steering: the bar's inserts, the right hub's nut, and the left side, which carries no labels
     'po_ins': hardware(
-        'i_m3', [(x, BAR_Y, BAR_Z) for x in (POST_X, -POST_X)], DOWN, 'M3 insert', stands_off=30, first=1),
+        'i_m3', [(x, BAR_Y, BAR_Z) for x in (POST_X, -POST_X)], DOWN, 'M3 insert', stands_off=30, first=1, early=True, into='st_post'),
     'st_hubn': hardware(
         'n_m3', _on_axis(hub_ball(RIGHT), hub_screw_axis(RIGHT), -13.7), _axis(negated(hub_screw_axis(RIGHT))),
         'lock nut in its pocket', stands_off=14, comes_from=_axis(negated(hub_screw_axis(RIGHT))), mv='hubR'),

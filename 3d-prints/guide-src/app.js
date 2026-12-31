@@ -18,11 +18,14 @@
 //             mv: the group it moves with when the car steers or springs
 //             sp: [point, axis, turns per turn of the motor] it spins on
 //   hardware  typ: mesh · pos: places · dir: the way it points · frm, out: the way and how far it is pulled out
+//             early: it goes into its part before the step's parts come together · into: how that part's name begins,
+//             where another part lies closer
+//             ways: such a way for each place, where they differ · hole: how far it first backs straight out of its hole
 //             lab: label · first: only the first place is labeled · at: where the label points
 //             mvs: the group each place moves with
 //   step      t: title · d: lines · more: HTML under them · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
-//             hw: hardware going in · old: hardware already in · marks: [words, point] · at: where it is drawn
-//             hide: meshes of earlier chapters that it leaves out
+//             hw: hardware going in · old: hardware already in · rides: {keys, ex}: hardware already in a part that starts apart by ex · marks: [words, point] · at: where it is drawn
+//             hide: meshes of earlier chapters that it leaves out · alone: it is done at the table, without the car around it
 //             play: the procedure it plays, with its length (len), captions (caps) and, if it has one, a reading (read)
 //   paint     where the printed parts can be painted: parts: id, name, meshes · designs: name, looks by part id · palette: [name, color]
 //             a look: [color, finish]
@@ -523,6 +526,11 @@ const shown = {
   parts: [],
   hardware: [],
   earlierHardware: [],
+  ridingHardware: null,
+  partsFirst: false, // the step moves parts and hardware, one after the other
+  hardwareApart: 0, // 1: pulled out, 0: in
+  earlyApart: 0, // the same for hardware that goes in before the parts come together
+  carried: new Map(), // for each piece of hardware going in, how far its part starts from its place
   restOfCar: [],
   origin: [0, 0, 0], // where the chapter's own axes sit
   carMoves: false,
@@ -572,6 +580,7 @@ function showsWholeCar(entry) {
 function restOfCarAt(index) {
   const entry = timeline[index];
   if (showsWholeCar(entry)) return guide.car;
+  if (entry.step.alone) return [];
   const drawnByStep = {};
   partsOfEntry(index).forEach((part) => {
     drawnByStep[part.m] = true;
@@ -589,13 +598,74 @@ function pulledApart(stepShare) {
   return 1 - smoothStep(clamp((stepShare - APART_UNTIL) / COMING_TOGETHER, 0, 1));
 }
 
-function pulledOut(hardware, apart) {
-  return hardware.frm.map((way) => way * hardware.out * apart);
+// A step that moves parts and hardware does one after the other: early hardware goes into its part, the parts come
+// together, the other hardware goes in. On the way it hangs beside the part it belongs to.
+const TURNS_WITHOUT_EARLY = { early: null, parts: [0.1, 0.44], hardware: [0.48, 0.84] };
+const TURNS_WITH_EARLY = { early: [0.06, 0.28], parts: [0.32, 0.56], hardware: [0.6, 0.86] };
+
+function sharesApart(stepShare) {
+  const together = pulledApart(stepShare);
+  if (!shown.partsFirst) return { early: together, parts: together, hardware: together };
+  const turns = shown.hardware.some((hardware) => hardware.early) ? TURNS_WITH_EARLY : TURNS_WITHOUT_EARLY;
+  const shareIn = (turn) => (turn ? 1 - smoothStep(clamp((stepShare - turn[0]) / (turn[1] - turn[0]), 0, 1)) : 0);
+  return { early: shareIn(turns.early), parts: shareIn(turns.parts), hardware: shareIn(turns.hardware) };
+}
+
+const wayOutOf = (hardware, placeNumber) => (hardware.ways ? hardware.ways[placeNumber] : hardware.frm);
+const shareApartOf = (hardware) => (hardware.early ? shown.earlyApart : shown.hardwareApart);
+
+function pulledOut(hardware, placeNumber, share) {
+  const way = wayOutOf(hardware, placeNumber);
+  if (!hardware.hole) return way.map((part) => part * hardware.out * share);
+  const IN_THE_HOLE = 0.4;
+  const headSide = hardware.typ.startsWith('w_') ? 1 : -1; // a washer points at the head, the others away from it
+  const backedOut = headSide * Math.min(1, share / IN_THE_HOLE) * hardware.hole;
+  const aside = Math.max(0, (share - IN_THE_HOLE) / (1 - IN_THE_HOLE)) * hardware.out;
+  return way.map((part, axis) => part * aside + hardware.dir[axis] * backedOut);
+}
+
+// Where a piece of hardware is now. apart: how far the step's parts still are from their places.
+function placeOfHardware(hardware, placeNumber, apart, share = shareApartOf(hardware)) {
+  const carried = shown.carried.get(hardware)[placeNumber];
+  const home = add(addScaled(hardware.pos[placeNumber], carried, apart), shown.origin);
+  return add(home, pulledOut(hardware, placeNumber, share));
+}
+
+const isTool = (piece) => piece.m.startsWith('x_') || Boolean(piece.tool);
+const startsApart = (piece) => Boolean(piece.sw) || piece.ex.some(Boolean);
+
+// How far the part that a piece of hardware goes into starts from its place. Hardware that comes from another side
+// than its part waits at its hole instead.
+function shiftOfItsPart(hardware, placeNumber, movingParts) {
+  const position = hardware.pos[placeNumber];
+  const NEAR_MM = 3;
+  const middle = addScaled(position, hardware.dir, guide.len[hardware.typ] / 2);
+  const candidates = movingParts.filter((part) => !hardware.into || part.m.startsWith(hardware.into));
+  const holding = candidates.map((part) => ({ part, box: boxAround(boxCorners(part)) })).filter(({ box }) => (
+    [position, middle].some((point) => AXES.every((axis) => (
+      point[axis] > box.low[axis] - NEAR_MM && point[axis] < box.high[axis] + NEAR_MM)))));
+  const sizeOf = ({ box }) => AXES.reduce((size, axis) => size * (box.high[axis] - box.low[axis]), 1);
+  holding.sort((a, b) => sizeOf(a) - sizeOf(b));
+  if (!holding.length) return [0, 0, 0];
+  const { ex } = holding[0].part;
+  return hardware.early || dot(ex, wayOutOf(hardware, placeNumber)) > 0 ? ex : [0, 0, 0];
+}
+
+function hangHardwareOnParts() {
+  const movingParts = shown.parts.filter((part) => startsApart(part) && !isTool(part));
+  shown.partsFirst = movingParts.length > 0 && shown.hardware.length > 0;
+  shown.carried = new Map(shown.hardware.map((hardware) => (
+    [hardware, hardware.pos.map((_, i) => shiftOfItsPart(hardware, i, movingParts))])));
 }
 
 // Where a piece of a step is drawn while the step's pieces are this far apart.
 function placeInStep(piece, apart, origin) {
-  let place = { t: addScaled(piece.t, piece.ex, apart), r: piece.r };
+  const share = isTool(piece) ? shown.hardwareApart : apart;
+  let place = { t: addScaled(piece.t, piece.ex, share), r: piece.r };
+  if (piece.on) {
+    const [key, placeNumber] = piece.on;
+    place.t = add(place.t, pulledOut(guide.hw[key], placeNumber, shown.hardwareApart));
+  }
   if (piece.sw && apart) {
     const [point, axis, degrees] = piece.sw;
     place = turnedAbout(place, point, rotationAbout(axis, radians(degrees * apart)));
@@ -961,11 +1031,18 @@ function screwPiece(hardware, place, home) {
 
 function hardwarePieces(apart) {
   return shown.hardware.flatMap((hardware) => {
-    const shift = add(pulledOut(hardware, apart), shown.origin);
     const rotation = rotationFromUp(hardware.dir);
-    return hardware.pos.map((position) => (
-      screwPiece(hardware, { t: add(position, shift), r: rotation }, add(position, shown.origin))));
+    return hardware.pos.map((position, i) => (
+      screwPiece(hardware, { t: placeOfHardware(hardware, i, apart), r: rotation }, add(position, shown.origin))));
   });
+}
+
+function ridingHardwarePieces(apart) {
+  if (!shown.ridingHardware) return [];
+  const { keys, ex } = shown.ridingHardware;
+  const from = addScaled(shown.origin, ex, apart);
+  return keys.map((key) => guide.hw[key]).flatMap((hardware) => hardware.pos.map((position) => (
+    screwPiece(hardware, { t: add(position, from), r: rotationFromUp(hardware.dir) }, add(position, shown.origin)))));
 }
 
 function earlierHardwarePieces() {
@@ -980,7 +1057,8 @@ function earlierHardwarePieces() {
 function piecesToDraw(apart) {
   if (crash.scene) return crashPieces();
   return [
-    ...restOfCarPieces(), ...driveTrainPieces(), ...stepPieces(apart), ...hardwarePieces(apart), ...earlierHardwarePieces(),
+    ...restOfCarPieces(), ...driveTrainPieces(), ...stepPieces(apart), ...hardwarePieces(apart),
+    ...earlierHardwarePieces(), ...ridingHardwarePieces(apart),
   ].map(asTheViewerWants);
 }
 
@@ -1096,7 +1174,7 @@ function pointsOfStep(index) {
     if (!part.g) points = points.concat(boxCorners(part));
   });
   hardwareOfEntry(index).forEach((hardware) => {
-    hardware.pos.forEach((place) => points.push(add(place, pulledOut(hardware, 1))));
+    hardware.pos.forEach((place, i) => points.push(add(place, pulledOut(hardware, i, 1))));
   });
   return points;
 }
@@ -1126,8 +1204,18 @@ function withinReach(elevation, aimElevation) {
   return clamp(elevation, level - STEEPEST_DEGREES, level + STEEPEST_DEGREES);
 }
 
+// Air around what a picture shows, so it does not fill the view.
+const AIR_AROUND_THE_WHOLE = 1.85;
+const AIR_AROUND_A_STEP = 1.15;
+
 function framingOf(index) {
   if (crash.scene) return crashFraming(crash.scene.view);
+  const air = showsWholeCar(timeline[index]) ? AIR_AROUND_THE_WHOLE : AIR_AROUND_A_STEP;
+  const framing = closeFramingOf(index);
+  return { ...framing, halfHeight: framing.halfHeight * air, halfWidth: framing.halfWidth * air };
+}
+
+function closeFramingOf(index) {
   const entry = timeline[index];
   if (showsWholeCar(entry)) return colorsOpen() ? besideColors(guide.page.framing) : guide.page.framing;
   const [azimuth, elevation] = cameraOfStep(entry.step);
@@ -1340,13 +1428,13 @@ function makeLabels(entry) {
 
 function hardwareAnchor(label, apart) {
   const hardware = label.hardware;
-  const shift = add(pulledOut(hardware, apart), shown.origin);
-  const places = label.placeNumber < 0 ? hardware.pos : [hardware.pos[label.placeNumber]];
+  const numbers = label.placeNumber < 0 ? hardware.pos.map((_, i) => i) : [label.placeNumber];
+  const places = numbers.map((number) => placeOfHardware(hardware, number, apart));
   const halfLength = guide.len[hardware.typ] / 2;
   const anchor = [0, 0, 0];
   places.forEach((place) => {
     AXES.forEach((axis) => {
-      anchor[axis] += (place[axis] + shift[axis] + hardware.dir[axis] * halfLength) / places.length;
+      anchor[axis] += (place[axis] + hardware.dir[axis] * halfLength) / places.length;
     });
   });
   return anchor;
@@ -1419,9 +1507,8 @@ function cornersOfPiece(meshName, place) {
 }
 
 function endsOfHardware(hardware, apart) {
-  const shift = add(pulledOut(hardware, apart), shown.origin);
-  return hardware.pos.flatMap((place) => {
-    const end = add(place, shift);
+  return hardware.pos.flatMap((_, i) => {
+    const end = placeOfHardware(hardware, i, apart);
     return [end, addScaled(end, hardware.dir, guide.len[hardware.typ])];
   });
 }
@@ -1608,12 +1695,10 @@ function drawLeader(context, box) {
 
 // A dashed line from each screw's hole to where the screw hangs while the step's pieces are apart.
 function drawPullLines(context, apart, width, height) {
-  if (apart <= PULL_LINES_FROM) return;
-  shown.hardware.forEach((hardware) => {
-    const out = pulledOut(hardware, apart);
-    hardware.pos.forEach((place) => {
-      const hole = toScreen(add(place, shown.origin), width, height);
-      const hanging = toScreen(add(add(place, out), shown.origin), width, height);
+  shown.hardware.filter((hardware) => shareApartOf(hardware) > PULL_LINES_FROM).forEach((hardware) => {
+    hardware.pos.forEach((_, i) => {
+      const hole = toScreen(placeOfHardware(hardware, i, apart, 0), width, height);
+      const hanging = toScreen(placeOfHardware(hardware, i, apart), width, height);
       context.setLineDash([4, 4]);
       context.strokeStyle = '#0008';
       context.lineWidth = 1.2;
@@ -1690,7 +1775,9 @@ function enterEntry(index) {
   shown.index = index;
   shown.parts = partsOfEntry(index);
   shown.hardware = hardwareOfEntry(index);
+  hangHardwareOnParts();
   shown.earlierHardware = isStep(entry) ? (entry.step.old || []).map((key) => guide.hw[key]) : [];
+  shown.ridingHardware = isStep(entry) ? entry.step.rides : null;
   shown.restOfCar = restOfCarAt(index);
   shown.origin = isStep(entry) ? originOf(entry) : [0, 0, 0];
   shown.carMoves = carCanMove(entry);
@@ -1713,10 +1800,9 @@ function drawScrewArrows(apart) {
   const COLOR = '#e0452b';
   const TURNS_ON_THE_WAY_IN = 1.5;
   shown.hardware.filter((hardware) => hardware.typ.startsWith('s_')).forEach((hardware) => {
-    const shift = add(pulledOut(hardware, apart), shown.origin);
-    const turn = rotationAbout(hardware.dir, -apart * TURNS_ON_THE_WAY_IN * 2 * Math.PI);
-    hardware.pos.forEach((position) => {
-      const at = add(position, shift);
+    const turn = rotationAbout(hardware.dir, -shareApartOf(hardware) * TURNS_ON_THE_WAY_IN * 2 * Math.PI);
+    hardware.pos.forEach((_, i) => {
+      const at = placeOfHardware(hardware, i, apart);
       drawMesh(MESH, colorOf(COLOR), 1, turnedAbout({ t: at, r: rotationFromUp(hardware.dir) }, at, turn));
     });
   });
@@ -1781,7 +1867,10 @@ function drawFrame(dt) {
   const procedure = procedureAt(index);
   shown.seconds = procedure ? Math.min(1, stepShare / STEP_DONE) * procedure.len : 0;
   if (procedure) showProcedureReading(procedure);
-  const apart = isStep(timeline[index]) && !procedure ? pulledApart(stepShare) : 0;
+  const shares = isStep(timeline[index]) && !procedure ? sharesApart(stepShare) : { early: 0, parts: 0, hardware: 0 };
+  const apart = shares.parts;
+  shown.hardwareApart = shares.hardware;
+  shown.earlyApart = shares.early;
   const cameraMoving = easeCamera(width, height, dt);
   car.bodyLift = bodyLiftNow();
   lowerPicture(shown.lens, car.bodyLift);

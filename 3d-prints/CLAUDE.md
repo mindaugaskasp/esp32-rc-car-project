@@ -142,7 +142,10 @@ Settled decisions:
 - One meaning per word: "plate" is a print plate; the steering's own cover is the "cover plate"; the bed is the "build plate"; the car's floor is the "bottom plate"; "battery frame" and "push frame" in full; the thin printed links holding a ball are "tabs"; the phone accessory is the "phone stand", its tilting part the "holder".
 - In a picture, labels stand clear of the parts with an arrow to them, a screw hangs behind the part it holds, and an insert goes in from above: a part that takes it from below is shown turned over (the owner's wishes, 2026-12-31). M3×8 screws are silver.
 - The pin through each wheel axle is shown on its own, before the hex adapter that keeps it in, and lies level so it cannot fall out (the owner's wishes, 2026-12-31). The axle shows its thread, and the wheel nut goes on in a step of its own (the owner's wish). Pin 2 × 10 mm, M4 thread and nut, the adapter's slot and the hole's place are drawn by eye and from a photo.
+- Nothing passes through plastic on its way in (the owner's wish, 2026-12-31). A step that moves parts and hardware brings the parts together first, then the hardware goes in; hardware marked `early` goes in before. In `hardware.py`, `comes_from`, `ways`, `hole`, `early` and `into` say how. Screws that already sit in a part that starts a step apart are named in the step's `rides`, or they float. Work done at the table is `alone`: the car is not drawn around it.
+- The opening view of each guide leaves much air around the car or remote, a step a little (the owner's wish, 2026-12-31).
 - Required chapters come first, the optional ones after them (the owner's wish, 2026-12-31). The step list and the plate table keep the optional ones in a closed section; while it is closed, Next goes from the last required step to the finished car. The build stops if an optional chapter stands too early.
+- A chapter whose part goes on the front or rear quick connect is named "Quick Connect: …" (the owner's wish, 2026-12-31). The Accessories cards take their names from the chapters.
 - A step names the screw by size, the side, the tool where it is not obvious, and how tight.
 - PETG parts are tightened "until the washer sits flat"; "until the plastic just gives" is for TPU only.
 - Steps that need power say: no wheel touching the table (the car is 4WD). Chapters that open the drive line start with unplugging the battery.
@@ -163,6 +166,7 @@ Who holds what:
 - `spec.py`, `hardware.py`: sizes and places; every screw, nut and insert. `chassis.py`: the printed structure in its place. `car.py`: the whole car, and which chapter fits each part. `motion.py`, `steering.py`, `suspension.py`, `drivetrain.py`: how it moves.
 - `plates.py`: what the print file cannot say: time, grams, chapters. `acc.py`: the Accessories cards. `bought.py`: links and notes for `parts.txt`, and `DRAWN`, which maps a drawn mesh to its row.
 - `quick_connect.py`: the front quick connect, the wall bracket, and the step that slides an accessory onto the socket.
+- `phone.py`: the phone in the phone stand, drawn switched off so its screen side is plain to see (the owner's wish).
 - `offroad.py`: the off-road bumper with its LEDs and wires.
 - `tail.py`: the rear quick connect with the step bumper and the spoiler, its LEDs and wires.
 - `wiring.py`, `wiring.json`: the Wiring page. The GPIO numbers come from the firmware's pin maps, the diagrams from `docs/wiring-*.svg`, whose groups carry `data-part`. The build stops when a part or its pin is missing in its diagram.

@@ -676,10 +676,10 @@ CHAPTERS = {
                 'Tighten each one through the nose until the plastic just gives.\n'
                 'The screws stay in the bumper when you undo them.'),
             Step(
-                'Slide it onto the socket',
-                'Curved side forward.\n'
-                'Slide the adapter down onto the socket, until it rests on top.\n'
-                'Turn the hand screw down through the adapter into the socket, finger-tight.\n'
+                'Slide the bumper onto the car',
+                'The bumper and its adapter are one piece now, curved side forward.\n'
+                'The socket is the part that stays on the front gearbox. Hold the bumper above it and slide the adapter down over the socket, until it stops.\n'
+                'Turn the hand screw in from above, finger-tight. It locks the bumper on the car.\n'
                 'Turn the steering fully both ways: no tire should touch the bumper.\n'
                 'To take it off, stand the car on its wheels, undo the hand screw, lift it 27 mm and pull it forward.'),
         ]),
@@ -734,9 +734,10 @@ CHAPTERS = {
                 'Bend the black sleeves toward the middle of the bumper.\n'
                 'Press the wires one by one into the hooks on the ribs, then lead them out at the back beside the left leg.'),
             Step(
-                'Slide it onto the socket',
-                'Slide the adapter down onto the socket, until it rests on top.\n'
-                'Turn the hand screw down through the adapter into the socket, finger-tight.\n'
+                'Slide the bumper onto the car',
+                'The bumper and its adapter are one piece now.\n'
+                'The socket is the part that stays on the front gearbox. Hold the bumper above it and slide the adapter down over the socket, until it stops.\n'
+                'Turn the hand screw in from above, finger-tight. It locks the bumper on the car.\n'
                 'Turn the steering fully both ways: no tire should touch the bumper.\n'
                 'To take it off, stand the car on its wheels, undo the hand screw, lift it 27 mm and pull it forward.'),
             Step(
@@ -789,10 +790,10 @@ CHAPTERS = {
                 'If a knob slips on its screw, put a 3 mm hex key through its hole.\n'
                 'The screws stay in the shovel when you undo them.'),
             Step(
-                'Slide it onto the socket',
-                'Take the bumper off with its adapter. The blade’s hollow side faces forward.\n'
-                'Slide the adapter down onto the socket, until it rests on top.\n'
-                'Turn the hand screw down through the adapter into the socket, finger-tight.\n'
+                'Slide the shovel onto the car',
+                'If a bumper is on the car, take it off with its adapter. The blade’s hollow side faces forward.\n'
+                'The socket is the part that stays on the front gearbox. Hold the shovel above it and slide the adapter down over the socket, until it stops.\n'
+                'Turn the hand screw in from above, finger-tight. It locks the shovel on the car.\n'
                 'Reach in from above, behind the blade. If the knob is hard to turn there, use a 2.5 mm hex key in its screw.\n'
                 'To take it off, stand the car on its wheels, undo the hand screw, lift it 27 mm and pull it forward.',
                 warning='Push snow slowly. A fast hit can break the adapter.'),
@@ -850,10 +851,10 @@ CHAPTERS = {
                 'Tighten each one with a 3 mm hex key until its washer sits flat and the mount no longer moves. Don’t force them.',
                 warning='Don’t use longer screws: they hit the ends of their holes in the adapter.'),
             Step(
-                'Slide it onto the socket',
-                'Take the bumper off with its adapter. The shelf points forward.\n'
-                'Slide the adapter down onto the socket, until it rests on top.\n'
-                'Turn the hand screw down through the adapter into the socket, finger-tight.\n'
+                'Slide the mount onto the car',
+                'If a bumper is on the car, take it off with its adapter. The mount’s shelf points forward.\n'
+                'The socket is the part that stays on the front gearbox. Hold the mount above it and slide the adapter down over the socket, until it stops.\n'
+                'Turn the hand screw in from above, finger-tight. It locks the mount on the car.\n'
                 'To take it off, stand the car on its wheels, undo the hand screw, lift it 27 mm and pull it forward.'),
             Step(
                 'Hang the blade under the mount',
@@ -876,7 +877,7 @@ CHAPTERS = {
         screws='2 × M4×16',
         nuts='2 × metal M4 washer',
         optional=(
-            '<p>Optional. Plate 31 fits the two inserts in the rear face of the rear gearbox, or the adapter of the rear quick connect.</p>'
+            '<p>Optional. Plate 31 goes straight onto the rear gearbox, as shown here, or onto the rear quick connect from the next chapter.</p>'
             '<ul>'
             '<li>Fit it after everything else at the rear. The wing covers the rear shock mount’s two screws.</li>'
             '<li>The notches under the wing let a 2.5 mm hex key reach the rear shocks’ upper screws, at the usual shock height.</li></ul>'),
@@ -900,7 +901,7 @@ CHAPTERS = {
         nuts='2 × M3 lock nut, 4 × metal M4 washer',
         extra='for the lamps the light kit’s four red LEDs and two cable ties up to 2.5 mm wide',
         optional=(
-            '<p>Optional. The spoiler and a step bumper slide onto the car’s tail together. Either one also works alone.</p>'
+            '<p>Optional. This chapter also fits the rear quick connect itself. The bumper and the spoiler slide onto it together, and either one also works alone.</p>'
             '<ul>'
             '<li>Plate 32: the bumper. Plate 33: the socket, the adapter and the knob.</li>'
             '<li>In a hard hit the adapter breaks before the gearbox does. Keep a spare.</li>'
@@ -945,9 +946,9 @@ CHAPTERS = {
                 'Hold the bumper on the adapter’s two arms, the step down.\n'
                 'Put a metal washer on each M4×16 and turn both in from behind with a 3 mm hex key, until the plastic just gives.'),
             Step(
-                'Slide it onto the socket',
-                'Lift the car’s tail.\n'
-                'Slide the adapter down onto the socket, all the way.'),
+                'Slide the bumper onto the car',
+                'The socket is the part that stays on the rear gearbox. Bumper, spoiler and adapter are one piece now.\n'
+                'Lift the car’s tail. Hold the bumper above the socket and slide the adapter down over it, all the way.'),
             Step(
                 'Lock it from below',
                 'Reach under the tail and turn the knob in by hand, until the adapter no longer moves.\n'
@@ -957,7 +958,7 @@ CHAPTERS = {
                 'Lead the wires to the front (optional)',
                 'Unplug the battery.\n'
                 'Press the wires into the channel on top of the adapter’s left arm.\n'
-                'Lead them under the rear shock mount and along the left side of the brace, to the light kit’s joint on the front cable clip. The chapter Off-road front bumper shows how to fit the clip and connect the kit.\n'
+                'Lead them under the rear shock mount and along the left side of the brace, to the light kit’s joint on the front cable clip. The chapter “Quick Connect: Off-Road Front Bumper” shows how to fit the clip and connect the kit.\n'
                 'Tie them to the brace with two cable ties. With the phone rail on the brace, leave out the one at the motor.\n'
                 'Leave 3 cm of slack at the adapter, so it can be lifted.\n'
                 'Before you take the bumper off, pull the wires out of the channel and the LEDs out of the lamps.',

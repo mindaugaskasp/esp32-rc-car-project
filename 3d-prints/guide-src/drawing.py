@@ -15,7 +15,6 @@ ANTENNA_JACK_BRASS = '#c79a3a'
 BOARD = '#1d232b'
 FOAM = '#e0b64c'
 ESC_BLACK = '#33373d'
-PHONE_BLACK = '#33373d'
 CABLE_TIE = '#f4f4ee'
 BATTERY = '#9aa0a6'
 MOTOR = '#2b2f36'
@@ -81,6 +80,8 @@ def step(camera, hardware=(), fit=None, **more):
     hw     the hardware that goes in, by its keys in hardware.py
     fit    what the picture frames. None: the whole chapter
     more:  old    the hardware of earlier steps that stays drawn. Left out: all that the step does not put in itself
+           rides  (keys, apart): hardware of earlier steps in a part that starts the step apart, and how far. It comes with the part
+           alone  the step is done at the table: the rest of the car is not drawn
            marks  labels in the picture, in place of the chapter's own
            at     where the step is drawn, when it is not at its chapter's place
            play   a procedure that the step plays over time
@@ -93,7 +94,8 @@ def _earlier_hardware(steps):
     seen = []
     filled = []
     for a_step in steps:
-        earlier = [key for key in seen if key not in a_step['hw']]
+        riding, _ = a_step.get('rides', ((), None))
+        earlier = [key for key in seen if key not in a_step['hw'] and key not in riding]
         filled.append(dict(a_step, old=a_step.get('old', earlier)))
         seen += a_step['hw']
     return filled

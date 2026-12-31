@@ -6,6 +6,7 @@ import os
 
 import numpy as np
 
+import phone
 import shaftline
 import shock
 from printfile import read_stl
@@ -182,6 +183,47 @@ def wheel_nut():
     return along_x(moved(m4_lock_nut().tolist(), (0, 0, WHEEL_NUT_X)))
 
 
+# ---- the phone's screen and cameras. Its body is a file
+
+def _on_the_phone(outline, from_y, to_y):
+    """A flat piece on one of the phone's faces. outline: points (x, z)."""
+    return along_y(prism([(x, -z) for x, z in reversed(outline)], from_y, to_y))
+
+
+def _rounded_plate(left, right, low, high, radius):
+    corners = [(right - radius, high - radius, 0), (left + radius, high - radius, 1), (left + radius, low + radius, 2),
+               (right - radius, low + radius, 3)]
+    return [(x + radius * math.cos(angle), z + radius * math.sin(angle)) for x, z, quarter in corners
+            for angle in ((quarter + step / 5) * math.pi / 2 for step in range(6))]
+
+
+def _round_plate(middle, radius):
+    return [(middle[0] + x, middle[1] + z) for x, z in circle(radius, 28)]
+
+
+def _on_the_screen(outline, layer):
+    """The layers lie on each other, each a little nearer to the viewer."""
+    return _on_the_phone(outline, phone.BODY_FRONT_Y - .12 * layer, phone.BODY_FRONT_Y + .3)
+
+
+def _on_every_lens(radius, height):
+    return [triangle for lens in phone.LENSES
+            for triangle in _on_the_phone(_round_plate(lens, radius), phone.CAMERA_ISLAND_Y - .3, phone.CAMERA_ISLAND_Y + height)]
+
+
+PHONE_PIECES = {
+    'phone_bezel': lambda: _on_the_screen(_rounded_plate(-80.8, 80.8, 1.8, 76.2, 9), 1),
+    'phone_glass': lambda: _on_the_screen(_rounded_plate(-78.3, 78.3, 4.2, 73.8, 7), 2),
+    # light falling across a switched-off screen: a broad streak and a narrow one
+    'phone_shine': lambda: (_on_the_screen([(-6, 4.2), (14, 4.2), (47, 73.8), (27, 73.8)], 3)
+                            + _on_the_screen([(20, 4.2), (25, 4.2), (58, 73.8), (53, 73.8)], 3)),
+    'phone_island': lambda: _on_the_screen(_rounded_plate(-75.6, -71, 28, 50, 2.2), 4),
+    'phone_lens_rims': lambda: _on_every_lens(5.2, .5),
+    'phone_lenses': lambda: _on_every_lens(4.1, .8),
+    'phone_flash': lambda: _on_the_phone(_round_plate(phone.FLASH, 2), -.3, .4),
+}
+
+
 # ---- shock, upright: the rod with the lower eye at zero, the body with the upper eye at zero, the spring from zero up
 
 def shock_eye():
@@ -346,6 +388,7 @@ MESHES = {
     'motor': motor,
     'x_key25': hex_key_2_5,
     'paper': paper_strip,
+    **PHONE_PIECES,
     'x_wall': wall,
     'cr_ground': ground,
     'cr_curb': curb,

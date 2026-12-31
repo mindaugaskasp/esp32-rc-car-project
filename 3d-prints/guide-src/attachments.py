@@ -22,7 +22,10 @@ from drawing import step
 from geometry import HALF_TURN_ABOUT_Z
 from geometry import IDENTITY
 from geometry import Y_DOWN_Z_TO_FRONT
+from quick_connect import AROUND_THE_SOCKET
+from quick_connect import FROM_LOW_AT_THE_SIDE
 from quick_connect import ON_ADAPTER
+from quick_connect import SLIDES_DOWN_FROM
 from quick_connect import adapter
 from quick_connect import slid_on
 from spec import BUMPER_HOLES_X
@@ -44,7 +47,7 @@ PRINT, INSERTS, HANG_SCREWS, BOLT, SLIDE_ON = range(5)
 WORN_IN_FRONT = ['bumper', 'front_adapter', 'knob']
 
 BUMPER = chapter(
-    'bumper', 'Front bumper',
+    'bumper', 'Quick Connect: Front Bumper',
     at=ON_ADAPTER,
     hidden=['knob'],
     parts=[
@@ -53,14 +56,14 @@ BUMPER = chapter(
         part('bumper', TPU, BUMPER_ON_CAR, steps=[PRINT, HANG_SCREWS]),
         part('bumper', TPU, BUMPER_ON_CAR, apart=(0, 46, 0), steps=[BOLT]),
         labeled(part('x_key', STEEL, (HEX_KEY_X, HEX_KEY_Y, HEX_KEY_Z), apart=(0, 106, 0), steps=[BOLT]), '3 mm hex key'),
-        *slid_on(SLIDE_ON, [part('bumper', TPU, BUMPER_ON_CAR)]),
+        *slid_on(SLIDE_ON, [part('bumper', TPU, BUMPER_ON_CAR)], 'bumper'),
     ],
     steps=[
         step((150, 40), fit=around([0, 214, 8], 176)),
         step((52, 34), ['bu_ains'], fit=around([0, 176, 15], 50), old=[]),
         step((150, 40), ['bu_wash', 'bu_scr'], fit=around([0, 200, 18], 52), old=[]),
-        step((150, 40), fit=around([0, 222, 14], 176), old=[]),
-        step((58, 30), fit=around([0, 205, 40], 170), old=[]),
+        step((150, 40), fit=around([0, 222, 14], 176), old=[], rides=(['bu_wash', 'bu_scr'], (0, 46, 0))),
+        step(FROM_LOW_AT_THE_SIDE, fit=AROUND_THE_SOCKET, old=[], rides=(['bu_wash', 'bu_scr'], SLIDES_DOWN_FROM)),
     ])
 
 
@@ -68,8 +71,13 @@ def _knob(x, steps, apart=(0, 0, 0)):
     return part('screw_knob', TPU, (x, KNOB_Y, BUMPER_ON_CAR[2]), turn=KNOB_ON_ITS_SCREW, apart=apart, steps=steps)
 
 
+def _knob_going_in(number):
+    """On the head of its screw, all the way in."""
+    return dict(_knob(BUMPER_HOLES_X[number], [HANG_SCREWS]), on=['sv_scr', number])
+
+
 SHOVEL = chapter(
-    'shovel', 'V snow shovel',
+    'shovel', 'Quick Connect: V Snow Shovel',
     at=ON_ADAPTER,
     hidden=WORN_IN_FRONT,
     parts=[
@@ -77,18 +85,18 @@ SHOVEL = chapter(
         *adapter([BOLT], CONTEXT),
         part('shovel_v', TPU, BUMPER_ON_CAR, steps=[PRINT, HANG_SCREWS]),
         part('shovel_v', TPU, BUMPER_ON_CAR, apart=(0, 70, 0), steps=[BOLT]),
-        labeled(_knob(BUMPER_HOLES_X[0], [HANG_SCREWS], apart=(0, 0, 44)), None),
-        labeled(_knob(BUMPER_HOLES_X[1], [HANG_SCREWS], apart=(0, 0, 44)), 'knob'),
+        _knob_going_in(0),
+        labeled(_knob_going_in(1), 'knob'),
         _knob(BUMPER_HOLES_X[0], [BOLT], apart=(0, 70, 0)),
         _knob(BUMPER_HOLES_X[1], [BOLT], apart=(0, 70, 0)),
-        *slid_on(SLIDE_ON, [part('shovel_v', TPU, BUMPER_ON_CAR), *[_knob(x, None) for x in BUMPER_HOLES_X]]),
+        *slid_on(SLIDE_ON, [part('shovel_v', TPU, BUMPER_ON_CAR), *[_knob(x, None) for x in BUMPER_HOLES_X]], 'shovel'),
     ],
     steps=[
         step((150, 32), fit=around([0, 262, 6], 215)),
         step((52, 34), ['sv_ains'], fit=around([0, 176, 15], 50), old=[]),
         step((125, 56), ['sv_wash', 'sv_scr'], fit=around([0, 208, 24], 74), old=[]),
-        step((150, 32), fit=around([0, 240, 6], 200), old=[]),
-        step((128, 36), fit=around([0, 225, 40], 195), old=[]),
+        step((150, 32), fit=around([0, 240, 6], 200), old=[], rides=(['sv_wash', 'sv_scr'], (0, 70, 0))),
+        step(FROM_LOW_AT_THE_SIDE, fit=AROUND_THE_SOCKET, old=[], rides=(['sv_wash', 'sv_scr'], SLIDES_DOWN_FROM)),
     ])
 
 # ---- the snow plow. Its blade turns about an upright line through the middle of its edge
@@ -135,7 +143,7 @@ MOUNT_SCREWS = ['pl_wash', 'pl_scr']
 
 # hardware stays drawn (old) only where the piece it sits in is drawn at rest in the same place
 PLOW = chapter(
-    'plow', 'Snow plow',
+    'plow', 'Quick Connect: Snow Plow',
     at=ON_ADAPTER,
     hidden=WORN_IN_FRONT,
     parts=[
@@ -144,7 +152,7 @@ PLOW = chapter(
         *adapter([7], CONTEXT),
         part('plough_mount', PRINTED, BUMPER_ON_CAR, steps=[0, 9, 10]),
         part('plough_mount', PRINTED, BUMPER_ON_CAR, apart=(0, 60, 0), steps=[7]),
-        *slid_on(8, [part('plough_mount', PRINTED, BUMPER_ON_CAR)]),
+        *slid_on(8, [part('plough_mount', PRINTED, BUMPER_ON_CAR)], 'mount'),
         part('plough_swivel', PRINTED, SWIVEL_ON_THE_BENCH, turn=EARS_UP, steps=[1]),
         part('plough_swivel', PRINTED, PLOW_HINGE, apart=(0, 0, 30), steps=[4]),
         part('plough_frame', PRINTED, PLOW_HINGE, steps=[3, 4]),
@@ -165,14 +173,14 @@ PLOW = chapter(
         step((-62, 40), ['pl_hnut', 'pl_hscr'], fit=around([0, 250, -24], 64), old=BLADE_SCREWS + HINGE_SCREWS),
         step((52, 34), ['pl_ains'], fit=around([0, 176, 15], 50), old=[]),
         step((150, 34), MOUNT_SCREWS, fit=around([0, 215, -6], 120), old=[]),
-        step((58, 30), fit=around([0, 200, 30], 120), old=[]),
+        step(FROM_LOW_AT_THE_SIDE, fit=AROUND_THE_SOCKET, old=[], rides=(MOUNT_SCREWS, SLIDES_DOWN_FROM)),
         step((150, 44), ['pl_ang'], fit=around([0, 270, -25], 215), old=MOUNT_SCREWS),
         step((180, 62), ['pl_ang_r', 'pl_hscr_r'], fit=around([0, 270, -25], 215), old=MOUNT_SCREWS),
     ])
 
 # the spoiler's post lies on the rear gearbox's rear face, the mirror of the face the front bumper is screwed to
 SPOILER = chapter(
-    'spoiler', 'Rear spoiler',
+    'spoiler', 'Quick Connect: Rear Spoiler',
     parts=[
         *as_context(GEARBOX[REAR] + [SHOCK_MOUNT[REAR]]),
         part('spoiler', PRINTED, SPOILER_ON_CAR, apart=(0, -60, 0), steps=[0]),

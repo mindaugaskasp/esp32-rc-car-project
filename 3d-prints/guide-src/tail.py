@@ -60,8 +60,10 @@ def _gray(a_part):
     return dict(a_part, c=CONTEXT)
 
 
+SCREWS_IN_ADAPTER = ['tl_spw', 'tl_sps', 'tl_buw', 'tl_bus']
+
 CHAPTER = chapter(
-    'tail', 'Rear quick connect and bumper',
+    'tail', 'Quick Connect: Rear Bumper',
     hidden=['spoiler'],
     parts=[
         *shown_in([BUMPER], [PRINT], apart=(0, -40, 0)),
@@ -79,8 +81,11 @@ CHAPTER = chapter(
         *shown_in([_gray(ADAPTER), _gray(SPOILER)], [BUMPER_ON]),
         *shown_in([BUMPER] + LIGHTS, [BUMPER_ON], apart=(0, -46, 0)),
         labeled(part('x_key', STEEL, KEY_AT, turn=HALF_TURN_ABOUT_Z, apart=(0, -106, 0), steps=[BUMPER_ON]), '3 mm hex key'),
-        *shown_in([SOCKET], [SLIDE_ON, LOCK, TO_FRONT_OF_CAR]),
-        *shown_in(ON_THE_ADAPTER, [SLIDE_ON], FROM_ABOVE, 'adapter'),
+        *shown_in([SOCKET], [SLIDE_ON], None, 'socket on the car'),
+        *shown_in([SOCKET], [LOCK, TO_FRONT_OF_CAR]),
+        *shown_in(ON_THE_ADAPTER[:1], [SLIDE_ON], FROM_ABOVE, 'adapter'),
+        *shown_in(ON_THE_ADAPTER[1:2], [SLIDE_ON], FROM_ABOVE, 'spoiler'),
+        *shown_in(ON_THE_ADAPTER[2:], [SLIDE_ON], FROM_ABOVE, 'bumper'),
         *shown_in(ON_THE_ADAPTER, [LOCK]),
         *shown_in([KNOB, part('s_m3x20', STEEL, (0, -166, 15))], [LOCK], FROM_BELOW, 'knob'),
         *shown_in([ADAPTER, BUMPER, KNOB] + LIGHTS + WIRES_IN_BUMPER, [TO_FRONT_OF_CAR]),
@@ -97,7 +102,7 @@ CHAPTER = chapter(
         step((148, 28), fit=around([0, -210, 15], 118), old=[]),
         step((148, 28), fit=around([0, -210, 15], 112), old=[]),
         step((-32, 22), ['tl_buw', 'tl_bus'], fit=around([0, -205, 40], 130), old=[]),
-        step((-52, 20), fit=around([0, -180, 45], 150), old=[]),
-        step((-38, -18), fit=around([0, -180, 10], 115), old=[]),
+        step((-20, -20), fit=around([0, -180, 45], 110), old=[], rides=(SCREWS_IN_ADAPTER, FROM_ABOVE)),
+        step((-38, -18), fit=around([0, -180, 10], 115), old=SCREWS_IN_ADAPTER),
         step((-120, 48), fit=around([0, -60, 40], 205), old=[]),
     ])

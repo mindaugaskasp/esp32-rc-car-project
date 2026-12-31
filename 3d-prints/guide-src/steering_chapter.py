@@ -109,7 +109,7 @@ def _posts_and_bar(number):
     return (shown_in(as_context([STEERING_BASE]), steps)
             + shown_in([RIGHT_POST], steps, (0, 0, 16), 'right post, two arms')
             + shown_in([LEFT_POST], steps, (0, 0, 16), 'left post')
-            + shown_in([BAR], steps, (0, 0, 46), 'bar'))
+            + shown_in([BAR], steps, (0, 0, 84), 'bar'))
 
 
 def _cover_plate_goes_on(number):
@@ -124,11 +124,12 @@ def _on_right(side, label):
 
 
 def _link_under_its_post(side, steps):
-    """The link and its spacers, drawn apart down the post's leaning screw."""
+    """The link comes in from outside, past the hub's arm. The tall spacer comes up the post's leaning screw."""
+    from_outside = (side * 24, -24, 0)
     axis = post_screw_axis(side)
     link_with_balls = WHEEL_LINK[side] + BALL_AT_POST[side] + BALL_AT_HUB[side]
-    return (shown_in(link_with_balls, steps, along(NOWHERE, axis, -24), _on_right(side, 'wheel link with its balls'))
-            + shown_in([SPACER_ABOVE_POST_BALL[side]], steps, along(NOWHERE, axis, -9), _on_right(side, 'spacer'))
+    return (shown_in(link_with_balls, steps, from_outside, _on_right(side, 'wheel link with its balls'))
+            + shown_in([SPACER_ABOVE_POST_BALL[side]], steps, from_outside, _on_right(side, 'spacer'))
             + shown_in([SPACER_BELOW_POST_BALL[side]], steps, along(NOWHERE, axis, -38),
                        _on_right(side, 'tall spacer')))
 

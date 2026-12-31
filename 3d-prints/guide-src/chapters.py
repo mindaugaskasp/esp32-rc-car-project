@@ -5,6 +5,7 @@ import chassis_chapters
 import geargap
 import metal_links
 import offroad
+import phone
 import quick_connect
 import steering_chapter
 import tail
@@ -24,7 +25,6 @@ from drawing import ESC_BLACK
 from drawing import FOAM
 from drawing import LID
 from drawing import MOTOR
-from drawing import PHONE_BLACK
 from drawing import PINION
 from drawing import PRINTED
 from drawing import SPUR
@@ -43,6 +43,7 @@ from drivetrain import wheel
 from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import add
 from geometry import negated
+from shaftline import COUPLER_LENGTH_MM
 from spec import ANTENNA
 from spec import ANTENNA_JACK
 from spec import ANTENNA_NUT
@@ -74,6 +75,17 @@ def _faint_bottom_plate(steps, seen_from=(0, 0, 0)):
 
 
 # from the big gear on the rear gearbox's shaft to the front gearbox's, over the floor of the steering base
+# the couplers wait on the rod, clear of its ends, until it lies between the shafts
+ROD_DROPS, ROD_LIES, COUPLERS_SLIDE, COUPLERS_ON, SHAFT_STEP_ENDS = .8, 2.4, 2.9, 4.4, 5.6
+ROD_COMES_DOWN = [[0, [0, 0, 40]], [ROD_DROPS, [0, 0, 40]], [ROD_LIES, [0, 0, 0]]]
+
+
+def _coupler_slides_out(toward_middle):
+    back = toward_middle * (COUPLER_LENGTH_MM / 2 + 2)
+    return [[0, [0, back, 40]], [ROD_DROPS, [0, back, 40]], [ROD_LIES, [0, back, 0]], [COUPLERS_SLIDE, [0, back, 0]],
+            [COUPLERS_ON, [0, 0, 0]]]
+
+
 CENTER_SHAFT = chapter(
     'shaft', 'Steering base and shaft',
     parts=[
@@ -86,14 +98,20 @@ CENTER_SHAFT = chapter(
         dict(FRONT_INPUT_SHAFT, steps=[3]),
         labeled(part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, apart=(0, 42, 0), steps=[2]), 'big gear'),
         part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, steps=[3]),
-        labeled(dict(CENTER_ROD, steps=[3], ex=[0, 0, 40]), 'rod, 5 mm'),
-        *[labeled(dict(coupler, steps=[3], ex=[0, 0, 40]), 'coupler') for coupler in COUPLERS],
+        labeled(dict(CENTER_ROD, steps=[3], tk=dict(d=ROD_COMES_DOWN)), 'rod, 5 mm'),
+        *[labeled(dict(coupler, steps=[3], tk=dict(d=_coupler_slides_out(toward_middle))), 'coupler')
+          for coupler, toward_middle in zip(COUPLERS, (1, -1))],
     ],
     steps=[
-        step((-62, -34), ['sb_ins4', 'sb_ins3'], fit=around([0, 98, 8], 66)),
-        step((-48, -26), ['sb_m4', 'sb_m3'], fit=around([0, 98, 10], 74)),
+        step((-62, -34), ['sb_ins4', 'sb_ins3'], fit=around([0, 98, 8], 66), alone=True),
+        step((-48, -26), ['sb_m4', 'sb_m3'], fit=around([0, 98, 10], 74), rides=(['sb_ins4', 'sb_ins3'], (0, 0, 40))),
         step((52, 26), fit=around([0, -92, 26], 62), old=[]),
-        step((-52, 32), fit=around([0, 13, 34], 156)),
+        step((-52, 32), fit=around([0, 13, 34], 156), play=dict(len=SHAFT_STEP_ENDS, caps=[
+            [0, 'Slide both couplers onto the rod'],
+            [ROD_DROPS, 'Hold it between the two gearboxes’ shafts'],
+            [COUPLERS_SLIDE, 'Slide each coupler halfway onto its shaft'],
+            [COUPLERS_ON, 'Tighten both couplers'],
+        ])),
     ])
 
 BRACE = chapter(
@@ -114,9 +132,9 @@ RAIL = chapter(
         *_faint_bottom_plate(steps=[3]),
     ],
     steps=[
-        step((172, -38), ['ra_ins_low']),
-        step((-140, 38), ['ra_ins_top']),
-        step((-112, -20), ['ra_nut', 'ra_post'], fit=around([-41.5, -70, 8], 52)),
+        step((172, -38), ['ra_ins_low'], alone=True),
+        step((-140, 38), ['ra_ins_top'], alone=True),
+        step((-112, -20), ['ra_nut', 'ra_post'], fit=around([-41.5, -70, 8], 52), alone=True),
         step((172, -22), ['ra_edge', 'ra_floor']),
     ])
 
@@ -134,9 +152,9 @@ MOTOR_MOUNT = chapter(
           for bar, label in zip(CLAMP_BARS, ('clamp bar with the recess', 'clamp bar with the notch'))],
     ],
     steps=[
-        step((-128, 34), ['mo_nut_rear', 'mo_nut_side', 'mo_nut_low']),
-        step((-118, 20), ['mo_face']),
-        step((-38, 28), ['mo_clamp']),
+        step((-128, 34), ['mo_nut_rear', 'mo_nut_side', 'mo_nut_low'], alone=True),
+        step((-118, 20), ['mo_face'], alone=True),
+        step((-38, 28), ['mo_clamp'], alone=True),
         step((-60, -30), ['mo_slot16', 'mo_slot12', 'mo_wash'], fit=around([0, -60, -14], 66)),
     ])
 
@@ -200,9 +218,9 @@ LID_AND_BOARD = chapter(
         part('board', BOARD, BOARD_IN_BOX, steps=[3], apart=(0, 0, 40)),
     ],
     steps=[
-        step((-28, -40), fit=around([0, 20, 34], 60)),
-        step((-150, 30), fit=around([-8, 26, 34], 50)),
-        step((-70, -58), fit=around([0, 7, 34], 62)),
+        step((-28, -40), fit=around([0, 20, 34], 60), alone=True),
+        step((-150, 30), fit=around([-8, 26, 34], 50), alone=True),
+        step((-70, -58), fit=around([0, 7, 34], 62), alone=True),
         step((-50, 48), fit=around([0, 7, 12], 82)),
         step((-140, 32), ['ld_scr'], fit=around([-10, 10, 50], 108)),
         step((-140, 26), fit=around([-16, 0, 60], 112)),
@@ -253,8 +271,9 @@ PHONE_STAND = chapter(
         part('phone_holder', PRINTED, PHONE_HINGE, steps=[4, 5, 6]),
         part('phone_jaw', PRINTED, PHONE_JAW_IN_STAND, steps=[4], apart=(0, 30, 0)),
         part('phone_jaw', PRINTED, PHONE_JAW_IN_STAND, steps=[5]),
-        part('phone_jaw', PRINTED, PHONE_JAW_IN_STAND, steps=[6], apart=(0, 0, 22)),
-        part('phone', PHONE_BLACK, PHONE_IN_STAND, steps=[6], apart=(0, -50, 0)),
+        part('phone_jaw', PRINTED, PHONE_JAW_IN_STAND, steps=[6], apart=(0, 0, 34)),
+        *[labeled(piece, 'screen, facing back' if piece['m'] == phone.SCREEN else None)
+          for piece in phone.phone(PHONE_IN_STAND, steps=[6], apart=(0, -50, 17))],
     ],
     steps=[
         step((-40, 40), ['ph_ins'], fit=around([6, 3, 8], 46)),
@@ -264,7 +283,7 @@ PHONE_STAND = chapter(
         step((-40, 30), ['ph_knut', 'ph_lock'], fit=around([20, 3, 26], 52)),
         step((150, 22), ['ph_jnut', 'ph_jaw'], fit=around([0, 14, 88], 60)),
         step((-50, 20), ['ph_hin1', 'ph_hin2', 'ph_hnut1', 'ph_hnut2'], fit=around([0, 8, 38], 46)),
-        step((130, 20), fit=around([0, 10, 72], 104)),
+        step((-58, 22), fit=around([0, 0, 72], 108), marks=[['Motor end, rear of the car', [0, -16, 6]]]),
     ])
 
 # ---- the wheels, each on an axle that a pin locks in its hub

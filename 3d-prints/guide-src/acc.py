@@ -7,27 +7,24 @@ from collections import namedtuple
 # shown     the chapter's printed pieces that belong to it
 # step      the step whose pieces are drawn, where the chapter's last step would be wrong
 # hardware  the hardware drawn with them, where all the chapter's hardware would be wrong
-Accessory = namedtuple('Accessory', 'chapter name what material view shown step hardware', defaults=(None, None))
+Accessory = namedtuple('Accessory', 'chapter what material view shown step hardware', defaults=(None, None))
 
 ACCESSORIES = [
     Accessory(
         chapter='phone',
-        name='Phone stand',
         what='Holds a phone for filming. The stand slides out of the rail on the brace.',
         material='PETG',
         view=(-52, 24),
         shown=['acc_rail', 'phone_base', 'stand_knob', 'phone_holder', 'phone_jaw']),
     Accessory(
         chapter='spoiler',
-        name='Rear spoiler',
-        what='A wing on the rear gearbox.',
+        what='A wing for the rear gearbox or the rear quick connect.',
         material='PETG',
         view=(-58, 22),
         shown=['spoiler']),
     Accessory(
         chapter='tail',
-        name='Rear quick connect and bumper',
-        what='A step bumper with four lamps for red 5 mm LEDs. Bumper and spoiler slide on together, and one knob from below locks them.',
+        what='The rear quick connect and a step bumper with four lamps for red 5 mm LEDs. Bumper and spoiler slide on together, and one knob from below locks them.',
         material='TPU 95A and PETG',
         view=(-32, 20),
         shown=['rear_bumper', 'rear_adapter', 'rear_socket', 'rear_knob', 'led_lens', 'led_collar'],
@@ -35,7 +32,6 @@ ACCESSORIES = [
         hardware=[]),
     Accessory(
         chapter='quick',
-        name='Front quick connect',
         what='A socket for the front gearbox. The bumpers, the V snow shovel and the snow plow slide onto it, each on its own adapter.',
         material='PETG',
         view=(52, 34),
@@ -44,14 +40,12 @@ ACCESSORIES = [
         hardware=[]),
     Accessory(
         chapter='bumper',
-        name='Front bumper',
-        what='Folds up in a crash and springs back. Its ends reach past the front tires. Slides onto the front quick connect.',
+        what='Folds up in a crash and springs back. Its ends reach past the front tires.',
         material='TPU 95A',
         view=(128, 38),
         shown=['bumper']),
     Accessory(
         chapter='offroad',
-        name='Off-road front bumper',
         what='A truck-style bumper with a tube guard and four lamps for 5 mm LEDs. Goes on instead of the front bumper.',
         material='TPU 95A and PETG',
         view=(150, 20),
@@ -60,14 +54,12 @@ ACCESSORIES = [
         hardware=['or_gwash', 'or_gscr']),
     Accessory(
         chapter='shovel',
-        name='V snow shovel',
         what='Pushes snow to both sides. Goes on instead of the front bumper.',
         material='TPU 95A',
         view=(128, 26),
         shown=['shovel_v', 'screw_knob']),
     Accessory(
         chapter='plow',
-        name='Snow plow',
         what='Clears a strip of fresh snow, straight or to either side. Goes on instead of the front bumper.',
         material='PETG and TPU 95A',
         view=(128, 26),
@@ -77,7 +69,6 @@ ACCESSORIES = [
                   'pl_hnut', 'pl_hscr', 'pl_ang']),
     Accessory(
         chapter='wall',
-        name='Wall bracket',
         what='Holds the car nose up on a wall, by the front quick connect’s socket.',
         material='PETG',
         view=(-58, 24),
@@ -100,7 +91,7 @@ def _entry(accessory, scene, its_plates):
     numbers = [plate.number for plate in its_plates]
     return dict(
         id=accessory.chapter,
-        name=accessory.name,
+        name=scene['name'],
         what=accessory.what,
         az=accessory.view[0],
         el=accessory.view[1],

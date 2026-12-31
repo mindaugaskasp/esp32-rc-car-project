@@ -8,6 +8,7 @@ import numpy as np
 import crash
 import drivetrain
 import mesh
+import phone
 from geometry import add
 from spec import CAR_ORIGIN
 
@@ -42,7 +43,7 @@ WHEEL_BEARINGS = ['sx_small', 'sx_big', 'sx_axle']
 WHEEL = ['axle_pin', 'dr_tire', 'dr_rim', 'dr_hex', 'wheel_nut']
 SERVO_LINK_SET = ['st_servo_link', 'st_half_ball']
 SHOCK_SET = ['shock_mount_one', 'sh_rod', 'sh_body', 'sh_spring']
-LEFT_OUT = ['acc_rail', 'phone_base', 'stand_knob', 'knob', 'phone_holder', 'phone_jaw', 'phone']
+LEFT_OUT = ['acc_rail', 'phone_base', 'stand_knob', 'knob', 'phone_holder', 'phone_jaw', *sorted(phone.MESHES)]
 
 RIGHT_HUB = {'front': 'st_hub_right', 'rear': 'rear_hub'}
 

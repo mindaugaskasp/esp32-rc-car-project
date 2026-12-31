@@ -1335,6 +1335,23 @@ td:nth-child(3) {
 }
 
 /* ---- Car or remote: the two cards of the first page */
+/* the start page: in the middle of the window where it fits, else from the top */
+#choose:not([hidden]) {
+  display: flex;
+}
+
+#choose .column {
+  width: 100%;
+  margin: auto;
+  padding-bottom: 20px;
+}
+
+#choose .what-this-is {
+  margin: 0 0 10px;
+  font-size: 19px;
+  color: var(--ink-dim);
+}
+
 #guide-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -2133,6 +2150,7 @@ button.button {
 <!-- ==== Page: car or remote? The site opens here ==== -->
 <main class="page" id="choose">
   <div class="column">
+    <p class="what-this-is">Visual 3D assembly guide for an ESP32-controlled RC vehicle and its remote controller</p>
     <h2>What do you want to build?</h2>
     <div id="guide-cards">
 %%GUIDE_CARDS%%

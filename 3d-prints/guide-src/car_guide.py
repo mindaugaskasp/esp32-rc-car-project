@@ -43,6 +43,11 @@ def page_step(drawn, words, chapter_marks):
                    marks=drawn.get('marks') or chapter_marks)
     if drawn.get('at'):
         as_page['at'] = list(drawn['at'])
+    if drawn.get('alone'):
+        as_page['alone'] = 1
+    if drawn.get('rides'):
+        keys, apart = drawn['rides']
+        as_page['rides'] = dict(keys=list(keys), ex=list(apart))
     if drawn.get('play'):
         as_page['play'] = drawn['play']
     if words.more:

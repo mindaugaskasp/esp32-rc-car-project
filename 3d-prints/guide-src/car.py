@@ -2,6 +2,7 @@
 # and the chapter that fits each one.
 import chassis
 import chassis_chapters
+import phone
 import steering
 import suspension
 from drawing import ANTENNA_BLACK
@@ -13,7 +14,6 @@ from drawing import BOX
 from drawing import ESC_BLACK
 from drawing import LID
 from drawing import MOTOR
-from drawing import PHONE_BLACK
 from drawing import PINION
 from drawing import PRINTED
 from drawing import SPUR
@@ -63,7 +63,7 @@ FITTED_IN = {
     'motor': 'motor',
     'pinion': 'motor',
     'spur': 'shaft',
-    'phone': 'phone',
+    **{mesh: 'phone' for mesh in phone.MESHES},
 }
 
 
@@ -98,7 +98,7 @@ LABELED = [
     part('stand_knob', PRINTED, add(PHONE_STAND_ON_BRACE, KNOB_IN_STAND), chapter='phone'),
     part('phone_holder', PRINTED, add(PHONE_STAND_ON_BRACE, PHONE_HINGE), chapter='phone'),
     part('phone_jaw', PRINTED, add(PHONE_STAND_ON_BRACE, PHONE_JAW_IN_STAND), chapter='phone'),
-    part('phone', PHONE_BLACK, add(PHONE_STAND_ON_BRACE, PHONE_IN_STAND)),
+    *phone.phone(add(PHONE_STAND_ON_BRACE, PHONE_IN_STAND)),
     part('spoiler', PRINTED, add(CAR_ORIGIN, SPOILER_ON_CAR), chapter='spoiler'),
     on_car(steering.COVER_PLATE, id='steering'),
     on_car(chassis.GEARBOX_TOP[chassis.FRONT], id='gear'),

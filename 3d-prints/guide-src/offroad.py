@@ -22,7 +22,10 @@ from drawing import shown_in
 from drawing import step
 from geometry import add
 from geometry import negated
+from quick_connect import AROUND_THE_SOCKET
+from quick_connect import FROM_LOW_AT_THE_SIDE
 from quick_connect import ON_ADAPTER
+from quick_connect import SLIDES_DOWN_FROM
 from quick_connect import adapter
 from quick_connect import in_accessory_axes
 from quick_connect import slid_on
@@ -66,8 +69,10 @@ def pieces_of_the_car(meshes, chapter_at):
             for piece in car.every_part() if piece['m'] in meshes]
 
 
+SCREWS_IN_BUMPER = ['or_wash', 'or_scr', 'or_gwash', 'or_gscr', 'or_gnut']
+
 CHAPTER = chapter(
-    'offroad', 'Off-road front bumper',
+    'offroad', 'Quick Connect: Off-Road Front Bumper',
     at=ON_ADAPTER,
     hidden=WORN_IN_FRONT,
     parts=[
@@ -85,7 +90,7 @@ CHAPTER = chapter(
         *shown_in(LIGHTS, [LEDS], apart=(0, 0, -32), label='LED'),
         *shown_in(LIGHTS, [HOOKS]),
         *shown_in(WIRES_IN_BUMPER, [HOOKS], apart=(0, 0, -24), label='wires'),
-        *slid_on(SLIDE_ON, BUMPER + LIGHTS),
+        *slid_on(SLIDE_ON, BUMPER + LIGHTS, 'bumper'),
         *adapter([CLIP, TO_BOX], CONTEXT),
         *shown_in(BUMPER + LIGHTS + WIRES_IN_BUMPER + FRONT_OF_CAR, [CLIP, TO_BOX]),
         *shown_in(CLIP_PART, [CLIP], apart=(0, 0, 45), label='cable clip'),
@@ -101,10 +106,10 @@ CHAPTER = chapter(
         step((40, -42), ['or_wash', 'or_scr'], fit=around([0, 200, 12], 62), old=[]),
         step((155, 58), fit=around([0, 240, 60], 160), old=[]),
         step((150, 30), ['or_gwash', 'or_gscr', 'or_gnut'], fit=around([0, 235, 45], 150), old=[]),
-        step((150, 26), fit=around([0, 235, 35], 180), old=['or_gwash', 'or_gscr', 'or_gnut']),
+        step((150, 26), fit=around([0, 235, 35], 180), old=[], rides=(SCREWS_IN_BUMPER, (0, 46, 0))),
         step((32, -48), fit=around([0, 235, 20], 125), old=['or_wash', 'or_scr', 'or_gnut']),
         step((32, -48), fit=around([-30, 225, 20], 110), old=['or_wash', 'or_scr', 'or_gnut']),
-        step((58, 30), fit=around([0, 205, 50], 175), old=['or_gwash', 'or_gscr']),
+        step(FROM_LOW_AT_THE_SIDE, fit=AROUND_THE_SOCKET, old=[], rides=(SCREWS_IN_BUMPER, SLIDES_DOWN_FROM)),
         step((-140, 38), fit=around([0, 165, 60], 80), old=['or_gwash', 'or_gscr']),
         step((-120, 45), fit=around([0, 125, 60], 95), old=['or_gwash', 'or_gscr']),
     ])
