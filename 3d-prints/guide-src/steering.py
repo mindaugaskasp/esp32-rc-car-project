@@ -206,7 +206,7 @@ def following_steering(parts):
 # what each chapter adds to the car, as the finished car draws it
 HUBS_ON_CAR = following_steering(BOTH_HUBS)
 STEERING_ON_CAR = following_steering(
-    [STEERING_BASE, SERVO_BODY] + POSTS_AND_BAR + BOTH_WHEEL_LINKS + ALL_POST_SPACERS + ALL_HUB_SPACERS
+    [SERVO_BODY] + POSTS_AND_BAR + BOTH_WHEEL_LINKS + ALL_POST_SPACERS + ALL_HUB_SPACERS
     + BALLS_AT_POSTS + BALLS_AT_HUBS)
 SERVO_LINK_ON_CAR = following_steering(
     [SERVOS_ARM] + SERVO_LINK + SERVO_LINK_SPACERS + SERVO_LINK_BALL_AT_POST + SERVO_LINK_BALL_AT_ARM)

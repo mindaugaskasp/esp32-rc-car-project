@@ -17,7 +17,7 @@ PLATE_FACTS = [
     ( 9, '1 h 12 min',     24, ['arms']),
     (10, '1 h 51 min',     50, ['shocks']),
     (11, '2 h 21 min',     58, ['shocks']),
-    (12, '2 h 13 min',     46, ['steering']),
+    (12, '2 h 13 min',     46, ['shaft', 'steering']),
     (13, '58 min',         21, ['steering']),
     (14, '48 min',         10, ['steering']),
     (15, '1 h 39 min',     37, ['motor', 'gap']),

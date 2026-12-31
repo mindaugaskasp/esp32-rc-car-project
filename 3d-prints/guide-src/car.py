@@ -119,6 +119,7 @@ UNLABELED = [
     ('arms', steering.HUBS_ON_CAR),
     ('arms', suspension.following_rear_hubs(chassis_chapters.REAR_HUB_SET)),
     ('shocks', [*chassis.SHOCK_MOUNT.values(), *suspension.SHOCKS]),
+    ('shaft', [steering.STEERING_BASE]),
     ('steering', steering.STEERING_ON_CAR),
     ('motor', chassis.CLAMP_BARS),
     ('gap', [chassis.MOTOR_STOP]),

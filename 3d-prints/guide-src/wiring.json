@@ -21,12 +21,13 @@
         {"from": "Wire 2", "to": "ESC", "at": "Motor 2", "kind": "power"},
         {"from": "Wire 3", "to": "ESC", "at": "Motor 3", "kind": "power"}],
        "note": "If the motor turns the wrong way, swap any two of the three wires."},
-      {"id": "battery", "name": "Battery", "what": "2S LiPo, 7.4 V.", "wires": [
+      {"id": "battery", "name": "Battery", "what": "LiPo, 2S (7.4 V) or 3S (11.1 V).", "wires": [
         {"from": "Plug", "to": "ESC", "at": "Battery lead", "kind": "power", "does": "Main power"},
-        {"from": "Plus", "to": "Voltage sensor", "at": "VCC", "kind": "power", "does": "Battery reading"},
+        {"from": "Plus", "to": "Voltage sensor", "at": "VCC", "kind": "power", "does": "Battery reading, with the sensor"},
         {"from": "Minus", "to": "Common ground", "kind": "gnd"}],
+       "note": "For 3S, choose 3S on the remote under Motor, Car Battery.",
        "warn": "Plug it in last, with no wheel touching the table."},
-      {"id": "sensor", "name": "Voltage sensor", "what": "A 30k / 7.5k divider. It lowers the battery’s voltage for the ESP32.", "wires": [
+      {"id": "sensor", "name": "Voltage sensor", "optional": true, "what": "It shows the car battery’s charge on the remote. A 30k / 7.5k divider lowers the battery’s voltage for the ESP32.", "wires": [
         {"from": "VCC", "to": "Battery", "at": "Plus", "kind": "power", "does": "What it measures"},
         {"from": "GND", "to": "Common ground", "kind": "gnd"},
         {"from": "S", "to": "ESP32", "pin": "BATTERY_SENSE_PIN", "kind": "analog", "does": "Battery reading"}],

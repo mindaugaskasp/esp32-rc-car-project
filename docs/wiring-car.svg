@@ -118,8 +118,8 @@
 </g>
 <g data-part="battery">
 <rect class="part" x="100" y="430" width="130" height="62" rx="10"/>
-<text class="ptitle" x="112" y="450">2S LiPo</text>
-<text class="psub" x="112" y="468">7.4 V battery</text>
+<text class="ptitle" x="112" y="450">LiPo, 2S or 3S</text>
+<text class="psub" x="112" y="468">7.4 or 11.1 V</text>
 </g>
 <g data-part="battery esc">
 <line class="wire k-power thick" x1="190" y1="390" x2="190" y2="430"/>

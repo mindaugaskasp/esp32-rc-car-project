@@ -42,6 +42,7 @@ TOP_SPEED = [
 TOP_SPEED_NOTES = (
     'Estimates for a 2S LiPo, the 3900 KV motor, 130 mm wheels and the gearboxes’ 38:13 ratio, good to about ±10 km/h. '
     'Air drag sets the top speed; the car’s weight mostly affects acceleration.',
+    'On 3S, 16T gives about 80 km/h, or 90 km/h fully charged, at 40 to 50 A. From 21T on, the current passes the ESC’s 60 A.',
     'The firmware’s drive modes cap the throttle in every mode but Full Power.',
 )
 
@@ -200,15 +201,42 @@ CHAPTERS = {
                 'It takes the same screws and nuts: two M4×35 and four M3×25.\n'
                 'Press each wheel hub up as far as it goes. Nothing may touch.'),
         ]),
+    'shaft': Chapter(
+        plate='12',
+        inserts='2 × M4 insert, 2 × M3 insert',
+        screws='2 × M4×16, 2 × M3×16',
+        nuts='None',
+        extra='the big gear with 64 teeth, the 5 mm rod, 2 couplers',
+        note='The steering base goes in first, because it runs under the shaft. The rest of the steering would hide the front coupler, so it follows in the next chapter.',
+        steps=[
+            Step(
+                'Melt four inserts into the base',
+                'Turn the steering base over.\n'
+                'Press an M4 insert into each of the two larger holes, and an M3 insert into each of the two smaller ones outside them, until they are level.'),
+            Step(
+                'Screw the base down',
+                'Set the base on the bottom plate, just behind the front gearbox, its wider foot to the right.\n'
+                'From below, put an M4×16 into each M4 insert and an M3×16 into each M3 insert.'),
+            Step(
+                'Put the big gear on',
+                'Slide the big gear onto the rear gearbox’s shaft, until the shaft’s cross pin sits in the gear’s slot.'),
+            Step(
+                'Fit the center shaft',
+                'Cut the rod so that each end reaches the middle of its coupler. As drawn it is 176 mm long: measure yours.\n'
+                'Slide both couplers onto the rod and hold it between the two gearboxes’ shafts.\n'
+                'Slide each coupler half onto its shaft and fasten it. Tighten the front one fully now: with the steering on, the hex key doesn’t reach it.\n'
+                'Turn the rod by hand. All four wheel axles must turn the same way.',
+                warning='The shaft must run straight and touch nothing.\nCarbon dust is harmful. Wear a mask when you cut the rod, and wipe the dust up wet.'),
+        ]),
     'steering': Chapter(
         plate='12, 13 and 14',
-        inserts='2 × M4 insert, 4 × M3 insert',
-        screws='2 × M4×16, 2 × M3×16, 2 × M3×12, 6 × M3×25',
+        inserts='2 × M3 insert',
+        screws='2 × M3×12, 6 × M3×25',
         nuts='6 × M3 lock nut',
         extra='2 bearings 10 × 20 × 6 mm, the servo with two M4 screws',
         note=(
             '<ul>'
-            '<li>Plate 12: the steering base and the cover plate.</li>'
+            '<li>Plate 12: the cover plate, printed with the steering base.</li>'
             '<li>Plate 13: two posts, the bar and twelve spacers. Four are used here, two in Servo link.</li>'
             '<li>Plate 14: two wheel links with their balls printed in, and four tall spacers.</li></ul>'),
         steps=[
@@ -222,14 +250,6 @@ CHAPTERS = {
                 'An eye is the ring at a link’s end. Each wheel link has a ball printed inside both of its eyes.\n'
                 'Push any M3 screw through each ball and rock it until it snaps free and turns.',
                 warning='Three thin tabs hold each printed ball on the side that lay on the build plate. Scrape off what is left of them.'),
-            Step(
-                'Melt four inserts into the base',
-                'Turn the steering base over.\n'
-                'Press an M4 insert into each of the two larger holes, and an M3 insert into each of the two smaller ones outside them, until they are level.'),
-            Step(
-                'Screw the base down',
-                'Set the base on the bottom plate, just behind the front gearbox, its wider foot to the right.\n'
-                'From below, put an M4×16 into each M4 insert and an M3×16 into each M3 insert.'),
             Step(
                 'Fit the posts and the bar',
                 'Melt an M3 insert into the hole beside the bearing seat of each post, from the side with the nut pocket.\n'
@@ -265,24 +285,6 @@ CHAPTERS = {
                 'Take the servo’s arm off for now.\n'
                 'Hold the servo against its two posts, shaft to the outside and nearer the rear. On the front half with the shorter posts, put the same spacers behind both ears.\n'
                 'Put an M4 screw through each ear into its post, long enough to reach 8 to 10 mm into the plastic.'),
-        ]),
-    'shaft': Chapter(
-        plate='',
-        inserts='None',
-        screws='None',
-        nuts='None',
-        extra='the big gear with 64 teeth, the 5 mm rod, 2 couplers',
-        steps=[
-            Step(
-                'Put the big gear on',
-                'Slide the big gear onto the rear gearbox’s shaft, until the shaft’s cross pin sits in the gear’s slot.'),
-            Step(
-                'Fit the center shaft',
-                'Cut the rod so that each end reaches the middle of its coupler. As drawn it is 176 mm long: measure yours.\n'
-                'Slide both couplers onto the rod and hold it between the two gearboxes’ shafts.\n'
-                'Slide each coupler half onto its shaft and fasten it.\n'
-                'Turn the rod by hand. All four wheel axles must turn the same way.',
-                warning='The shaft must run straight and touch nothing.\nCarbon dust is harmful. Wear a mask when you cut the rod, and wipe the dust up wet.'),
         ]),
     'motor': Chapter(
         plate='15',
@@ -450,7 +452,7 @@ CHAPTERS = {
             Step(
                 'Lay the board in the box',
                 'Load the car’s firmware first, over USB, with nothing else connected to the board.\n'
-                'Push the signal wires of the servo, the ESC and the voltage sensor onto the board’s pins.\n'
+                'Push the signal wires of the servo and the ESC onto the board’s pins, and the voltage sensor’s if you fit one.\n'
                 'The ESC’s BEC wire, 5.5 V, goes to the 5V pin, never to 3V3. It also feeds the servo. All grounds join at one point.\n'
                 'Put a small cable tie through the tunnel at the steering end, and lead the wires out there.\n'
                 'Lower the board in, USB ports towards the motor.\n'

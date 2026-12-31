@@ -64,6 +64,7 @@ from spec import REAR_AXLE_Y
 from spec import RIGHT
 from spec import SPUR_ON_CAR
 from steering import BOTH_HUBS
+from steering import STEERING_BASE
 
 
 
@@ -71,21 +72,26 @@ def _faint_bottom_plate(steps, seen_from=(0, 0, 0)):
     return [dict(half, t=list(negated(seen_from)), g=1, steps=steps) for half in BOTTOM_PLATE]
 
 
-# from the big gear on the rear gearbox's shaft to the front gearbox's. Nothing here is printed
+# from the big gear on the rear gearbox's shaft to the front gearbox's, over the floor of the steering base
 CENTER_SHAFT = chapter(
-    'shaft', 'Center shaft',
+    'shaft', 'Steering base and shaft',
     parts=[
-        *shown_in(as_context(GEARBOX[REAR]), [0, 1]),
-        *shown_in(as_context(GEARBOX[FRONT]), [1]),
-        dict(REAR_INPUT_SHAFT, steps=[0, 1]),
-        dict(FRONT_INPUT_SHAFT, steps=[1]),
-        labeled(part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, apart=(0, 42, 0), steps=[0]), 'big gear'),
-        part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, steps=[1]),
-        labeled(dict(CENTER_ROD, steps=[1], ex=[0, 0, 40]), 'rod, 5 mm'),
-        *[labeled(dict(coupler, steps=[1], ex=[0, 0, 40]), 'coupler') for coupler in COUPLERS],
+        *shown_in([STEERING_BASE], [0], label='steering base'),
+        *shown_in([STEERING_BASE], [1], (0, 0, 40), 'steering base'),
+        *shown_in(as_context([STEERING_BASE]), [3]),
+        *shown_in(as_context(GEARBOX[REAR]), [2, 3]),
+        *shown_in(as_context(GEARBOX[FRONT]), [3]),
+        dict(REAR_INPUT_SHAFT, steps=[2, 3]),
+        dict(FRONT_INPUT_SHAFT, steps=[3]),
+        labeled(part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, apart=(0, 42, 0), steps=[2]), 'big gear'),
+        part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, steps=[3]),
+        labeled(dict(CENTER_ROD, steps=[3], ex=[0, 0, 40]), 'rod, 5 mm'),
+        *[labeled(dict(coupler, steps=[3], ex=[0, 0, 40]), 'coupler') for coupler in COUPLERS],
     ],
     steps=[
-        step((52, 26), fit=around([0, -92, 26], 62)),
+        step((-62, -34), ['sb_ins4', 'sb_ins3'], fit=around([0, 98, 8], 66)),
+        step((-48, -26), ['sb_m4', 'sb_m3'], fit=around([0, 98, 10], 74)),
+        step((52, 26), fit=around([0, -92, 26], 62), old=[]),
         step((-52, 32), fit=around([0, 13, 34], 156)),
     ])
 
@@ -274,8 +280,8 @@ CHAPTERS = [
     chassis_chapters.GEARBOXES,
     chassis_chapters.ARMS,
     chassis_chapters.SHOCKS,
-    steering_chapter.STEERING,
     CENTER_SHAFT,
+    steering_chapter.STEERING,
     MOTOR_MOUNT,
     geargap.CHAPTER,
     RAIL,

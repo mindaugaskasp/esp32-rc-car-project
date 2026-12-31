@@ -51,7 +51,7 @@ TPU 95A filament, SUNLU 1.75 mm, 1 kg spool      20.99 *
 Subtotal                                        400.16
 
 SHARED
-Voltage sensor modules 30k/7.5k, pack of 5 (2 used)  7.00 *
+Voltage sensor modules 30k/7.5k, pack of 5 (1 used)  7.00 *
 Resistor assortment kit                           8.00 *
 Subtotal                                         15.00
 

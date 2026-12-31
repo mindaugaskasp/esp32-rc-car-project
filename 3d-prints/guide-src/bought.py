@@ -10,7 +10,7 @@ PARTS_TXT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..',
 # what the page shows of parts.txt: whole groups, single rows of other groups,
 # and whether the lines outside any group ("Miscellaneous and shipping") are shown
 SHOWN_GROUPS = ('CAR',)
-SHOWN_ROWS = ('Voltage sensor modules 30k/7.5k, pack of 5 (2 used)',)
+SHOWN_ROWS = ('Voltage sensor modules 30k/7.5k, pack of 5 (1 used)',)
 SHOWN_EXTRAS = False
 
 # what the remote's guide shows of it
@@ -95,6 +95,7 @@ NOTES = {
     'Hook-up wire': 'About 20 cm for each signal, with JST XH plugs for the sticks, the screen and the ESP32. 0.25 to 0.5 mm² for the power.',
     '1S LiPo battery PKCELL LP785060, 2500 mAh': 'At most 62.5 × 50.5 × 8.1 mm, with a protection circuit and a 2-pin JST PH plug.',
     '2.4 GHz antenna with SMA jack and lead': 'Only for a board with an antenna socket.',
+    SHOWN_ROWS[0]: 'Optional. It shows the car battery’s charge on the remote.',
     'Resistor assortment kit': 'Two of 100 kΩ for the battery reading, one of 330 Ω for the green light.',
 }
 

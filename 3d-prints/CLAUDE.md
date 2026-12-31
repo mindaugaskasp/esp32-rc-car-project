@@ -30,6 +30,9 @@ Parts of this project are changes and additions to HydranceAK's "Upgraded 100 km
 - Motor 3650, 3900 KV; 60 A ESC whose 5.5 V BEC powers servo and board; 2S or 3S LiPo.
 - Gearing: 64T spur; the firmware's reference pinion is 24T (`src/config/DriveModeConfig.h`); gearbox ratio 38:13 (**measured**: the owner counted 38 teeth on the ring gear and 13 on the drive gear). The gearboxes are complete HSP 94111-type units with plastic housings.
 - Centre shaft: plain 5 mm carbon rod with two 5-to-5 mm couplers, one at the front gearbox's input, one at the spur gear's shaft. The base car's cupped shaft is not used.
+- The hex key does not reach the front coupler with the steering on (**tested**). The steering base's floor runs under the shaft, so the base cannot go on after it either (from the model): the guide screws the base down, then fits the shaft, then the rest of the steering. That the key reaches with only the base on is read from the model.
+- The car has no voltage sensor yet, so the guide calls it optional and the remote shows no reading for the car. Its place in the car is not designed.
+- On 3S, 16T comes out at about 80 km/h and 40 to 50 A; 21T at about 70 A, over the ESC's 60 A (calculated from the guide's 2S table).
 - Pinion bore 3.175 mm; gears module 0.6 (**measured**).
 - Wheel drive: four 89.5 mm steel dog bones with four wheel stub axles (one bought set); 12 mm hex adapters, set of four.
 - Steering servo 25 kg, with the arm that came with it. Wheels steer about ±20° (inside wheel 25°).

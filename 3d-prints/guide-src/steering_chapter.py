@@ -104,10 +104,6 @@ def _servo_link_on_the_bench(number):
     ]
 
 
-def _base_goes_on(number):
-    return shown_in([STEERING_BASE], [number], (0, 0, 40), 'steering base')
-
-
 def _posts_and_bar(number):
     steps = [number]
     return (shown_in(as_context([STEERING_BASE]), steps)
@@ -190,7 +186,6 @@ def _finished(number):
     return following_steering(shown_in(steers, [number])) + following_suspension(shown_in(FRONT_ARMS, [number]))
 
 
-BASE_SCREWS = ['sb_m4', 'sb_m3']
 BAR_HARDWARE = ['st_bar', 'po_ins']
 COVER_PLATE_HARDWARE = ['sb_top', 'sb_nutR', 'sb_nutL']
 KINGPINS = ['st_king', 'st_king2']      # the screws the front hubs turn on
@@ -201,14 +196,11 @@ BUILT_SO_FAR = BAR_HARDWARE + ['sb_top'] + KINGPINS
 
 STEERING = chapter(
     'steering', 'Steering',
-    parts=(_overview(0) + _wheel_link_on_the_bench(1) + shown_in([STEERING_BASE], [2], label='steering base')
-           + _base_goes_on(3) + _posts_and_bar(4) + _cover_plate_goes_on(5) + _links_under_the_posts(6)
-           + _links_on_the_hubs(7) + _servo_goes_on(8)),
+    parts=(_overview(0) + _wheel_link_on_the_bench(1) + _posts_and_bar(2)
+           + _cover_plate_goes_on(3) + _links_under_the_posts(4) + _links_on_the_hubs(5) + _servo_goes_on(6)),
     steps=[
         step((-58, 36), fit=around([0, 118, 40], 146), old=[]),
         step((-50, 36), fit=around([0, 0, 2], 44), old=[], at=LOOSE_LINKS_AT),
-        step((-62, -34), ['sb_ins4', 'sb_ins3'], fit=around([0, 98, 8], 66), old=[]),
-        step((-48, -26), BASE_SCREWS, fit=around([0, 98, 10], 74), old=[]),
         step((-60, 30), BAR_HARDWARE, fit=around([0, 108, 52], 78), old=[]),
         step((-34, 28), COVER_PLATE_HARDWARE, fit=around([0, 98, 40], 84), old=BAR_HARDWARE),
         step((-28, 8), POST_JOINTS, fit=around([64, 124, 16], 52), old=BUILT_SO_FAR),
