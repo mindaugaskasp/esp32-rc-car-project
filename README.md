@@ -23,9 +23,16 @@ One source tree builds both boards, which talk over ESP-NOW.
 - **Battery, signal and link** of the car on the remote's screen.
 - **Updates over WiFi**, with a rollback when a build crashes.
 
-Install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html) and set your boards' two MAC addresses in `src/config/WifiConfig.h`. Then, for the remote (`-rx` for the car):
+Install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html). The two boards find each other by their MAC addresses. Plug in one board at a time over USB and read its address:
 
 ```sh
+make get-device-mac   # prints {0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC}
+```
+
+In `src/config/WifiConfig.h`, paste the remote's address after `TRANSMITTER_MAC` and the car's after `RECEIVER_MAC`. Then, for the remote (`-rx` for the car):
+
+```sh
+make ports                             # lists the USB ports
 make set-tx PORT=/dev/cu.usbmodem...   # once
 make upload-tx                         # check, build and flash over USB
 make help                              # everything else

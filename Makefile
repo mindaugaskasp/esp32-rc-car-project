@@ -18,12 +18,13 @@ _RX_MON    := $(if $(_RX_PORT),--port $(_RX_PORT),)
 # Override on the command line, e.g. make build-tx FAIL_ON=low
 FAIL_ON ?= medium
 
-.PHONY: help test check check-format check-tx check-rx build-tx build-rx upload-tx upload-rx ota-tx ota-rx monitor-tx monitor-rx ports set-tx set-rx release hooks clean
+.PHONY: help test check check-format check-tx check-rx build-tx build-rx upload-tx upload-rx ota-tx ota-rx monitor-tx monitor-rx ports get-device-mac set-tx set-rx release hooks clean
 
 help:
 	@echo "Usage: make <target> [PORT=/dev/cu.usbserial-xxx]"
 	@echo ""
 	@echo "  ports         List USB serial devices and cached assignments"
+	@echo "  get-device-mac  Print the plugged-in board's MAC address, ready for WifiConfig.h"
 	@echo "  set-tx        Save transmitter port  (make set-tx PORT=...)"
 	@echo "  set-rx        Save receiver port     (make set-rx PORT=...)"
 	@echo "  test          Run native unit tests"
@@ -50,6 +51,13 @@ ports:
 	@echo "Cached assignments (saved in .ports):"
 	@echo "  TX: $(or $(TX_PORT),(not set))"
 	@echo "  RX: $(or $(RX_PORT),(not set))"
+
+# The address comes from the chip itself, so the board needs no firmware yet. Without a
+# PORT the tool tries every port, so only one board may be plugged in.
+get-device-mac:
+	@$(PIO) pkg exec -p tool-esptoolpy -- esptool.py $(if $(PORT),--port $(PORT),) read_mac 2>&1 | awk \
+		'{ said = said $$0 "\n" } /^MAC:/ { mac = toupper($$2) } \
+		END { if (mac == "") { printf "%s", said; exit 1 } gsub(":", ", 0x", mac); print "{0x" mac "}" }'
 
 set-tx:
 	$(if $(PORT),,$(error PORT is required, e.g. make set-tx PORT=/dev/cu.usbserial-xxx))
