@@ -90,7 +90,8 @@ CHAPTER = chapter(
         *shown_in([KNOB, part('s_m3x20', STEEL, (0, -166, 15))], [LOCK], FROM_BELOW, 'knob'),
         *shown_in([ADAPTER, BUMPER, KNOB] + LIGHTS + WIRES_IN_BUMPER, [TO_FRONT_OF_CAR]),
         *shown_in(WIRES_ON_CAR, [TO_FRONT_OF_CAR], (0, 0, 30), 'wires'),
-        *shown_in(TIES, [TO_FRONT_OF_CAR], (0, 0, 50), 'cable tie'),
+        *shown_in(TIES[:1], [TO_FRONT_OF_CAR], (0, 0, 50), 'cable tie, motor end'),
+        *shown_in(TIES[1:], [TO_FRONT_OF_CAR], (0, 0, 50), 'cable tie, middle'),
         *shown_in(pieces_of_the_car(['brace'], CAR_ORIGIN), [TO_FRONT_OF_CAR]),
     ],
     steps=[

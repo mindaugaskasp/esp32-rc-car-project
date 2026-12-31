@@ -41,6 +41,8 @@ PRINTED = {
     'st_hub_right':   Printed( 8, 'Front hub, right',             [('y', -90)],              (-0.9, -8.2988, 0),          (41.6, 41.5974, 17.8)),
     'st_hub_left':    Printed( 8, 'Front hub, left',              [('x', 90), ('z', 90)],    (0.9, -8.2988, 0),           (41.5974, 41.6, 17.8)),
     'st_servo_link':  Printed(21, 'Servo link, ball printed in',  [],                        (0, 0.0013, 7.9988),         (12.6, 74.0374, 15.9976), piece=0),
+    'st_servo_link_2': Printed(21, 'Servo link, both balls printed in', [],                   (0, 0.0013, 7.9988),         (12.6, 74.0374, 15.9976), piece=0),
+    'st_ball_upright': Printed(21, 'Servo link, both balls printed in', [],                   (0, 0, 0),                   (6, 8.5979, 8.5956), piece=1),
     'gearbox_top':    Printed( 4, 'Front gearbox top',            [('x', 180)],              (0, -2.5, 12.5),             (55, 65, 25)),
     'bumper':         Printed(24, 'Front bumper',                 [('z', -45)],              (0, 58.4787, 0),             (223.0516, 223.0516, 24)),
     'spoiler':        Printed(31, 'Rear spoiler',                 [('x', 170)],              (0, -18.185, -0.6829),       (160, 54.0004, 101.239)),
@@ -120,7 +122,6 @@ COPIES = {
 
 # Objects on a chapter's plate that the guide leaves out
 NOT_DRAWN = {
-    'Servo link, both balls printed in',
     'Riser 12.5 mm',
     'Servo spacer 1 mm 1',
     'Servo spacer 1 mm 2',

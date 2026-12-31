@@ -146,6 +146,7 @@ DRAWN = {
     'sh_spring': SHOCKS,
     'sx_big': BIG_BEARING,
     'sx_small': SMALL_BEARING,
+    'post_bearing': POST_BEARINGS,
     'ml_head': BALL_HEADS,
     'ml_ball': BALL_HEADS,
     'ml_rod': M3_ROD,

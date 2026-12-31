@@ -18,6 +18,7 @@ from drawing import part
 from drawing import step
 from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import add
+from moving import played
 from spec import MOTOR_IN_MOUNT
 from spec import MOTOR_MOUNT_ON_CAR
 from spec import MOTOR_SHAFT_X
@@ -78,17 +79,6 @@ MOUNT_SCREWS = [(hardware.HARDWARE[key]['typ'], add(place, MOTOR_MOUNT_ON_CAR))
                 for place in hardware.HARDWARE[key]['pos']]
 KEY_UNDER_EACH_SCREW = [add(place, (0, 0, KEY_IN_HEAD_MM - M3_HEAD_HEIGHT_MM)) for _, place in MOUNT_SCREWS]
 PAPER_X = (SPUR_RADIUS_MM + MOTOR_SHAFT_X + GAP_OPEN_MM - PINION_RADIUS_MM) / 2
-
-
-def played(a_part, **tracks):
-    """A piece that moves while its step plays.
-
-    tk  d    how far it is moved from its place, over time
-        a    how far it is turned, in degrees over time, about the line ax: [point, direction]
-        on   the time spans [from, to] in which it is drawn. Left out: always
-        hot  the time spans in which it is lit up
-    """
-    return dict(a_part, tk=tracks)
 
 
 def stay_at_each(points, start, end, leaves_early=.3):

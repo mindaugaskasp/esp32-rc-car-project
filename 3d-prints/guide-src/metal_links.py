@@ -1,6 +1,9 @@
 # The optional metal wheel links: bought M3 ball heads on threaded rod, in place of the two printed ones.
 # The servo link stays printed: it breaks first in a hit and protects the servo.
 # Their pieces placed on the car and the chapter's pictures. In the car's axes. The ball heads' sizes are read off photos.
+from math import atan2
+from math import degrees
+
 from chassis import FRONT_ARMS
 from chassis import as_context
 from drawing import ALUMINUM
@@ -11,18 +14,27 @@ from drawing import TALL_SPACER
 from drawing import THREADED_ROD
 from drawing import around
 from drawing import chapter
+from drawing import labeled
 from drawing import part
 from drawing import shown_in
 from drawing import step
 from geometry import add
 from geometry import along
+from geometry import axes_with_x_along
 from geometry import axes_with_z_along
 from geometry import cross
 from geometry import dot
 from geometry import from_to
 from geometry import negated
 from geometry import unit
+from hardware import COLOR
+from moving import played
+from picture_aids import BALL_HEADS_APART
+from picture_aids import TILT_ASIDE
+from picture_aids import TILT_MEASURED_AT
+from picture_aids import measure
 from spec import CAR_ORIGIN
+from spec import DOWN
 from spec import LEFT
 from spec import RIGHT
 from spec import UP
@@ -39,9 +51,7 @@ from steering import SERVO_LINK_BALL_AT_ARM
 from steering import SERVO_LINK_BALL_AT_POST
 from steering import SERVO_LINK_SPACERS
 from steering_chapter import BAR_HARDWARE
-from steering_chapter import HUB_JOINTS
 from steering_chapter import KINGPINS
-from steering_chapter import POST_JOINTS
 from steering_chapter import SERVO_LINK_JOINTS
 
 HEAD_LENGTH = 15.5              # from the ball's middle to the shank's end, where the jam nut sits
@@ -50,6 +60,7 @@ TALL_SPACER_SEAT = 5            # 3 and a 2 mm spacer
 LOOSE_LINK_AT = add(CAR_ORIGIN, (0, 215, 80))
 ROD_ENDS_COME_FROM = 26
 NUTS_COME_FROM = 10
+MEASURED_ABOVE_LINK = 14
 
 
 def _axes(x_axis, near_z):
@@ -80,7 +91,7 @@ class MetalLink:
 WHEEL_LINK = {side: MetalLink(post_ball(side), hub_ball(side), post_screw_axis(side), hub_screw_axis(side))
               for side in (RIGHT, LEFT)}
 PRINTED_SERVO_LINK = SERVO_LINK + SERVO_LINK_BALL_AT_POST + SERVO_LINK_BALL_AT_ARM
-BENCH_LINK = MetalLink([-29.15, 0, 0], [29.15, 0, 0], UP, UP)
+BENCH_LINK = MetalLink([-BALL_HEADS_APART / 2, 0, 0], [BALL_HEADS_APART / 2, 0, 0], UP, UP)
 
 
 def _spacer(mesh, color, ball, axis, seat):
@@ -115,17 +126,33 @@ def _link_on_the_bench(number):
         words = ('rod end', 'plain M3 nut') if index == 0 else (None, None)
         pieces += shown_in([link.heads[index], link.balls[index]], steps, outward[index], words[0])
         pieces += shown_in([link.nuts[index]], steps, nuts_outward[index], words[1])
-    return pieces
+    ends = [(side * BALL_HEADS_APART / 2, 0, MEASURED_ABOVE_LINK) for side in (LEFT, RIGHT)]
+    return pieces + [measure('line_link', *ends, '58 mm', steps)]
 
 
-def _what_it_looks_like(number):
+# the first rod end's test: its ball clamped on a screw, the rod tilted to both sides
+TEST_ROD_AT = (HEAD_LENGTH - 6 + 21, 0, 0)      # screwed 6 mm into the rod end
+TILT_DEGREES = degrees(atan2(TILT_ASIDE, TILT_MEASURED_AT))
+TILT_UP, IS_UP, TILT_DOWN, IS_DOWN, TILT_BACK, TEST_ENDS = 1.4, 2.6, 4.2, 6, 7.6, 8.8
+TILTS = [[TILT_UP, 0], [IS_UP, -TILT_DEGREES], [TILT_DOWN, -TILT_DEGREES], [IS_DOWN, TILT_DEGREES], [TILT_BACK, TILT_DEGREES],
+         [TEST_ENDS, 0]]
+MEASURED_BESIDE_ROD_Y = -8
+SCREW_HEAD_OVER_BALL = PLAIN_SPACER_SEAT
+
+
+def _tilt_test(number):
     steps = [number]
-    return (shown_in(BASE_AND_SERVO + POSTS_AND_BAR + as_context(FRONT_ARMS) + BOTH_HUBS, steps)
-            + shown_in(WHEEL_LINK[RIGHT].pieces, steps, label='metal wheel link')
-            + shown_in(WHEEL_LINK[LEFT].pieces, steps)
-            + shown_in(PRINTED_SERVO_LINK, steps)
-            + shown_in(SERVO_LINK_SPACERS + POST_SPACERS[RIGHT] + POST_SPACERS[LEFT] + HUB_SPACERS[RIGHT]
-                       + HUB_SPACERS[LEFT], steps))
+    ball = (0, 0, 0)
+    tilting = [part('ml_head', ALUMINUM, ball, steps=steps), labeled(part('ml_rod', THREADED_ROD, TEST_ROD_AT, steps=steps), 'rod')]
+    beside = (TILT_MEASURED_AT, MEASURED_BESIDE_ROD_Y, 0)
+    aside = [played(measure('line_tilt', beside, (beside[0], beside[1], side * TILT_ASIDE), 'at least 16 mm', steps, up=(1, 0, 0)), on=[span])
+             for side, span in ((1, [IS_UP, TILT_DOWN]), (-1, [IS_DOWN, TILT_BACK]))]
+    still = [labeled(part('ml_ball', SHAFT_STEEL, ball), 'ball'), _plain(ball, UP, ABOVE), _plain(ball, UP, BELOW),
+             part('s_m3x25', COLOR['s_m3x25'], (0, 0, SCREW_HEAD_OVER_BALL), turn=axes_with_z_along(DOWN)),
+             part('ml_nut', STEEL, (0, 0, -SCREW_HEAD_OVER_BALL), turn=axes_with_x_along(DOWN, (0, 1, 0)))]
+    return ([played(piece, a=TILTS, ax=[list(ball), [0, 1, 0]]) for piece in tilting] + aside
+            + [dict(piece, steps=steps) for piece in still]
+            + [measure('line_tilt_at', (0, *beside[1:]), beside, '40 mm', steps)])
 
 
 def _wheel_links_go_on(number):
@@ -142,16 +169,19 @@ def _wheel_links_go_on(number):
     return pieces
 
 
-POSTS_AND_HUBS_FITTED = BAR_HARDWARE + KINGPINS + POST_JOINTS + HUB_JOINTS
 PRINTED_LINKS = sorted({ball['m'] for ball in ALL_BALLS} | {'st_wheel_link', 'st_servo_link', 'sx_spacers',
                                                             'st_spacer_tall'})
 
 CHAPTER = chapter(
     'metal', 'Metal wheel links',
     hidden=PRINTED_LINKS,
-    parts=(_what_it_looks_like(0) + _link_on_the_bench(1) + _wheel_links_go_on(2)),
+    parts=(_tilt_test(0) + _link_on_the_bench(1) + _wheel_links_go_on(2)),
     steps=[
-        step((-58, 36), fit=around([0, 112, 26], 118), old=POSTS_AND_HUBS_FITTED + SERVO_LINK_JOINTS),
+        step((-78, 14), fit=around([20, 0, -4], 38), old=[], at=LOOSE_LINK_AT, play=dict(len=TEST_ENDS, caps=[
+            [0, 'Clamp the ball between two spacers'],
+            [TILT_UP, 'Tilt the rod to one side'],
+            [TILT_DOWN, 'And to the other side'],
+        ])),
         step((-20, 38), fit=around([0, 0, 0], 46), old=[], at=LOOSE_LINK_AT),
         step((-50, 26), fit=around([76, 128, 18], 60), old=BAR_HARDWARE + KINGPINS + SERVO_LINK_JOINTS),
     ])

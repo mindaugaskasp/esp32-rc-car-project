@@ -24,7 +24,7 @@
 //             lab: label · first: only the first place is labeled · at: where the label points
 //             mvs: the group each place moves with
 //   step      t: title · d: lines · more: HTML under them · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
-//             hw: hardware going in · old: hardware already in · rides: {keys, ex}: hardware already in a part that starts apart by ex · marks: [words, point, {good, on}]: with the third, how a test turned out and when it shows · at: where it is drawn
+//             hw: hardware going in · old: hardware already in · rides: {keys, ex}: hardware already in a part that starts apart by ex · marks: [words, point, {good, on}]: good tells how a test turned out, on when the label shows · at: where it is drawn
 //             hide: meshes of earlier chapters that it leaves out · alone: it is done at the table, without the car around it
 //             play: the procedure it plays, with its length (len), captions (caps) and, if it has one, a reading (read)
 //   paint     where the printed parts can be painted: parts: id, name, meshes · designs: name, looks by part id · palette: [name, color]
@@ -1414,9 +1414,9 @@ function stepLabels(entry) {
   const made = [];
   shown.hardware.forEach((hardware) => made.push(...hardwareLabels(hardware)));
   const marks = (isStep(entry) && entry.step.marks) || [];
-  marks.forEach(([words, point, verdict]) => made.push(verdict
-    ? { element: verdictElement(words, verdict.good), point, verdict }
-    : { element: labelElement(words, 'mark'), point }));
+  marks.forEach(([words, point, { good, on } = {}]) => made.push(good === undefined
+    ? { element: labelElement(words, 'mark'), point, on }
+    : { element: verdictElement(words, good), point, verdict: { on } }));
   shown.parts.forEach((piece) => {
     if (piece.lab) made.push({ element: labelElement(piece.lab, 'mark'), piece });
   });
@@ -1473,7 +1473,8 @@ function isVerdictShown({ verdict }) {
   return Boolean(verdict) && (!verdict.on || insideAnySpan(verdict.on, shown.seconds));
 }
 
-function isLabelOfHiddenPart({ piece, hardware, placeNumber, verdict }) {
+function isLabelOfHiddenPart({ piece, hardware, placeNumber, verdict, on }) {
+  if (on && !insideAnySpan(on, shown.seconds)) return true;
   if (verdict) return !isVerdictShown({ verdict });
   if (piece && labels.some(isVerdictShown)) return true; // the results have the picture to themselves
   if (piece && piece.tk && piece.tk.on && !insideAnySpan(piece.tk.on, shown.seconds)) return true;

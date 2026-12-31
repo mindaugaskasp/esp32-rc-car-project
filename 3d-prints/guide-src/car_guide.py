@@ -50,6 +50,10 @@ def page_step(drawn, words, chapter_marks):
         as_page['rides'] = dict(keys=list(keys), ex=list(apart))
     if drawn.get('play'):
         as_page['play'] = drawn['play']
+    if drawn.get('inPlay'):
+        as_page['inPlay'] = list(drawn['inPlay'])
+    if drawn.get('hide'):
+        as_page['hide'] = list(drawn['hide'])
     if words.more:
         as_page['more'] = words.more
     as_page['old'] = drawn['old']

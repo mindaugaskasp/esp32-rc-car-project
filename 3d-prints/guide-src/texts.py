@@ -14,6 +14,24 @@ ORIGINAL_CAR_URL = 'https://github.com/HydranceAK/Upgraded-100km-h-3d-Printed-RC
 WIRING_LINK = '<p>Pins and wires: <a href="#wiring-car">Wiring</a>.</p>'
 FIRMWARE_LINK = '<p>How to load it: <a href="https://github.com/mindaugaskasp/esp32-rc-car-project#firmware">Firmware</a>.</p>'
 
+# plate 2's servo posts stand 45 mm from the car's middle, and the servo's arm has to stand 64 mm from it
+EAR_TO_ARM_WITHOUT_SPACERS_MM = 64 - 45
+SERVO_SPACERS_MM = [(), (1,), (2,), (3,), (3, 1), (5,), (5, 1), (5, 2), (5, 3), (5, 3, 1), (5, 3, 2)]
+SERVO_SPACER_TABLE = (
+    '<div class="scroll"><table class="speed"><thead><tr>'
+    '<th scope="col">From ear to arm</th><th scope="col">Behind each ear, with plate 2</th></tr></thead><tbody>'
+    + ''.join('<tr><td>%d mm</td><td>%s</td></tr>' % (EAR_TO_ARM_WITHOUT_SPACERS_MM - sum(spacers),
+                                                      ' + '.join(map(str, spacers)) + ' mm' if spacers else 'none')
+              for spacers in SERVO_SPACERS_MM)
+    + '</tbody></table></div>')
+
+SERVO_ALIGNMENT_KEYS = (
+    '<div class="scroll"><table class="speed"><thead><tr><th scope="col">On the remote</th><th scope="col">What it does</th></tr></thead><tbody>'
+    '<tr><td>Click the right stick</td><td>opens the menu, goes to the next page</td></tr>'
+    '<tr><td>Left stick up or down</td><td>moves in the menu, changes a value</td></tr>'
+    '<tr><td>Right stick to the right</td><td>opens a menu line</td></tr>'
+    '<tr><td>Hold the right stick pressed</td><td>leaves without saving</td></tr></tbody></table></div>')
+
 START = (
     'Build the whole car',
     'You also need the remote: it centers the servo and drives the car.\n'
@@ -68,20 +86,24 @@ CHAPTERS = {
     'floor': Chapter(
         plate='1 or 2, and 3',
         inserts='None',
-        screws='3 × M4×10, 1 × M4×8',
+        screws='3 × M4×10, two of them with low round heads, 1 × M4×8',
         nuts='None',
         steps=[
             Step(
                 'Pick a front half',
-                'The front half of the bottom plate comes in two versions.\n'
-                'Plate 1: the servo’s posts are fixed. Use it if your servo’s arm then stands 64 mm from the car’s middle.\n'
-                'Plate 2: the posts are 2 mm shorter. Pairs of spacers, 1, 2, 3 and 5 mm, set how far out the servo stands.'),
+                'The front half of the bottom plate comes in two versions. Your servo decides which one you print.\n'
+                'Push the servo’s arm on. Measure from the back of the servo’s ears, the tabs with the screw holes, to the inner side of the arm.\n'
+                '17 mm: print plate 1.\n'
+                'Any other size: print plate 2. Its servo posts are 2 mm shorter, and the table shows which spacers go behind each ear.\n'
+                'In the car, the arm then stands 64 mm from the car’s middle.',
+                more=SERVO_SPACER_TABLE),
             Step(
                 'Join the halves',
                 'Lay the rear half’s step on the front half’s tongue, screw pockets facing down.\n'
-                'From above, put in three M4×10, and one M4×8 in the sunk hole under the servo’s place.\n'
+                'On the left, put in two M4×10 with low round heads. The battery rail lies on them and leaves 3.6 mm for their heads.\n'
+                'On the right, put in an M4×10, and an M4×8 in the sunk hole under the servo’s place.\n'
                 'They cut their own threads: stop when snug.',
-                warning='The battery rail lies on the two screws on the left and leaves 3.6 mm for their heads. A cap head is 4 mm high, so use low round heads there.'),
+                warning='No cap heads on the left. They are 4 mm high.'),
         ]),
     'gear': Chapter(
         plate='4 and 5',
@@ -103,9 +125,12 @@ CHAPTERS = {
             Step(
                 'Lay the gears in',
                 'Each gearbox has seats for two 10 × 15 × 4 mm bearings, one on each side of the differential, and for two 5 × 10 × 4 mm bearings on the drive gear’s shaft.\n'
-                'Grease the gears and lay them in with their bearings, the drive gear’s shaft pointing to the car’s middle.\n'
-                'The rear gearbox is the front one turned halfway around, gears included: the two big gears sit on opposite sides of the car.',
-                warning='With both big gears on the same side, the front and rear wheels would turn against each other.'),
+                'Grease the gears and lay them in with their bearings, the drive gear’s shaft pointing to the car’s middle.'),
+            Step(
+                'Check the two ring gears',
+                'Each differential has a big ring gear on one side.\n'
+                'Front: on the car’s left. Rear: on the car’s right.',
+                warning='With both ring gears on the same side, the front and rear wheels would turn against each other.'),
             Step(
                 'Close the gearboxes',
                 'The top from plate 4 goes on the front gearbox, half-round opening to the rear.\n'
@@ -142,10 +167,11 @@ CHAPTERS = {
                 'Hinge the rear arms',
                 'Lower arms: the two shock holes to the rear, an M4×25 from the rear and an M4×20 from the middle.\n'
                 'Upper arms: flat side down, an M4×20 from each end.',
-                warning='Put these screws in before the motor. Later, the right one from the middle has to pass through the notch in the motor’s rear clamp bar.'),
+                warning='Put these screws in before the motor.'),
             Step(
                 'Mount the front hubs',
-                'Hold each hub between its upper and lower arm, link arm to the rear and collar up.\n'
+                'Each front hub has a small arm of its own. Point it to the rear, its raised ring up.\n'
+                'Hold the hub between the upper and lower suspension arms.\n'
                 'Set a drive shaft into the differential, and guide its other end into the axle’s cup.\n'
                 'Put an M3×16 through the ball in each arm and into the hub, one from above and one from below.\n'
                 'They cut their own threads: stop when snug.',
@@ -188,14 +214,15 @@ CHAPTERS = {
             Step(
                 'Hang the front shocks',
                 'Above: press a lock nut into each six-sided pocket behind the mount, nylon ring out. Put an M3×25 through the shock’s eye, from the front, and into the nut.\n'
-                'Below: press a lock nut into the slot behind the lower arm’s inner hole, from above, nylon ring away from the shock. Put an M3×25 through the shock’s eye, from the front, and into the nut.\n'
+                'Below: use the lower arm’s inner hole. Press a lock nut down into the slot behind it, nylon ring away from the shock.\n'
+                'Put an M3×25 through the shock’s lower eye, from the front, and into the nut.\n'
                 'Tighten until each eye sits firm. The shock should still swing on its ball.\n'
                 'The arm’s outer hole lowers the car about 7 mm and makes the springs about a quarter stiffer. Use the same holes left and right.\n'
                 'To take a nut out of the arm, remove the screw and push the nut up from below with a 2.5 mm hex key.'),
             Step(
                 'Do the same at the rear',
                 'The rear mount faces backward, and its shocks hang behind it.\n'
-                'It takes the same screws and nuts: two M4×35 and four M3×25.\n'
+                'It takes the same screws and nuts: two M4×35 and four M3×25. Here the M3×25 go in from the rear.\n'
                 'Press each wheel hub up all the way. Nothing should touch.'),
         ]),
     'shaft': Chapter(
@@ -218,12 +245,16 @@ CHAPTERS = {
                 'Put the big gear on',
                 'Slide the big gear onto the rear gearbox’s shaft, until the shaft’s cross pin sits in the gear’s slot.'),
             Step(
+                'Cut the rod to length',
+                'Measure from the end of one gearbox shaft to the end of the other. In the drawing it’s 176 mm, but measure yours.\n'
+                'Cut the rod to that length. It should just fit between the two shafts.',
+                warning='Carbon dust is harmful. Wear a mask when you cut the rod, and wipe the dust up wet.'),
+            Step(
                 'Fit the center shaft',
-                'Cut the rod so that each end reaches the middle of its coupler. It’s drawn 176 mm long, but measure yours.\n'
                 'Slide both couplers onto the rod and hold it between the two gearboxes’ shafts.\n'
                 'Slide each coupler half onto its shaft and fasten it. Tighten the front one fully now: with the steering on, the hex key doesn’t reach it.\n'
                 'Turn the rod by hand. All four wheel axles should turn the same way.',
-                warning='The shaft should run straight and not touch anything.\nCarbon dust is harmful. Wear a mask when you cut the rod, and wipe the dust up wet.'),
+                warning='The shaft should run straight and not touch anything.'),
         ]),
     'steering': Chapter(
         plate='12, 13 and 14',
@@ -248,13 +279,15 @@ CHAPTERS = {
                 'Push any M3 screw through each ball and rock it until it snaps free and turns.',
                 warning='Three thin tabs hold each printed ball on the side that lay on the build plate. Scrape off what is left of them.'),
             Step(
-                'Fit the posts and the bar',
+                'Put inserts and bearings into the posts',
                 'Melt an M3 insert into the hole beside the bearing seat of each post, from the side with the nut pocket.\n'
-                'Press a 10 × 20 × 6 mm bearing into each post.\n'
+                'Press a 10 × 20 × 6 mm bearing into each post.'),
+            Step(
+                'Fit the posts and the bar',
                 'Put the posts on the base’s pins, nut pockets up. The one with two arms goes on the right.\n'
-                'Turn the front arms outward, like a V, until the holes at their tips are 91 mm apart.\n'
+                'Turn both posts until their front arms spread outward, like a V. The holes at the tips should be 91 mm apart.\n'
                 'Lay the bar on, wide ends to the front, and put an M3×12 through each end into the insert.',
-                warning='The bar should swing freely. If it seems too long, turn the arms further outward.'),
+                warning='The bar should swing freely. If it seems too long, turn the front arms further outward.'),
             Step(
                 'Screw the cover plate on',
                 'Push an M3 lock nut into the slot on each outer side of the base, nylon ring down.\n'
@@ -271,7 +304,7 @@ CHAPTERS = {
                 warning='The screw shouldn’t rock, and the link should still tilt.'),
             Step(
                 'Join the wheel links to the hubs',
-                'Start on the right. Put a tall spacer on the collar of the hub’s arm, then the link’s other ball, then a spacer.\n'
+                'Start on the right. Put a tall spacer on the raised ring of the hub’s arm, then the link’s other ball, then a spacer.\n'
                 'The narrow sides face the ball again.\n'
                 'Put a lock nut into the pocket under the arm.\n'
                 'Put an M3×25 down through them and tighten it.\n'
@@ -280,8 +313,9 @@ CHAPTERS = {
             Step(
                 'Screw the servo on',
                 'Take the servo’s arm off for now.\n'
-                'Hold the servo against its two posts, shaft to the outside and nearer the rear. On the front half with the shorter posts, put the same spacers behind both ears.\n'
-                'Put an M4 screw through each ear into its post, long enough to reach 8 to 10 mm into the plastic.'),
+                'Hold the servo against its two posts, shaft to the outside and nearer the rear. On the front half with the shorter posts, put the spacers from the first step behind both ears.\n'
+                'Put an M4 screw through each ear, and its spacers if there are any, into the post.\n'
+                'Pick the screws’ length so that they reach 8 to 10 mm into the post: add the thickness of the ear and of its spacers.'),
         ]),
     'motor': Chapter(
         plate='15',
@@ -306,16 +340,21 @@ CHAPTERS = {
             Step(
                 'Tie the motor down',
                 'Put two cable ties side by side in the groove, around the motor and the mount.\n'
-                'Push both to the steering end of the groove.\n'
+                'Push both along the groove, away from the gear side.\n'
                 'Pull them tight, heads at the top, and trim the ends.'),
             Step(
-                'Screw the mount to the car',
+                'Slide the mount in',
                 'Push the small gear loosely onto the motor’s shaft. Later there is no room for it.\n'
-                'Slide the mount in from the car’s right side, until the two keys under it drop into the long slots of the bottom plate.\n'
-                'From below, lay a clamp bar into each pocket. The one with the round recess goes toward the steering, recess to the car’s outer side. The other one’s notch points to the rear.\n'
-                'Put in three M3×16, and one M3×12 in the recess, under the motor. Each has one large washer.\n'
+                'Slide the mount in from the car’s right side, until the two keys under it drop into the long slots of the bottom plate.'),
+            Step(
+                'Screw the mount to the car',
+                'From below, lay a clamp bar into each of the two pockets.\n'
+                'Nearer the steering: the bar with the round recess. The recess goes to the car’s outer side.\n'
+                'Nearer the rear: the bar with the notch. The notch points to the rear.\n'
+                'Put a large washer on each screw. The M3×12 goes through the recess, under the motor, the three M3×16 into the other holes.\n'
+                'Leave the four screws slightly loose. The next chapter, Gear gap, tightens them.\n'
                 'Slide the small gear level with the big one and fasten it.\n'
-                'Leave the four screws slightly loose. The next chapter, Gear gap, tightens them.',
+                'To take the rear right lower arm off later, pull its middle screw out through the notch.',
                 warning='Under the motor, use only the M3×12. A longer screw presses on the motor.\nUse washers 0.8 mm thick, like the printed ones on plate 15. With thinner ones the screws reach the ends of their holes.'),
         ]),
     'gap': Chapter(
@@ -405,7 +444,7 @@ CHAPTERS = {
                 'Tie down the wires',
                 'Join the ESC’s three motor wires to the motor’s three and cover all bare metal.\n'
                 'Tie the joints into the big cradle.\n'
-                'Tie the other wires to the shelf at the other end. The signal and BEC wires go on to the ESP32 box.',
+                'Tie the other wires to the shelf at the other end. The ESC’s thin plug with three wires goes on to the ESP32 box.',
                 warning='No wire should hang near the gears, shafts or tires.',
                 more=WIRING_LINK),
         ]),
@@ -447,15 +486,18 @@ CHAPTERS = {
                 'Use soft foam, 3 mm thick.\n'
                 'One pad goes on each of the four stops inside the lid.'),
             Step(
-                'Lay the board in the box',
+                'Wire the board',
                 'Load the car’s firmware first, over USB, with nothing else connected to the board.\n'
-                'Push the signal wires of the servo and the ESC onto the board’s pins, and the voltage sensor’s if you fit one.\n'
-                'The ESC’s BEC wire, 5.5 V, goes to the 5V pin, never to 3V3. It also feeds the servo. All grounds join at one point.\n'
+                'Push the signal wires of the servo and the ESC onto the pins in the picture, and the voltage sensor’s onto its pin if you fit one.\n'
+                'The BEC is the ESC’s own 5.5 V supply. Its wire goes to the board’s 5V pin and to the servo’s plus.\n'
+                'Join all grounds at one point: the ESC’s, the servo’s, the board’s and the sensor’s.',
+                warning='The BEC goes to 5V, never to 3V3.\nKeep the battery unplugged. Never connect USB while the ESC feeds the board.',
+                more=WIRING_LINK + FIRMWARE_LINK),
+            Step(
+                'Lay the board in the box',
                 'Put a small cable tie through the tunnel at the steering end, and lead the wires out there.\n'
                 'Lower the board in, USB ports toward the motor.\n'
-                'Click the antenna lead onto the board, then close the tie.',
-                warning='Keep the battery unplugged. Never connect USB while the ESC feeds the board.',
-                more=WIRING_LINK + FIRMWARE_LINK),
+                'Click the antenna lead onto the board, then close the tie.'),
             Step(
                 'Screw the lid on',
                 'Set the lid on, the jack on the left, at the steering end.\n'
@@ -465,7 +507,8 @@ CHAPTERS = {
                 warning='If the lid doesn’t sit flat, look for a trapped wire.'),
             Step(
                 'Set the antenna',
-                'The antenna needs an elbow that bends at its base. Bend it square to its screw, then turn it about the jack.\n'
+                'The antenna needs an elbow that bends at its base. Bend it to a right angle.\n'
+                'Turn the antenna around the jack until it points where you want it.\n'
                 'Up: for range and speed runs.\n'
                 'Lying back along the car: for rough driving. The range is shorter then, so try it at a walk first.',
                 warning='Lay it back, not forward. Forward, its tip hits the ground when the car tips over its nose.'),
@@ -482,7 +525,7 @@ CHAPTERS = {
             Step(
                 'Lock the battery in',
                 'Tilt the battery in, leads at the motor end.\n'
-                'Slide the battery frame inward, until its two tabs sit under the inner posts.\n'
+                'Lay the battery frame on the battery. Slide it toward the car’s middle, until its two tabs sit under the inner posts.\n'
                 'Put one M3×12 into each round pocket.',
                 warning='The space without foam is 140 × 49 × 27 mm. Never force a battery in.'),
             Step(
@@ -528,25 +571,42 @@ CHAPTERS = {
         steps=[
             Step(
                 'Free the servo link’s balls',
-                'Push any M3 screw through each printed ball and rock it until it snaps free and turns. Scrape off what is left of its tabs.\n'
-                'Try the link with both balls printed in first. Use it if both turn easily.\n'
-                'If not, take the other link and two half balls. Hold them with their wide sides together, stand them on edge, push them through the slot of the upright eye down to the middle, and turn the ball until its hole lines up with the eye.'),
+                'Take the link with both balls printed in.\n'
+                'Push any M3 screw through each ball and rock it until it snaps free and turns. Scrape off what is left of its tabs.\n'
+                'If both turn easily, use this link and skip the next step.'),
             Step(
-                'Join the servo link',
-                'Stand the car so that no wheel touches the table, and plug the battery in.\n'
-                'Center the servo with the remote and put its arm on pointing straight up. Unplug the battery.\n'
+                'Fit two half balls, if a ball is stuck',
+                'Take the other link and two half balls. Free its printed ball like the others.\n'
+                'Hold the halves together, wide sides touching. On edge, push them into the slot of the empty eye.\n'
+                'Turn the ball until its hole lines up with the eye.'),
+            Step(
+                'Center the servo',
+                'Stand the car so that no wheel touches the table, plug the battery in and turn the remote on.\n'
+                'On the remote, open Calibration, then Servo Alignment. Its first page holds the servo in its middle.\n'
+                'Push the servo’s arm onto its shaft, pointing straight up.\n'
+                'Unplug the battery. To leave the page without saving, hold the right stick pressed.',
+                more=SERVO_ALIGNMENT_KEYS),
+            Step(
+                'Join the servo link to the post',
                 'Hold the servo link with its plain side up, so its upright eye hangs down to the servo’s arm.\n'
-                'At the post’s outer arm: put a spacer on, narrow side up, then the flat eye’s ball. Put an M3×20 down through them, with a lock nut under the arm.\n'
-                'At the servo: put an M3×16 through the upright eye’s ball, a spacer (narrow side to the ball) and the arm’s hole 24 mm from its shaft, with a lock nut behind the arm. The eye’s slot faces away from the arm.',
+                'Put a spacer on the post’s outer arm, narrow side up, then the ball of the flat eye.\n'
+                'Put an M3×20 down through them and turn a lock nut on under the arm.'),
+            Step(
+                'Join the servo link to the servo',
+                'With half balls, turn the slot of the upright eye away from the servo’s arm.\n'
+                'Put a spacer between the ball and the arm, narrow side to the ball.\n'
+                'Use the arm’s hole 24 mm from the servo’s shaft. Put an M3×16 through the ball, the spacer and the arm.\n'
+                'Turn a lock nut on, on the outer side of the arm.',
                 warning='Turn the wheels fully both ways by hand and lift them as far as they go. Nothing should bind.'),
             Step(
                 'Set the middle and the travel',
                 'Keep all four wheels off the table, plug the battery in and open Servo Alignment on the remote.\n'
                 'Set the middle until the wheels point straight ahead.\n'
-                'The remote asks whether they turned left. If they turned right, double-tap to swap the direction.\n'
+                'The remote asks whether the wheels turned left. If they turned right, click the right stick twice to swap the direction.\n'
                 'Set left and right in small steps. Stop just before anything touches, or earlier if the servo hums.\n'
-                'Tap through to the last step: only that one saves.',
-                warning='Look at two places: the posts beside the front gearbox, and the wheel links beside the tires.'),
+                'Go through to the last page and click once more: only that saves.',
+                warning='Look at two places: the posts beside the front gearbox, and the wheel links beside the tires.',
+                more=SERVO_ALIGNMENT_KEYS),
         ]),
     'metal': Chapter(
         plate='',
@@ -562,15 +622,15 @@ CHAPTERS = {
         steps=[
             Step(
                 'Try one rod end first',
-                'The picture shows the finished links. Test one rod end before you build them.\n'
-                'Put an M3 screw through its ball, with a spacer on each side, narrow sides to the ball, and tighten a nut.\n'
-                'Screw a long M3 screw or the uncut rod into its shank. 40 mm from the ball, it must move at least 16 mm each way.',
+                'Put an M3 screw through the ball of one rod end, with a spacer on each side, narrow sides to the ball. Tighten a nut on it.\n'
+                'Screw a long M3 screw or the uncut rod into the rod end.\n'
+                'Hold the ball still and tilt the rod to one side, then to the other. Measured 40 mm from the ball, it should move at least 16 mm to each side.',
                 warning='If it moves less, keep the printed links: the steering would bind when a wheel hangs low.'),
             Step(
                 'Build two links',
                 'Cut two pieces of rod, about 42 mm long (2 mm more or less is fine).\n'
                 'Spin a plain nut onto each end, then a rod end, at least 6 mm deep.\n'
-                'Set the balls’ middles 58 mm apart: lay the link on a printed one and line up the holes.\n'
+                'Set the middles of the two balls 58 mm apart.\n'
                 'Turn both eyes the same way.\n'
                 'Hold the rod end and tighten the nut hard against it.',
                 warning='The nuts stop the links from unscrewing. Don’t leave them out.'),
@@ -578,6 +638,7 @@ CHAPTERS = {
                 'Swap the wheel links',
                 'Unplug the battery and take the front wheels off.\n'
                 'Take the printed wheel links off. Keep their screws, lock nuts and spacers.\n'
+                'Lay each new link on a printed one. The holes should line up.\n'
                 'At each post, as before: spacer above the ball, tall spacer below it, M3×25 from below.\n'
                 'At each hub, the other way around from before: spacer on the hub’s arm, then the ball, then the tall spacer, M3×25 from above.\n'
                 'The narrow side of every spacer faces the ball.\n'
@@ -601,10 +662,12 @@ CHAPTERS = {
                 'Push a lock nut down into the narrow slot near the rear, nylon ring toward the middle of the car.\n'
                 'Turn an M3×25 in from the outside with a long 2.5 mm hex key, until its tip just shows through the nut.'),
             Step(
-                'Screw the guard to the car',
+                'Slide the guard in',
                 'Unplug the battery and point the wheels straight ahead.\n'
-                'Slide the guard in from the car’s right side, between the tires: hold it about 10 mm toward the front, and move it back as it goes in.\n'
-                'Hook its low lip under the edge of the bottom plate.\n'
+                'Hold the guard at the car’s right side, between the tires, about 10 mm further forward than its place.\n'
+                'Push it in and move it back as it goes in. Hook its low lip under the edge of the bottom plate.'),
+            Step(
+                'Screw the guard to the car',
                 'From below, put in three M3×25 at the edge and two M3×20 further in.',
                 warning='Don’t swap the two lengths.\nTurn the wheels fully both ways by hand. Nothing should touch the guard.'),
             Step(
@@ -666,14 +729,17 @@ CHAPTERS = {
             Step(
                 'Hang the screws in the bumper',
                 'Put a metal washer on each M4×16.\n'
-                'Lower one into each open cell from above and set its tip in its hole.\n'
-                'Push a 3 mm hex key through the small hole in the nose and turn the screw about three turns, until its tip is through the narrow ring.\n'
-                'Their tips shouldn’t stick out of the bumper’s back.',
+                'Lower one into each open cell from above and set its tip in its hole.',
                 warning='Use the washers, or the heads can pull through. Don’t use longer screws: they hit the ends of their holes.'),
+            Step(
+                'Turn each screw through its ring',
+                'A narrow ring in each hole keeps the screw from falling out.\n'
+                'Push a 3 mm hex key through the small hole in the front of the bumper.\n'
+                'Turn the screw about three turns, until its tip is through the ring. The tip shouldn’t stick out at the bumper’s back.'),
             Step(
                 'Bolt it to the adapter',
                 'Press the bumper flat against the front of the adapter, the side with the inserts, and keep it pressed on while you start the screws.\n'
-                'Tighten each one through the nose until the plastic just gives.\n'
+                'Tighten each one through the small hole in the bumper’s front, until the plastic just gives.\n'
                 'The screws stay in the bumper when you undo them.'),
             Step(
                 'Slide the bumper onto the car',
@@ -681,7 +747,7 @@ CHAPTERS = {
                 'The socket is the part that stays on the front gearbox. Hold the bumper above it and slide the adapter down over the socket, until it stops.\n'
                 'Turn the hand screw in from above, finger-tight. It locks the bumper on the car.\n'
                 'Turn the steering fully both ways: no tire should touch the bumper.\n'
-                'To take it off, stand the car on its wheels, undo the hand screw, lift it 27 mm and pull it forward.'),
+                'To take the bumper off, stand the car on its wheels and undo the hand screw. Lift the bumper 27 mm and pull it forward.'),
         ]),
     'offroad': Chapter(
         plate='25 and 26',
@@ -707,10 +773,13 @@ CHAPTERS = {
             Step(
                 'Hang the screws in the bumper',
                 'Put a metal washer on each M4×16.\n'
-                'From below, set each one in its hole in the back wall.\n'
-                'Push a 3 mm hex key through the holes under the winch and turn each screw about three turns, until its tip is through the narrow ring.\n'
-                'Their tips shouldn’t stick out of the bumper’s back.',
+                'From below, set each one in its hole in the back wall.',
                 warning='Use the washers, and don’t use longer screws.'),
+            Step(
+                'Turn each screw through its ring',
+                'A narrow ring in each hole keeps the screw from falling out.\n'
+                'Push a 3 mm hex key through one of the two holes in the bumper’s front, under the winch.\n'
+                'Turn the screw about three turns, until its tip is through the ring. The tip shouldn’t stick out at the bumper’s back.'),
             Step(
                 'Bend the guard’s sides back',
                 'Hold the middle hoop and bend each side back at its thin strips, until it follows the bumper’s front.\n'
@@ -731,15 +800,16 @@ CHAPTERS = {
                 'If one is loose, put a drop of hot glue at the open side of the holder.'),
             Step(
                 'Lay the wires in the hooks (optional)',
-                'Bend the black sleeves toward the middle of the bumper.\n'
-                'Press the wires one by one into the hooks on the ribs, then lead them out at the back beside the left leg.'),
+                'Bend the black sleeves on the LEDs’ wires toward the middle of the bumper.\n'
+                'Press the wires one by one into the hooks on the ribs.\n'
+                'Lead them out at the back, on the car’s left.'),
             Step(
                 'Slide the bumper onto the car',
                 'The bumper and its adapter are one piece now.\n'
                 'The socket is the part that stays on the front gearbox. Hold the bumper above it and slide the adapter down over the socket, until it stops.\n'
                 'Turn the hand screw in from above, finger-tight. It locks the bumper on the car.\n'
                 'Turn the steering fully both ways: no tire should touch the bumper.\n'
-                'To take it off, stand the car on its wheels, undo the hand screw, lift it 27 mm and pull it forward.'),
+                'To take the bumper off, stand the car on its wheels and undo the hand screw. Lift the bumper 27 mm and pull it forward.'),
             Step(
                 'Snap the cable clip on (optional)',
                 'Lead the wires past the left side of the hand screw and through the opening under the front shock mount.\n'
@@ -781,8 +851,12 @@ CHAPTERS = {
                 'Hang the screws in the shovel',
                 'Push a knob onto the head of each M4×16, all the way.\n'
                 'Put a metal washer on each screw.\n'
-                'Turn each one by its knob into its hole in the back wall, from the blade’s side, about three turns, until its tip is through the narrow ring.',
+                'Set each one in its hole in the back wall, from the blade’s side.',
                 warning='Don’t use longer screws: they hit the ends of their holes in the adapter.'),
+            Step(
+                'Turn each screw through its ring',
+                'A narrow ring in each hole keeps the screw from falling out.\n'
+                'Turn each screw by its knob, about three turns, until its tip is through the ring. The tip shouldn’t stick out at the shovel’s back.'),
             Step(
                 'Bolt it to the adapter',
                 'Press the shovel flat against the front of the adapter, the side with the inserts.\n'
@@ -795,7 +869,7 @@ CHAPTERS = {
                 'The socket is the part that stays on the front gearbox. Hold the shovel above it and slide the adapter down over the socket, until it stops.\n'
                 'Turn the hand screw in from above, finger-tight. It locks the shovel on the car.\n'
                 'Reach in from above, behind the blade. If the knob is hard to turn there, use a 2.5 mm hex key in its screw.\n'
-                'To take it off, stand the car on its wheels, undo the hand screw, lift it 27 mm and pull it forward.',
+                'To take the shovel off, stand the car on its wheels and undo the hand screw. Lift the shovel 27 mm and pull it forward.',
                 warning='Push snow slowly. A fast hit can break the adapter.'),
         ]),
     'plow': Chapter(
@@ -817,7 +891,7 @@ CHAPTERS = {
                 'Melt two inserts into the swivel',
                 'Turn the swivel over, ears up.\n'
                 'Press an M3 insert into each of the two pockets between the ears, until it’s level with the plastic.\n'
-                'Check from the plain side that the small hole above each one is clear.'),
+                'Turn the swivel over, plain side up. The small hole over each insert should be clear.'),
             Step(
                 'Slide in the edge strips',
                 'Each strip has one bump, near one end.\n'
@@ -831,13 +905,15 @@ CHAPTERS = {
                 'Put an M3×20 down through the fins and the bar into each nut, and tighten with a 2.5 mm hex key.'),
             Step(
                 'Hinge the push frame to the swivel',
-                'Set the swivel onto the push frame, plain face up, its two ears between the frame’s two lugs and its tab pointing at the blade.\n'
+                'Hold the swivel with its plain side up and its tab toward the blade.\n'
+                'Set its two ears between the two lugs of the push frame.\n'
                 'Put an M3×20 through each lug and ear from outside, each with a lock nut on the inner side of its ear.\n'
                 'Tighten until the play is gone, then back off a quarter turn.',
                 warning='The push frame should swing freely on the swivel.'),
             Step(
                 'Fit the height screw',
-                'Slide an M3 lock nut, nylon ring down, into the slot of the small block on the push frame, under the swivel’s tab, from the blade’s side.\n'
+                'Find the small block on the push frame, under the swivel’s tab.\n'
+                'From the blade’s side, slide an M3 lock nut into its slot, nylon ring down.\n'
                 'Put an M3×20 down through the tab’s slot and the block into the nut.\n'
                 'Turn it in until its head stands about 3 mm above the tab.'),
             Step(
@@ -845,17 +921,21 @@ CHAPTERS = {
                 'Take one of the three adapters of the quick connect. It stays on this accessory.\n'
                 'Press an M4 insert into each of its two holes from the front, until it’s level.'),
             Step(
-                'Bolt the mount to the adapter',
-                'Put a metal washer on each M4×16. Turn each into its hole in the mount from the front, about three turns, until its tip is through the narrow ring.\n'
-                'Press the mount flat against the front of the adapter, the side with the inserts, shelf low and pointing forward. Keep it pressed on while you start both screws.\n'
-                'Tighten each one with a 3 mm hex key until its washer sits flat and the mount no longer moves. Don’t force them.',
+                'Turn each screw through its ring',
+                'Put a metal washer on each M4×16.\n'
+                'A narrow ring in each hole keeps the screw from falling out.\n'
+                'From the front, turn each screw about three turns into its hole in the mount, until its tip is through the ring. The tip shouldn’t stick out at the mount’s back.',
                 warning='Don’t use longer screws: they hit the ends of their holes in the adapter.'),
+            Step(
+                'Bolt the mount to the adapter',
+                'Press the mount flat against the front of the adapter, the side with the inserts, shelf low and pointing forward. Keep it pressed on while you start both screws.\n'
+                'Tighten each one with a 3 mm hex key until its washer sits flat and the mount no longer moves. Don’t force them.'),
             Step(
                 'Slide the mount onto the car',
                 'If a bumper is on the car, take it off with its adapter. The mount’s shelf points forward.\n'
                 'The socket is the part that stays on the front gearbox. Hold the mount above it and slide the adapter down over the socket, until it stops.\n'
                 'Turn the hand screw in from above, finger-tight. It locks the mount on the car.\n'
-                'To take it off, stand the car on its wheels, undo the hand screw, lift it 27 mm and pull it forward.'),
+                'To take the mount off, stand the car on its wheels and undo the hand screw. Lift the mount 27 mm and pull it forward.'),
             Step(
                 'Hang the blade under the mount',
                 'Stand the blade in front of the car, with the swivel under the mount’s shelf.\n'
@@ -863,11 +943,14 @@ CHAPTERS = {
                 'Put an M3×12 down through each and tighten with a 2.5 mm hex key, until the swivel lies flat against the shelf.',
                 warning='No longer than 12 mm, or the screws push against the push frame.'),
             Step(
-                'Set its facing and its height',
-                'Facing: take both M3×12 out, swing the blade, and put them back in two holes next to each other. The two on the car’s left: the snow goes to the right, as drawn. The two on the car’s right: it goes to the left. The middle two: straight ahead.\n'
-                'Height: on level ground, turn the screw in the swivel’s tab from above with a 2.5 mm hex key, until its head just touches the tab. The edge then rests on the ground.\n'
+                'Set the way it faces',
+                'Take both M3×12 out, swing the blade, and put them back in two holes next to each other.\n'
+                'Middle two: straight ahead. Two on the car’s left: the snow goes right. Two on the car’s right: the snow goes left.'),
+            Step(
+                'Set its height',
+                'On level ground, turn the height screw with a 2.5 mm hex key until its head just touches the tab. The edge then rests on the ground.\n'
                 'On rough ground, turn it further in. Each turn lifts the edge about 3.5 mm. Stop at 4 turns.\n'
-                'Never turn it out more than 5 turns from touching, or its tip leaves the nut’s nylon ring.\n'
+                'To go lower again, turn it back out. Never go more than 5 turns out from where the head just touched, or the screw leaves the nut’s nylon ring.\n'
                 'Plow at walking pace, in a few centimeters of fresh snow. Wet or packed snow spins the wheels.',
                 warning='Stop before a curb. Nothing lifts the blade over it.'),
         ]),
@@ -959,7 +1042,7 @@ CHAPTERS = {
                 'Unplug the battery.\n'
                 'Press the wires into the channel on top of the adapter’s left arm.\n'
                 'Lead them under the rear shock mount and along the left side of the brace, to the light kit’s joint on the front cable clip. The chapter “Quick Connect: Off-Road Front Bumper” shows how to fit the clip and connect the kit.\n'
-                'Tie them to the brace with two cable ties. With the phone rail on the brace, leave out the one at the motor.\n'
+                'Tie them to the brace with two cable ties. If the phone stand’s rail is on the brace, skip the tie at the motor end.\n'
                 'Leave 3 cm of slack at the adapter, so it can be lifted.\n'
                 'Before you take the bumper off, pull the wires out of the channel and the LEDs out of the lamps.',
                 warning='The left lamps need wires 50 cm long, the right ones 61 cm. If yours are shorter, add an extension with a plug at the adapter.'),

@@ -14,6 +14,7 @@ from drawing import PRINTED
 from drawing import part
 from geometry import HALF_TURN_ABOUT_Z
 from geometry import add
+from geometry import negated
 from geometry import times
 from geometry import turn_about_z
 from geometry import turned
@@ -66,6 +67,12 @@ CLAMP_BARS = [part(mesh, PRINTED, (MOTOR_SHAFT_X + CLAMP_BAR_MIDDLE_FROM_SHAFT, 
 MOTOR_STOP_ON_CAR = (-1.75, -60.5, 0)
 MOTOR_STOP_TURN = [[.139, .99, 0], [-.99, .139, 0], [0, 0, 1]]      # until it touches the motor mount as drawn
 MOTOR_STOP = part('motor_stop', PRINTED, MOTOR_STOP_ON_CAR, turn=MOTOR_STOP_TURN)
+
+
+def faint_bottom_plate(steps, seen_from=(0, 0, 0)):
+    """The bottom plate as a pale piece of a chapter whose own axes sit at seen_from."""
+    return [dict(half, t=list(negated(seen_from)), g=1, steps=steps) for half in BOTTOM_PLATE]
+
 
 # ---- the gearbox housings
 GEARBOX_BOTTOM = {end: on_end(end, 'gearbox_bottom', GEARBOX_ON_CAR) for end in (FRONT, REAR)}

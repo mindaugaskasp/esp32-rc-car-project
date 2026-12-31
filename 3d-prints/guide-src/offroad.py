@@ -22,6 +22,7 @@ from drawing import shown_in
 from drawing import step
 from geometry import add
 from geometry import negated
+from moving import fitted_hardware
 from quick_connect import AROUND_THE_SOCKET
 from quick_connect import FROM_LOW_AT_THE_SIDE
 from quick_connect import ON_ADAPTER
@@ -29,6 +30,9 @@ from quick_connect import SLIDES_DOWN_FROM
 from quick_connect import adapter
 from quick_connect import in_accessory_axes
 from quick_connect import slid_on
+from screw_ring import hung_from
+from screw_ring import ring_parts
+from screw_ring import ring_step
 from spec import BUMPER_ON_CAR
 
 LED_LENS = '#f6e8a6'
@@ -45,7 +49,7 @@ RIGHT_TURN = [[-0.991706, 0.008966, 0.128215], [0.128528, 0.069178, 0.98929], [0
 LEFT_TURN = [[-0.991706, -0.008966, -0.128215], [-0.128528, 0.069178, 0.98929], [0, 0.997564, -0.069756]]
 LAMPS = [(place, RIGHT_TURN) for place in RIGHT_LAMPS] + [((-x, y, z), LEFT_TURN) for x, y, z in RIGHT_LAMPS]
 
-(PRINT, INSERTS, HANG_SCREWS, BEND, FIT_GUARD, BOLT, LEDS, HOOKS, SLIDE_ON, CLIP, TO_BOX) = range(11)
+(PRINT, INSERTS, HANG_SCREWS, RING, BEND, FIT_GUARD, BOLT, LEDS, HOOKS, SLIDE_ON, CLIP, TO_BOX) = range(12)
 
 BODY = part('offroad_bumper', TPU, BUMPER_ON_CAR)
 GUARD = part('grille_guard_fitted', PRINTED, GUARD_ON_BUMPER)
@@ -69,7 +73,8 @@ def pieces_of_the_car(meshes, chapter_at):
             for piece in car.every_part() if piece['m'] in meshes]
 
 
-SCREWS_IN_BUMPER = ['or_wash', 'or_scr', 'or_gwash', 'or_gscr', 'or_gnut']
+GUARD_SCREWS = ['or_gwash', 'or_gscr', 'or_gnut']
+SCREWS_IN_BUMPER = ['or_wash', 'or_scr'] + GUARD_SCREWS
 
 CHAPTER = chapter(
     'offroad', 'Quick Connect: Off-Road Front Bumper',
@@ -77,6 +82,7 @@ CHAPTER = chapter(
     hidden=WORN_IN_FRONT,
     parts=[
         part('offroad_bumper', TPU, BUMPER_ON_CAR, steps=[PRINT, HANG_SCREWS]),
+        *ring_parts(RING, TPU),
         part('grille_guard', PRINTED, add(GUARD_ON_BUMPER, (0, 0, 45)), steps=[PRINT]),
         *adapter([INSERTS]),
         labeled(dict(FLAT_GUARD, g=1, steps=[BEND]), 'as printed'),
@@ -85,11 +91,13 @@ CHAPTER = chapter(
         *shown_in([GUARD], [FIT_GUARD], apart=(0, 0, 60)),
         *adapter([BOLT], CONTEXT),
         *shown_in(BUMPER, [BOLT], apart=(0, 46, 0)),
+        *fitted_hardware(['or_wash', 'or_scr'], [BOLT], apart=hung_from(46)),
         labeled(part('x_key', STEEL, (HEX_KEY_X, HEX_KEY_Y, HEX_KEY_Z), apart=(0, 106, 0), steps=[BOLT]), '3 mm hex key'),
         *shown_in(BUMPER, [LEDS, HOOKS]),
         *shown_in(LIGHTS, [LEDS], apart=(0, 0, -32), label='LED'),
         *shown_in(LIGHTS, [HOOKS]),
-        *shown_in(WIRES_IN_BUMPER, [HOOKS], apart=(0, 0, -24), label='wires'),
+        *shown_in(WIRES_IN_BUMPER[:2], [HOOKS], apart=(0, 0, -24), label='wires'),
+        *shown_in(WIRES_IN_BUMPER[2:], [HOOKS], apart=(0, 0, -24), label='black sleeves'),
         *slid_on(SLIDE_ON, BUMPER + LIGHTS, 'bumper'),
         *adapter([CLIP, TO_BOX], CONTEXT),
         *shown_in(BUMPER + LIGHTS + WIRES_IN_BUMPER + FRONT_OF_CAR, [CLIP, TO_BOX]),
@@ -103,10 +111,11 @@ CHAPTER = chapter(
     steps=[
         step((150, 32), fit=around([0, 225, 45], 176)),
         step((52, 34), ['or_ains'], fit=around([0, 176, 15], 50), old=[]),
-        step((40, -42), ['or_wash', 'or_scr'], fit=around([0, 200, 12], 62), old=[]),
+        step((40, -42), ['or_wash_hung', 'or_scr_hung'], fit=around([0, 200, 12], 62), old=[]),
+        ring_step(['or_wash', 'or_scr']),
         step((155, 58), fit=around([0, 240, 60], 160), old=[]),
         step((150, 30), ['or_gwash', 'or_gscr', 'or_gnut'], fit=around([0, 235, 45], 150), old=[]),
-        step((150, 26), fit=around([0, 235, 35], 180), old=[], rides=(SCREWS_IN_BUMPER, (0, 46, 0))),
+        step((150, 26), fit=around([0, 235, 35], 180), old=[], rides=(GUARD_SCREWS, (0, 46, 0))),
         step((32, -48), fit=around([0, 235, 20], 125), old=['or_wash', 'or_scr', 'or_gnut']),
         step((32, -48), fit=around([-30, 225, 20], 110), old=['or_wash', 'or_scr', 'or_gnut']),
         step(FROM_LOW_AT_THE_SIDE, fit=AROUND_THE_SOCKET, old=[], rides=(SCREWS_IN_BUMPER, SLIDES_DOWN_FROM)),

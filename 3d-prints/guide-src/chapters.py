@@ -1,22 +1,29 @@
 # The drawings of the guide's chapters, in the order the car is built: each chapter's pieces and, for every step,
 # the camera, what the picture frames and the hardware that goes in. texts.py has the words, step for step.
+from math import radians
+
 import attachments
+import board_wiring
 import chassis_chapters
 import geargap
 import metal_links
+import motor_mount
 import offroad
 import phone
+import plow
 import quick_connect
+import side_guards
 import steering_chapter
 import tail
 from chassis import BOTTOM_PLATE
-from chassis import CLAMP_BARS
 from chassis import FRONT
 from chassis import GEARBOX
 from chassis import REAR
 from chassis import as_context
+from chassis import faint_bottom_plate
 from drawing import ANTENNA_BLACK
 from drawing import ANTENNA_JACK_BRASS
+from drawing import BATTERY
 from drawing import BOARD
 from drawing import BOX
 from drawing import CABLE_TIE
@@ -24,8 +31,6 @@ from drawing import CONTEXT
 from drawing import ESC_BLACK
 from drawing import FOAM
 from drawing import LID
-from drawing import MOTOR
-from drawing import PINION
 from drawing import PRINTED
 from drawing import SPUR
 from drawing import around
@@ -43,11 +48,19 @@ from drivetrain import wheel
 from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import add
 from geometry import negated
+from geometry import turn_about_x
+from moving import played
+from picture_aids import measure
+from picture_aids import named
 from shaftline import COUPLER_LENGTH_MM
+from shaftline import ROD_LENGTH_MM
+from shaftline import ROD_REAR_END_Y
+from shaftline import SHAFT_HEIGHT_MM
 from spec import ANTENNA
 from spec import ANTENNA_JACK
 from spec import ANTENNA_NUT
 from spec import BATTERY_FRAME_ON_RAIL
+from spec import BATTERY_IN_RAIL
 from spec import BOARD_IN_BOX
 from spec import BOX_ON_BRACE
 from spec import CAR_ORIGIN
@@ -56,8 +69,6 @@ from spec import ESC_IN_HOLDER
 from spec import HUB_Y
 from spec import KNOB_IN_STAND
 from spec import LEFT
-from spec import MOTOR_IN_MOUNT
-from spec import MOTOR_MOUNT_ON_CAR
 from spec import PHONE_HINGE
 from spec import PHONE_IN_STAND
 from spec import PHONE_JAW_IN_STAND
@@ -67,11 +78,6 @@ from spec import RIGHT
 from spec import SPUR_ON_CAR
 from steering import BOTH_HUBS
 from steering import STEERING_BASE
-
-
-
-def _faint_bottom_plate(steps, seen_from=(0, 0, 0)):
-    return [dict(half, t=list(negated(seen_from)), g=1, steps=steps) for half in BOTTOM_PLATE]
 
 
 # from the big gear on the rear gearbox's shaft to the front gearbox's, over the floor of the steering base
@@ -86,26 +92,45 @@ def _coupler_slides_out(toward_middle):
             [COUPLERS_ON, [0, 0, 0]]]
 
 
+# the rod is as long as the gap between the shafts, because each coupler sits half on its shaft
+ROD_SHOWN, ROD_TRIED, ROD_IN_THE_GAP, ROD_CUT_ENDS = 3, 5.4, 6.8, 8.4
+MEASURED_ABOVE_SHAFT = 16
+
+
+def _rod_is_cut(number):
+    start, end = [(0, y, SHAFT_HEIGHT_MM + MEASURED_ABOVE_SHAFT) for y in (ROD_REAR_END_Y, ROD_REAR_END_Y + ROD_LENGTH_MM)]
+    waits = [0, 0, 2 * MEASURED_ABOVE_SHAFT]
+    return [measure('line_rod', start, end, '176 mm here', [number]),
+            played(labeled(dict(CENTER_ROD, steps=[number]), 'rod, 5 mm'), on=[[ROD_SHOWN, ROD_CUT_ENDS + 1]],
+                   d=[[ROD_SHOWN, waits], [ROD_TRIED, waits], [ROD_IN_THE_GAP, [0, 0, 0]]])]
+
+
 CENTER_SHAFT = chapter(
     'shaft', 'Steering base and shaft',
     parts=[
         *shown_in([STEERING_BASE], [0], label='steering base'),
         *shown_in([STEERING_BASE], [1], (0, 0, 40), 'steering base'),
-        *shown_in(as_context([STEERING_BASE]), [3]),
-        *shown_in(as_context(GEARBOX[REAR]), [2, 3]),
-        *shown_in(as_context(GEARBOX[FRONT]), [3]),
-        dict(REAR_INPUT_SHAFT, steps=[2, 3]),
-        dict(FRONT_INPUT_SHAFT, steps=[3]),
+        *shown_in(as_context([STEERING_BASE]), [3, 4]),
+        *shown_in(as_context(GEARBOX[REAR]), [2, 3, 4]),
+        *shown_in(as_context(GEARBOX[FRONT]), [3, 4]),
+        dict(REAR_INPUT_SHAFT, steps=[2, 3, 4]),
+        dict(FRONT_INPUT_SHAFT, steps=[3, 4]),
+        *_rod_is_cut(3),
         labeled(part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, apart=(0, 42, 0), steps=[2]), 'big gear'),
-        part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, steps=[3]),
-        labeled(dict(CENTER_ROD, steps=[3], tk=dict(d=ROD_COMES_DOWN)), 'rod, 5 mm'),
-        *[labeled(dict(coupler, steps=[3], tk=dict(d=_coupler_slides_out(toward_middle))), 'coupler')
+        part('spur', SPUR, SPUR_ON_CAR, turn=Y_DOWN_Z_TO_FRONT, steps=[3, 4]),
+        labeled(dict(CENTER_ROD, steps=[4], tk=dict(d=ROD_COMES_DOWN)), 'rod, 5 mm'),
+        *[labeled(dict(coupler, steps=[4], tk=dict(d=_coupler_slides_out(toward_middle))), 'coupler')
           for coupler, toward_middle in zip(COUPLERS, (1, -1))],
     ],
     steps=[
         step((-62, -34), ['sb_ins4', 'sb_ins3'], fit=around([0, 98, 8], 66), alone=True),
         step((-48, -26), ['sb_m4', 'sb_m3'], fit=around([0, 98, 10], 74), rides=(['sb_ins4', 'sb_ins3'], (0, 0, 40))),
         step((52, 26), fit=around([0, -92, 26], 62), old=[]),
+        step((-20, 26), fit=around([0, 14, 34], 134), play=dict(len=ROD_CUT_ENDS, caps=[
+            [0, 'Measure from one shaft’s end to the other'],
+            [ROD_SHOWN, 'Cut the rod to that length'],
+            [ROD_TRIED, 'It should just fit between the shafts'],
+        ])),
         step((-52, 32), fit=around([0, 13, 34], 156), play=dict(len=SHAFT_STEP_ENDS, caps=[
             [0, 'Slide both couplers onto the rod'],
             [ROD_DROPS, 'Hold it between the two gearboxes’ shafts'],
@@ -129,55 +154,13 @@ RAIL = chapter(
     marks=[['Motor end', [-41, -88, 8]], ['Steering end', [-41, 89, 8]]],
     parts=[
         part('rail', PRINTED),
-        *_faint_bottom_plate(steps=[3]),
+        *faint_bottom_plate(steps=[3]),
     ],
     steps=[
         step((172, -38), ['ra_ins_low'], alone=True),
         step((-140, 38), ['ra_ins_top'], alone=True),
         step((-112, -20), ['ra_nut', 'ra_post'], fit=around([-41.5, -70, 8], 52), alone=True),
         step((172, -22), ['ra_edge', 'ra_floor']),
-    ])
-
-MOTOR_MOUNT = chapter(
-    'motor', 'Motor mount',
-    at=add(CAR_ORIGIN, MOTOR_MOUNT_ON_CAR),
-    marks=[['Gear side', [0, -84, 36]]],
-    parts=[
-        part('mount', PRINTED),
-        part('motor', MOTOR, MOTOR_IN_MOUNT, turn=Y_DOWN_Z_TO_FRONT, steps=[1], apart=(0, 62, 0)),
-        part('motor', MOTOR, MOTOR_IN_MOUNT, turn=Y_DOWN_Z_TO_FRONT, steps=[2, 3]),
-        part('pinion', PINION, MOTOR_IN_MOUNT, turn=Y_DOWN_Z_TO_FRONT, steps=[3]),
-        *_faint_bottom_plate(steps=[3], seen_from=MOTOR_MOUNT_ON_CAR),
-        *[dict(bar, t=list(add(bar['t'], negated(MOTOR_MOUNT_ON_CAR))), steps=[3], ex=[0, 0, -16], lab=label)
-          for bar, label in zip(CLAMP_BARS, ('clamp bar with the recess', 'clamp bar with the notch'))],
-    ],
-    steps=[
-        step((-128, 34), ['mo_nut_rear', 'mo_nut_side', 'mo_nut_low'], alone=True),
-        step((-118, 20), ['mo_face'], alone=True),
-        step((-38, 28), ['mo_clamp'], alone=True),
-        step((-60, -30), ['mo_slot16', 'mo_slot12', 'mo_wash'], fit=around([0, -60, -14], 66)),
-    ])
-
-# last, so that nothing it covers has to be reached past it
-SIDE_GUARDS = chapter(
-    'guard', 'Side guards',
-    marks=[['Motor end', [66, -75, 8]], ['Steering end', [74, 73, 8]]],
-    parts=[
-        part('guard', PRINTED, steps=[0, 1, 2]),
-        *_faint_bottom_plate(steps=[2]),
-        part('guard', PRINTED, faint=1, steps=[3]),
-        part('mount', CONTEXT, MOTOR_MOUNT_ON_CAR, steps=[3]),
-        *geargap.adjuster_parts(steps=[3]),
-        part('cover', PRINTED, steps=[4]),
-        part('rail', CONTEXT, faint=1, steps=[4]),
-    ],
-    steps=[
-        step((165, 68), ['gu_nut']),
-        step((-55, 34), ['gu_adjnut', 'gu_adj'], fit=around([70, -56, 10], 44)),
-        step((-40, -30), ['gu_edge', 'gu_floor']),
-        geargap.ADJUSTER_STEP,
-        step((-155, 22), ['ra_cover'], old=[],
-             marks=[['Motor end', [-78, -68, 0]], ['Steering end', [-78, 69, 0]]]),
     ])
 
 BOX_ON_THE_BRACE = chapter(
@@ -193,6 +176,7 @@ BOX_ON_THE_BRACE = chapter(
         step((-50, 38), ['bx_scr'], fit=around([0, 7, 8], 82)),
     ])
 
+ANTENNA_LIES_BACK = turn_about_x(radians(90))
 ANTENNA_NUT_TURN = [[0, 0, -1], [0, 1, 0], [1, 0, 0]]
 WHOLE_ANTENNA = [part('antenna_nut', ANTENNA_BLACK, ANTENNA), part('antenna', ANTENNA_BLACK, ANTENNA)]
 
@@ -201,26 +185,28 @@ LID_AND_BOARD = chapter(
     'lid', 'Box lid and antenna nut',
     at=BOX_ON_BRACE,
     parts=[
-        part('lid', LID, steps=[0, 1, 2, 4, 5]),
+        part('lid', LID, steps=[0, 1, 2, 5, 6]),
         part('jack', ANTENNA_JACK_BRASS, ANTENNA_JACK, steps=[0], apart=(24, 0, -20)),
-        part('jack', ANTENNA_JACK_BRASS, ANTENNA_JACK, steps=[1, 2, 4, 5]),
+        part('jack', ANTENNA_JACK_BRASS, ANTENNA_JACK, steps=[1, 2, 5, 6]),
         part('nut', LID, ANTENNA_NUT, turn=ANTENNA_NUT_TURN, steps=[1], apart=(-18, 0, 0)),
-        part('nut', LID, ANTENNA_NUT, turn=ANTENNA_NUT_TURN, steps=[2, 4, 5]),
+        part('nut', LID, ANTENNA_NUT, turn=ANTENNA_NUT_TURN, steps=[2, 5, 6]),
         part('foam', FOAM, steps=[2], apart=(0, 0, -14)),
-        part('foam', FOAM, steps=[4, 5]),
-        *shown_in(WHOLE_ANTENNA, [4], apart=(-40, 0, 0)),
-        part('antenna_nut', ANTENNA_BLACK, ANTENNA, steps=[5]),
-        # it starts lying back and swings up
-        *shown_in(WHOLE_ANTENNA[1:], [5], swing=[list(ANTENNA), [1, 0, 0], 90]),
-        part('base', CONTEXT, faint=1, steps=[4]),
-        part('base', BOX, steps=[5]),
-        part('base', BOX, steps=[3]),
-        part('board', BOARD, BOARD_IN_BOX, steps=[3], apart=(0, 0, 40)),
+        part('foam', FOAM, steps=[5, 6]),
+        *shown_in(WHOLE_ANTENNA, [5], apart=(-40, 0, 0)),
+        part('antenna_nut', ANTENNA_BLACK, ANTENNA, steps=[6]),
+        # it starts lying back and swings up. A pale one stays where it lay
+        *shown_in(WHOLE_ANTENNA[1:], [6], label='up', swing=[list(ANTENNA), [1, 0, 0], 90]),
+        labeled(dict(part('antenna', CONTEXT, ANTENNA, turn=ANTENNA_LIES_BACK, steps=[6]), pane=1), 'lying back'),
+        part('base', CONTEXT, faint=1, steps=[5]),
+        part('base', BOX, steps=[4, 6]),
+        *board_wiring.on_the_table(3),
+        labeled(part('board', BOARD, BOARD_IN_BOX, steps=[4], apart=(0, 0, 40)), 'USB ports to the motor'),
     ],
     steps=[
         step((-28, -40), fit=around([0, 20, 34], 60), alone=True),
         step((-150, 30), fit=around([-8, 26, 34], 50), alone=True),
         step((-70, -58), fit=around([0, 7, 34], 62), alone=True),
+        step((-176, 26), fit=around([-8, 7, 20], 58), alone=True),
         step((-50, 48), fit=around([0, 7, 12], 82)),
         step((-140, 32), ['ld_scr'], fit=around([-10, 10, 50], 108)),
         step((-140, 26), fit=around([-16, 0, 60], 112)),
@@ -248,8 +234,13 @@ BATTERY_FRAME = chapter(
     at=add(CAR_ORIGIN, BATTERY_FRAME_ON_RAIL),
     marks=[['Motor end', [-41, -54, 6]], ['Steering end', [-41, 60, 6]]],
     parts=[
-        part('cap', PRINTED),
-        part('rail', CONTEXT, negated(BATTERY_FRAME_ON_RAIL), faint=1),
+        part('cap', PRINTED, steps=[0, 2]),
+        part('rail', CONTEXT, negated(BATTERY_FRAME_ON_RAIL), faint=1, steps=[0, 2]),
+        labeled(part('cap', PRINTED, steps=[1], apart=(-30, 0, 0)), 'battery frame'),
+        named('tab', (-10, 48, 3), [1], apart=(-30, 0, 0)),
+        labeled(part('battery', BATTERY, add(BATTERY_IN_RAIL, negated(BATTERY_FRAME_ON_RAIL)), steps=[1]), 'battery'),
+        part('rail', CONTEXT, negated(BATTERY_FRAME_ON_RAIL), steps=[1]),
+        named('inner post', (-13, 30, 11), [1]),
     ],
     steps=[
         step((-140, 40)),
@@ -337,7 +328,7 @@ CHAPTERS = [
     chassis_chapters.SHOCKS,
     CENTER_SHAFT,
     steering_chapter.STEERING,
-    MOTOR_MOUNT,
+    motor_mount.CHAPTER,
     geargap.CHAPTER,
     RAIL,
     BRACE,
@@ -347,13 +338,13 @@ CHAPTERS = [
     BATTERY_FRAME,
     WHEELS,
     steering_chapter.SERVO_LINK_CHAPTER,
-    SIDE_GUARDS,
+    side_guards.CHAPTER,
     metal_links.CHAPTER,
     quick_connect.CHAPTER,
     attachments.BUMPER,
     offroad.CHAPTER,
     attachments.SHOVEL,
-    attachments.PLOW,
+    plow.CHAPTER,
     attachments.SPOILER,
     tail.CHAPTER,
     PHONE_STAND,

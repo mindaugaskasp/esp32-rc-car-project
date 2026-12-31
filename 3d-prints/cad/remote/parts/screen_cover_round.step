@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
-FILE_DESCRIPTION(('exact boundary written by ShapeKit'),'2;1');
-FILE_NAME('Screen cover.step','2026-12-30T19:49:04Z',(''),(''),'ShapeKit 9b818382251d','Autodesk Translation Framework v15.8.0.0','');
+FILE_DESCRIPTION(('','edited from: date 2026-12-30T18:29:41+02:00','edited from: system ST-DEVELOPER v20.1','changed solids: #21451'),'2;1');
+FILE_NAME('Screen cover, round.step','2026-12-31T17:22:10Z',(''),(''),'ShapeKit 9b818382251d','Autodesk Translation Framework v15.8.0.0','');
 
 FILE_SCHEMA (('AUTOMOTIVE_DESIGN { 1 0 10303 214 3 1 1 }'));
 ENDSEC;
@@ -58,7 +58,7 @@ SOLID_ANGLE_UNIT()
 #12=ADVANCED_BREP_SHAPE_REPRESENTATION('',(#21451),#35356);
 #35419=APPLICATION_CONTEXT('mechanical design');
 #35420=PRODUCT_CONTEXT('',#35419,'mechanical');
-#35421=PRODUCT('Screen cover','Screen cover','',(#35420));
+#35421=PRODUCT('Screen cover, round','Screen cover, round','',(#35420));
 #35422=PRODUCT_DEFINITION_FORMATION('','',#35421);
 #35423=PRODUCT_DEFINITION_CONTEXT('part definition',#35419,'design');
 #35424=PRODUCT_DEFINITION('design','',#35422,#35423);

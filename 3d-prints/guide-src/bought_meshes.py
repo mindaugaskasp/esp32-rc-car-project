@@ -160,9 +160,10 @@ def m4_screw(length_mm):
     corners = read_stl(os.path.join(STL_FOLDER, 's_m4x%d.stl' % drawn_mm))
     if length_mm < drawn_mm:
         return _shorter(corners, drawn_mm - length_mm)
-    thread_starts = .2
-    corners[:, :, 2] += np.where(corners[:, :, 2] > thread_starts, length_mm - drawn_mm, 0)
-    return corners
+    longer_by = length_mm - drawn_mm
+    in_thread = (corners[:, :, 2] > .2).all(axis=1)
+    corners[in_thread, :, 2] += longer_by
+    return np.concatenate([corners, cylinder(2, 0, longer_by + .5, 24)])
 
 
 def _shorter(corners, by_mm):

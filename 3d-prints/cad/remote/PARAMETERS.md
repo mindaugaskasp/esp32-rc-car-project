@@ -4,7 +4,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 
 "Rough" marks a size that is assumed or read from a photo, not measured. Each part also lists what it assumes about bought parts.
 
-`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the other height spacers, the antenna blank, the test pieces, the insert practice piece and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
+`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the other height spacers, the other stick rings and screen covers, the antenna blank, the test pieces, the insert practice piece and the insert cylinders are in neither. Hot glue is drawn as a neat bead.
 
 ## Antenna blank (`parts/antenna_blank.step`)
 
@@ -78,7 +78,7 @@ Material: PETG. The table shows the drawing's own values. The long one, for the 
 |---|---|---|---|
 | `t` | 4 mm | 3.6 to 4.4 | Thickness |
 | `neck_w` | 6.4 mm | 5 to 7 | Neck, width. Why: wide at the screw and as wide as the toe at its end, so nothing beside the toe comes near a connector |
-| `toe_in` | 4.7 mm | 4.4 to 10.4 | Toe, start. Why: the screw posts stand clear of the walls, so the iron and the insert alignment tool have room. The clamp spans the gap |
+| `toe_in` | 4.7 mm | 4.4 to 10.4 | Toe, start. Why: the screw posts stand clear of the walls, so the iron and the insert cylinder have room. The clamp spans the gap |
 | `reach` | 8 mm | 6.6 to 13.8 | Reach over the board. Why: on the ESP32 it must end before the first connector, so it is shorter there and its toe wider |
 | `toe_w` | 2.6 mm | 2.4 to 4.6 | Toe, width |
 | `foot` | 1.9 mm | 1.6 to 6.4 | Foot, down to the board |
@@ -147,7 +147,7 @@ Assumed: the joystick board and the stick's place on it (photos of the module, g
 | `post3_d` | 10 mm | 9.6 to 10 | Posts with M3 inserts. Why: 3 of plastic round every insert |
 | `post4_d` | 11.6 mm | 10 to 12 | Posts with M4 inserts |
 | `rib` | 3 mm | 2.4 to 4 | Ribs of the posts |
-| `post_top` | 3.1 mm | 3 to 3.6 | Plain round top of the posts. Why: every post ends in the same round top, 10.0 across, so the insert alignment tool slips over all of them |
+| `post_top` | 3.1 mm | 3 to 3.6 | Plain round top of the posts. Why: every post ends in the same round top, 10.0 across, so the insert cylinders slip over all of them |
 | `switch_d` | 6.3 mm | 6.1 to 6.5 | Hole for the on/off switch |
 | `vent` | 3 mm | 2 to 3.4 | Vent holes, across the flats |
 | `port_w` | 9.8 mm | 9.5 to 10.4 | Opening for the port, wide. Why: the port is flush with the outside, so a plug's body stays outside and may have any size. Only the 8.94 x 3.2 port needs room |
@@ -166,11 +166,11 @@ Assumed: the joystick board and the stick's place on it (photos of the module, g
 | `band_ridge` | 0.4 mm | 0.3 to 0.5 | Height of the ridge under the band. Why: the band is stretched and would pull off where the edge curves inward; its groove hooks behind this ridge |
 | `lip_top` | 6.2 mm | 5 to 7 | Height of the lips over the ESP32's corners |
 | `jst_room` | 0.8 mm | 0.4 to 1 | Extra room for JST XH connectors on the ESP32. Why: a JST XH header reaches 3.4 past its pins on its thicker side, over the board's edge, and would touch the wall. The slope at its end prints without support |
-| `mouth3_d` | 4.8 mm | 4.7 to 5 | Mouth for an M3 insert's knurl. Rough: a dealer lists 6.3 knurl, 5.5 narrow end and 5.6 hole for the M4 insert; for the M3 one 4.6, 3.9 and 4.0 are assumed. Holes on this printer come out 0.1 to 0.2 tighter than drawn. Set the inserts 0.4 below the top: the knurl then loses about 15 % of its bite, and 30 % if they end flush |
+| `mouth3_d` | 4.8 mm | 4.7 to 5 | Mouth for an M3 insert's knurl. Rough: a dealer lists 6.3 knurl, 5.5 narrow end and 5.6 hole for the M4 insert; for the M3 one 4.6, 3.9 and 4.0 are assumed. Holes on this printer come out 0.1 to 0.2 tighter than drawn. The insert cylinder sets the inserts level with the top. The knurl then loses about 30 % of its bite in the wider mouth |
 | `lead3_d` | 4.1 mm | 4 to 4.2 | Lead bore for an M3 insert's narrow end |
 | `mouth4_d` | 6.5 mm | 6.4 to 6.7 | Mouth for an M4 insert's knurl |
 | `lead4_d` | 5.7 mm | 5.6 to 5.8 | Lead bore for an M4 insert's narrow end |
-| `sink3_d` | 5.8 mm | 5.6 to 6 | Top of the M3 pockets, for the head that presses the insert. Why: the insert alignment tool sets the insert 0.4 below the top with the head of an M3 screw, 5.5 across, which sinks in here |
+| `sink3_d` | 5.8 mm | 5.6 to 6 | Top 0.4 of the M3 pockets, a wider rim. Why: the first insert tool pressed with the head of an M3 screw, 5.5 across, which sank in here. The insert cylinder sets the insert level with the top, and this rim takes up plastic that swells |
 
 ## Grip shell (`parts/grip_left.step`, `parts/grip_right.step`)
 
@@ -210,23 +210,34 @@ Never M3x10 with 1 or 1.4 mm, never M3x12 with 3 mm or less: the screw reaches t
 | `size` | 3 | 1 to 7 | Number on the underside; 7 stands for 1.4 |
 | `rib` | 0.05 mm | 0 to 0.1 | How far the ribs reach into the 10.0 post, on each side. Why: small ribs that give way, as on the pixels, and by the same measure: the owner's fit test showed 0.07 of play when they just touch, so they press 0.1 in all |
 
-## Insert alignment tool (`parts/insert_alignment_tool.step`)
+## Insert cylinder (`parts/insert_cylinder_m3.step`, `parts/insert_cylinder_m4.step`)
 
-Material: PETG, with the two M4 inserts pressed last, because they heat it past its softening point. ASA or ABS holds for all. Its face is the head of an M3x8.
+Material: PETG, no support, printed standing on the thumb end. ASA or ABS works as well. Not part of the remote.
 
-Assumed: a DIN 912 head, 2.86 to 3.0 mm high.
+One for M3 (round thumb end) and one for M4 (six-sided). The screw goes a few turns into the hot insert, centers it by its thread and pulls it flat against the washers. **The insert ends level with the top of its post.** Only washers and screw touch the hot insert.
+
+| | M3 | M4 |
+|---|---|---|
+| Screw | M3x25 | M4x25 |
+| Washers, smooth side out | three, 0.5 thick | four, 0.8 thick |
+| Hex key | 2.5 mm | 3 mm |
+
+Assumed: DIN 125 washers and cap screws with a hexagon socket. Calculated, not measured: with ten M3 inserts in a row the washers reach about 73 degrees; PETG softens at about 78.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `post_d` | 10 mm | 9 to 12 | Posts, across their tops. Why: all 12 posts of the remote's front are 10.0 across at the top |
-| `play` | 0.25 mm | 0.15 to 0.35 | Play around the post, on each side. Why: a post may come out 0.1 larger, and the cap, a hole, about 0.2 tighter than drawn |
-| `cap_wall` | 1.5 mm | 1.2 to 2 | Cap, wall |
-| `cap_deep` | 1.6 mm | 1.2 to 3 | Cap, how far it reaches over the post. Why: the post with the least plain round has about 1.8 below its top |
-| `long` | 30 mm | 26 to 40 | Length, from the thumb end to where it stands on the post. Why: the deepest post lies 18.0 below the rim; 12 stay above it for the fingers |
-| `foot_d` | 20 mm | 16 to 26 | Thumb end, across |
-| `floor_deep` | 2.6 mm | 2.4 to 2.8 | Pocket for the screw's head, down to its floor. Why: a DIN 912 M3 head is 2.86 to 3.0 high, so it stands out 0.26 to 0.40; as a multiple of the 0.2 layers the floor prints where it is drawn |
-| `head_d` | 7 mm | 6.6 to 7.6 | Pocket for the screw's head, across. Why: wider than the 5.5 head, so that an M4 insert, 6.34 across, does not touch the plastic |
-| `pilot` | 2.7 mm | 2.5 to 2.8 | Hole that the M3 screw cuts its thread in. Rough: holes come out 0.1 to 0.2 tighter than drawn; the screw cuts its thread once |
+| `m4` | 0 | 0 to 1 | 0 for the M3 cylinder, 1 for the M4 one. Why: the owner chose a cylinder of its own for each size |
+| `grip_d` | 9.95 mm | 9.7 to 10.1 | Fingers, opening between them. Why: the posts are 10.0 and may print 9.9 to 10.15; such an opening prints about 0.15 tighter, so the fingers press on all of them |
+| `finger_t` | 1.4 mm | 1.2 to 1.6 | Fingers, thickness |
+| `finger_l` | 5.6 mm | 4 to 6 | Fingers, length below the seat |
+| `slit` | 1 mm | 0.8 to 1.4 | Slits between the fingers |
+| `cap_deep` | 1.6 mm | 1.2 to 1.6 | Fingers, how far they reach down the post. Why: on one post a rib starts 1.7 below the top |
+| `long` | 30 mm | 28 to 34 | Length, from the thumb end to the washers' face. Why: the deepest post lies 18 below the rim of the remote's front; 12 stay above it for the fingers of the hand |
+| `thumb_d` | 21 mm | 20 to 26 | Thumb end, across. Round on the M3 cylinder, six-sided on the M4 one |
+| `bore_play` | 0.1 mm | 0 to 0.2 | Bore at the washers, wider than the screw's name. Rough: holes come out 0.1 to 0.2 tighter than drawn, and a real screw is about 0.05 to 0.15 thinner than its name. If it is tight, turn the screw through once |
+| `washers` | 3 | 1 to 4 | Washers in the stack; the M4 cylinder takes one more. Why: a standard washer is 0.5 or 0.8 thick; three of them take up the heat, and a fourth that of an M4 insert. They stand 0.1 out, so metal and not plastic lies on the post |
+| `washer_grip` | 6.7 mm | 6.5 to 7 | M3 washers, opening of the thin walls that hold them. For M4 it is 2.1 more |
+| `digit` | 6.6 mm | 6 to 7 | Digit on the thumb end, height. Why: smaller digits were hard to read in print |
 
 ## Joystick clamp (`parts/joystick_clamp.step`)
 
@@ -256,7 +267,7 @@ It is cut out of the front at the place of the left stick, so it has no sizes of
 | `land` | 10.5 mm | Height of the pads and posts, and so of the stick |
 | `plug_gap` | 26.8 mm | Opening for the plug and its glue |
 | `insert3_d`, `lead3_d`, `mouth3_d`, `sink3_d` | 4, 4.1, 4.8 and 5.8 mm | Pockets for the two M3 inserts |
-| `post3_d` | 10 mm | Round tops for the insert alignment tool |
+| `post3_d` | 10 mm | Round tops for the insert cylinder |
 | `post_reach` | 20 mm | Distance of the screws from the middle of the board |
 
 Only one thing differs from the front: one pixel pocket at the lower edge is closed. At that edge a short stub of the front's plus mark is left; it touches nothing.
@@ -285,7 +296,7 @@ Material: PETG. One shape for all four colors: 33 light blue, 14 blue, 6 red and
 
 ## Insert practice piece (`parts/insert_practice_piece.step`)
 
-Material: PETG, like the front. Two posts for M3 and two for M4 inserts, to try the iron and the insert alignment tool on before the front. It is not part of the remote.
+Material: PETG, like the front. Two posts for M3 and two for M4 inserts, to try the iron and the insert cylinders on before the front. It is not part of the remote.
 
 The pockets, the round tops and the walls round the inserts are the front's. Only the M4 posts are lower: 10.5 mm above the base, 24.7 mm in the front.
 
@@ -293,31 +304,72 @@ The pockets, the round tops and the walls round the inserts are the front's. Onl
 |---|---|---|---|
 | `post3_d` | 10 mm | 9.6 to 10 | M3 posts, across |
 | `post4_d` | 11.6 mm | 10 to 12 | M4 posts, across, below their round tops |
-| `top_d` | 10 mm | 9 to 12 | All posts, across their tops. The insert alignment tool slips over them |
+| `top_d` | 10 mm | 9 to 12 | All posts, across their tops. The insert cylinders slip over them |
 | `post_top` | 3.1 mm | 3 to 3.6 | Plain round top of the M4 posts |
 | `high` | 10.5 mm | 10.5 to 25 | Posts, above the base. Why: as high as the front's joystick posts. The front's M4 posts are 24.7 high; the pocket and the wall round it are the same |
 | `insert3_d` | 4 mm | 3.9 to 4.2 | Pocket for M3 inserts |
 | `lead3_d` | 4.1 mm | 4 to 4.2 | Lead bore for an M3 insert's narrow end |
 | `mouth3_d` | 4.8 mm | 4.7 to 5 | Mouth for an M3 insert's knurl |
-| `sink3_d` | 5.8 mm | 5.6 to 6 | Top of the M3 pockets, for the head that presses the insert |
+| `sink3_d` | 5.8 mm | 5.6 to 6 | Top 0.4 of the M3 pockets, a wider rim, as in the front |
 | `insert4_d` | 5.6 mm | 5.5 to 5.8 | Pocket for M4 inserts |
 | `lead4_d` | 5.7 mm | 5.6 to 5.8 | Lead bore for an M4 insert's narrow end |
 | `mouth4_d` | 6.5 mm | 6.4 to 6.7 | Mouth for an M4 insert's knurl |
-| `apart_x` | 24 mm | 22 to 34 | Between the two posts of one size. Why: the tool is 13.5 across and 20 at its thumb end; the name stands between the two posts of a size |
+| `apart_x` | 24 mm | 22 to 34 | Between the two posts of one size. Why: the insert cylinders are 13.5 and 14.2 across, and 21 at the thumb end; the name stands between the two posts of a size |
 | `apart_y` | 18 mm | 16 to 28 | Between the M3 and the M4 row |
-| `long` | 46 mm | 44 to 70 | Base, side to side. Why: it reaches past the tool's thumb end on every post, so a push on the tool's edge still lands above the base |
+| `long` | 46 mm | 44 to 70 | Base, side to side. Why: it reaches about as far out as the thumb end of an insert cylinder on every post, so the piece does not tip over |
 | `wide` | 40 mm | 38 to 60 | Base, front to back |
 | `base_t` | 1.9 mm | 1.5 to 4 | Base, thickness. With the posts it makes 12.4, a multiple of the 0.2 layers |
 
-## Screen cover (`parts/screen_cover.step`)
+## Screen cover, slim (`parts/screen_cover_slim.step`)
 
-Material: PETG.
+Material: PETG, 0.08 mm layers, stands on its flat underside.
+
+One of four covers; any one fits the same front, screen and four M2x6 screws. A crisp bevel outside and a long slope down to the glass; the smallest of the four, 70.8 x 48.4 mm. This one is in the assembly files. Tighten its screws gently: beside each hole there is only 1.4 mm of plastic.
+
+Assumed: how an M2 screw holds in the plastic. The lit area's size and its place on the panel, 55.0 x 27.5 mm and 2.1 below its upper edge, are taken from a data sheet for this panel type, not measured on the owner's screen. The glass is assumed to sit in the middle of the front's window. The opening leaves 2 mm of black beside and above the picture and 3.7 below it.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `pilot` | 1.8 mm | 1.6 to 1.9 | Holes for the M2 screws. Why: 3 high at the screws, as the first cover: 2.3 for the screw and 0.7 of plastic above it. Rough: M2 screws cut their own thread. Holes on this printer come out 0.1 to 0.2 tighter than drawn, so about 1.65 |
+| `deep` | 2.3 mm | 2 to 2.4 | Depth of the screw holes |
+
+## Screen cover, pixels (`parts/screen_cover_pixels.step`)
+
+Material: PETG, 0.2 mm layers, stands on its flat underside.
+
+One of four covers; any one fits the same front, screen and four M2x6 screws. A stepped block on each screw, 3.0 high, and flat bars between them, 1.8 high; 73.2 x 51.0 mm. Tighten its screws gently: beside each hole there is only 1.2 mm of plastic.
+
+Assumed: how an M2 screw holds in the plastic. The lit area's size and its place on the panel, 55.0 x 27.5 mm and 2.1 below its upper edge, are taken from a data sheet for this panel type, not measured on the owner's screen. The glass is assumed to sit in the middle of the front's window. The opening leaves 2 mm of black beside and above the picture and 3.7 below it.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `pilot` | 1.8 mm | 1.6 to 1.9 | Holes for the M2 screws. Why: 3 high at the screws, as the first cover: 2.3 for the screw and 0.7 of plastic above it. Rough: M2 screws cut their own thread. Holes on this printer come out 0.1 to 0.2 tighter than drawn, so about 1.65 |
+| `deep` | 2.3 mm | 2 to 2.4 | Depth of the screw holes |
+
+## Screen cover, cone (`parts/screen_cover_cone.step`)
+
+Material: PETG, 0.08 mm layers, stands on its flat underside.
+
+One of four covers; any one fits the same front, screen and four M2x6 screws. Low outside and rising to a soft ridge, like the stick rings, then a slope down to the glass; 73.8 x 51.6 mm.
+
+Assumed: how an M2 screw holds in the plastic. The lit area's size and its place on the panel, 55.0 x 27.5 mm and 2.1 below its upper edge, are taken from a data sheet for this panel type, not measured on the owner's screen. The glass is assumed to sit in the middle of the front's window. The opening leaves 2 mm of black beside and above the picture and 3.7 below it.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `pilot` | 1.8 mm | 1.6 to 1.9 | Holes for the M2 screws. Why: 3 high at the screws, as the first cover: 2.3 for the screw and 0.7 of plastic above it. Rough: M2 screws cut their own thread. Holes on this printer come out 0.1 to 0.2 tighter than drawn, so about 1.65 |
+| `deep` | 2.3 mm | 2 to 2.4 | Depth of the screw holes |
+
+## Screen cover, round (`parts/screen_cover_round.step`)
+
+Material: PETG, 0.2 mm layers, stands on its flat underside.
+
+One of four covers; any one fits the same front, screen and four M2x6 screws. The first one, rounded; 74.3 x 52.8 mm.
 
 Assumed: how an M2 screw holds in the plastic. The outline is the owner's own drawing.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `pilot` | 1.8 mm | 1.6 to 1.9 | Holes for the M2 screws. Why: so neither the screen nor the cover needs glue. Rough: M2 screws cut their own thread. Holes on this printer come out 0.1 to 0.2 tighter than drawn, so about 1.65 |
+| `pilot` | 1.8 mm | 1.6 to 1.9 | Holes for the M2 screws. Rough: M2 screws cut their own thread. Holes on this printer come out 0.1 to 0.2 tighter than drawn, so about 1.65 |
 | `deep` | 2.3 mm | 2 to 2.4 | Depth of the screw holes |
 
 ## Screw cap (`parts/screw_cap.step`, `parts/screw_cap_dot.step`)

@@ -85,6 +85,8 @@ def step(camera, hardware=(), fit=None, **more):
            marks  labels in the picture, in place of the chapter's own
            at     where the step is drawn, when it is not at its chapter's place
            play   a procedure that the step plays over time
+           inPlay the hardware of hw that the procedure itself shows going in
+           hide   meshes of the whole car that the step's picture leaves out
     """
     return dict(hw=list(hardware), cam=list(camera), fit=fit, **more)
 

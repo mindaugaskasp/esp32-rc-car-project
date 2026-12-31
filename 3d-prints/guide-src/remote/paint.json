@@ -4,7 +4,7 @@
     {"id": "grips", "name": "Grips", "meshes": ["grip_left_0", "grip_right_0"]},
     {"id": "panel", "name": "Back panel", "meshes": ["panel_0"]},
     {"id": "band", "name": "Soft band", "meshes": ["band_0"]},
-    {"id": "cover", "name": "Screen cover and switch cap", "meshes": ["covers_0", "switch_nut_cap_0"]},
+    {"id": "cover", "name": "Screen frame and switch cap", "meshes": ["covers_0", "frame_pixels_0", "frame_cone_0", "frame_round_0", "switch_nut_cap_0"]},
     {"id": "rings", "name": "Stick rings", "meshes": ["ring_left_0"]},
     {"id": "caps", "name": "Screw caps", "meshes": ["cap_1_0", "cap_5_0"]},
     {"id": "pixels1", "name": "Pixels, group of 33", "meshes": ["tiles_light_0"]},

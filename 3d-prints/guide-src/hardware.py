@@ -19,6 +19,7 @@ from geometry import along
 from geometry import from_to
 from geometry import negated
 from geometry import rounded
+from picture_aids import HEAD_OFF_THE_WALL_MM
 from spec import ARM_HINGE_X
 from spec import BAR_Y
 from spec import BAR_Z
@@ -227,6 +228,7 @@ KINGPIN_FROM_AXLE = 28.8
 BUMPER_WASHER_Y = 190.2
 BUMPER_SCREW_Y = 191
 BUMPER_HOLES_Z = 15
+HUNG_FORWARD = HEAD_OFF_THE_WALL_MM - LENGTH_MM['w_m4']      # a hanging screw, from its tightened place
 PLOW_INSERTS_X = (-25.973, 25.973)
 PLOW_BLADE_SCREWS_X = (-105, -15, 15, 105)
 PLOW_HINGE_LINE = PLOW_HINGE[1:]
@@ -286,6 +288,20 @@ def _up_from_arms(end, level):
 
 def _on_hub_screws(places, arms):
     return [on_arm(REAR, level, side, places[level]) for level, side in arms]
+
+
+def _bumper_washers(forward=0, **way_in):
+    return hardware('w_m4', [(x, BUMPER_WASHER_Y + forward, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X], TO_FRONT, 'M4 washer', **way_in)
+
+
+def _bumper_screws(forward=0, **way_in):
+    return hardware('s_m4x16', [(x, BUMPER_SCREW_Y + forward, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X], TO_REAR, 'M4×16', **way_in)
+
+
+def _hung_in_their_rings(key, comes_from):
+    """An accessory's two washers and screws as they hang in the narrow rings, before they reach the adapter."""
+    way_in = dict(stands_off=44, comes_from=comes_from, hole=5)
+    return {key + '_wash_hung': _bumper_washers(HUNG_FORWARD, **way_in), key + '_scr_hung': _bumper_screws(HUNG_FORWARD, **way_in)}
 
 
 HARDWARE = {
@@ -381,7 +397,7 @@ HARDWARE = {
         TO_RIGHT, stands_off=5, comes_from=TO_RIGHT),
 
     # ---- steering: the bar, then the joints on the car's right, which carry the labels
-    'st_bar': hardware('s_m3x12', [(x, BAR_Y, 40.6) for x in (-POST_X, POST_X)], DOWN, 'M3×12', stands_off=62),
+    'st_bar': hardware('s_m3x12', [(x, BAR_Y, 40.6) for x in (-POST_X, POST_X)], DOWN, 'M3×12', stands_off=34),
     'st_arm': hardware(
         's_m3x25', _on_axis(post_ball(RIGHT), post_screw_axis(RIGHT), -4.5), _axis(post_screw_axis(RIGHT)),
         'M3×25 from below', stands_off=46, mv='postR'),
@@ -420,31 +436,22 @@ HARDWARE = {
     'wa_scr': hardware('s_wood45x50', [(x, 76, 192) for x in (-50, 50)], TO_FRONT, 'wood screw, 4.5 × 50'),
 
     # ---- bumper: washer and screw drop into the open cell, then go in from the front
-    'bu_wash': hardware(
-        'w_m4', [(x, BUMPER_WASHER_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_FRONT, 'M4 washer', stands_off=44, comes_from=UP, hole=18),
-    'bu_scr': hardware(
-        's_m4x16', [(x, BUMPER_SCREW_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_REAR, 'M4×16', stands_off=44, comes_from=UP, hole=18),
+    'bu_wash': _bumper_washers(),
+    'bu_scr': _bumper_screws(),
+    **_hung_in_their_rings('bu', UP),
 
     # ---- off-road bumper: its own two screws hang in the open cell from below, and the guard's screws go in from the front
-    'or_wash': hardware(
-        'w_m4', [(x, BUMPER_WASHER_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_FRONT, 'M4 washer', stands_off=44, comes_from=DOWN, hole=18),
-    'or_scr': hardware(
-        's_m4x16', [(x, BUMPER_SCREW_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_REAR, 'M4×16', stands_off=44, comes_from=DOWN, hole=18),
+    'or_wash': _bumper_washers(),
+    'or_scr': _bumper_screws(),
+    **_hung_in_their_rings('or', DOWN),
     'or_gwash': hardware('w_m3', [(x, 259, 31) for x in GUARD_SCREWS_X], TO_FRONT, 'large washer', stands_off=16, comes_from=TO_FRONT),
     'or_gscr': hardware('s_m3x16', [(x, 259.8, 31) for x in GUARD_SCREWS_X], TO_REAR, 'M3×16', stands_off=30),
     'or_gnut': hardware('n_m3', [(x, 246.75, 31) for x in GUARD_SCREWS_X], TO_FRONT, 'lock nut', stands_off=40, comes_from=DOWN, hole=8),
 
     # ---- V snow shovel: the same two holes as the bumper. Each screw carries a printed knob
-    'sv_wash': hardware(
-        'w_m4', [(x, BUMPER_WASHER_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_FRONT, 'M4 washer', stands_off=44, comes_from=UP, hole=18),
-    'sv_scr': hardware(
-        's_m4x16', [(x, BUMPER_SCREW_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_REAR, 'M4×16', stands_off=44, comes_from=UP, hole=18),
+    'sv_wash': _bumper_washers(),
+    'sv_scr': _bumper_screws(),
+    **_hung_in_their_rings('sv', UP),
 
     # ---- snow plow, in the bumper's place. The swivel and the push frame share one origin, the hinge
     'pl_ins': hardware('i_m3', [(x, 252.756, -26.5) for x in PLOW_INSERTS_X], DOWN, 'M3 insert'),
@@ -457,25 +464,18 @@ HARDWARE = {
     'pl_hnut1': hardware(
         'n_m3', [(25.9, *PLOW_HINGE_LINE)], TO_LEFT, 'lock nut', stands_off=7, comes_from=TO_LEFT),
     'pl_hnut2': hardware('n_m3', [(-25.9, *PLOW_HINGE_LINE)], TO_RIGHT, stands_off=7, comes_from=TO_RIGHT),
-    'pl_wash': hardware(
-        'w_m4', [(x, BUMPER_WASHER_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X],
-        TO_FRONT, 'M4 washer', stands_off=30, comes_from=TO_FRONT),
-    'pl_scr': hardware(
-        's_m4x16', [(x, BUMPER_SCREW_Y, BUMPER_HOLES_Z) for x in BUMPER_HOLES_X], TO_REAR, 'M4×16', stands_off=44),
+    'pl_wash': _bumper_washers(),
+    'pl_scr': _bumper_screws(),
     'pl_ang': hardware('s_m3x12', [(x, 214.444, -16.3) for x in PLOW_INSERTS_X], DOWN, 'M3×12', stands_off=30),
-    # the same two screws again, in the two holes on the car's left
-    'pl_ang_r': hardware(
-        's_m3x12', [(-25.973, 214.444, -16.3), (-73.051, 236.398, -16.3)], DOWN, 'M3×12', stands_off=30),
     # the height screw hangs in the swivel's tab by its head, and its lock nut slides into the push frame's slot
     # from the blade's side. Drawn with the head touching the tab
     'pl_hnut': hardware(
         'n_m3', [(0, PLOW_HEIGHT_SCREW_Y, -34.65)], DOWN, 'lock nut', stands_off=16, comes_from=TO_FRONT),
     'pl_hscr': hardware('s_m3x20', [(0, PLOW_HEIGHT_SCREW_Y, -21.3)], DOWN, 'M3×20', stands_off=34),
-    # the same screw again, with the blade turned to the car's right
-    'pl_hscr_r': hardware('s_m3x20', [(-35.5, 255.47, -21.3)], DOWN, 'height screw', stands_off=0),
 
     # ---- bottom plate: the halves
-    'bp_join': hardware('s_m4x10', [(-20, 48, 0), (-20, -22, 0), (20, -22, 0)], DOWN, 'M4×10', stands_off=46),
+    'bp_join_left': hardware('s_m4x10', [(-20, 48, 0), (-20, -22, 0)], DOWN, 'M4×10, low round head', stands_off=46),
+    'bp_join': hardware('s_m4x10', [(20, -22, 0)], DOWN, 'M4×10', stands_off=46),
     'bp_join8': hardware('s_m4x8', [(20, 48, -2)], DOWN, 'M4×8, sunk', stands_off=46),
 
     # ---- gearboxes: inserts on the bench, the bottoms, then the slanted screws, two at each end of each gearbox
@@ -529,7 +529,7 @@ HARDWARE = {
     'sm_low': hardware(
         's_m3x25', _on_arms(FRONT, LOWER, SHOCK_LOWER_HEAD[FRONT]), TO_REAR, 'M3×25', stands_off=62),
     'sm_lown': hardware(
-        'n_m3', _on_arms(FRONT, LOWER, SHOCK_LOWER_NUT[FRONT]), TO_REAR, 'lock nut', stands_off=22, ways=_up_from_arms(FRONT, LOWER)),
+        'n_m3', _on_arms(FRONT, LOWER, SHOCK_LOWER_NUT[FRONT]), TO_REAR, 'lock nut, into the slot', stands_off=22, ways=_up_from_arms(FRONT, LOWER)),
     'smr_m4': hardware(
         's_m4x35', [(x, FRONT_TO_REAR_Y - SHOCK_MOUNT_SCREWS_Y, MOUNT_SCREW_SEAT_Z) for x in MOUNT_SCREWS_X],
         DOWN, 'M4×35'),
@@ -542,7 +542,7 @@ HARDWARE = {
     'smr_low': hardware(
         's_m3x25', _on_arms(REAR, LOWER, SHOCK_LOWER_HEAD[REAR]), TO_FRONT, 'M3×25', stands_off=40),
     'smr_lown': hardware(
-        'n_m3', _on_arms(REAR, LOWER, SHOCK_LOWER_NUT[REAR]), TO_FRONT, 'lock nut', stands_off=22, ways=_up_from_arms(REAR, LOWER)),
+        'n_m3', _on_arms(REAR, LOWER, SHOCK_LOWER_NUT[REAR]), TO_FRONT, 'lock nut, into the slot', stands_off=22, ways=_up_from_arms(REAR, LOWER)),
 
     # ---- steering base: inserts and screws from below, then the cover plate's two screws from above
     'sb_ins4': hardware('i_m4', [(x, STEERING_BASE_SCREWS_Y, 0) for x in STEERING_BASE_M4_X], UP, 'M4 insert', first=1),
@@ -594,5 +594,6 @@ HARDWARE = {
 }
 
 # Drawn, but not bought again: the phone holder's four M3×16 come out of the brace,
-# the plow's turned blade shows screws that an earlier step has counted, and the spoiler brings its own two to the adapter.
-NOT_COUNTED = ('ph_hin1', 'ph_hin2', 'pl_ang_r', 'pl_hscr_r', 'tl_spw', 'tl_sps', 'jt_scr')
+# a bumper's hanging screws are the ones that the next step turns in, and the spoiler brings its own two to the adapter.
+NOT_COUNTED = ('ph_hin1', 'ph_hin2', 'tl_spw', 'tl_sps', 'jt_scr',
+               *(key + end for key in ('bu', 'or', 'sv') for end in ('_wash_hung', '_scr_hung')))

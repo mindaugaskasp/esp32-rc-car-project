@@ -13,6 +13,8 @@ import hardware
 import markup
 import mesh
 import numpy as np
+import resistors
+import screw_cylinders
 import soldering
 import tables
 import usb_cable
@@ -27,13 +29,13 @@ Plate = namedtuple('Plate', 'number name time grams chapters')
 # (plate number, print time, grams, chapters), time and grams from the slice
 PLATE_FACTS = [
     ( 1, '1 h 5 min',     19, ['fit']),
-    ( 2, '53 min',        13, ['fit', 'inserts']),
+    ( 2, '1 h 6 min',     18, ['fit', 'inserts']),
     ( 3, '2 h 24 min',    39, ['fit']),
     ( 4, '6 h 42 min',   144, ['inserts']),
     ( 5, '2 h 47 min',    43, ['sticks']),
     ( 6, '1 h 40 min',    45, ['antenna', 'boards', 'battery', 'qr']),
     ( 7, '2 h 2 min',     51, ['antenna', 'grips']),
-    ( 8, '24 min',         7, ['screen', 'antenna']),
+    ( 8, '1 h 28 min',    21, ['screen', 'antenna']),
     ( 9, '24 min',         4, ['grips', 'caps']),
     (10, '16 min',         2, ['pixels']),
     (11, '11 min',         1, ['pixels']),
@@ -43,6 +45,7 @@ PLATE_FACTS = [
 ]
 
 FRONT_MESH = 'front_0'
+LONG_SCREWS = ('s_m3x25', 's_m4x25')        # in the two screw cylinders
 M2_SCREW = ('s_m2x6', 'M2×6 screw for plastic', 'Self-tapping, small round head. A plain M2×6 also cuts its way in')
 
 
@@ -105,11 +108,11 @@ def grams_of(plates, is_tpu):
 
 
 def all_meshes():
-    """The remote's own shapes, those it shares with the car, the soldering iron and the USB cable."""
+    """The remote's own shapes, those it shares with the car, and what is drawn for its pictures."""
     of_the_car = mesh.meshes()
-    shared = {name: of_the_car[name] for name in (tables.SCREW_ARROW, *soldering.INSERTS)}
+    shared = {name: of_the_car[name] for name in (tables.SCREW_ARROW, *LONG_SCREWS, *soldering.INSERTS)}
     drawn = {name: mesh.packed(np.array(draw(), float))
-             for name, draw in {**soldering.IRON, 'usb_cable_0': usb_cable.usb_cable}.items()}
+             for name, draw in {**soldering.IRON, **resistors.RESISTORS, **screw_cylinders.MESHES, 'usb_cable_0': usb_cable.usb_cable}.items()}
     return {**read('meshes.json'), **shared, **drawn}
 
 

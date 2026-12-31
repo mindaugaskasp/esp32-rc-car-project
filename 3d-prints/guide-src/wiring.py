@@ -23,9 +23,19 @@ def _read(*path):
         return file.read()
 
 
-def _with_pins(wiring):
-    """The parts with each wire's far end by name: a pin of the firmware as GPIO and its number."""
-    pins = {name: 'GPIO%s' % number for name, number in PIN_CONSTANT.findall(_read(PIN_MAPS, wiring['pins']))}
+def _all_wiring():
+    return json.loads(_read(HERE, 'wiring.json'))
+
+
+def pins_of(guide_key):
+    """The firmware's pins by the names of their constants, as GPIO and the number."""
+    pin_map = _read(PIN_MAPS, _all_wiring()[guide_key]['pins'])
+    return {name: 'GPIO%s' % number for name, number in PIN_CONSTANT.findall(pin_map)}
+
+
+def _with_pins(guide_key, wiring):
+    """The parts with each wire's far end by name."""
+    pins = pins_of(guide_key)
     parts = []
     for part in wiring['parts']:
         wires = [dict(wire, at=pins[wire['pin']] if 'pin' in wire else wire.get('at', '')) for wire in part['wires']]
@@ -55,8 +65,8 @@ def _scoped_diagram(name):
 
 
 def page_of(guide_key, name, is_shown):
-    wiring = json.loads(_read(HERE, 'wiring.json'))[guide_key]
-    parts = _with_pins(wiring)
+    wiring = _all_wiring()[guide_key]
+    parts = _with_pins(guide_key, wiring)
     diagram = _scoped_diagram(wiring['diagram'])
     _check_diagram(wiring['diagram'], diagram, parts)
     return markup.wiring(guide_key, name, wiring['intro'], parts, diagram, is_shown)
