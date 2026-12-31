@@ -103,7 +103,7 @@ Assumed: the stem, 4.15 x 3.3 mm, good to about 0.4, and 5.4 above the metal top
 
 Material: PETG, printed with the front's settings. Print it before the front. It is not part of the remote.
 
-It is cut out of the front at its lower left corner, so it follows every change of the front. It shows whether the corner comes off the bed without curling, and whether a lever connector and the pixels fit. Only the cuts have sizes of their own. They make a piece of 40 x 40 x 15 mm.
+It is cut out of the front at its lower left corner, so it follows every change of the front. It shows whether the corner comes off the bed without curling, and whether a lever connector clicks in and the pixels fit. Only the cuts have sizes of their own. They make a piece of 40 x 40 x 15 mm.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
@@ -113,13 +113,17 @@ It is cut out of the front at its lower left corner, so it follows every change 
 
 ## Fit test (`parts/fit_test.step`)
 
-Material: PETG. No named sizes of its own; it takes them from the front. Print it first. Its plate is drawn exactly 50.0 mm long, which shows the real shrinkage.
+Material: PETG. No named sizes of its own; it takes them from the front. Print it first. It carries one whole holder for a lever connector, the same as in the front. Its plate is drawn exactly 50.0 mm long, which shows the real shrinkage.
 
 It carries only M3, M4, 5 and 50, 7 to 9 mm high and 1.4 raised. The hole sizes are `mouth3_d`, `lead3_d` and `insert3_d` (4.8, 4.1 and 4.0 mm) and `mouth4_d`, `lead4_d` and `insert4_d` (6.5, 5.7 and 5.6 mm) of the front, from the top of each hole to its bottom.
 
 ## Front with the side walls (`parts/front.step`)
 
 Material: PETG.
+
+Four holders grip a lever connector each: a stiff hook on one side, a springy arm with a hook on the other, two low toes at the wire end. A push of the thumb clicks the connector in; push the arm outward to take it out. The pull it takes is calculated at 10 to 20 N, not tested.
+
+One light hole, 5.2 mm, for the green power light.
 
 Assumed: the joystick board and the stick's place on it (photos of the module, good to about 0.5 mm), the lever connector (assumed to be a WAGO 221-413), the antenna jack (usual SMA sizes), how many connectors sit on the ESP32 and where (photo), the size of a hand-made bead of hot glue, and the PETG shrinkage. The ESP32 board and the charger board follow their makers' drawings.
 
@@ -160,6 +164,10 @@ Assumed: the joystick board and the stick's place on it (photos of the module, g
 | `wago_w` | 18.8 mm | 12 to 19 | Wire connector, width. Rough: which connector the owner has is assumed |
 | `wago_d` | 18.6 mm | 18 to 19 | Wire connector, depth |
 | `wago_h` | 8.4 mm | 8 to 9 | Wire connector, height |
+| `stiff_reach` | 0.4 mm | 0.2 to 0.6 | Wire connector: stiff hook, how far it reaches over the edge |
+| `arm_reach` | 0.3 mm | 0.15 to 0.45 | Wire connector: hook of the springy arm, how far it reaches over the edge |
+| `arm_pad` | 0.25 mm | 0.1 to 0.4 | Wire connector: pad on the arm, how far it stands out. Why: this pad presses the connector against the stiff side, so it does not rattle |
+| `arm_t` | 1 mm | 0.8 to 1.2 | Wire connector: springy arm, thickness. Why: about 5 N at the hook bend it by 1, by a simulation; thicker, it would crack sooner |
 | `rim_beam` | 1 mm | 0 to 1.6 | Extra thickness at the open rim. Why: pushed inward, a wall bends across its printed layers, and the rim is only 1.4 thick beside the soft band |
 | `corner_up` | 19 mm | 15 to 20 | Inside radius of the upper corners |
 | `corner_low` | 16.5 mm | 13 to 17 | Inside radius of the lower corners |
@@ -273,16 +281,6 @@ It is cut out of the front at the place of the left stick, so it has no sizes of
 Only one thing differs from the front: one pixel pocket at the lower edge is closed. At that edge a short stub of the front's plus mark is left; it touches nothing.
 
 Assumed: the joystick board and the stick's place on it (photos of the module, good to about 0.5 mm).
-
-## Light hole plug (`parts/light_plug.step`)
-
-Material: PETG.
-
-| Name | Value | Range | Note |
-|---|---|---|---|
-| `size` | 4.95 mm | 4.8 to 5.1 | Plug, across |
-| `rib` | 0.12 mm | 0.05 to 0.25 | How far the grip ribs stand out. Why: small ribs press on the wall and hold it, as on the pixels. The hole is drawn 5.2 and prints 0.1 to 0.2 tighter |
-| `long` | 5 mm | 4 to 7 | Length |
 
 ## Pixel tile (`parts/tile.step`)
 

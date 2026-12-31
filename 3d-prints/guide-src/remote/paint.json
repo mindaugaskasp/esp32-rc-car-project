@@ -1,6 +1,6 @@
 {
   "parts": [
-    {"id": "front", "name": "Front", "meshes": ["front_0", "light_plug_0"]},
+    {"id": "front", "name": "Front", "meshes": ["front_0"]},
     {"id": "grips", "name": "Grips", "meshes": ["grip_left_0", "grip_right_0"]},
     {"id": "panel", "name": "Back panel", "meshes": ["panel_0"]},
     {"id": "band", "name": "Soft band", "meshes": ["band_0"]},

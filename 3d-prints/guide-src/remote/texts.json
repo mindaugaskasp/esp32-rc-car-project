@@ -78,17 +78,17 @@
         },
         {
           "t": "Fit test 1: try a lever connector and the charging board",
-          "d": "Press a lever connector in between the two lips.\nSlide the charging board’s USB-C port into the slot in the upright wall, then take it out again.\nTurn the piece over.",
+          "d": "Press a lever connector in with your thumb until it clicks.\nOpen and close its levers. To take it out later, push the springy arm outward.\nSlide the charging board’s USB-C port into the slot in the upright wall, then take it out again.\nTurn the piece over.",
           "warn": null,
           "expect": {
             "good": [
-              "The lips hold the connector, and the port goes in without force",
-              "You can still pull the connector out by hand."
+              "The connector stays in when you shake the piece, and the port goes in without force",
+              "All three levers open fully."
             ],
             "bad": [
               [
-                "The connector is loose or falls out",
-                "Hold it in the remote with a small dab of hot glue. Keep the glue off the levers and the wire holes."
+                "The connector falls out",
+                "Press harder until it clicks. Still loose? In the remote, hold it with a small dab of hot glue. Keep the glue off the levers and the wire holes."
               ],
               [
                 "The port doesn’t go in",
@@ -231,7 +231,7 @@
           "t": "Fit test 3: lay the joystick and the clamp in",
           "d": "Pull the joystick’s thumb cap off. Push its plug on and glue it.\nLower the joystick, stick first, between the tool’s four fingers. Slide it until the board lies flat on the spacer.\nPush the skins out of the clamp’s two holes and lay it on.",
           "warn": null,
-          "more": "<p>Where the plug’s glue goes: <a href=\"#sticks\">Joysticks</a>, step 1.</p>",
+          "more": "<p>Where the plug’s glue goes: <a href=\"#sticks\">Joysticks</a>, step 2.</p>",
           "expect": {
             "good": [
               "The board’s four corners sit in the clamp’s seats, inside the low lips, and the clamp lies level",
@@ -392,10 +392,15 @@
       "ins": "None",
       "scr": "4 × M3×8",
       "nut": "None",
-      "extra": "two joysticks with their plugs, hot glue, glue for 3D prints",
+      "extra": "4 lever connectors for 3 wires, two joysticks with their plugs, hot glue, glue for 3D prints",
       "opt": "",
       "note": "Plate 5 has two of every spacer and ring. Before you print it, remove the sizes you don’t need. Which ones to keep: <a href=\"#fit-13\">Fit test</a>, step 13.",
       "steps": [
+        {
+          "t": "Press in the lever connectors",
+          "d": "Lay the front on its face.\nPress two connectors into the pockets in each lower corner, levers toward you, until they click in.\nThe pocket marked + is for 3V3, the 3.3 V supply. The one marked − is for GND, the ground wires.\nTo take one out, push its springy arm outward.",
+          "warn": "Do this before the joysticks: the right one’s clamp covers the edge of a connector."
+        },
         {
           "t": "Plug the wires in and glue the plugs",
           "d": "Pull both thumb caps off.\nCheck the order of the wires against the names on the joystick. Push the plug on all the way.\nRun hot glue along both short sides of the plug and across the pins, at most 3 mm thick.\nKeep the back of the board free.",
@@ -454,7 +459,7 @@
     },
     "antenna": {
       "name": "Switch, light and antenna jack",
-      "plate": "6, 7 and 8",
+      "plate": "6 and 8",
       "ins": "None",
       "scr": "None",
       "nut": "None",
@@ -469,7 +474,7 @@
         },
         {
           "t": "Push in the green light",
-          "d": "Seen from the front, the green light goes into the right one of the two small holes. It shows that the remote is on.\nCut its legs to about 9 mm, the plus leg a little longer.\nPush it in from inside until its collar stops. Bend the legs flat toward the middle of the remote.\nPress the small white stopper into the other hole from outside. It keeps the place for a second LED.",
+          "d": "The green light goes into the small hole above the screen. It shows that the remote is on.\nCut its legs to about 9 mm, the plus leg a little longer.\nPush it in from inside until its collar stops. Bend the legs flat toward the middle of the remote.",
           "warn": null
         },
         {
@@ -508,15 +513,10 @@
       "ins": "None",
       "scr": "None",
       "nut": "None",
-      "extra": "4 lever connectors for 3 wires, wires with JST XH plugs, thicker wire for the power, two 100 kΩ resistors, a 330 Ω resistor, small cable ties, hot glue, the battery to try it",
+      "extra": "wires with JST XH plugs, thicker wire for the power, two 100 kΩ resistors, a 330 Ω resistor, small cable ties, hot glue, the battery to try it",
       "opt": "",
       "note": "",
       "steps": [
-        {
-          "t": "Press in the lever connectors",
-          "d": "Press two into the pockets in each lower corner, levers toward you. If one sits loose, hold it with a small dab of hot glue and keep the glue off the levers and the wire holes.\nThe pocket marked + is for 3V3, the 3.3 V supply. The one marked − is for GND, the ground wires.",
-          "warn": null
-        },
         {
           "t": "Wire the sticks and the screen",
           "d": "Follow the table. Press the wires into the combs beside the screen.\nLay spare wire over the lever connectors and tie it to the small arches in the lower corners and beside the sticks.",
