@@ -9,6 +9,7 @@ MODEL = '3D/3dmodel.model'
 SETTINGS = 'Metadata/model_settings.config'
 RELATIONSHIPS = '3D/_rels/3dmodel.model.rels'
 CUT_INFORMATION = 'Metadata/cut_information.xml'
+LAYER_RANGES = 'Metadata/layer_config_ranges.xml'       # other layer heights for part of an object's height
 
 PLATE_SPACING_MM = 307.2        # from one plate to the next in the grid
 BED_MM = 256
@@ -117,6 +118,22 @@ def cut_information(old_text, object_count):
     without_objects = re.sub(r' <object id="\d+">.*?</object>\n', '', old_text, flags=re.S)
     entries = ''.join(entry % number for number in range(1, object_count + 1))
     return without_objects.replace('</objects>', entries + '</objects>')
+
+
+def changed_layer_ranges(project, new_model):
+    """{file: text} for the layer ranges after objects are gone, empty when the project has none. They count the objects from 1
+    in the model's order, so every object behind a gone one moves up."""
+    if LAYER_RANGES not in project.archive.namelist():
+        return {}
+    order_before, order_after = (re.findall(r'<item objectid="(\d+)"', model) for model in (project.text(MODEL), new_model))
+
+    def renumbered(entry):
+        object_id = order_before[int(entry[1]) - 1]
+        if object_id not in order_after:
+            return ''
+        return entry[0].replace('id="%s"' % entry[1], 'id="%d"' % (order_after.index(object_id) + 1), 1)
+
+    return {LAYER_RANGES: re.sub(r' <object id="(\d+)">.*?</object>\n', renumbered, project.text(LAYER_RANGES), flags=re.S)}
 
 
 class BedMesh:

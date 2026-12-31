@@ -9,6 +9,7 @@ from bambu import MODEL
 from bambu import RELATIONSHIPS
 from bambu import SETTINGS
 from bambu import Project
+from bambu import changed_layer_ranges
 from bambu import cut_information
 from bambu import object_and_part_id
 from bambu import object_block
@@ -36,7 +37,8 @@ def main(source, result, *names):
         relationships = cut_out(r' <Relationship Target="%s"[^>]*/>\n' % re.escape(path), relationships, 'relationship of ' + path)
     object_count = len(re.findall(r'  <object id="\d+">', settings))
     changed = {MODEL: model, SETTINGS: settings, RELATIONSHIPS: relationships,
-               CUT_INFORMATION: cut_information(project.text(CUT_INFORMATION), object_count)}
+               CUT_INFORMATION: cut_information(project.text(CUT_INFORMATION), object_count),
+               **changed_layer_ranges(project, model)}
     gone = {path.lstrip('/') for path in dropped}
     with zipfile.ZipFile(result, 'w', zipfile.ZIP_DEFLATED) as copy:
         for name in project.archive.namelist():

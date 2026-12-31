@@ -11,6 +11,7 @@ from bambu import MODEL
 from bambu import RELATIONSHIPS
 from bambu import SETTINGS
 from bambu import Project
+from bambu import changed_layer_ranges
 from bambu import cut_information
 from bambu import grid_columns
 from bambu import move_in_assembly
@@ -122,11 +123,13 @@ def main(source, result, gone):
     for name in dropped:
         relationships = cut_out(r' <Relationship Target="%s"[^>]*/>\n' % re.escape(name), relationships, 'link to ' + name)
     objects_left = len(names) - len(removal.objects)
+    model_left = new_model(model, removal)
     changed = {
-        MODEL: new_model(model, removal),
+        MODEL: model_left,
         SETTINGS: new_settings(settings, removal),
         RELATIONSHIPS: relationships,
         CUT_INFORMATION: cut_information(project.text(CUT_INFORMATION), objects_left),
+        **changed_layer_ranges(project, model_left),
     }
     if FILAMENT_SEQUENCE in project.archive.namelist():
         changed[FILAMENT_SEQUENCE] = new_filament_sequence(project.text(FILAMENT_SEQUENCE), removal)

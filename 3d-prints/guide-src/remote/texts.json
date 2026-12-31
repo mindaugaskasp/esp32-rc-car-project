@@ -18,7 +18,7 @@
       "nut": "None",
       "extra": "an M4 insert to try, a screw cap from plate 9, a lever connector, the charging board, one joystick with its plug, a caliper, one M3×25 and one M4×25, three M3 and four M4 washers, hex keys 2.5 and 3 mm, a soldering iron with insert tips, hot glue, tape",
       "opt": "",
-      "note": "These three plates take about four and a half hours to print. They show whether everything fits before you print the big parts. The two cylinders for the inserts are used again on the front.",
+      "note": "These three plates take almost five hours to print. They show whether everything fits before you print the big parts. The two cylinders for the inserts are used again on the front.",
       "steps": [
         {
           "t": "Fit test 1: measure the long side",
@@ -49,7 +49,7 @@
             "bad": [
               [
                 "The edge is curled up or feels wavy",
-                "Print the front with 0.12 mm layers."
+                "Wash the plate with dish soap and print the corner test again before the front."
               ]
             ]
           }
