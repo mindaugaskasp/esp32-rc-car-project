@@ -4,7 +4,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 
 "Rough" marks a size that is assumed or read from a photo, not measured. Each part also lists what it assumes about bought parts.
 
-`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the two thicker height spacers, the antenna blank, the test pieces, the practice post and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
+`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the two thicker height spacers, the antenna blank, the test pieces, the insert practice piece and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
 
 ## Antenna blank (`parts/antenna_blank.step`)
 
@@ -224,13 +224,31 @@ Material: PETG. One shape for all four colors: 33 light blue, 14 blue, 6 red and
 | `thick` | 1.6 mm | 1.4 to 2 | Tile thickness |
 | `rib` | 0.15 mm | 0.05 to 0.25 | How far the grip ribs stand out. Why: the small ribs press on the pocket's walls and give way, so the tile holds. They are drawn just touching, because pockets on this printer come out 0.1 to 0.2 tighter than drawn. It then comes out with a push from inside |
 
-## Practice post (`parts/insert_practice_post.step`)
+## Insert practice piece (`parts/insert_practice_piece.step`)
 
-Material: PETG, like the front. One M4 post as in the front, to practice on. For M3, use the two posts of the joystick mount test.
+Material: PETG, like the front. Two posts for M3 and two for M4 inserts, to try the iron and the insert alignment tool on before the front. It is not part of the remote.
+
+The pockets, the round tops and the walls round the inserts are the front's. Only the M4 posts are lower: 10.5 mm above the base, 24.7 mm in the front.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `post_d` | 10 mm | 9 to 12 | Posts, across their tops. Why: the joystick mount test has two real M3 posts to practice on, so only an M4 post is needed here |
+| `post3_d` | 10 mm | 9.6 to 10 | M3 posts, across |
+| `post4_d` | 11.6 mm | 10 to 12 | M4 posts, across, below their round tops |
+| `top_d` | 10 mm | 9 to 12 | All posts, across their tops. The insert alignment tool slips over them |
+| `post_top` | 3.1 mm | 3 to 3.6 | Plain round top of the M4 posts |
+| `high` | 10.5 mm | 10.5 to 25 | Posts, above the base. Why: as high as the front's joystick posts. The front's M4 posts are 24.7 high; the pocket and the wall round it are the same |
+| `insert3_d` | 4 mm | 3.9 to 4.2 | Pocket for M3 inserts |
+| `lead3_d` | 4.1 mm | 4 to 4.2 | Lead bore for an M3 insert's narrow end |
+| `mouth3_d` | 4.8 mm | 4.7 to 5 | Mouth for an M3 insert's knurl |
+| `sink3_d` | 5.8 mm | 5.6 to 6 | Top of the M3 pockets, for the head that presses the insert |
+| `insert4_d` | 5.6 mm | 5.5 to 5.8 | Pocket for M4 inserts |
+| `lead4_d` | 5.7 mm | 5.6 to 5.8 | Lead bore for an M4 insert's narrow end |
+| `mouth4_d` | 6.5 mm | 6.4 to 6.7 | Mouth for an M4 insert's knurl |
+| `apart_x` | 24 mm | 22 to 34 | Between the two posts of one size. Why: the tool is 13.5 across and 20 at its thumb end; the name stands between the two posts of a size |
+| `apart_y` | 18 mm | 16 to 28 | Between the M3 and the M4 row |
+| `long` | 46 mm | 44 to 70 | Base, side to side. Why: it reaches past the tool's thumb end on every post, so a push on the tool's edge still lands above the base |
+| `wide` | 40 mm | 38 to 60 | Base, front to back |
+| `base_t` | 1.9 mm | 1.5 to 4 | Base, thickness. With the posts it makes 12.4, a multiple of the 0.2 layers |
 
 ## Screen cover (`parts/screen_cover.step`)
 

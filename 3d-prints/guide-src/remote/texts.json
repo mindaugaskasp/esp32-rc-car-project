@@ -16,42 +16,48 @@
       "ins": "None",
       "scr": "None",
       "nut": "None",
-      "extra": "a screw cap from plate 7",
+      "extra": "a screw cap from plate 8",
       "opt": "",
       "note": "",
       "steps": [
         {
           "t": "Print plate 1 first",
-          "d": "Plate 1 holds the remote’s tight fits, so a bad one shows before the large prints.\nMeasure the long side of the fit test. It is drawn 50.0 mm long, and about 49.85 mm is right.\nIf the slanted edge of the corner test curls up, print the front with 0.12 mm layers.",
+          "d": "Plate 1 holds the remote’s tight fits, so a bad one shows before the large prints.\nMeasure the fit test’s long side, marked 50.0. It is drawn 50.0 mm long, and about 49.85 mm is right: PETG shrinks a little as it cools.\nIf the slanted edge of the corner test curls up, print the front with 0.12 mm layers.",
           "warn": null
         },
         {
           "t": "Try the parts in it",
-          "d": "Press a pixel into the square pocket from the smooth side. Push it out with a 2.5 mm hex key.\nPress a screw cap into the round pocket.\nSlide a lever connector between the two lips, and the charger’s USB-C port into the upright wall.",
-          "warn": "If a part does not go in or falls out, change that size in the CAD model before you print the rest."
+          "d": "Each shape copies one tight place of the remote. Try the real part in it before you print the rest.",
+          "warn": "If a part does not go in or falls out, change that size in the CAD model before you print the rest.",
+          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">Shape</th><th scope=\"col\">What goes in</th><th scope=\"col\">A good fit</th></tr></thead><tbody><tr><td>Two posts, M3 and M4</td><td>A heat insert in each. The sizes beside them are the hole’s width at the top, in the middle and at the bottom.</td><td>The insert starts by hand and the iron sinks it straight.</td></tr><tr><td>Square pocket under “5.0”</td><td>A pixel, 5 mm wide, pressed in from the smooth underside.</td><td>It holds by itself. A 2.5 mm hex key pushes it out again.</td></tr><tr><td>Round pocket</td><td>A screw cap from plate 8, pressed in from the smooth underside.</td><td>It holds by itself. The hex key pushes it out again.</td></tr><tr><td>Low frame with two lips</td><td>A lever connector, slid in between the lips.</td><td>The lips hold it, and it comes out again by hand.</td></tr><tr><td>Upright wall with a slot</td><td>The charging board’s USB-C port.</td><td>It slips in without force.</td></tr></tbody></table></div>"
         }
       ]
     },
     "alignment": {
       "name": "Insert alignment tool",
-      "plate": "1",
-      "ins": "None",
+      "plate": "1 and 2",
+      "ins": "1 × M3 insert",
       "scr": "None",
       "nut": "None",
-      "extra": "one M3×8 for the alignment tool, one M3 insert to practice with, a soldering iron with insert tips",
+      "extra": "one M3×8 for the alignment tool, a soldering iron with insert tips, tape",
       "opt": "",
       "note": "",
       "steps": [
         {
           "t": "How to press an insert in straight",
-          "d": "Turn an M3×8 into the alignment tool’s hollow end until it stops. Its cold head presses the insert.\nPractice on the fit test: the post with the smaller hole takes an M3 insert.\nStand the insert in the post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds, until 1 mm still sticks out.\nAt once, push the alignment tool over the post until it sits flat. Hold it for 10 seconds, or 30 for an M4 insert.\nToo high or crooked? Warm the insert again for 5 to 8 seconds and press once more.",
+          "d": "Turn an M3×8 into the alignment tool’s hollow end until it stops. Its cold head presses the insert.\nStand the insert in the post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds, until 1 mm still sticks out.\nAt once, push the alignment tool over the post until it sits flat. Hold it for 10 seconds, or 30 for an M4 insert.\nToo high or crooked? Warm the insert again for 5 to 8 seconds and press once more.",
           "warn": "The iron and a fresh insert burn skin. Air the room."
+        },
+        {
+          "t": "Practice on an M3 post",
+          "d": "The practice piece has the same holes as the remote’s front, so try here before you work on the front.\nTape it to the table, because it is light.\nPress one M3 insert into an M3 post, as in the step before.\nTurn an M3 screw into it. It must stand straight. The second M3 post is for another try.",
+          "warn": "Leave the M4 posts for later: an M4 insert is hotter and can soften the alignment tool."
         }
       ]
     },
     "sticktest": {
       "name": "Joystick test",
-      "plate": "2",
+      "plate": "3",
       "ins": "2 × M3 insert",
       "scr": "2 × M3×8",
       "nut": "None",
@@ -85,7 +91,7 @@
     },
     "inserts": {
       "name": "Heat inserts",
-      "plate": "1 and 3",
+      "plate": "2 and 4",
       "ins": "10 × M3 insert, 3 × M4 insert",
       "scr": "None",
       "nut": "None",
@@ -99,8 +105,8 @@
           "warn": null
         },
         {
-          "t": "Try an M4 insert on the practice post",
-          "d": "Finish the M3 inserts first: an M4 insert is hotter and can soften the alignment tool.\nPress one M4 insert into the practice post. Hold the alignment tool for 30 seconds.\nTurn an M4 screw into it. It must stand straight.",
+          "t": "Practice on an M4 post",
+          "d": "Finish the M3 inserts first: an M4 insert is hotter and can soften the alignment tool.\nPress one M4 insert into an M4 post of the practice piece. Hold the alignment tool for 30 seconds.\nTurn an M4 screw into it. It must stand straight. The second M4 post is for another try.",
           "warn": null
         },
         {
@@ -112,7 +118,7 @@
     },
     "screen": {
       "name": "Screen",
-      "plate": "6",
+      "plate": "7",
       "ins": "None",
       "scr": "4 × M2×6",
       "nut": "None",
@@ -139,7 +145,7 @@
     },
     "sticks": {
       "name": "Joysticks",
-      "plate": "2, 4 and 5",
+      "plate": "3, 5 and 6",
       "ins": "None",
       "scr": "4 × M3×8",
       "nut": "None",
@@ -191,7 +197,7 @@
     },
     "antenna": {
       "name": "Switch, light and antenna jack",
-      "plate": "4, 5 and 6",
+      "plate": "5, 6 and 7",
       "ins": "None",
       "scr": "None",
       "nut": "None",
@@ -218,7 +224,7 @@
     },
     "boards": {
       "name": "ESP32 and charging board",
-      "plate": "4",
+      "plate": "5",
       "ins": "None",
       "scr": "2 × M3×8",
       "nut": "None",
@@ -274,7 +280,7 @@
     },
     "grips": {
       "name": "Band and grips",
-      "plate": "5 and 7",
+      "plate": "6 and 8",
       "ins": "None",
       "scr": "2 × M4×12, 2 × M3×8",
       "nut": "None",
@@ -284,8 +290,8 @@
       "steps": [
         {
           "t": "Lay the soft band round the edge",
-          "d": "Lay it into the step round the walls. Hook its groove behind the small ridge along the lower edge.\nIt stands out a little, so a fall lands on it.",
-          "warn": null
+          "d": "The band is a bumper. It is soft TPU and stands out 0.8 mm all round, so a dropped remote lands on it and not on the hard PETG edges.\nLay it into the step round the walls. Hook its groove behind the small ridge along the lower edge.",
+          "warn": "It is not a seal: the remote is not waterproof."
         },
         {
           "t": "Screw the grips on",
@@ -296,7 +302,7 @@
     },
     "battery": {
       "name": "Battery and back panel",
-      "plate": "4",
+      "plate": "5",
       "ins": "None",
       "scr": "2 × M3×8",
       "nut": "None",
@@ -323,7 +329,7 @@
     },
     "caps": {
       "name": "Caps and antenna",
-      "plate": "7",
+      "plate": "8",
       "ins": "None",
       "scr": "None",
       "nut": "None",
@@ -345,7 +351,7 @@
     },
     "pixels": {
       "name": "Pixels",
-      "plate": "8, 9, 10 and 11",
+      "plate": "9, 10, 11 and 12",
       "ins": "None",
       "scr": "None",
       "nut": "None",

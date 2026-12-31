@@ -23,17 +23,18 @@ Plate = namedtuple('Plate', 'number name time grams chapters')
 
 # (plate number, print time, grams, chapters), time and grams from the slice
 PLATE_FACTS = [
-    ( 1, '1 h 33 min',    26, ['fit', 'alignment', 'inserts']),
-    ( 2, '1 h 14 min',    23, ['sticktest', 'sticks']),
-    ( 3, '6 h 43 min',   144, ['inserts']),
-    ( 4, '2 h',           52, ['sticks', 'antenna', 'boards', 'battery']),
-    ( 5, '2 h 5 min',     52, ['sticks', 'antenna', 'grips']),
-    ( 6, '24 min',         7, ['screen', 'antenna']),
-    ( 7, '24 min',         4, ['grips', 'caps']),
-    ( 8, '16 min',         2, ['pixels']),
-    ( 9, '11 min',         1, ['pixels']),
-    (10, '10 min',         1, ['pixels']),
+    ( 1, '1 h 28 min',    24, ['fit', 'alignment']),
+    ( 2, '28 min',         8, ['alignment', 'inserts']),
+    ( 3, '1 h 14 min',    23, ['sticktest', 'sticks']),
+    ( 4, '6 h 43 min',   144, ['inserts']),
+    ( 5, '2 h',           52, ['sticks', 'antenna', 'boards', 'battery']),
+    ( 6, '2 h 5 min',     52, ['sticks', 'antenna', 'grips']),
+    ( 7, '24 min',         7, ['screen', 'antenna']),
+    ( 8, '24 min',         4, ['grips', 'caps']),
+    ( 9, '16 min',         2, ['pixels']),
+    (10, '11 min',         1, ['pixels']),
     (11, '10 min',         1, ['pixels']),
+    (12, '10 min',         1, ['pixels']),
 ]
 
 FRONT_MESH = 'front_0'
