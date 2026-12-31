@@ -87,6 +87,8 @@ HUB_X = 102.4               # the front hubs turn on the line through (±102.4, 
 HUB_Y = 152.8
 HUB_Z = -.8                 # the height of the wheels' axles
 REAR_AXLE_Y = HUB_Y - 279.6
+AXLE_PIN_X = 10             # the pin's hole in a wheel axle, from the front hub's turning line
+WHEEL_AXLE_ON_REAR_HUB_X = 1        # how much further out the axle sits on a rear hub: it stops at the big bearing
 ARM_HINGE_X = 21            # the suspension arms swing on lines along y at x = ±21
 UPPER_ARM_HINGE_Z = 45
 LOWER_ARM_HINGE_Z = -5

@@ -19,10 +19,12 @@ from solids import circle
 from solids import cylinder
 from solids import lathe
 from solids import moved
+from solids import open_band
 from solids import prism
 from solids import quad
 from solids import turned
 from solids import write_stl
+from spec import AXLE_PIN_X
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOTOR_WITH_GEAR = os.path.join(HERE, 'mesh-sources', 'motor_with_gear.stl')
@@ -33,6 +35,9 @@ MOTOR_WITH_GEAR = os.path.join(HERE, 'mesh-sources', 'motor_with_gear.stl')
 WHEEL_AXLE_X, WHEEL_AXLE_Z = 102.4, -.8         # the wheel end of a drive shaft
 GEARBOX_OUTPUT_X, GEARBOX_OUTPUT_Z = 22, 25     # its gearbox end
 AXLE_CUP_DEPTH = 5
+HEX_ADAPTER_X = 9            # its inner face, from the hub's turning line
+WHEEL_NUT_X = 22             # where the nut presses on the rim's hub, from the same line
+AXLE_PIN_RADIUS = 1
 DRIVE_SHAFT_LENGTH = math.hypot(WHEEL_AXLE_X - AXLE_CUP_DEPTH - GEARBOX_OUTPUT_X, GEARBOX_OUTPUT_Z - WHEEL_AXLE_Z)
 
 
@@ -105,7 +110,7 @@ def tire():
 
 def rim():
     ring = lathe([(33.5, -5), (36.4, -5), (36.4, 40), (33.5, 40)], 48)
-    hub = lathe([(3, 14), (9, 14), (9, 22), (3, 22)], 24)
+    hub = lathe([(2.1, 14), (9, 14), (9, WHEEL_NUT_X), (2.1, WHEEL_NUT_X)], 24)
     spoke = prism([(8, -4), (34.5, -5.5), (34.5, 5.5), (8, 4)], 15, 21)
     triangles = ring + hub
     spokes = 5
@@ -117,8 +122,26 @@ def rim():
 # ---- hex adapter: it sits on the wheel's axle and turns the wheel. Its thickness is a stand-in
 
 def hex_adapter():
-    """12 mm across its flats, along x, its outer face against the wheel's hub."""
-    return along_x(band(circle(2.5, 24), _six_sided(6 / math.cos(math.pi / 6), 24), 9.5, 14))
+    """12 mm across its flats, along x, its outer face against the wheel's hub. A slot in its inner face takes the axle's pin."""
+    slot_end = AXLE_PIN_X + AXLE_PIN_RADIUS + .1
+    beside_the_slot = _hex_beside_the_slot(slot_end)
+    upright = (band(circle(2.5, 24), _six_sided(6 / math.cos(math.pi / 6), 24), slot_end, 14)
+               + beside_the_slot + turned(beside_the_slot, math.pi))
+    return along_x(turned(upright, math.pi / 2))
+
+
+def _hex_beside_the_slot(slot_end):
+    half_slot, half_width, corner = AXLE_PIN_RADIUS + .1, 6, 6 / math.cos(math.pi / 6)
+    outer = [(half_slot, -half_width), (corner / 2, -half_width), (corner * .75, -half_width / 2), (corner, 0),
+             (corner * .75, half_width / 2), (corner / 2, half_width), (half_slot, half_width)]
+    opening = math.acos(half_slot / 2.5)
+    inner = [(2.5 * math.cos(angle), 2.5 * math.sin(angle)) for angle in (opening * step / 3 for step in range(-3, 4))]
+    return open_band(inner, outer, HEX_ADAPTER_X, slot_end)
+
+
+def axle_pin():
+    """It lies level in the wheel axle's cross hole, along y, and turns the hex adapter. Its size is a stand-in."""
+    return along_y(cylinder(AXLE_PIN_RADIUS, -5, 5, 20))
 
 
 # ---- the differentials' drive gear, along y: its teeth run in the big bevel gear, its shaft leaves the gearbox
@@ -152,6 +175,11 @@ def _shorter(corners, by_mm):
 def m4_lock_nut():
     """The M3 lock nut's shape, 7 across its flats and 5 high."""
     return read_stl(os.path.join(STL_FOLDER, 'n_m3.stl')) * (7 / 5.5, 7 / 5.5, 5 / 4)
+
+
+def wheel_nut():
+    """The nut on a wheel axle's thread, along x."""
+    return along_x(moved(m4_lock_nut().tolist(), (0, 0, WHEEL_NUT_X)))
 
 
 # ---- shock, upright: the rod with the lower eye at zero, the body with the upper eye at zero, the spring from zero up
@@ -298,6 +326,7 @@ MESHES = {
     'dr_tire': tire,
     'dr_rim': rim,
     'dr_hex': hex_adapter,
+    'axle_pin': axle_pin,
     'dr_gear': drive_gear,
     's_m4x8': lambda: m4_screw(8),
     's_m4x10': lambda: m4_screw(10),
@@ -305,6 +334,7 @@ MESHES = {
     's_m4x30': lambda: m4_screw(30),
     's_m4x35': lambda: m4_screw(35),
     'n_m4': m4_lock_nut,
+    'wheel_nut': wheel_nut,
     'ml_head': ball_head,
     'ml_ball': ball_of_a_head,
     'ml_rod': link_rod,

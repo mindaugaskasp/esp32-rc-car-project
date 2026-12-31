@@ -772,8 +772,8 @@ No named sizes.
 | `inner` | -2.5 mm |  | Inner face |
 | `big_d` | 15 mm | 14.9 to 15.3 | Inner seat, for the 10 x 15 x 4 bearing. Why: the bearing fits well in the car's own rear hubs, so this seat is exactly as wide as there |
 | `small_d` | 10.1 mm | 9.9 to 10.3 | Outer seat, for the 5 x 10 x 4 bearing. Why: the owner's print was a bit too tight at 10.0, 2026-12-30, so it is 0.1 wider than in the car's own hubs |
-| `big_end` | 2.5 mm |  | Inner seat's end |
-| `lip` | 1 mm | 0.8 to 1.2 | Lip outside the small bearing. Why: a thicker lip covers the axle's cross hole, so the pin of the wheel's hex doesn't go in, 2026-12-30 |
+| `big_end` | 3.5 mm | 2.5 to 4.5 | Inner seat's end, where the big bearing and with it the axle stop. Why: 2.5 was printed with the lip at 1.0, and the pin of the wheel's hex didn't go into the axle's cross hole,… |
+| `lip` | 1 mm | 0.8 to 1.2 | Lip outside the small bearing. Why: it only keeps the small bearing in |
 | `push_d` | 3.1 mm | 3 to 3.4 | Holes for the hex key, in front of the axle and behind it. Why: a bearing sits tight and there was nothing to push on |
 | `push_r` | 8.1 mm | 7.9 to 8.3 | Those holes, from the axle. Why: far enough out for the key to press on the big bearing's outer ring only |
 | `notch_r` | 4.8 mm | 4.5 to 4.85 | How far the two notches in the lip reach out, from the axle. Why: the small bearing's lip still touches its outer ring all round, so it holds as well as before |

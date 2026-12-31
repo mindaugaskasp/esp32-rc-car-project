@@ -29,13 +29,13 @@
           "t": "Try the parts in it",
           "d": "Each shape copies one tight place of the remote. Try the real part in it before you print the rest.",
           "warn": "If a part does not go in or falls out, change that size in the CAD model before you print the rest.",
-          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">Shape</th><th scope=\"col\">What goes in</th><th scope=\"col\">A good fit</th></tr></thead><tbody><tr><td>Two posts, M3 and M4</td><td>A heat insert in each. The sizes beside them are the hole’s width at the top, in the middle and at the bottom.</td><td>The insert starts by hand and the iron sinks it straight.</td></tr><tr><td>Square pocket under “5.0”</td><td>A pixel, 5 mm wide, pressed in from the smooth underside.</td><td>It holds by itself. A 2.5 mm hex key pushes it out again.</td></tr><tr><td>Round pocket</td><td>A screw cap from plate 8, pressed in from the smooth underside.</td><td>It holds by itself. The hex key pushes it out again.</td></tr><tr><td>Low frame with two lips</td><td>A lever connector, slid in between the lips.</td><td>The lips hold it, and it comes out again by hand.</td></tr><tr><td>Upright wall with a slot</td><td>The charging board’s USB-C port.</td><td>It slips in without force.</td></tr></tbody></table></div>"
+          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">Shape</th><th scope=\"col\">What goes in</th><th scope=\"col\">A good fit</th></tr></thead><tbody><tr><td>Two posts, M3 and M4</td><td>A heat insert in each. The sizes under each name are the hole’s width at the top, in the middle and at the bottom.</td><td>The insert starts by hand and the iron sinks it straight.</td></tr><tr><td>Square pocket under “5.0”</td><td>A pixel, 5 mm wide, pressed in from the smooth underside.</td><td>It holds by itself. A 2.5 mm hex key pushes it out again.</td></tr><tr><td>Round pocket</td><td>A screw cap from plate 8, pressed in from the smooth underside.</td><td>It holds by itself. The hex key pushes it out again.</td></tr><tr><td>Low frame with two lips</td><td>A lever connector, slid in between the lips.</td><td>The lips hold it, and it comes out again by hand.</td></tr><tr><td>Upright wall with a slot</td><td>The charging board’s USB-C port.</td><td>It slips in without force.</td></tr></tbody></table></div>"
         }
       ]
     },
     "alignment": {
       "name": "Insert alignment tool",
-      "plate": "1 and 2",
+      "plate": "2",
       "ins": "1 × M3 insert",
       "scr": "None",
       "nut": "None",
@@ -45,7 +45,7 @@
       "steps": [
         {
           "t": "How to press an insert in straight",
-          "d": "Turn an M3×8 into the alignment tool’s hollow end until it stops. Its cold head presses the insert.\nStand the insert in the post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds, until 1 mm still sticks out.\nAt once, push the alignment tool over the post until it sits flat. Hold it for 10 seconds, or 30 for an M4 insert.\nToo high or crooked? Warm the insert again for 5 to 8 seconds and press once more.",
+          "d": "Turn an M3×8 into the alignment tool’s hollow end until it stops. Its cold head presses the insert.\nStand the insert in the post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out above the post.\nAt once, push the alignment tool over the post until it sits flat. The insert must still be hot: only then is the plastic around it soft enough for the last millimeter.\nHold the tool for 10 seconds, or 30 for an M4 insert. The insert then sits about 0.4 mm below the post’s top.\nToo high or crooked? Warm the insert again for 5 to 8 seconds and press once more.",
           "warn": "The iron and a fresh insert burn skin. Air the room."
         },
         {
@@ -67,7 +67,7 @@
       "steps": [
         {
           "t": "Press the two inserts in",
-          "d": "Turn the test piece over and lay it on the table, posts up.\nStand an M3 insert in the first post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds, until 1 mm still sticks out.\nAt once, push the insert alignment tool over the post until it sits flat. Hold it for 10 seconds.\nDo the same with the second post.",
+          "d": "Turn the test piece over and lay it on the table, posts up.\nStand an M3 insert in the first post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out above the post.\nAt once, while the insert is hot, push the insert alignment tool over the post until it sits flat. Hold it for 10 seconds.\nDo the same with the second post.",
           "warn": "The iron and a fresh insert burn skin. Air the room."
         },
         {
@@ -101,7 +101,7 @@
       "steps": [
         {
           "t": "Melt in ten M3 inserts",
-          "d": "Lay the front on its face.\nFour inserts go above and below the stick openings, two into the long posts near the top corners.\nTwo go beside the ESP32’s place, one beside the charger’s, one below the right stick.\nSink each one with the iron and press it with the alignment tool.",
+          "d": "Lay the front on its face.\nFour inserts go above and below the stick openings, two into the long posts near the top corners.\nTwo go beside the ESP32’s place, one beside the charger’s, one below the right stick.\nSink each one with the iron until 1 mm still sticks out. Press it in with the alignment tool while it is hot.",
           "warn": null
         },
         {

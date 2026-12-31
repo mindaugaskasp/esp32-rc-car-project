@@ -69,15 +69,20 @@ def cylinder(radius, bottom, top, sides):
 
 def band(inner, outer, bottom, top):
     """A closed ring between two outlines with the same number of points."""
+    return open_band(inner + inner[:1], outer + outer[:1], bottom, top, ends=False)
+
+
+def open_band(inner, outer, bottom, top, ends=True):
+    """A piece of a ring, from the outlines' first points to their last. ends: close it at both."""
     triangles = []
-    for index in range(len(inner)):
-        following = (index + 1) % len(inner)
-        inner_here, inner_next = inner[index], inner[following]
-        outer_here, outer_next = outer[index], outer[following]
+    for inner_here, inner_next, outer_here, outer_next in zip(inner, inner[1:], outer, outer[1:]):
         triangles += quad([*outer_here, bottom], [*outer_next, bottom], [*outer_next, top], [*outer_here, top])
         triangles += quad([*inner_next, bottom], [*inner_here, bottom], [*inner_here, top], [*inner_next, top])
         triangles += quad([*inner_here, top], [*outer_here, top], [*outer_next, top], [*inner_next, top])
         triangles += quad([*outer_here, bottom], [*inner_here, bottom], [*inner_next, bottom], [*outer_next, bottom])
+    if ends:
+        triangles += quad([*inner[0], bottom], [*outer[0], bottom], [*outer[0], top], [*inner[0], top])
+        triangles += quad([*outer[-1], bottom], [*inner[-1], bottom], [*inner[-1], top], [*outer[-1], top])
     return triangles
 
 

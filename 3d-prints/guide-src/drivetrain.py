@@ -1,6 +1,8 @@
 # The drive train, shown when the car moves: center shaft with its sleeves, both differentials, drive shafts, wheels.
 # In the car's axes. Each piece spins about its own line, at its own share of the motor's speed.
 import shaftline
+from chassis import on_rear_hub
+from chassis import rear_hub_turn
 from drawing import SHAFT_STEEL
 from drawing import on_car
 from drawing import part
@@ -10,6 +12,7 @@ from geometry import axes_with_x_along
 from geometry import from_to
 from geometry import rounded
 from geometry import unit
+from spec import AXLE_PIN_X
 from spec import CAR_ORIGIN
 from spec import HUB_X
 from spec import HUB_Y
@@ -19,6 +22,7 @@ from spec import RIGHT_AND_LEFT
 from spec import TO_FRONT
 from spec import TO_LEFT
 from spec import UP
+from spec import WHEEL_AXLE_ON_REAR_HUB_X
 from spec import drive_shaft_ends
 
 CENTER_SHAFT = '#4dabf7'
@@ -26,6 +30,7 @@ COUPLER = '#dfe3e8'
 DIFFERENTIAL = '#ffa94d'
 TIRE = '#2b2d31'
 RIM = '#e9ecef'
+PIN = '#ffa94d'
 
 SPUR_TEETH = 64
 PINION_TEETH = 28           # the small gear as drawn
@@ -72,11 +77,19 @@ def drive_shaft(side, axle_y):
 
 
 def wheel(side, axle_y):
-    """A tire on its rim, and the hex adapter that the rim sits on."""
+    """A tire on its rim, the hex adapter that the rim sits on, and the nut that locks it."""
     middle = (side * HUB_X, axle_y, HUB_Z)
     turn = None if side > 0 else HALF_TURN_ABOUT_Z
     return [part(mesh, color, middle, turn=turn, faint=faint)
-            for mesh, color, faint in (('dr_tire', TIRE, TIRE_FAINT), ('dr_rim', RIM, 0), ('dr_hex', COUPLER, 0))]
+            for mesh, color, faint in (('dr_tire', TIRE, TIRE_FAINT), ('dr_rim', RIM, 0), ('dr_hex', COUPLER, 0),
+                                       ('wheel_nut', PIN, 0))]
+
+
+def axle_pin(side, axle_y):
+    """The pin through a wheel axle's cross hole, just outside the hub. It lies level, so it stays in before the adapter is on."""
+    if axle_y == HUB_Y:
+        return part('axle_pin', PIN, (side * (HUB_X + AXLE_PIN_X), HUB_Y, HUB_Z))
+    return part('axle_pin', PIN, on_rear_hub(side, WHEEL_AXLE_ON_REAR_HUB_X + AXLE_PIN_X), turn=rear_hub_turn(side))
 
 
 def _axle(axle_y, gears, shaft_group, wheel_group):
@@ -89,7 +102,7 @@ def _axle(axle_y, gears, shaft_group, wheel_group):
         toward_middle = [-coordinate * side for coordinate in unit(from_to(inner, outer))]
         pieces.append(spinning(drive_shaft(side, axle_y), inner, toward_middle, WHEEL_SPEED, shaft_group + letter))
         pieces += [spinning(piece, piece['t'], TO_LEFT, WHEEL_SPEED, wheel_group + letter)
-                   for piece in wheel(side, axle_y)]
+                   for piece in [axle_pin(side, axle_y)] + wheel(side, axle_y)]
     return pieces
 
 
@@ -99,8 +112,8 @@ DRIVE_TRAIN = [
     *_axle(HUB_Y, FRONT_DIFFERENTIAL, 'bone', 'hub'),
     *_axle(REAR_AXLE_Y, REAR_DIFFERENTIAL, 'rbone', 'rhub'),
 ]
-assert sum(1 for piece in DRIVE_TRAIN if (piece['mv'] or '')[:2] in ('rh', 'rb')) == 8, \
-    'both rear tires, rims, adapters and drive shafts must follow the suspension'
+assert sum(1 for piece in DRIVE_TRAIN if (piece['mv'] or '')[:2] in ('rh', 'rb')) == 12, \
+    'both rear tires, rims, adapters, nuts, pins and drive shafts must follow the suspension'
 
 
 def on_page():

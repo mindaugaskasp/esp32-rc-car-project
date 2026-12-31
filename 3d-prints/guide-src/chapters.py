@@ -38,6 +38,7 @@ from drivetrain import CENTER_ROD
 from drivetrain import COUPLERS
 from drivetrain import FRONT_INPUT_SHAFT
 from drivetrain import REAR_INPUT_SHAFT
+from drivetrain import axle_pin
 from drivetrain import wheel
 from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import add
@@ -266,14 +267,48 @@ PHONE_STAND = chapter(
         step((130, 20), fit=around([0, 10, 72], 104)),
     ])
 
+# ---- the wheels, each on an axle that a pin locks in its hub
+ALL_HUBS = BOTH_HUBS + chassis_chapters.REAR_HUB_SET[RIGHT] + chassis_chapters.REAR_HUB_SET[LEFT]
+WHEEL_CORNERS = [(side, axle_y) for side in (RIGHT, LEFT) for axle_y in (HUB_Y, REAR_AXLE_Y)]
+
+
+def _on_every_axle(piece_at, steps, out, label, labeled_corner):
+    """The same piece on all four wheel axles. out: how far it stands off, sideways and to the front."""
+    sideways, to_front = out
+    return [labeled(dict(piece_at(*corner), g=0, steps=steps, ex=[corner[0] * sideways, to_front, 0]),
+                    label if corner == labeled_corner else None)
+            for corner in WHEEL_CORNERS]
+
+
+def _of_wheel(number):
+    return lambda side, axle_y: wheel(side, axle_y)[number]
+
+
+TIRE_OF_WHEEL, RIM_OF_WHEEL, HEX_OF_WHEEL, NUT_OF_WHEEL = (_of_wheel(number) for number in range(4))
+REAR_RIGHT, FRONT_RIGHT = (RIGHT, REAR_AXLE_Y), (RIGHT, HUB_Y)
+AT_REAR_RIGHT_AXLE = around([110, REAR_AXLE_Y, 0], 38)
+REAR_RIGHT_AXLE = next(piece for piece in chassis_chapters.REAR_HUB_SET[RIGHT] if piece['m'] == 'sx_axle')
+OTHER_HUB_PIECES = [piece for piece in ALL_HUBS if piece is not REAR_RIGHT_AXLE]
+
 WHEELS = chapter(
     'wheels', 'Wheels',
-    parts=(shown_in(BOTH_HUBS, [0])
-           + [labeled(dict(piece, g=0, steps=[0], ex=[side * out, 0, 0]),
-                      label if (side, axle_y) == (RIGHT, HUB_Y) else None)
-              for side in (RIGHT, LEFT) for axle_y in (HUB_Y, REAR_AXLE_Y)
-              for piece, out, label in zip(wheel(side, axle_y), (90, 90, 40), ('wheel', None, 'hex adapter'))]),
-    steps=[step((-42, 26), fit=around([0, 13, 0], 236))])
+    parts=(shown_in(OTHER_HUB_PIECES, [0, 1, 2, 3])
+           + shown_in([REAR_RIGHT_AXLE], [0], None, 'wheel axle') + shown_in([REAR_RIGHT_AXLE], [1, 2, 3])
+           + _on_every_axle(axle_pin, [0], (0, 26), 'pin', REAR_RIGHT)
+           + _on_every_axle(axle_pin, [1, 2, 3], (0, 0), None, None)
+           + _on_every_axle(HEX_OF_WHEEL, [1], (24, 0), 'hex adapter', REAR_RIGHT)
+           + _on_every_axle(HEX_OF_WHEEL, [2, 3], (0, 0), None, None)
+           + _on_every_axle(TIRE_OF_WHEEL, [2], (90, 0), 'wheel', FRONT_RIGHT)
+           + _on_every_axle(RIM_OF_WHEEL, [2], (90, 0), None, None)
+           + _on_every_axle(TIRE_OF_WHEEL, [3], (0, 0), None, None)
+           + _on_every_axle(RIM_OF_WHEEL, [3], (0, 0), None, None)
+           + _on_every_axle(NUT_OF_WHEEL, [3], (30, 0), 'wheel nut', REAR_RIGHT)),
+    steps=[
+        step((38, 24), fit=AT_REAR_RIGHT_AXLE),
+        step((-28, 24), fit=AT_REAR_RIGHT_AXLE),
+        step((-42, 26), fit=around([0, 13, 0], 256)),
+        step((-52, 24), fit=around([128, REAR_AXLE_Y, 0], 46)),
+    ])
 
 CHAPTERS = [
     chassis_chapters.BOTTOM_PLATE,

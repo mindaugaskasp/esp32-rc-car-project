@@ -47,6 +47,7 @@ from spec import LEFT
 from spec import REAR_AXLE_Y
 from spec import RIGHT
 from spec import TO_RIGHT
+from spec import WHEEL_AXLE_ON_REAR_HUB_X
 from steering import BIG_BEARING_X
 from steering import HUB
 from steering import SERVO_BODY
@@ -134,7 +135,7 @@ GEARBOXES = chapter(
 ARM_BENCH_AT = add(CAR_ORIGIN, (0, 215, 60))
 HUB_BENCH_X = 46
 REAR_HUB_SMALL_BEARING_X = 4.5
-WHEEL_AXLE_ON_REAR_HUB_X = 2.1
+REAR_HUB_BIG_BEARING_X = BIG_BEARING_X + WHEEL_AXLE_ON_REAR_HUB_X
 
 
 def _rear_hub_set(side):
@@ -143,7 +144,7 @@ def _rear_hub_set(side):
     bearing_turn = times(turn, Z_ALONG_X)
     return [REAR_HUB[side],
             part('sx_small', ALUMINUM, on_rear_hub(side, REAR_HUB_SMALL_BEARING_X), turn=bearing_turn),
-            part('sx_big', ALUMINUM, on_rear_hub(side, BIG_BEARING_X), turn=bearing_turn),
+            part('sx_big', ALUMINUM, on_rear_hub(side, REAR_HUB_BIG_BEARING_X), turn=bearing_turn),
             part('sx_axle', AXLE, on_rear_hub(side, WHEEL_AXLE_ON_REAR_HUB_X), turn=turn)]
 
 
@@ -175,7 +176,7 @@ def _bearings_on_the_bench(number):
         labeled(pushed_in('sx_axle', AXLE, front, 0, -66, turn=None), 'wheel axle'),
         labeled(part('rear_hub', PRINTED, (0, rear, 0), steps=steps), 'rear hub, arrows to the front'),
         pushed_in('sx_small', ALUMINUM, rear, REAR_HUB_SMALL_BEARING_X, -26),
-        pushed_in('sx_big', ALUMINUM, rear, BIG_BEARING_X, -42),
+        pushed_in('sx_big', ALUMINUM, rear, REAR_HUB_BIG_BEARING_X, -42),
         pushed_in('sx_axle', AXLE, rear, WHEEL_AXLE_ON_REAR_HUB_X, -66, turn=None),
     ]
 

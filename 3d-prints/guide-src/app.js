@@ -29,6 +29,7 @@
 //   page      what a guide says of the thing it builds: finished, its last entry's name · tips: its lines there · framing: what the camera shows
 //   tracks    a track is a list of [seconds, value]. A piece's tracks: a: degrees about ax, a [point, axis] · d: shift
 //             on, hot: the spans of seconds in which the piece is drawn, and outlined
+//             glow: how hot it looks, from 0 to 1
 
 const guide = JSON.parse(document.getElementById('guide-data').textContent);
 
@@ -917,6 +918,15 @@ function lookOfStepPart(part) {
   return part.pane ? { opacity: PANE_OPACITY, pane: true } : { solid: true };
 }
 
+const GLOW_COLOR = '#ff5314';
+
+// A color on its way to the glow of hot metal. heat: 0 is cold, 1 is hot.
+function heated(color, heat) {
+  const glow = colorOf(GLOW_COLOR);
+  const mixed = colorOf(color).map((part, i) => part + (glow[i] - part) * heat);
+  return `#${mixed.map((part) => Math.round(part * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+
 function stepPieces(apart) {
   const pieces = [];
   shown.parts.forEach((part) => {
@@ -926,7 +936,9 @@ function stepPieces(apart) {
     const place = placeOfStepPart(part, apart);
     if (!place) return;
     const played = tracks ? placeInProcedure(tracks, place, shown.seconds, shown.origin) : place;
-    pieces.push(drawnPiece(part, played, lookOfStepPart(part), add(part.t, shown.origin)));
+    const piece = drawnPiece(part, played, lookOfStepPart(part), add(part.t, shown.origin));
+    if (tracks && tracks.glow) piece.color = heated(piece.color, valueAlong(tracks.glow, shown.seconds));
+    pieces.push(piece);
   });
   return pieces;
 }
@@ -1351,6 +1363,7 @@ function anchorOf(label, apart) {
 }
 
 function isLabelOfHiddenPart({ piece, hardware, placeNumber }) {
+  if (piece && piece.tk && piece.tk.on && !insideAnySpan(piece.tk.on, shown.seconds)) return true;
   const isHidden = (name, home) => transparencyOf[partKey(name, add(home, shown.origin))] === 1;
   if (piece && !crash.scene && isStep(timeline[shown.index])) return isHidden(guide.drawn[piece.m] || piece.m, piece.t);
   if (!hardware) return false;

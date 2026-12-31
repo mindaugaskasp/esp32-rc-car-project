@@ -39,7 +39,7 @@ BUMPER_END = (138, 345, -28)
 SPOILER_TIP = (80, -49, 43)
 
 WHEEL_BEARINGS = ['sx_small', 'sx_big', 'sx_axle']
-WHEEL = ['dr_tire', 'dr_rim', 'dr_hex']
+WHEEL = ['axle_pin', 'dr_tire', 'dr_rim', 'dr_hex', 'wheel_nut']
 SERVO_LINK_SET = ['st_servo_link', 'st_half_ball']
 SHOCK_SET = ['shock_mount_one', 'sh_rod', 'sh_body', 'sh_spring']
 LEFT_OUT = ['acc_rail', 'phone_base', 'stand_knob', 'knob', 'phone_holder', 'phone_jaw', 'phone']

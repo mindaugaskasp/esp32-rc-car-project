@@ -129,7 +129,7 @@ CHAPTERS = {
                 'Put the bearings into the four hubs',
                 'All bearings go in from the hub’s inner side, the small one first.\n'
                 'Press the small bearing, 5 × 10 × 4 mm, into the deep seat until it touches the ring at the end, and the big one, 10 × 15 × 4 mm, in after it.\n'
-                'Push the wheel axle in from the inside.\n'
+                'Push the wheel axle in from the inside until it stops. Its cross hole must stand clear of the hub: the wheel’s pin goes through it later.\n'
                 'To take the bearings out later, remove the axle. Push the big one out with a 2.5 mm hex key through the two holes in the outer face, a little on each side in turn. Then push the small one out through the two notches.',
                 warning='Push only on a bearing’s outer ring.'),
             Step(
@@ -498,13 +498,24 @@ CHAPTERS = {
         inserts='None',
         screws='None',
         nuts='None',
-        extra='4 hex adapters 12 mm, 4 wheels with their nuts',
+        extra='4 hex adapters 12 mm with their pins, 4 wheels with their nuts',
         steps=[
+            Step(
+                'Lock the wheel axles with their pins',
+                'Pull each axle outward until it stops. Its cross hole then stands clear of the hub.\n'
+                'Turn the axle until the hole lies level, so the pin cannot fall out.\n'
+                'Push the pin through, equally far out on both sides. The axle can no longer slide back into the hub.'),
+            Step(
+                'Slide the hex adapters over the pins',
+                'The adapter’s slot faces the hub. Push the adapter on until the pin lies in the slot.\n'
+                'The adapter keeps the pin in, and the pin turns the wheel.'),
             Step(
                 'Put the wheels on',
                 'The wheels cover the hubs’ screws, so check those first.\n'
-                'Put the pin through each wheel axle’s cross hole and push a hex adapter over it.\n'
-                'Push the wheel on until the adapter sits in its six-sided recess, and fasten it with its nut.',
+                'Push each wheel on until the adapter sits in its six-sided recess. The axle’s thread then sticks out of the rim.'),
+            Step(
+                'Lock the wheels with their nuts',
+                'Turn a nut onto each axle’s thread and tighten it. It presses the wheel against the hex adapter, so neither can come off.',
                 warning='Turn the steering fully both ways by hand and press each wheel up as far as it goes. Nothing may touch.'),
         ]),
     'servo': Chapter(
