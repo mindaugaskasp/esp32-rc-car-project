@@ -198,6 +198,7 @@ def page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, b
         ch=list(CAR_ORIGIN),
         col=hardware.COLOR,
         len=hardware.LENGTH_MM,
+        names=hardware.NAME,
         crash=crashes)
 
 

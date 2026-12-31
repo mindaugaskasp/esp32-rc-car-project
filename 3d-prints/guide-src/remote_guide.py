@@ -112,7 +112,7 @@ def read_guide():
             bought=bought_rows, drawn=drawings['drawn'], mesh={**read('meshes.json'), tables.SCREW_ARROW: mesh.meshes()[tables.SCREW_ARROW]}, acc=[],
             scenes=scenes, order=list(scenes), car=drawings['car'], hw=drawings['hw'],
             drive=[], move={}, sus=None, paint=read('paint.json'), ch=[0, 0, 0],
-            col=hardware.COLOR, len=hardware.LENGTH_MM, crash=[]),
+            col=hardware.COLOR, len=hardware.LENGTH_MM, names=hardware.NAME, crash=[]),
         parts=dict(
             REMOTE_BOUGHT=bought_table,
             REMOTE_SCREWS=tables.hardware_rows(scenes, drawings['hw'], to_buy),

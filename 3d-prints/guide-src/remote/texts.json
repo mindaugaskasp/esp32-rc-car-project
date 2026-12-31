@@ -55,13 +55,18 @@
       "ins": "2 × M3 insert",
       "scr": "2 × M3×8",
       "nut": "None",
-      "extra": "one joystick with its plug, hot glue",
+      "extra": "one joystick with its plug, hot glue, the insert alignment tool, a soldering iron with insert tips",
       "opt": "",
-      "note": "",
+      "note": "This plate takes about an hour to print and shows whether your joystick fits, before you print the big front. Its loose parts go into the remote later.",
       "steps": [
         {
+          "t": "Press the two inserts in",
+          "d": "Turn the test piece over and lay it on the table, posts up.\nStand an M3 insert in the first post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds, until 1 mm still sticks out.\nAt once, push the insert alignment tool over the post until it sits flat. Hold it for 10 seconds.\nDo the same with the second post.",
+          "warn": "The iron and a fresh insert burn skin. Air the room."
+        },
+        {
           "t": "Build one joystick into the test piece",
-          "d": "Press two M3 inserts into the posts with the alignment tool.\nPull the joystick’s thumb cap off. Push its plug on and glue it.\nLay in the 1 mm spacer (one notch), its open side toward the plug, then the joystick.\nPush the thin skin out of the clamp’s screw holes. Lay the clamp on the back of the board, hollow side toward it. The board’s corners rest on the clamp’s rim, not in the hollow.\nScrew the clamp on with two M3×8, loose enough for the joystick to slide.",
+          "d": "Pull the joystick’s thumb cap off. Push its plug on and glue it.\nLay in the 1 mm spacer (one notch), its open side toward the plug, then the joystick.\nPush the thin skin out of the clamp’s screw holes. Lay the clamp on the back of the board, hollow side toward it. The board’s corners rest on the clamp’s rim, not in the hollow.\nScrew the clamp on with two M3×8, loose enough for the joystick to slide.",
           "warn": null,
           "more": "<p>Where the glue goes: <a href=\"#sticks\">Joysticks</a>, step 1.</p>"
         },

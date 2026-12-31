@@ -199,6 +199,7 @@ const PIECE_FRAGMENT_SHADER = `
   varying vec3 turnedNormal, onPart;
   uniform vec4 color;
   uniform vec3 eye;
+  uniform float upright;
   uniform float unlit, finish, mmPerPixel;
   const float LAYER_MM = .2, FLAKE_MM = .3;
   float chance(vec3 cube) {
@@ -206,7 +207,7 @@ const PIECE_FRAGMENT_SHADER = `
   }
   void main() {
     vec3 normal = normalize(turnedNormal);
-    vec3 toLight = normalize(eye + vec3(.35, .25, .9));
+    vec3 toLight = normalize(eye + vec3(.35, .25, .9 * upright));
     float keyLight = max(dot(normal, toLight), 0.);
     float fillLight = max(dot(normal, normalize(eye + vec3(-.8, .3, -.2))), 0.);
     float light = mix(.42 + .5 * keyLight + .18 * fillLight, 1., unlit);
@@ -259,7 +260,7 @@ const OUTLINE_FRAGMENT_SHADER = `
     gl_FragColor = vec4(ink * ring + vec3(rim), ring + rim);
   }`;
 
-const PIECE_UNIFORMS = ['boxLow', 'shift', 'mmPerStep', 'rotation', 'viewProjection', 'color', 'eye', 'unlit', 'finish', 'mmPerPixel'];
+const PIECE_UNIFORMS = ['boxLow', 'shift', 'mmPerStep', 'rotation', 'viewProjection', 'color', 'eye', 'unlit', 'finish', 'mmPerPixel', 'upright'];
 const FINISH_NUMBER = { matte: 1, sparkle: 2 };
 const OUTLINE_INK = [0.561, 0.298, 0.22];
 const EDGE_LINE_SHADE = 0.35;
@@ -403,6 +404,7 @@ function beginPicture(widthPx, heightPx, lens) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.uniformMatrix4fv(pieceShader.viewProjection, false, lens.viewProjection);
   gl.uniform3fv(pieceShader.eye, lens.eye);
+  gl.uniform1f(pieceShader.upright, lens.axes.up[2] < 0 ? -1 : 1);
   gl.uniform1f(pieceShader.mmPerPixel, lens.mmPerPixel);
 }
 
@@ -437,7 +439,8 @@ function drawOutlined(pieces, widthPx, heightPx, pixelRatio) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.enable(gl.DEPTH_TEST);
   gl.clear(gl.DEPTH_BUFFER_BIT);
-  pieces.forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece, { finish: piece.finish }));
+  pieces.filter((piece) => !piece.setByViewer)
+    .forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece, { finish: piece.finish }));
   gl.useProgram(outlinePass.program);
   gl.disable(gl.DEPTH_TEST);
   gl.bindBuffer(gl.ARRAY_BUFFER, outlinePass.corners);
@@ -547,7 +550,8 @@ function partsOfEntry(index) {
 function hardwareOfEntry(index) {
   const entry = timeline[index];
   if (!isStep(entry)) return [];
-  return (entry.step.hw || []).map((key) => guide.hw[key]);
+  const { hw = [], inPlay = [] } = entry.step; // inPlay: what the step's procedure itself shows going in
+  return hw.filter((key) => !inPlay.includes(key)).map((key) => guide.hw[key]);
 }
 
 function chapterNumberAt(entry) {
@@ -843,10 +847,13 @@ const FAINT_DRIVE_TRAIN_OPACITY = 0.34;
 const FAINT_PART_OPACITY = 0.22;
 
 // look: solid, or its opacity with ghost (pale edge lines) or pane (the tinted bottom plate).
-function drawnPiece(piece, place, look) {
+// home: where the piece belongs in the finished build. The pieces of one part share it.
+function drawnPiece(piece, place, look, home = piece.t) {
   const [color, finish] = paintOn(piece.m) || [piece.c];
   return {
     mesh: piece.m,
+    part: partKey(guide.drawn[piece.m] || piece.m, home),
+    chapter: piece.sec,
     color,
     finish,
     t: place.t,
@@ -919,14 +926,79 @@ function stepPieces(apart) {
     const place = placeOfStepPart(part, apart);
     if (!place) return;
     const played = tracks ? placeInProcedure(tracks, place, shown.seconds, shown.origin) : place;
-    pieces.push(drawnPiece(part, played, lookOfStepPart(part)));
+    pieces.push(drawnPiece(part, played, lookOfStepPart(part), add(part.t, shown.origin)));
   });
   return pieces;
 }
 
+function screwPiece(hardware, place, home) {
+  return {
+    mesh: hardware.typ,
+    part: partKey(hardware.typ, home),
+    color: guide.col[hardware.typ],
+    t: place.t,
+    r: place.r,
+    solid: true,
+    opacity: 1,
+    screw: true,
+  };
+}
+
+function hardwarePieces(apart) {
+  return shown.hardware.flatMap((hardware) => {
+    const shift = add(pulledOut(hardware, apart), shown.origin);
+    const rotation = rotationFromUp(hardware.dir);
+    return hardware.pos.map((position) => (
+      screwPiece(hardware, { t: add(position, shift), r: rotation }, add(position, shown.origin))));
+  });
+}
+
+function earlierHardwarePieces() {
+  return shown.earlierHardware.flatMap((hardware) => hardware.pos.map((position, i) => {
+    const home = { t: add(position, shown.origin), r: rotationFromUp(hardware.dir) };
+    if (!shown.carMoves) return screwPiece(hardware, home, home.t);
+    const mover = hardware.mvs ? { mv: hardware.mvs[i] } : hardware;
+    return screwPiece(hardware, placeOnMovingCar(mover, home, shown.origin), home.t);
+  }));
+}
+
 function piecesToDraw(apart) {
   if (crash.scene) return crashPieces();
-  return [...restOfCarPieces(), ...driveTrainPieces(), ...stepPieces(apart)];
+  return [
+    ...restOfCarPieces(), ...driveTrainPieces(), ...stepPieces(apart), ...hardwarePieces(apart), ...earlierHardwarePieces(),
+  ].map(asTheViewerWants);
+}
+
+// ---- How see-through each part is, as the viewer set it by clicking the part
+
+const HOME_GRID_MM = 0.5; // the same part stands at the same place in every step, to within this
+const VIEWER_EDGE_OPACITY_MORE = 0.25;
+
+const transparencyOf = {}; // by the part's key: 0 is solid, 1 is hidden. None: as the step shows it
+
+function partKey(name, home) {
+  return `${name}@${home.map((value) => Math.round(value / HOME_GRID_MM)).join()}`;
+}
+
+function asTheViewerWants(piece) {
+  const transparency = transparencyOf[piece.part];
+  if (transparency === undefined) return piece;
+  const opacity = 1 - transparency;
+  return {
+    ...piece, opacity, solid: opacity === 1, hidden: opacity === 0, setByViewer: opacity < 1, pane: false, ghost: false,
+  };
+}
+
+function setTransparency(part, transparency) {
+  if (transparency === null) delete transparencyOf[part];
+  else transparencyOf[part] = transparency;
+  byId('show-all-parts').hidden = !Object.keys(transparencyOf).length;
+  wake();
+}
+
+function showAllParts() {
+  Object.keys(transparencyOf).forEach((part) => setTransparency(part, null));
+  showPartControls();
 }
 
 // ---- Camera
@@ -937,6 +1009,7 @@ const FOCAL = 3.6;
 const NEAR_PLANE_BEFORE_CENTER_MM = 520;
 const FAR_PLANE_BEHIND_CENTER_MM = 700;
 const STEEPEST_DEGREES = 89;
+const UPSIDE_DOWN = 180; // an elevation about this one shows the picture turned over
 const CAMERA_EASE_PER_SECOND = 5;
 const CAMERA_EASE_PER_SECOND_ON_THE_WAY = 9;
 const CAMERA_AT_REST = 0.05;
@@ -1020,11 +1093,29 @@ function crashFraming(view) {
   return { ...view, center: add(view.center, [0, 0, -LOWER_MM]) };
 }
 
+// Inserts are melted in from above, so a part that takes them from below is shown turned over, as it lies on the
+// table: from the same place, but with the camera's top at the bottom.
+function cameraOfStep(step) {
+  const [azimuth, elevation] = step.cam;
+  const fromBelow = (step.hw || []).map((key) => guide.hw[key])
+    .some((hardware) => hardware.typ.startsWith('i_') && hardware.frm[2] < -0.5);
+  return fromBelow && elevation < 0 ? [azimuth + 180, UPSIDE_DOWN - elevation] : [azimuth, elevation];
+}
+
+function isTurnedOver(elevation) {
+  return elevation > 90;
+}
+
+function withinReach(elevation, aimElevation) {
+  const level = isTurnedOver(aimElevation) ? UPSIDE_DOWN : 0;
+  return clamp(elevation, level - STEEPEST_DEGREES, level + STEEPEST_DEGREES);
+}
+
 function framingOf(index) {
   if (crash.scene) return crashFraming(crash.scene.view);
   const entry = timeline[index];
   if (showsWholeCar(entry)) return colorsOpen() ? besideColors(guide.page.framing) : guide.page.framing;
-  const [azimuth, elevation] = entry.step.cam;
+  const [azimuth, elevation] = cameraOfStep(entry.step);
   const origin = originOf(entry);
   const ball = entry.step.fit;
   if (ball) return { center: add(ball.c, origin), halfHeight: ball.r, halfWidth: ball.r, azimuth, elevation };
@@ -1094,7 +1185,7 @@ function easeCamera(width, height, dt) {
   const rate = playback.goal === null ? CAMERA_EASE_PER_SECOND : CAMERA_EASE_PER_SECOND_ON_THE_WAY;
   const share = reducedMotion ? 1 : 1 - Math.exp(-dt * rate);
   const azimuth = aim.azimuth + byHand.azimuth;
-  const elevation = clamp(aim.elevation + byHand.elevation, -STEEPEST_DEGREES, STEEPEST_DEGREES);
+  const elevation = withinReach(aim.elevation + byHand.elevation, aim.elevation);
   const center = add(aim.center, byHand.pan);
   let left = 0;
   view.center = view.center.map((value, axis) => {
@@ -1120,7 +1211,8 @@ function aimCameraAt(index) {
   const previousAim = camera.aim;
   const byHand = camera.byHand;
   camera.aim = framingOf(index);
-  if (camera.keepAngle && previousAim) {
+  const sameWayUp = previousAim && isTurnedOver(previousAim.elevation) === isTurnedOver(camera.aim.elevation);
+  if (camera.keepAngle && sameWayUp) {
     byHand.azimuth = shortestTurn(camera.aim.azimuth, previousAim.azimuth + byHand.azimuth);
     byHand.elevation = previousAim.elevation + byHand.elevation - camera.aim.elevation;
   } else {
@@ -1162,8 +1254,16 @@ const LABEL_GAP = 4;
 const LABEL_BESIDE_ANCHOR = 16;
 const LABEL_FROM_EDGE = 6;
 const LABEL_COLUMN_HALF_WIDTH = 520;
+const TABLE_MESH = 'table_0'; // the table may lie under labels
+const LABEL_FROM_PIECES = 44;
+const LABEL_FROM_PIECES_IN_NARROW_PICTURE = 18;
+const LONGEST_LINE_TO_A_ROW = 130;
+const NARROW_PICTURE = 600; // rows of labels would run into each other in it
+const ARROW_HEAD_LENGTH = 11;
+const ARROW_HEAD_HALF_WIDTH = 4.5;
 const SPREAD_ROUNDS = 60;
-const LEADER_FROM = 3; // no leader line for a label that sits on its anchor
+const LEADER_FROM = 3; // no arrow for a label that sits on its anchor
+const LEADER_COLOR = '#2a211f';
 const PULL_LINES_FROM = 0.03;
 
 function labelElement(text, kind, color) {
@@ -1250,6 +1350,14 @@ function anchorOf(label, apart) {
   return hardwareAnchor(label, apart);
 }
 
+function isLabelOfHiddenPart({ piece, hardware, placeNumber }) {
+  const isHidden = (name, home) => transparencyOf[partKey(name, add(home, shown.origin))] === 1;
+  if (piece && !crash.scene && isStep(timeline[shown.index])) return isHidden(guide.drawn[piece.m] || piece.m, piece.t);
+  if (!hardware) return false;
+  const places = placeNumber < 0 ? hardware.pos : [hardware.pos[placeNumber]];
+  return places.every((place) => isHidden(hardware.typ, place));
+}
+
 // Each label as a box beside its anchor: on the side of the picture the anchor is in.
 function labelBoxes(apart, width, height) {
   return labels.map((label) => {
@@ -1265,6 +1373,136 @@ function labelBoxes(apart, width, height) {
       x: anchorX + (anchorX > width / 2 ? LABEL_BESIDE_ANCHOR : -LABEL_BESIDE_ANCHOR - boxWidth),
       y: anchorY - boxHeight / 2,
     };
+  });
+}
+
+// The corners a mesh reaches furthest with, looking along the edges, faces and corners of a cube.
+const farCornersOfMesh = {};
+
+function farCorners(meshName) {
+  if (farCornersOfMesh[meshName]) return farCornersOfMesh[meshName];
+  const mesh = guide.mesh[meshName];
+  const steps = new Uint16Array(bytesOf(mesh.p));
+  const furthest = [];
+  for (let way = 0; way < 27; way++) {
+    const [x, y, z] = [(way % 3) - 1, (Math.floor(way / 3) % 3) - 1, Math.floor(way / 9) - 1];
+    let best = 0;
+    let reach = -Infinity;
+    for (let i = 0; i < steps.length; i += 3) {
+      const along = x * steps[i] + y * steps[i + 1] + z * steps[i + 2];
+      if (along > reach) [best, reach] = [i, along];
+    }
+    furthest.push(AXES.map((axis) => mesh.lo[axis] + steps[best + axis] * mesh.s));
+  }
+  farCornersOfMesh[meshName] = furthest;
+  return furthest;
+}
+
+function cornersOfPiece(meshName, place) {
+  return farCorners(meshName).map((corner) => add(rotate(place.r, corner), place.t));
+}
+
+function endsOfHardware(hardware, apart) {
+  const shift = add(pulledOut(hardware, apart), shown.origin);
+  return hardware.pos.flatMap((place) => {
+    const end = add(place, shift);
+    return [end, addScaled(end, hardware.dir, guide.len[hardware.typ])];
+  });
+}
+
+// The part of the picture some points take up.
+function outlineOf(points, width, height) {
+  const outline = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+  points.forEach((point) => {
+    const [x, y] = toScreen(point, width, height);
+    outline.left = Math.min(outline.left, x);
+    outline.right = Math.max(outline.right, x);
+    outline.top = Math.min(outline.top, y);
+    outline.bottom = Math.max(outline.bottom, y);
+  });
+  return outline;
+}
+
+// What a label should keep clear of: all of this step's pieces and screws. Where they fill the picture, as
+// the case does around a small part, at least the ones that carry a label.
+function outlinesOfStep(apart, width, height) {
+  const screws = shown.hardware.flatMap((hardware) => endsOfHardware(hardware, apart));
+  const all = stepPieces(apart).filter((piece) => piece.solid && piece.mesh !== TABLE_MESH).flatMap((piece) => cornersOfPiece(piece.mesh, piece));
+  const labeled = labels.filter((label) => label.piece)
+    .flatMap(({ piece }) => cornersOfPiece(piece.m, placeInStep(piece, apart, shown.origin)));
+  return [all, labeled].map((points) => points.concat(screws)).filter((points) => points.length)
+    .map((points) => outlineOf(points, width, height));
+}
+
+// Where the label's line ends: the edge of its piece, or the one of its screws, that is nearest to that side.
+function anchorTowards(box, side, apart, width, height) {
+  const { piece, hardware, placeNumber } = box.label;
+  let points = [];
+  if (piece) points = cornersOfPiece(piece.m, placeInStep(piece, apart, shown.origin));
+  else if (hardware && !hardware.at && placeNumber < 0) {
+    points = hardware.pos.map((place, i) => hardwareAnchor({ hardware, placeNumber: i }, apart));
+  }
+  const reach = { left: ([x]) => -x, right: ([x]) => x, above: ([, y]) => -y, below: ([, y]) => y }[side];
+  const spots = points.map((point) => toScreen(point, width, height));
+  if (!spots.length) return;
+  [box.anchorX, box.anchorY] = spots.reduce((best, spot) => (reach(spot) > reach(best) ? spot : best));
+}
+
+// Labels in rows, each as near its anchor as the row allows. The next row stands further out.
+function alignInRows(boxes, firstY, outward, width) {
+  const rowEnds = [];
+  boxes.sort((a, b) => a.anchorX - b.anchorX).forEach((box) => {
+    const wanted = clamp(box.anchorX - box.width / 2, LABEL_FROM_EDGE, width - box.width - LABEL_FROM_EDGE);
+    let row = rowEnds.findIndex((end) => end + LABEL_GAP + box.width <= width - LABEL_FROM_EDGE);
+    if (row < 0) row = rowEnds.push(LABEL_FROM_EDGE - LABEL_GAP) - 1;
+    box.x = Math.max(wanted, rowEnds[row] + LABEL_GAP);
+    box.y = firstY + outward * row * (box.height + LABEL_GAP) - (outward < 0 ? box.height : 0);
+    rowEnds[row] = box.x + box.width;
+  });
+}
+
+function labelDistance(width) {
+  return width < NARROW_PICTURE ? LABEL_FROM_PIECES_IN_NARROW_PICTURE : LABEL_FROM_PIECES;
+}
+
+// The side of an outline that has room for a label, the side its anchor is on first.
+function sideWithRoom(box, outline, width, height) {
+  const across = box.width + labelDistance(width) + LABEL_FROM_EDGE;
+  const upright = width < NARROW_PICTURE ? Infinity : box.height + labelDistance(width) + LABEL_FROM_EDGE;
+  const room = {
+    left: outline.left >= across,
+    right: width - outline.right >= across,
+    above: outline.top - labelsTop() >= upright && box.anchorY - outline.top <= LONGEST_LINE_TO_A_ROW,
+    below: height - outline.bottom >= upright && outline.bottom - box.anchorY <= LONGEST_LINE_TO_A_ROW,
+  };
+  const besides = box.anchorX < (outline.left + outline.right) / 2 ? ['left', 'right'] : ['right', 'left'];
+  const overs = box.anchorY < (outline.top + outline.bottom) / 2 ? ['above', 'below'] : ['below', 'above'];
+  return [...besides, ...overs].find((side) => room[side]);
+}
+
+// Labels stand clear of the step's pieces: in a column left or right of them, or in rows above or below them
+// where those sides are full. A label with no room anywhere stands at the edge of the picture.
+function alignBesidePieces(boxes, apart, width, height) {
+  const distance = labelDistance(width);
+  outlinesOfStep(apart, width, height).forEach((outline) => {
+    const rows = { above: [], below: [] };
+    boxes.filter((box) => !box.side).forEach((box) => {
+      box.side = sideWithRoom(box, outline, width, height);
+      if (!box.side) return;
+      anchorTowards(box, box.side, apart, width, height);
+      box.y = box.anchorY - box.height / 2;
+      if (box.side === 'left') box.x = outline.left - distance - box.width;
+      else if (box.side === 'right') box.x = outline.right + distance;
+      else rows[box.side].push(box);
+    });
+    alignInRows(rows.above, outline.top - distance, -1, width);
+    alignInRows(rows.below, outline.bottom + distance, 1, width);
+  });
+  boxes.filter((box) => !box.side).forEach((box) => {
+    const side = box.anchorX < width / 2 ? 'left' : 'right';
+    anchorTowards(box, side, apart, width, height);
+    box.x = side === 'left' ? LABEL_FROM_EDGE : width - box.width - LABEL_FROM_EDGE;
+    box.y = box.anchorY - box.height / 2;
   });
 }
 
@@ -1288,10 +1526,14 @@ function pushApart(a, b) {
   return true;
 }
 
+function labelsTop() {
+  return byId('view-tools').offsetHeight + 20;
+}
+
 // Labels that overlap push each other apart, and all stay inside the picture: below the buttons at the top
 // and above the bars of controls at the bottom.
 function spreadLabels(boxes, width, height) {
-  const top = byId('view-tools').offsetHeight + 20;
+  const top = labelsTop();
   const bars = [byId('car-controls'), byId('procedure-controls')].filter((bar) => !bar.hidden);
   const floorOf = (box) => {
     let floor = height - 8;
@@ -1316,20 +1558,36 @@ function spreadLabels(boxes, width, height) {
   }
 }
 
+// An arrow from the label to what it names, with a light edge that keeps it visible on dark pieces.
 function drawLeader(context, box) {
-  const nearestX = clamp(box.anchorX, box.x, box.x + box.width);
-  const nearestY = clamp(box.anchorY, box.y, box.y + box.height);
-  if (Math.hypot(nearestX - box.anchorX, nearestY - box.anchorY) <= LEADER_FROM) return;
-  context.strokeStyle = '#0009';
-  context.lineWidth = 1;
-  context.beginPath();
-  context.moveTo(nearestX, nearestY);
-  context.lineTo(box.anchorX, box.anchorY);
-  context.stroke();
-  context.fillStyle = '#000a';
-  context.beginPath();
-  context.arc(box.anchorX, box.anchorY, 2.2, 0, 7);
-  context.fill();
+  const [tipX, tipY] = [box.anchorX, box.anchorY];
+  const fromX = clamp(tipX, box.x, box.x + box.width);
+  const fromY = clamp(tipY, box.y, box.y + box.height);
+  const length = Math.hypot(tipX - fromX, tipY - fromY);
+  if (length <= LEADER_FROM) return;
+  const [alongX, alongY] = [(tipX - fromX) / length, (tipY - fromY) / length];
+  const head = Math.min(ARROW_HEAD_LENGTH, length);
+  const [neckX, neckY] = [tipX - alongX * head, tipY - alongY * head];
+  const line = new Path2D();
+  line.moveTo(fromX, fromY);
+  line.lineTo(neckX, neckY);
+  const arrowHead = new Path2D();
+  arrowHead.moveTo(tipX, tipY);
+  [1, -1].forEach((side) => {
+    arrowHead.lineTo(neckX - alongY * side * ARROW_HEAD_HALF_WIDTH, neckY + alongX * side * ARROW_HEAD_HALF_WIDTH);
+  });
+  arrowHead.closePath();
+  context.lineJoin = 'round';
+  context.strokeStyle = '#fffc';
+  context.lineWidth = 4;
+  context.stroke(line);
+  context.lineWidth = 3;
+  context.stroke(arrowHead);
+  context.strokeStyle = LEADER_COLOR;
+  context.lineWidth = 1.6;
+  context.stroke(line);
+  context.fillStyle = LEADER_COLOR;
+  context.fill(arrowHead);
 }
 
 // A dashed line from each screw's hole to where the screw hangs while the step's pieces are apart.
@@ -1396,8 +1654,10 @@ function placeLabels(width, height, pixelRatio, apart) {
   const labelsShown = labelsOn && !colorsOpen() && !(crash.scene && !crashHasHit());
   byId('label-layer').style.visibility = labelsShown ? '' : 'hidden';
   if (!labelsShown) return;
-  const boxes = labelBoxes(apart, width, height);
+  labels.forEach((label) => { label.element.hidden = isLabelOfHiddenPart(label); });
+  const boxes = labelBoxes(apart, width, height).filter((box) => !box.label.element.hidden);
   if (timeline[shown.index].kind === 'end' && !crash.scene) alignInColumns(boxes, width);
+  if (isStep(timeline[shown.index]) && !crash.scene) alignBesidePieces(boxes, apart, width, height);
   spreadLabels(boxes, width, height);
   boxes.forEach((box) => {
     box.label.element.style.transform = `translate(${box.x.toFixed(1)}px,${box.y.toFixed(1)}px)`;
@@ -1427,17 +1687,8 @@ function enterEntry(index) {
   shown.seconds = 0;
   byId('procedure-controls').hidden = !procedureAt(index);
   showCard(index);
-  choosePart(null);
+  letGoOfPart();
   listBoughtParts();
-}
-
-function drawHardware(apart) {
-  shown.hardware.forEach((hardware) => {
-    const shift = add(pulledOut(hardware, apart), shown.origin);
-    const rotation = rotationFromUp(hardware.dir);
-    const color = colorOf(guide.col[hardware.typ]);
-    hardware.pos.forEach((place) => drawMesh(hardware.typ, color, 1, { t: add(place, shift), r: rotation }));
-  });
 }
 
 // A screw going in shows which way it turns: clockwise, seen from its head.
@@ -1455,21 +1706,6 @@ function drawScrewArrows(apart) {
   });
 }
 
-function drawEarlierHardware() {
-  shown.earlierHardware.forEach((hardware) => {
-    const rotation = rotationFromUp(hardware.dir);
-    const color = colorOf(guide.col[hardware.typ]);
-    hardware.pos.forEach((position, i) => {
-      let place = { t: add(position, shown.origin), r: rotation };
-      if (shown.carMoves) {
-        const mover = hardware.mvs ? { mv: hardware.mvs[i] } : hardware;
-        place = placeOnMovingCar(mover, place, shown.origin);
-      }
-      drawMesh(hardware.typ, color, 1, place);
-    });
-  });
-}
-
 // The bottom plate as a tinted pane: its depth goes down first, so only its nearest surface is tinted
 // and its two halves read as one.
 function drawPane(pieces) {
@@ -1482,6 +1718,17 @@ function drawPane(pieces) {
   });
 }
 
+// Parts the viewer made see-through, the farthest first, so each shows through the ones before it.
+function drawPartsSetByViewer(pieces) {
+  pieces.map((piece) => [middleOnScreenDepth(piece), piece]).sort((a, b) => a[0] - b[0]).forEach(([, piece]) => {
+    gl.colorMask(false, false, false, false);
+    drawMesh(piece.mesh, [0, 0, 0], 1, piece);
+    gl.colorMask(true, true, true, true);
+    const edges = Math.min(1, piece.opacity + VIEWER_EDGE_OPACITY_MORE);
+    drawMesh(piece.mesh, colorOf(piece.color), piece.opacity, piece, { opacity: edges });
+  });
+}
+
 function drawFaintPieces(pieces) {
   gl.depthMask(false);
   pieces.forEach((piece) => {
@@ -1491,17 +1738,17 @@ function drawFaintPieces(pieces) {
 }
 
 function drawPicture(apart, widthPx, heightPx, pixelRatio) {
-  const pieces = shown.pieces;
+  const pieces = shown.pieces.filter((piece) => !piece.hidden);
   const chosenRow = hoveredPart || chosenPart;
   beginPicture(widthPx, heightPx, shown.lens);
   pieces.filter((piece) => piece.solid)
     .forEach((piece) => drawMesh(piece.mesh, colorOf(piece.color), 1, piece, { finish: piece.finish }));
-  drawHardware(apart);
   drawScrewArrows(apart);
-  drawEarlierHardware();
   drawPane(pieces.filter((piece) => piece.pane));
-  drawFaintPieces(pieces.filter((piece) => !piece.solid && !piece.pane));
-  const outlined = pieces.filter((piece) => piece.outlined || (chosenRow && piece.boughtRow === chosenRow));
+  drawPartsSetByViewer(pieces.filter((piece) => piece.setByViewer));
+  drawFaintPieces(pieces.filter((piece) => !piece.solid && !piece.pane && !piece.setByViewer));
+  const isChosen = (piece) => (chosenRow ? piece.boughtRow === chosenRow : clickedPart && piece.part === clickedPart);
+  const outlined = pieces.filter((piece) => piece.outlined || isChosen(piece));
   drawOutlined(outlined, widthPx, heightPx, pixelRatio);
 }
 
@@ -2017,8 +2264,8 @@ function wireProcedureControls() {
 }
 
 function onKeyDown(event) {
-  if (event.key === 'Escape' && chosenPart && !byId('viewer').open) {
-    choosePart(null);
+  if (event.key === 'Escape' && clickedPart && !byId('viewer').open) {
+    letGoOfPart();
     return;
   }
   const typing = /INPUT|SELECT|TEXTAREA/.test(event.target.tagName);
@@ -2077,12 +2324,9 @@ function panView(pixelsRight, pixelsDown) {
 function turnView(pixelsRight, pixelsDown) {
   const byHand = camera.byHand;
   const aimElevation = camera.aim.elevation;
-  byHand.azimuth -= pixelsRight * DEGREES_PER_PIXEL;
-  byHand.elevation = clamp(
-    byHand.elevation + pixelsDown * DEGREES_PER_PIXEL,
-    -STEEPEST_DEGREES - aimElevation,
-    STEEPEST_DEGREES - aimElevation,
-  );
+  const way = isTurnedOver(aimElevation) ? -1 : 1;
+  byHand.azimuth -= way * pixelsRight * DEGREES_PER_PIXEL;
+  byHand.elevation = withinReach(aimElevation + byHand.elevation + pixelsDown * DEGREES_PER_PIXEL, aimElevation) - aimElevation;
 }
 
 // Sideways steers a front wheel, up and down turns the drive train.
@@ -2218,7 +2462,7 @@ function showWhatTheAddressNames() {
   const rows = rowsNamedBy(hash);
   const page = pageNamedBy(hash, rows);
   if (byId('viewer').open) byId('viewer').close();
-  choosePart(null);
+  letGoOfPart();
   showPage(page);
   document.querySelectorAll('tr.highlighted').forEach((row) => row.classList.remove('highlighted'));
   if (page === 'guide') {
@@ -2236,20 +2480,17 @@ function showWhatTheAddressNames() {
   if (/^wiring-/.test(hash)) showWiringOf(hash.replace('wiring-', ''));
 }
 
-// ---- Bought parts
-// One is chosen by clicking it in the picture or by pressing its entry in the Bought parts list. Either way it
-// gets an outline, and a small bubble at the part gives its name and its links.
+// ---- The chosen part
+// Any part is chosen by clicking it in the picture, a bought one also by pressing its entry in the Bought parts
+// list. Either way it gets an outline, and a small panel at the bottom gives its name, its links if it is bought,
+// and a slider for how see-through it is.
 
-const BUBBLE_TAIL = 9;
-const BUBBLE_FROM_EDGE = 8;
-const BUBBLE_TAIL_FROM_CORNER = 16;
+const BUBBLE_FROM_EDGE = 12;
 const SHORTEST_LIST = 120;
 
 let chosenPart = null; // the row of the parts list that is chosen, by its id
 let hoveredPart = null;
-// What the bubble points at: a mesh, which of that mesh's pieces in drawing order (number), and a point in the
-// piece's own axes. Without a point: the piece's middle.
-let bubbleSpot = null;
+let clickedPart = null; // the key of the part that is clicked, bought or not
 
 function boughtRow(id) {
   return guide.bought.find((row) => row.id === id) || null;
@@ -2282,7 +2523,7 @@ function boughtListEntry(row) {
   };
   entry.onclick = () => {
     openBoughtList(false);
-    choosePart(row.id);
+    chooseRow(row.id);
     if (chosenPart) byId('bubble-links').firstChild.focus();
     else byId('bought-button').focus();
   };
@@ -2302,7 +2543,7 @@ function listBoughtParts() {
   hoveredPart = null;
   rows.forEach((row) => list.appendChild(boughtListEntry(row)));
   if (!rows.length) openBoughtList(false);
-  if (chosenPart && !inPicture[chosenPart]) choosePart(null);
+  if (chosenPart && !inPicture[chosenPart]) letGoOfPart();
   else markChosenInList();
 }
 
@@ -2318,30 +2559,12 @@ function middleOnScreenDepth(piece) {
 
 // The piece of a row that is nearest the camera, for a part chosen from the list.
 function nearestPieceOf(rowId) {
-  const seenOfMesh = {};
-  let best = null;
-  (shown.pieces || []).forEach((piece) => {
-    const number = seenOfMesh[piece.mesh] || 0;
-    seenOfMesh[piece.mesh] = number + 1;
-    if (piece.boughtRow !== rowId) return;
-    const nearness = middleOnScreenDepth(piece);
-    if (!best || nearness > best.nearness) best = { mesh: piece.mesh, number, point: null, nearness };
-  });
-  return best;
+  return (shown.pieces || []).filter((piece) => piece.boughtRow === rowId)
+    .reduce((best, piece) => (best && middleOnScreenDepth(best) >= middleOnScreenDepth(piece) ? best : piece), null);
 }
 
-// The piece the bubble's spot names. When that one is gone or belongs to another row: the row's first piece.
-function pieceUnderBubble() {
-  const pieces = shown.pieces || [];
-  let firstOfRow = null;
-  let seenOfMesh = 0;
-  for (const piece of pieces) {
-    if (piece.boughtRow === chosenPart && !firstOfRow) firstOfRow = piece;
-    if (bubbleSpot && piece.mesh === bubbleSpot.mesh && seenOfMesh++ === bubbleSpot.number) {
-      return piece.boughtRow === chosenPart ? piece : firstOfRow;
-    }
-  }
-  return firstOfRow;
+function pieceOfClickedPart() {
+  return (shown.pieces || []).find((piece) => piece.part === clickedPart) || null;
 }
 
 function linkTo(text, address, newTab) {
@@ -2355,60 +2578,96 @@ function linkTo(text, address, newTab) {
   return link;
 }
 
-function fillBubble(row) {
+// The name of each mesh that a step labels, the shortest one, and of each kind of screw.
+const nameOfMesh = {};
+Object.values(guide.scenes).flatMap((scene) => scene.parts).filter((part) => part.lab).forEach((part) => {
+  const known = nameOfMesh[part.m];
+  if (!known || part.lab.length < known.length) nameOfMesh[part.m] = part.lab;
+});
+
+function nameOfPiece(piece) {
+  const row = piece.boughtRow && boughtRow(piece.boughtRow);
+  if (row) return row.name;
+  const chapter = guide.scenes[guide.order[piece.chapter]];
+  const name = piece.screw ? guide.names[piece.mesh] : nameOfMesh[piece.mesh];
+  return capitalized(name || (chapter ? chapter.name : 'Part'));
+}
+
+function fillBubble(piece) {
   const links = byId('bubble-links');
-  byId('bubble-name').textContent = row.name;
+  const row = piece.boughtRow && boughtRow(piece.boughtRow);
+  byId('bubble-name').textContent = nameOfPiece(piece);
   links.textContent = '';
+  links.hidden = !row;
+  if (!row) return;
   links.append(linkTo('Parts List', `#${row.id}`));
   row.links.forEach(([shop, address]) => links.append(linkTo(shop, address, true)));
 }
 
-// spot: where the bubble points, for a part clicked in the picture. id none: lets go of the chosen part.
-function choosePart(id, spot) {
-  const row = id && boughtRow(id);
+// The slider and the button of the bubble, as the clicked part is drawn now.
+function showPartControls() {
+  const piece = clickedPart && pieceOfClickedPart();
+  byId('part-controls').hidden = !piece || Boolean(crash.scene);
+  if (!piece) return;
+  const set = transparencyOf[clickedPart];
+  const transparency = set === undefined ? 1 - piece.opacity : set;
+  byId('part-transparency').value = Math.round(transparency * 100);
+  byId('part-transparency-reading').textContent = `${Math.round(transparency * 100)} %`;
+  byId('hide-part').textContent = transparency === 1 ? 'Show' : 'Hide';
+}
+
+function setClickedTransparency(transparency) {
+  setTransparency(clickedPart, transparency);
+  showPartControls();
+}
+
+function letGoOfPart() {
   const bubble = byId('bubble');
   const focusWasInBubble = bubble.contains(document.activeElement);
-  chosenPart = row ? row.id : null;
-  bubbleSpot = row ? spot || nearestPieceOf(row.id) : null;
-  if (row) fillBubble(row);
-  bubble.hidden = !row;
-  if (row) placeBubble();
-  else if (focusWasInBubble && !byId('bought').hidden) byId('bought-button').focus();
+  [chosenPart, clickedPart] = [null, null];
+  bubble.hidden = true;
+  if (focusWasInBubble && !byId('bought').hidden) byId('bought-button').focus();
   markChosenInList();
   wake();
 }
 
-// The bubble stands above its spot with a tail pointing at it, or below when there is no room above.
-// It stays inside the picture and clear of the buttons at the top.
+function choosePiece(piece) {
+  chosenPart = piece.boughtRow || null;
+  clickedPart = piece.part;
+  fillBubble(piece);
+  byId('bubble').hidden = false;
+  showPartControls();
+  placeBubble();
+  markChosenInList();
+  wake();
+}
+
+function chooseRow(rowId) {
+  const piece = nearestPieceOf(rowId);
+  if (piece) choosePiece(piece);
+}
+
+// The bubble stands at the bottom of the picture, above the bars of controls there. It goes with its part.
 function placeBubble() {
-  if (!chosenPart) return;
-  const piece = pieceUnderBubble();
-  const bubble = byId('bubble');
-  const stage = byId('stage');
-  const width = stage.clientWidth;
-  const height = stage.clientHeight;
-  if (!piece) {
-    choosePart(null);
+  if (!clickedPart) return;
+  if (!pieceOfClickedPart()) {
+    letGoOfPart();
     return;
   }
-  if (!width || !height || !shown.lens) return;
-  const point = (bubbleSpot && bubbleSpot.point) || boxMiddle(guide.mesh[piece.mesh]);
-  const [spotX, spotY] = toScreen(add(rotate(piece.r, point), piece.t), width, height);
-  const bubbleWidth = bubble.offsetWidth;
-  const bubbleHeight = bubble.offsetHeight;
-  const top = byId('view-tools').offsetHeight + 22;
-  const lowest = height - bubbleHeight - BUBBLE_FROM_EDGE;
-  const below = spotY - BUBBLE_TAIL - bubbleHeight < top;
-  const x = clamp(spotX - bubbleWidth / 2, BUBBLE_FROM_EDGE, width - bubbleWidth - BUBBLE_FROM_EDGE);
-  const wanted = below ? spotY + BUBBLE_TAIL : spotY - BUBBLE_TAIL - bubbleHeight;
-  const y = clamp(wanted, Math.min(top, lowest), lowest);
-  const tail = clamp(spotX - x, BUBBLE_TAIL_FROM_CORNER, bubbleWidth - BUBBLE_TAIL_FROM_CORNER);
-  bubble.classList.toggle('below', below);
-  bubble.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-  bubble.style.setProperty('--tail', `${tail.toFixed(1)}px`);
+  const bars = [byId('car-controls'), byId('procedure-controls')].filter((bar) => !bar.hidden);
+  const height = byId('stage').clientHeight;
+  const lowest = bars.reduce((top, bar) => Math.min(top, bar.offsetTop), height);
+  byId('bubble').style.bottom = `${height - lowest + BUBBLE_FROM_EDGE}px`;
+}
+
+function wirePartControls() {
+  byId('part-transparency').oninput = (event) => setClickedTransparency(event.target.value / 100);
+  byId('hide-part').onclick = () => setClickedTransparency(transparencyOf[clickedPart] === 1 ? null : 1);
+  byId('show-all-parts').onclick = showAllParts;
 }
 
 function wireBoughtParts() {
+  wirePartControls();
   byId('bought-button').onclick = () => openBoughtList(byId('bought-list').hidden);
   byId('bought').addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || byId('bought-list').hidden) return;
@@ -2418,9 +2677,9 @@ function wireBoughtParts() {
   });
 }
 
-// ---- Which bought part a click in the picture lands on
-// Solid pieces hide what is behind them. Faint ones are looked through, so a faint bought part can be clicked.
+// ---- Which part a click in the picture lands on
 
+const CLICKABLE_FROM_OPACITY = 0.5;
 const cornersOfMesh = {}; // the stored corners of each mesh that a ray has been tried against
 
 function rayThrough(clientX, clientY) {
@@ -2508,48 +2767,28 @@ function distanceAlongRay(piece, ray) {
   return nearestTriangleAlong(cornersOfMesh[piece.mesh], stored);
 }
 
-function boughtPieceAt(clientX, clientY) {
+// The piece under a click. A click goes through what is less than half solid to what is behind it, but a faint
+// bought part can be clicked in front of a solid one.
+function pieceAt(clientX, clientY) {
   const ray = rayThrough(clientX, clientY);
-  let wallAt = Infinity; // the nearest solid piece
-  let wallPiece = null;
-  let faintAt = Infinity; // the nearest faint bought part
-  let faintPiece = null;
-  (shown.pieces || []).forEach((piece) => {
-    if (!piece.solid && !piece.boughtRow) return;
+  const nearest = { solid: [Infinity, null], bought: [Infinity, null], faint: [Infinity, null] };
+  (shown.pieces || []).filter((piece) => !piece.hidden).forEach((piece) => {
     const distance = distanceAlongRay(piece, ray);
-    if (piece.solid && distance < wallAt) {
-      wallAt = distance;
-      wallPiece = piece.boughtRow ? piece : null;
-    } else if (!piece.solid && distance < faintAt) {
-      faintAt = distance;
-      faintPiece = piece;
-    }
+    const kind = piece.opacity >= CLICKABLE_FROM_OPACITY ? 'solid' : (piece.boughtRow && piece.ghost && 'bought') || 'faint';
+    if (distance < nearest[kind][0]) nearest[kind] = [distance, piece];
   });
-  const piece = faintAt < wallAt ? faintPiece : wallPiece;
-  return piece && { piece, point: addScaled(ray.from, ray.along, Math.min(faintAt, wallAt)) };
+  const { solid, bought, faint } = nearest;
+  const [, piece] = [bought[0] < solid[0] ? bought : solid, faint].find(([, found]) => found) || [];
+  return piece || null;
 }
 
-function numberAmongItsMesh(piece) {
-  let number = 0;
-  for (const other of shown.pieces) {
-    if (other === piece) break;
-    if (other.mesh === piece.mesh) number++;
-  }
-  return number;
-}
-
-// A click in the picture: the bought part under it is chosen, with the bubble's tail at the clicked point.
-// A click on anything else lets go of the chosen part. Either way the list closes, so it does not cover the car.
+// A click in the picture chooses the part under it. A click on nothing lets go of the chosen part. Either way the
+// list closes, so it does not cover the car.
 function clickPicture(clientX, clientY) {
-  const hit = boughtPieceAt(clientX, clientY);
+  const piece = pieceAt(clientX, clientY);
   openBoughtList(false);
-  if (!hit) {
-    choosePart(null);
-    return;
-  }
-  const piece = hit.piece;
-  const inOwnAxes = rotate(transposed(piece.r || IDENTITY), subtract(hit.point, piece.t));
-  choosePart(piece.boughtRow, { mesh: piece.mesh, number: numberAmongItsMesh(piece), point: inOwnAxes });
+  if (piece) choosePiece(piece);
+  else letGoOfPart();
 }
 
 // ---- Colors: ready-made designs, and a color and a finish for each printed part. Only a guide with paint has
@@ -2663,7 +2902,7 @@ function openColors(open) {
   byId('colors-button').setAttribute('aria-expanded', open);
   if (open) {
     openBoughtList(false);
-    choosePart(null);
+    letGoOfPart();
     byId('colors-panel').style.setProperty('--below-tools', `${byId('view-tools').offsetTop + byId('view-tools').offsetHeight + 6}px`);
   }
   if (shown.index === LAST) aimCameraAt(LAST);

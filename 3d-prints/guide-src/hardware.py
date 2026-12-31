@@ -96,7 +96,7 @@ LENGTH_MM = {
 # kind: its color in the pictures and in the screw table
 COLOR = {
     's_m2x6': '#7c3aed',
-    's_m3x8': '#111827',
+    's_m3x8': '#b4bcc6',
     's_m3x12': '#1f6feb',
     's_m3x16': '#0b8f4d',
     's_m3x20': '#6d28d9',
@@ -144,6 +144,15 @@ TO_BUY = [
     ('w_m3', 'M3 large washer, 9 mm across', 'DIN 9021, or the printed ones from plate 15'),
     ('w_m4', 'M4 washer, metal, 9 mm across', ''),
 ]
+
+# kind: its name when it is clicked in the picture
+NAME = {
+    **{kind: name for kind, name, _ in TO_BUY},
+    's_m2x6': 'M2×6 screw for plastic',
+    's_m3x25cap': 'M3×25 screw',
+    's_m3x25csk': 'M3×25 screw, countersunk',
+    'clamp': 'Cable ties',
+}
 
 # how far a piece stands off its hole while a step shows it going in, beyond its own length
 INSERT_STANDS_OFF_MM = 14

@@ -57,6 +57,7 @@ The owner's own case design (V3), redrawn slimmer and with grips. Wired part by 
 - The back panel (two M3 screws, caps with a dot) comes off with the battery on it and opens the way to battery plug, charging board and ESP32. A stick or a WAGO also needs the grips off. The ESP32's own USB port is free only while the charging board is out.
 - Thickness: about 3.7 mm less at the lower edge is possible; then the charging board's terminal sets it, and about 30 cm³ of room for wires is lost.
 - All 12 insert posts are 10.0 mm round at the top. The insert alignment tool (PETG, one M3×8, nothing to adjust) slips over them and presses each insert straight with its cold screw head. The two M4 inserts come last: they heat the tool about 10 °C past what PETG holds (calculated), which the owner accepted to do without a change to ASA. A larger block with two set screws was too bulky and complicated for the owner. Keep the posts' tops when the front changes.
+- The joystick test stays in the guide for good (the owner's decision, 2026-12-31): it lets every reader check their own joystick before printing the big front.
 - The joystick mount test is cut out of the front in the CAD model, so it is exported again whenever the front changes. Its plate holds one real clamp, one of each spacer, a ring and the centering tool, which go on into the remote; plate 4 and 5 hold the rest.
 - Eight screw seats (stick clamps, board clamps, panel) print closed by a 0.3 mm skin, pushed through once with a hex key.
 - The screen's cover keeps M2×6 screws in plastic. M2 inserts were rejected: only 0.7 mm would remain behind the visible face.
@@ -137,6 +138,7 @@ Settled decisions:
 - Concise. Every step follows the printed pieces and the model; nothing is stated that the sources do not show.
 - American spelling: color, tires, center, plow, curb.
 - One meaning per word: "plate" is a print plate; the steering's own cover is the "cover plate"; the bed is the "build plate"; the car's floor is the "bottom plate"; "battery frame" and "push frame" in full; the thin printed links holding a ball are "tabs"; the phone accessory is the "phone stand", its tilting part the "holder".
+- In a picture, labels stand clear of the parts with an arrow to them, a screw hangs behind the part it holds, and an insert goes in from above: a part that takes it from below is shown turned over (the owner's wishes, 2026-12-31). M3×8 screws are silver.
 - A step names the screw by size, the side, the tool where it is not obvious, and how tight.
 - PETG parts are tightened "until the washer sits flat"; "until the plastic just gives" is for TPU only.
 - Steps that need power say: no wheel touching the table (the car is 4WD). Chapters that open the drive line start with unplugging the battery.
