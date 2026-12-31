@@ -10,6 +10,7 @@ import sys
 
 from bambu import BED_MM
 from bambu import CUT_INFORMATION
+from bambu import FORBIDDEN_IN_A_NAME
 from bambu import MODEL
 from bambu import RELATIONSHIPS
 from bambu import SETTINGS
@@ -156,6 +157,7 @@ def main(source, result, plate_name, pattern_name, *parts):
             return way_between(plate, old_columns, plate, columns)
 
         model, settings = move_in_model(model, shift_of), move_in_assembly(settings, shift_of)
+    stop_unless(not set(plate_name) & set(FORBIDDEN_IN_A_NAME), 'a plate name may not hold any of %s' % FORBIDDEN_IN_A_NAME)
     stop_unless(plate_name not in settings, 'the name %r is already in the file' % plate_name)
     plate_x, plate_y = grid_position(plate_number, columns)
     pattern = Pattern(project, model, settings, pattern_name)

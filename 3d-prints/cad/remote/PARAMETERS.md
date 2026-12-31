@@ -4,7 +4,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 
 "Rough" marks a size that is assumed or read from a photo, not measured. Each part also lists what it assumes about bought parts.
 
-`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the antenna blank and the fit test are in neither.
+`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the two thin shims, the antenna blank, the test pieces, the practice post and the insert stamp are in neither. Hot glue is drawn as a neat bead.
 
 ## Antenna blank (`parts/antenna_blank.step`)
 
@@ -28,28 +28,34 @@ Assumed: the antenna's thread (usual SMA size).
 
 Material: PETG.
 
-Assumed: the battery. The owner gave 10 mm for its thickness; 61 x 52 mm comes from the recess in the first case, not from the battery itself.
+Assumed: nothing about the battery any more: it is a PKCELL LP785060, and its largest sizes, 62.5 x 50.5 x 8.1 mm, are from the maker's drawing. That it swells by up to 0.8 mm is a rule of thumb.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
 | `t` | 2.4 mm | 2.2 to 3 | Thickness |
 | `x0` | 44 mm | 42 to 46 | Seam to the left grip |
 | `gap` | 0.35 mm | 0.25 to 0.45 | Gap at the seams. Why: 0.25 was right and 0.15 too tight for a 45 degree sliding fit on this printer |
-| `battery_l` | 61 mm | 40 to 61 | Battery, length. Why: the owner's battery is a flat pouch pack, 10 thick, in the 53 x 62 recess the owner drew. The pack is taken as 52 x 61 |
-| `battery_w` | 52 mm | 25 to 52 | Battery, width |
-| `battery_t` | 10 mm | 4 to 10 | Battery, thickness |
-| `battery_play` | 1 mm | 0.6 to 2 | Room beside the battery, in all |
+| `battery_l` | 62.5 mm | 40 to 62.5 | Battery, length. Why: the battery is a PKCELL LP785060, 3.7 V, 2500 mAh. Its maker gives at most 62.5 x 50.5 x 8.1, with the protection board and the leads at one short end |
+| `battery_w` | 50.5 mm | 25 to 51 | Battery, width |
+| `battery_t` | 8.1 mm | 4 to 9 | Battery, thickness |
+| `battery_play` | 1 mm | 0.6 to 2 | Room beside the battery, in all. Why: 1 mm of soft foam tape on the end with the leads and on one long side takes up this room, so the battery does not move and nothing hard presses on its protection board |
+| `battery_foam` | 0.7 mm | 0 to 1 | Foam under the battery, pressed together |
 | `strap_w` | 20 mm | 12 to 22 | Width of the strap slot |
+| `wall_2` | 1.2 mm | 0.8 to 1.4 | Second wall round the battery. Why: in a fall the battery hits these walls with about 50 N |
+| `rib_h` | 4 mm | 2 to 5 | Height of the ribs. Why: without them a squeeze of 60 N in the middle bends the panel 3.6 mm |
+| `strap_x` | 82 mm | 78 to 84 | Middle of the strap. Why: nothing of it stands outside the walls, where the plugs of the ESP32 are, and it does not cross the plug of the screen |
 
 ## Board clamp (`parts/clamp_short.step`, `parts/clamp_long.step`)
 
-Material: PETG. The table shows the short one, for the charger board. The long one, for the ESP32 board, has `foot` 6.1 mm, `reach` 7.1 mm and `toe_w` 3.4 mm.
+Material: PETG. The table shows the drawing's own values. The long one, for the ESP32 board, has `foot` 6.1 mm, `reach` 8.3 mm, `toe_w` 2.8 mm and `toe_in` 6.2 mm; the short one has `reach` 13.4 mm and `toe_in` 10.1 mm.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `t` | 3 mm | 2.4 to 4 | Thickness |
-| `reach` | 8 mm | 6.8 to 8.2 | Reach over the board. Why: on the ESP32 it must end before the first connector, so it is shorter there and its toe wider |
-| `toe_w` | 2.6 mm | 2.4 to 3.4 | Toe, width |
+| `t` | 4 mm | 3.6 to 4.4 | Thickness |
+| `neck_w` | 6.4 mm | 5 to 7 | Neck, width. Why: wide at the screw and as wide as the toe at its end, so nothing beside the toe comes near a connector |
+| `toe_in` | 4.7 mm | 4.4 to 10.4 | Toe, start. Why: the screw posts stand clear of the walls, so the iron and the insert stamp have room. The clamp spans the gap |
+| `reach` | 8 mm | 6.6 to 13.8 | Reach over the board. Why: on the ESP32 it must end before the first connector, so it is shorter there and its toe wider |
+| `toe_w` | 2.6 mm | 2.4 to 4.6 | Toe, width |
 | `foot` | 1.9 mm | 1.6 to 6.4 | Foot, down to the board |
 
 ## Centering tool (`parts/centering_tool.step`)
@@ -61,8 +67,8 @@ Assumed: the stick's metal body, 16 x 16 mm (maker's drawing of this type; clone
 | Name | Value | Range | Note |
 |---|---|---|---|
 | `body` | 16 mm | 15 to 17 | Stick body, across. Rough: the metal body of this kind of stick is 16 x 16 on the maker's drawing of the type (Alps RKJXK); clones may differ by about 0.3 |
-| `plug_d` | 28.2 mm | 27.5 to 28.4 | Plug that fits the opening. Why: the opening is 28.6 at its narrowest. The stick rings go on after the tool has been used |
-| `plug_l` | 12 mm | 10 to 16 | Plug length |
+| `plug_d` | 28.2 mm | 27.5 to 28.4 | Plug that fits the opening. Why: the opening is 28.6 at its narrowest. The stick ring comes out first; it is pressed in without glue |
+| `gauge` | 0.6 mm | 0.4 to 0.8 | Gap under the rim at the right height. Why: at the drawn height the rim ends 0.6 above the face. The shims are the feeler: the 0.4 one slips under the rim and the 1.0 one does not. So the height of the module shows without measuring. How high the thumb cap sits on it differs from cap to cap, so the last test is to roll the stick with the cap on and the ring in |
 
 ## Fit test (`parts/fit_test.step`)
 
@@ -72,11 +78,11 @@ Material: PETG. No named sizes of its own; it takes them from the front. Print i
 
 Material: PETG.
 
-Assumed: the joystick board and the stick's place on it (photo), the lever connector (assumed to be a WAGO 221-413), the antenna jack (usual SMA sizes), the side of the ESP32 its wires are on, and the PETG shrinkage. The ESP32 board and the charger board follow their makers' drawings.
+Assumed: the joystick board and the stick's place on it (photos of the module, good to about 0.5 mm), the lever connector (assumed to be a WAGO 221-413), the antenna jack (usual SMA sizes), how many connectors sit on the ESP32 and where (photo), the size of a hand-made bead of hot glue, and the PETG shrinkage. The ESP32 board and the charger board follow their makers' drawings.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `depth_low` | 24.2 mm | 20.4 to 27 | Inside depth at the lower edge. Why: straight plugs need 24 mm there; everything else needs less. With soldered wires or right-angle plugs 20.5 all over is enough |
+| `depth_low` | 24.2 mm | 20.4 to 27 | Inside depth at the lower edge. Why: it was drawn for 14 mm high jumper plugs on the ESP32 and the bend of their wires. The owner's JST XH connectors stand only 9.8 high, so 20.5 all over would do; then the charger's terminal sets the height |
 | `slope_deg` | 2.125 deg | 0 to 3 | Slope of the back |
 | `shrink` | 0.003 | 0 to 0.006 | PETG shrinkage. Rough: PETG shrinks about 0.2 to 0.4 % while it cools. Every size that must fit a bought part is drawn this much larger. Measure the 50 mm fit test and correct it here |
 | `band_h` | 3 mm | 2 to 4 | Height of the soft band |
@@ -85,7 +91,7 @@ Assumed: the joystick board and the stick's place on it (photo), the lever conne
 | `pocket` | 5 mm | 4.6 to 5 | Pixel pockets, across |
 | `pocket_deep` | 1.4 mm | 1.2 to 1.5 | Pixel pockets, depth |
 | `push_d` | 3 mm | 2.9 to 3.2 | Push-out holes, for a 2.5 mm hex key |
-| `land` | 11.5 mm | 10 to 13 | Height of the stick posts |
+| `land` | 10.5 mm | 9.5 to 13 | Height of the stick posts. Why: on photos of the owner's module the stem stands about 5.4 over the metal body and not 6.4, so the thumb cap sits about 1 lower on it. With 1.0 of shims the cap then ends where it was drawn; 0 to 2.0 allow for 1 more or less |
 | `insert3_d` | 4 mm | 3.9 to 4.2 | Pocket for M3 inserts |
 | `insert4_d` | 5.6 mm | 5.5 to 5.8 | Pocket for M4 inserts |
 | `post_reach` | 20 mm | 20 to 22 | Stick screws, from the module's middle |
@@ -94,8 +100,13 @@ Assumed: the joystick board and the stick's place on it (photo), the lever conne
 | `axis_u` | 16.7 mm | 15 to 18 | Stick axis from the end without pins |
 | `axis_v` | 12.2 mm | 11 to 14 | Stick axis from the potentiometer side |
 | `screen_screw_d` | 2.4 mm | 2.2 to 2.6 | Holes for the screen's screws. Why: the screws pass freely here and bite only in the cover, so they pull it down tight |
+| `plug_gap` | 26.8 mm | 21 to 27 | Opening for the stick's plug and its glue. Why: hot glue holds the plug on the joystick board. A hand-made bead stands 3 beside the plug, and the board is still slid by 1.5 and turned by 2 degrees to center the stick |
+| `post3_d` | 10 mm | 9.6 to 10 | Posts with M3 inserts. Why: 3 of plastic round every insert |
+| `post4_d` | 11.6 mm | 10 to 12 | Posts with M4 inserts |
+| `rib` | 3 mm | 2.4 to 4 | Ribs of the posts |
+| `post_top` | 3.1 mm | 3 to 3.6 | Plain round top of the posts. Why: every post ends in the same round top, 10.0 across, so a insert stamp slips over all of them |
 | `switch_d` | 6.3 mm | 6.1 to 6.5 | Hole for the on/off switch |
-| `vent` | 4 mm | 2 to 4.2 | Vent holes, across the flats |
+| `vent` | 3 mm | 2 to 3.4 | Vent holes, across the flats |
 | `port_w` | 9.8 mm | 9.5 to 10.4 | Opening for the port, wide. Why: the port is flush with the outside, so a plug's body stays outside and may have any size. Only the 8.94 x 3.2 port needs room |
 | `port_h` | 3.9 mm | 3.7 to 4.3 | Opening for the port, high |
 | `port_skin` | 0.9 mm | 0.85 to 0.95 | Wall in front of the charger board |
@@ -106,7 +117,17 @@ Assumed: the joystick board and the stick's place on it (photo), the lever conne
 | `wago_w` | 18.8 mm | 12 to 19 | Wire connector, width. Rough: which connector the owner has is assumed |
 | `wago_d` | 18.6 mm | 18 to 19 | Wire connector, depth |
 | `wago_h` | 8.4 mm | 8 to 9 | Wire connector, height |
-| `jst_room` | 0.8 mm | 0.4 to 1 | Extra room for JST connectors on the ESP32. Why: JST PH connectors soldered there are 4.5 wide and can reach 2.8 past the pins, which would just touch the wall. The slope at its end prints without support |
+| `rim_beam` | 1 mm | 0 to 1.6 | Extra thickness at the open rim. Why: pushed inward, a wall bends across its printed layers, and the rim is only 1.4 thick beside the soft band |
+| `corner_up` | 19 mm | 15 to 20 | Inside radius of the upper corners |
+| `corner_low` | 16.5 mm | 13 to 17 | Inside radius of the lower corners |
+| `band_ridge` | 0.4 mm | 0.3 to 0.5 | Height of the ridge under the band. Why: the band is stretched and would pull off where the edge curves inward; its groove hooks behind this ridge |
+| `lip_top` | 6.2 mm | 5 to 7 | Height of the lips over the ESP32's corners |
+| `jst_room` | 0.8 mm | 0.4 to 1 | Extra room for JST XH connectors on the ESP32. Why: a JST XH header reaches 3.4 past its pins on its thicker side, over the board's edge, and would touch the wall. The slope at its end prints without support |
+| `mouth3_d` | 4.8 mm | 4.7 to 5 | Mouth for an M3 insert's knurl. Rough: a dealer lists 6.3 knurl, 5.5 narrow end and 5.6 hole for the M4 insert; for the M3 one 4.6, 3.9 and 4.0 are assumed. Holes on this printer come out 0.1 to 0.2 tighter than drawn. Set the inserts 0.4 below the top: the knurl then loses about 15 % of its bite, and 30 % if they end flush |
+| `lead3_d` | 4.1 mm | 4 to 4.2 | Lead bore for an M3 insert's narrow end |
+| `mouth4_d` | 6.5 mm | 6.4 to 6.7 | Mouth for an M4 insert's knurl |
+| `lead4_d` | 5.7 mm | 5.6 to 5.8 | Lead bore for an M4 insert's narrow end |
+| `sink3_d` | 5.8 mm | 5.6 to 6 | Top of the M3 pockets, for the head that presses the insert. Why: the insert stamp sets the insert 0.4 below the top with the head of an M3 screw, 5.5 across, which sinks in here |
 
 ## Grip shell (`parts/grip_left.step`, `parts/grip_right.step`)
 
@@ -120,17 +141,35 @@ Assumed: the shape. It suits an average adult hand, not a measured one.
 | `high` | 12 mm | 6 to 14 | Height of the grip over the panel |
 | `x0` | 44 mm | 42 to 46 | Seam to the back panel |
 
-## Height shim (`parts/height_shim.step`)
+## Height shim (`parts/height_shim_04.step`, `parts/height_shim_06.step`, `parts/height_shim_10.step`)
 
-Material: PETG.
+Material: PETG. Three thicknesses for each stick, told apart by their notches.
 
 Assumed: the joystick board, 34 x 26 to 35.5 x 28 mm.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `t` | 1 mm | 0.4 to 2 | Thickness |
+| `t` | 1 mm | 0.4 to 2 | Thickness. Why: it is hard plastic, because the screws press through the shim, and they should clamp PETG on PETG only. Soft plastic would creep, and the stick would come loose. A set for each stick: 0.4, 0.6 and 1.0. Alone or stacked they give 0, 0.4, 0.6, 1.0, 1.4, 1.6 and 2.0. Start with 1.0 |
+| `marks` | 3 | 1 to 3 | Notches |
 | `bar` | 3 mm | 2.4 to 4 | Bar width. Rough: allows for boards from 34 x 26 to 35.5 x 28 |
-| `plug_w` | 19.2 mm | 15.6 to 20 | Opening for the stick's connector |
+
+## Insert stamp (`parts/insert_stamp.step`)
+
+Material: PETG, with the two M4 inserts pressed last, because they heat it past its softening point. ASA or ABS holds for all. Its face is the head of an M3x8.
+
+Assumed: a DIN 912 head, 2.86 to 3.0 mm high.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `post_d` | 10 mm | 9 to 12 | Posts, across their tops. Why: all 12 posts of the remote's front are 10.0 across at the top |
+| `play` | 0.25 mm | 0.15 to 0.35 | Play around the post, on each side. Why: a post may come out 0.1 larger, and the cap, a hole, about 0.2 tighter than drawn |
+| `cap_wall` | 1.5 mm | 1.2 to 2 | Cap, wall |
+| `cap_deep` | 1.6 mm | 1.2 to 3 | Cap, how far it reaches over the post. Why: the post with the least plain round has about 1.8 below its top |
+| `long` | 30 mm | 26 to 40 | Length, from the thumb end to where it stands on the post. Why: the deepest post lies 18.0 below the rim; 12 stay above it for the fingers |
+| `foot_d` | 20 mm | 16 to 26 | Thumb end, across |
+| `floor_deep` | 2.6 mm | 2.4 to 2.8 | Pocket for the screw's head, down to its floor. Why: a DIN 912 M3 head is 2.86 to 3.0 high, so it stands out 0.26 to 0.40; as a multiple of the 0.2 layers the floor prints where it is drawn |
+| `head_d` | 7 mm | 6.6 to 7.6 | Pocket for the screw's head, across. Why: wider than the 5.5 head, so that an M4 insert, 6.34 across, does not touch the plastic |
+| `pilot` | 2.7 mm | 2.5 to 2.8 | Hole that the M3 screw cuts its thread in. Rough: holes come out 0.1 to 0.2 tighter than drawn; the screw cuts its thread once |
 
 ## Joystick clamp (`parts/joystick_clamp.step`)
 
@@ -140,8 +179,26 @@ Assumed: the joystick board, 34 x 26 to 35.5 x 28 mm.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `t` | 4 mm | 3.6 to 5 | Thickness. Why: a hard click of 30 N should bend it by no more than about 0.15 |
+| `t` | 5 mm | 4.4 to 5.4 | Thickness. Why: a hard click of 30 N should bend it by no more than about 0.15 |
 | `bar` | 3 mm | 2.4 to 4 | Bar width. Rough: allows for boards from 34 x 26 to 35.5 x 28 |
+
+## Joystick mount test (`parts/joystick_test.step`)
+
+Material: PETG, printed with the front's settings. Print it before the front. It is not part of the remote.
+
+It is cut out of the front at the place of the left stick, so it has no sizes of its own and follows every change of the front. These named sizes of the front decide it:
+
+| Name in the front | Value | What it decides here |
+|---|---|---|
+| `land` | 10.5 mm | Height of the pads and posts, and so of the stick |
+| `plug_gap` | 26.8 mm | Opening for the plug and its glue |
+| `insert3_d`, `lead3_d`, `mouth3_d`, `sink3_d` | 4, 4.1, 4.8 and 5.8 mm | Pockets for the two M3 inserts |
+| `post3_d` | 10 mm | Round tops for the insert stamp |
+| `post_reach` | 20 mm | Distance of the screws from the middle of the board |
+
+Only two things differ from the front: one pixel pocket at the lower edge is closed, and the name STICK is engraved 0.4 mm deep under the plug.
+
+Assumed: the joystick board and the stick's place on it (photos of the module, good to about 0.5 mm).
 
 ## Light hole plug (`parts/light_plug.step`)
 
@@ -163,6 +220,14 @@ Material: PETG. One shape for all four colors: 33 light blue, 14 blue, 6 red and
 | `thick` | 1.6 mm | 1.4 to 2 | Tile thickness |
 | `rib` | 0.15 mm | 0.05 to 0.25 | How far the grip ribs stand out. Why: the small ribs press on the pocket's walls and give way, so the tile holds. They are drawn just touching, because pockets on this printer come out 0.1 to 0.2 tighter than drawn. It then comes out with a push from inside |
 
+## Practice post (`parts/insert_practice_post.step`)
+
+Material: PETG, like the front. One M4 post as in the front, to practice on. For M3, use the two posts of the joystick mount test.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `post_d` | 10 mm | 9 to 12 | Posts, across their tops. Why: the joystick mount test has two real M3 posts to practice on, so only an M4 post is needed here |
+
 ## Screen cover (`parts/screen_cover.step`)
 
 Material: PETG.
@@ -180,7 +245,7 @@ Material: TPU 95A. The marked one has `dot` 1 and opens the back panel.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `d` | 8 mm | 7.8 to 8.4 | Across. Why: TPU gives way, so it holds in the 8.0 mouth by itself and comes out with a needle pushed into the small pit. The pit does not go through, so nothing gets past the cap to the screw. A hex peg of 2.5 or 3 mm would break, and a head's socket is shallow and often dirty. Drawn as wide as its mouth: mouths on this printer come out 0.1 to 0.2 tighter than drawn, which is the press fit |
+| `d` | 9 mm | 8.8 to 9.4 | Across. Why: TPU gives way, so it holds in the 9.0 mouth by itself and comes out with a needle pushed into the small pit. The pit does not go through, so nothing gets past the cap to the screw. A hex peg of 2.5 or 3 mm would break, and a head's socket is shallow and often dirty. Drawn as wide as its mouth: mouths on this printer come out 0.1 to 0.2 tighter than drawn, which is the press fit |
 | `t` | 1.4 mm | 1.2 to 1.5 | Thickness |
 | `dot` | 0 | 0 to 1 | Ring |
 
@@ -200,9 +265,10 @@ Assumed: the thumb cap's dome (photos) and the stick's largest tilt of 33 degree
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `gap` | 1.05 mm | 0.7 to 2 | Smallest gap to the dome. Why: the first 1.2 mm stand upright, so no edge curls up; both bevels come above that, on the side one sees. The upright outer edge sits in the front's recess and centers the ring. Two small drops of glue under it hold it. Rough: the dome's size and height come from photos of the cap, not from a measurement. If the cap rubs, make the gap wider |
+| `gap` | 1.05 mm | 0.7 to 2 | Smallest gap to the dome. Why: the first 1.2 mm stand upright, so no edge curls up; both bevels come above that, on the side one sees. The upright outer edge sits in the front's recess and centers the ring. Three small ribs press it in, so it needs no glue and comes out again to center the stick. Rough: the dome's size and height come from photos of the cap, not from a measurement. If the cap rubs, make the gap wider |
 | `high` | 1 mm | 0.6 to 1.2 | Height above the face |
 | `across` | 32 mm | 31.6 to 32.1 | Outside diameter |
+| `grip_rib` | 0.25 mm | 0.15 to 0.35 | How far the three ribs stand out |
 
 ## Switch nut cap (`parts/switch_nut_cap.step`)
 

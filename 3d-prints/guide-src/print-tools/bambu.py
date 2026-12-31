@@ -12,6 +12,7 @@ CUT_INFORMATION = 'Metadata/cut_information.xml'
 
 PLATE_SPACING_MM = 307.2        # from one plate to the next in the grid
 BED_MM = 256
+FORBIDDEN_IN_A_NAME = '<>:/\\|?*"'       # Bambu Studio shows an error for a plate named with one of these
 
 
 class Project:
