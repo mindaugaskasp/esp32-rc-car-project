@@ -63,17 +63,29 @@ def page_chapter(drawn, words):
 def page_chapters():
     """Every chapter by its key, in the order of the guide."""
     assert set(texts.CHAPTERS) == {drawn['id'] for drawn in chapters.CHAPTERS}, 'texts.py and chapters.py differ'
+    optional = [bool(texts.CHAPTERS[drawn['id']].optional) for drawn in chapters.CHAPTERS]
+    assert optional == sorted(optional), 'an optional chapter stands before one that the car needs'
     return {drawn['id']: page_chapter(drawn, texts.CHAPTERS[drawn['id']]) for drawn in chapters.CHAPTERS}
 
 
 # ---- the plates: the print file names them, plates.py adds what only a slice or the guide knows
 
+def is_needed(plate, scenes):
+    return any(not scenes[chapter]['opt'] for chapter in plate.chapters)
+
+
+def split_by_need(named_plates, scenes):
+    return ([plate for plate in named_plates if is_needed(plate, scenes)],
+            [plate for plate in named_plates if not is_needed(plate, scenes)])
+
+
 def plate_total_rows(named_plates, scenes):
+    """The line under the plates that the car needs, and the lines under the optional ones."""
     once = [plate for plate in named_plates if plate.number not in PLATES_NOT_COUNTED]
-    needed = [plate for plate in once if any(not scenes[chapter]['opt'] for chapter in plate.chapters)]
+    needed, _ = split_by_need(once, scenes)
     left_out = ', '.join(str(number) for number in PLATES_NOT_COUNTED[:-1]) + ' and %d' % PLATES_NOT_COUNTED[-1]
-    return markup.rows([
-        tables.plate_total_row('The car without its add-ons', 'Only the plates of chapters that are not optional', needed),
+    needed_row = tables.plate_total_row('The car without its add-ons', 'Without plates %s: each is the other version of a plate counted here' % left_out, needed)
+    return needed_row, markup.rows([
         tables.plate_total_row('The car with every add-on', 'Without plates %s: each is the other version of a plate counted here' % left_out,
                         once),
         tables.plate_total_row('All %d plates' % len(named_plates), 'Every plate once', named_plates),
@@ -227,14 +239,19 @@ def read():
     print('filament', filament)
     speed = speed_table() + weight_map(weighed) + markup.crash_list(
         texts.CRASH_TITLE, crash.rows_in_words(), texts.CRASH_NOTES)
+    needed_plates, optional_plates = split_by_need(named_plates, scenes)
+    needed_total, all_totals = plate_total_rows(named_plates, scenes)
     return tables.Guide(
         title='RC car assembly',
         thing='car',
         scenes=scenes,
         pages=markup.fill(open(PAGES).read(), dict(
             ORIGINAL=markup.attribute(texts.ORIGINAL_CAR_URL),
-            PLATES=tables.plate_rows(named_plates, scenes),
-            PLATE_TOTALS=plate_total_rows(named_plates, scenes),
+            PLATES=tables.plate_rows(needed_plates, scenes),
+            PLATE_TOTAL=needed_total,
+            OPTIONAL_PLATES=tables.plate_rows(optional_plates, scenes),
+            OPTIONAL_PLATE_COUNT=str(len(optional_plates)),
+            OPTIONAL_PLATE_TOTALS=all_totals,
             PLATE_COUNT=str(len(named_plates)))),
         printed=tables.printed_guide(texts.START, scenes, finished, speed),
         data=page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes),

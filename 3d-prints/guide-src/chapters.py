@@ -310,6 +310,7 @@ WHEELS = chapter(
         step((-52, 24), fit=around([128, REAR_AXLE_Y, 0], 46)),
     ])
 
+# the ones the car needs first: the step list keeps the optional ones in a section of their own
 CHAPTERS = [
     chassis_chapters.BOTTOM_PLATE,
     chassis_chapters.GEARBOXES,
@@ -327,8 +328,8 @@ CHAPTERS = [
     BATTERY_FRAME,
     WHEELS,
     steering_chapter.SERVO_LINK_CHAPTER,
-    metal_links.CHAPTER,
     SIDE_GUARDS,
+    metal_links.CHAPTER,
     quick_connect.CHAPTER,
     attachments.BUMPER,
     offroad.CHAPTER,

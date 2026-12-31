@@ -495,7 +495,10 @@ function firstEntryOfEachChapter(entries) {
 
 const timeline = timelineOf(guide);
 const LAST = timeline.length - 1;
-const STEP_COUNT = timeline.length - 2;
+const isOptional = (entry) => entry.kind === 'step' && Boolean(entry.chapter.opt);
+const OPTIONAL_STEP_COUNT = timeline.filter(isOptional).length;
+// the chapters that the build needs come first
+const STEP_COUNT = timeline.length - 2 - OPTIONAL_STEP_COUNT;
 const firstEntryOf = firstEntryOfEachChapter(timeline);
 
 // Time counts entries: its whole part is the entry shown, the rest is how far that step has come.
@@ -1907,11 +1910,9 @@ function chapterHead(chapterId, chapterNumber) {
   head.className = 'chapter-head';
   const number = document.createElement('i');
   const name = document.createElement('b');
-  const optional = document.createElement('span');
   number.textContent = chapterNumber + 1;
   name.textContent = chapter.name;
-  optional.textContent = chapter.opt ? 'optional' : '';
-  head.append(number, name, optional);
+  head.append(number, name);
   head.setAttribute('aria-expanded', 'false');
   head.onclick = () => goTo(firstEntryOf[chapterId]);
   return head;
@@ -1930,11 +1931,41 @@ function chapterGroup(chapterId, chapterNumber) {
   return group;
 }
 
+// The optional chapters stand in a section of their own, closed until the reader opens it or goes to one of them.
+const optionalSection = document.createElement('details');
+
+function fillOptionalSection(groups) {
+  const summary = document.createElement('summary');
+  const count = document.createElement('small');
+  optionalSection.id = 'optional-parts';
+  count.textContent = groups.length;
+  summary.append('Optional parts ', count);
+  optionalSection.append(summary, ...groups);
+}
+
 function buildMenu() {
   const menu = byId('menu');
-  menu.appendChild(menuRow(0, 'Start', 'row top'));
-  guide.order.forEach((chapterId, chapterNumber) => menu.appendChild(chapterGroup(chapterId, chapterNumber)));
+  const groups = guide.order.map(chapterGroup);
+  const optionalGroups = groups.filter((group) => guide.scenes[group.dataset.id].opt);
+  menu.append(menuRow(0, 'Start', 'row top'), ...groups.filter((group) => !optionalGroups.includes(group)));
+  if (optionalGroups.length) {
+    fillOptionalSection(optionalGroups);
+    menu.appendChild(optionalSection);
+  }
   menu.appendChild(menuRow(LAST, guide.page.finished, 'row top'));
+}
+
+function openOptionalSectionFor(index) {
+  const goingTo = playback.goal === null ? index : Math.floor(playback.goal);
+  if (isOptional(timeline[goingTo])) optionalSection.open = true;
+}
+
+// One entry on or back. A closed optional section is passed over.
+function neighborOf(index, direction) {
+  const passOver = OPTIONAL_STEP_COUNT > 0 && !optionalSection.open;
+  if (passOver && direction > 0 && index === STEP_COUNT) return LAST;
+  if (passOver && direction < 0 && index === LAST) return STEP_COUNT;
+  return index + direction;
 }
 
 function fillList(list, text) {
@@ -1983,11 +2014,14 @@ function showChapterNeeds(chapter) {
 
 function cardHeading(index) {
   const entry = timeline[index];
-  if (entry.kind === 'start') return { count: `${STEP_COUNT} steps`, chapter: 'Start' };
+  const optionalCount = OPTIONAL_STEP_COUNT ? ` + ${OPTIONAL_STEP_COUNT} optional` : '';
+  if (entry.kind === 'start') return { count: `${STEP_COUNT} steps${optionalCount}`, chapter: 'Start' };
   if (entry.kind === 'end') return { count: 'Built', chapter: 'Done' };
   const chapter = entry.chapter;
   return {
-    count: `Step ${index} of ${STEP_COUNT}`,
+    count: isOptional(entry)
+      ? `Optional step ${index - STEP_COUNT} of ${OPTIONAL_STEP_COUNT}`
+      : `Step ${index} of ${STEP_COUNT}`,
     chapter: `${chapter.name} · step ${entry.stepNumber + 1} of ${chapter.steps.length}`,
   };
 }
@@ -2026,6 +2060,7 @@ function markMenu(index) {
 }
 
 function scrollMenuTo(row) {
+  if (!row.offsetParent) return;
   const menu = byId('menu');
   const fromTop = row.getBoundingClientRect().top - menu.getBoundingClientRect().top;
   const inView = fromTop >= 40 && fromTop <= menu.clientHeight - 60;
@@ -2034,6 +2069,7 @@ function scrollMenuTo(row) {
 
 function showCard(index) {
   showCardText(index);
+  openOptionalSectionFor(index);
   markMenu(index);
   scrollMenuTo(menuRows[index]);
   byId('card').scrollTop = 0;
@@ -2045,11 +2081,13 @@ function showCard(index) {
 function buildProgressBar() {
   const pieces = [['Start', 1]];
   guide.order.forEach((chapterId) => {
-    pieces.push([guide.scenes[chapterId].name, guide.scenes[chapterId].steps.length]);
+    const chapter = guide.scenes[chapterId];
+    pieces.push([chapter.name, chapter.steps.length, chapter.opt]);
   });
   pieces.push([guide.page.finished, 1]);
-  pieces.forEach(([name, entryCount]) => {
+  pieces.forEach(([name, entryCount, optional]) => {
     const piece = document.createElement('span');
+    piece.classList.toggle('optional', Boolean(optional));
     piece.style.flexGrow = entryCount;
     piece.title = name;
     piece.appendChild(document.createElement('i'));
@@ -2124,8 +2162,8 @@ function scrubTo(time) {
 
 function wirePlaybackControls() {
   const scrubber = byId('scrubber');
-  byId('previous').onclick = () => goTo(shownEntryIndex() - 1);
-  byId('next').onclick = () => goTo(shownEntryIndex() + 1);
+  byId('previous').onclick = () => goTo(neighborOf(shownEntryIndex(), -1));
+  byId('next').onclick = () => goTo(neighborOf(shownEntryIndex(), 1));
   byId('replay').onclick = replayStep;
   byId('play').onclick = togglePlayingTheBuild;
   scrubber.max = LAST;
@@ -2285,7 +2323,7 @@ function onKeyDown(event) {
   if (typing || document.body.dataset.page !== 'guide') return;
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     event.preventDefault();
-    goTo(shownEntryIndex() + (event.key === 'ArrowRight' ? 1 : -1));
+    goTo(neighborOf(shownEntryIndex(), event.key === 'ArrowRight' ? 1 : -1));
   } else if (event.key === ' ' && event.target.tagName !== 'BUTTON') {
     event.preventDefault();
     byId('play').click();
@@ -2464,6 +2502,8 @@ function goToStepNamedBy(hash) {
   const named = /^([a-z]+)(?:-(\d+))?$/.exec(hash);
   if (hash === 'end') {
     goTo(LAST, true);
+  } else if (hash === 'start') {
+    goTo(0, true);
   } else if (named && firstEntryOf[named[1]] !== undefined) {
     const stepNumber = named[2] ? named[2] - 1 : 0;
     goTo(Math.min(firstEntryOf[named[1]] + stepNumber, LAST), true);
@@ -2482,7 +2522,11 @@ function showWhatTheAddressNames() {
     goToStepNamedBy(hash);
     wake();
   } else if (rows.length) {
-    rows.forEach((row) => row.classList.add('highlighted'));
+    rows.forEach((row) => {
+      const closedSection = row.closest('details');
+      if (closedSection) closedSection.open = true;
+      row.classList.add('highlighted');
+    });
     rows[0].scrollIntoView({ block: 'center' });
   } else if (hash && hash !== page) {
     byId(hash).scrollIntoView();

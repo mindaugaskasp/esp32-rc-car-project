@@ -22,7 +22,7 @@
     <!-- app.js shows the Open in Bambu Studio buttons and this note where Bambu Studio can run -->
     <p class="dim" id="bambu-note" hidden>Bambu Studio warns that the file isn’t from a trusted site. Choose Yes. If nothing happens, download the file and open it from there.</p>
 
-    <h3>Plates</h3>
+    <h3>Plates for the car</h3>
     <div class="scroll">
       <table class="stack">
         <thead>
@@ -32,10 +32,27 @@
 %%PLATES%%
         </tbody>
         <tfoot>
-%%PLATE_TOTALS%%
+%%PLATE_TOTAL%%
         </tfoot>
       </table>
     </div>
+
+    <details class="optional-plates">
+      <summary>Optional plates <small>%%OPTIONAL_PLATE_COUNT%%</small></summary>
+      <div class="scroll">
+        <table class="stack">
+          <thead>
+            <tr><th>Plate</th><th>What</th><th>Time and weight</th><th>Steps</th></tr>
+          </thead>
+          <tbody>
+%%OPTIONAL_PLATES%%
+          </tbody>
+          <tfoot>
+%%OPTIONAL_PLATE_TOTALS%%
+          </tfoot>
+        </table>
+      </div>
+    </details>
   </div>
 </main>
 
