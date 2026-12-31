@@ -276,6 +276,19 @@ body:not([data-page="guide"]) #step-count {
   font-weight: 500;
 }
 
+/* how a test turned out */
+.picture-label.good {
+  background: #1e6b3a;
+  border-color: #1e6b3a;
+  color: #fff;
+}
+
+.picture-label.bad {
+  background: #a3261c;
+  border-color: #a3261c;
+  color: #fff;
+}
+
 /* on the finished car a label is a button to its chapter */
 .picture-label.jump {
   pointer-events: auto;
@@ -920,6 +933,11 @@ aside {
   padding: 20px 22px;
 }
 
+/* a test's results stay in view */
+#card:has(.expected) {
+  max-height: 76%;
+}
+
 #card-chapter {
   color: var(--accent-ink);
   font: 600 13.5px/1.3 var(--display-font);
@@ -988,6 +1006,31 @@ aside {
   margin: 8px 0 0;
   font-size: 14px;
   color: var(--ink-dim);
+}
+
+/* what a test should show, and what to do if it doesn't */
+.expected {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.expected > div {
+  border-left: 4px solid #2f9e5a;
+  padding: 2px 0 2px 12px;
+}
+
+.expected .bad {
+  border-left-color: #d0453a;
+}
+
+.expected dt {
+  font-weight: 600;
+}
+
+.expected dd {
+  margin: 0;
 }
 
 .speed {
@@ -1966,7 +2009,8 @@ button.button {
     gap: 8px;
   }
 
-  #card {
+  #card,
+  #card:has(.expected) {
     max-height: none;
     overflow: visible;
     border-radius: 16px;
@@ -2556,7 +2600,7 @@ button.button {
         </thead>
         <tbody>
 <tr><td class="n">4</td><td><svg width="62" height="52" viewBox="0 0 62 52" aria-hidden="true"><path d="M4 9.5 h18 v33 h-18 Z M22 17 h36 v18 h-36 Z" fill="#7c3aed"/><path d="M28 17 v18" stroke="#fff" stroke-opacity=".35"/><path d="M33 17 v18" stroke="#fff" stroke-opacity=".35"/><path d="M38 17 v18" stroke="#fff" stroke-opacity=".35"/><path d="M43 17 v18" stroke="#fff" stroke-opacity=".35"/></svg></td><td><b>M2×6 screw for plastic</b><br><span class="dim">Self-tapping, small round head. A plain M2×6 also cuts its way in</span></td><td><a href="remote-assembly-guide.html#screen" style="color:inherit">Screen</a>&nbsp;(4)</td></tr>
-<tr><td class="n">13</td><td><svg width="42" height="52" viewBox="0 0 42 52" aria-hidden="true"><rect x="4" y="12.2" width="21.204" height="27.6" fill="#c8962e"/><path d="M4 19.1 h21.204 M4 32.9 h21.204" stroke="#0005" stroke-width="3" stroke-dasharray="2 2" transform="translate(0,0)"/><rect x="25.204" y="14.132" width="12.996" height="23.736" fill="#c8962e"/></svg></td><td><b>M3 heat insert, 5.7 mm long</b><br><span class="dim">Ruthex RX-M3x5.7</span></td><td><a href="remote-assembly-guide.html#alignment" style="color:inherit">Insert alignment tool</a>&nbsp;(1), <a href="remote-assembly-guide.html#sticktest" style="color:inherit">Joystick test</a>&nbsp;(2), <a href="remote-assembly-guide.html#inserts" style="color:inherit">Heat inserts</a>&nbsp;(10)</td></tr>
+<tr><td class="n">13</td><td><svg width="42" height="52" viewBox="0 0 42 52" aria-hidden="true"><rect x="4" y="12.2" width="21.204" height="27.6" fill="#c8962e"/><path d="M4 19.1 h21.204 M4 32.9 h21.204" stroke="#0005" stroke-width="3" stroke-dasharray="2 2" transform="translate(0,0)"/><rect x="25.204" y="14.132" width="12.996" height="23.736" fill="#c8962e"/></svg></td><td><b>M3 heat insert, 5.7 mm long</b><br><span class="dim">Ruthex RX-M3x5.7</span></td><td><a href="remote-assembly-guide.html#fit" style="color:inherit">Fit test</a>&nbsp;(3), <a href="remote-assembly-guide.html#inserts" style="color:inherit">Heat inserts</a>&nbsp;(10)</td></tr>
 <tr><td class="n">3</td><td><svg width="56" height="52" viewBox="0 0 56 52" aria-hidden="true"><rect x="4" y="7.1" width="30.132" height="37.8" fill="#a16207"/><path d="M4 16.55 h30.132 M4 35.45 h30.132" stroke="#0005" stroke-width="3" stroke-dasharray="2 2" transform="translate(0,0)"/><rect x="34.132" y="9.746" width="18.468" height="32.508" fill="#a16207"/></svg></td><td><b>M4 heat insert, 8.1 mm long</b><br><span class="dim">Ruthex RX-M4x8.1</span></td><td><a href="remote-assembly-guide.html#inserts" style="color:inherit">Heat inserts</a>&nbsp;(3)</td></tr>
 <tr><td class="n">2</td><td><svg width="104" height="52" viewBox="0 0 104 52" aria-hidden="true"><path d="M4 5 h24 v42 h-24 Z M28 14 h72 v24 h-72 Z" fill="#0e7490"/><path d="M34 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M39 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M44 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M49 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M54 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M59 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M64 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M69 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M74 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M79 14 v24" stroke="#fff" stroke-opacity=".35"/><path d="M84 14 v24" stroke="#fff" stroke-opacity=".35"/></svg></td><td><b>M4×12 screw</b></td><td><a href="remote-assembly-guide.html#grips" style="color:inherit">Band and grips</a>&nbsp;(2)</td></tr>
 <tr><td class="n">10</td><td><svg width="74" height="52" viewBox="0 0 74 52" aria-hidden="true"><path d="M4 9.5 h18 v33 h-18 Z M22 17 h48 v18 h-48 Z" fill="#b4bcc6"/><path d="M28 17 v18" stroke="#fff" stroke-opacity=".35"/><path d="M33 17 v18" stroke="#fff" stroke-opacity=".35"/><path d="M38 17 v18" stroke="#fff" stroke-opacity=".35"/><path d="M43 17 v18" stroke="#fff" stroke-opacity=".35"/><path d="M48 17 v18" stroke="#fff" stroke-opacity=".35"/><path d="M53 17 v18" stroke="#fff" stroke-opacity=".35"/></svg></td><td><b>M3×8 screw</b></td><td><a href="remote-assembly-guide.html#sticks" style="color:inherit">Joysticks</a>&nbsp;(4), <a href="remote-assembly-guide.html#boards" style="color:inherit">ESP32 and charging board</a>&nbsp;(2), <a href="remote-assembly-guide.html#grips" style="color:inherit">Band and grips</a>&nbsp;(2), <a href="remote-assembly-guide.html#battery" style="color:inherit">Battery and back panel</a>&nbsp;(2)</td></tr>
@@ -3285,7 +3329,7 @@ Look the bracket over for cracks now and then.</i></li>
 //             lab: label · first: only the first place is labeled · at: where the label points
 //             mvs: the group each place moves with
 //   step      t: title · d: lines · more: HTML under them · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
-//             hw: hardware going in · old: hardware already in · rides: {keys, ex}: hardware already in a part that starts apart by ex · marks: [words, point] · at: where it is drawn
+//             hw: hardware going in · old: hardware already in · rides: {keys, ex}: hardware already in a part that starts apart by ex · marks: [words, point, {good, on}]: with the third, how a test turned out and when it shows · at: where it is drawn
 //             hide: meshes of earlier chapters that it leaves out · alone: it is done at the table, without the car around it
 //             play: the procedure it plays, with its length (len), captions (caps) and, if it has one, a reading (read)
 //   paint     where the printed parts can be painted: parts: id, name, meshes · designs: name, looks by part id · palette: [name, color]
@@ -4625,7 +4669,7 @@ const TABLE_MESH = 'table_0'; // the table may lie under labels
 const LABEL_FROM_PIECES = 44;
 const LABEL_FROM_PIECES_IN_NARROW_PICTURE = 18;
 const LONGEST_LINE_TO_A_ROW = 130;
-const NARROW_PICTURE = 600; // rows of labels would run into each other in it
+const NARROW_PICTURE = 600; // rows of labels would run into each other in it, except the few short ones of a test's results
 const ARROW_HEAD_LENGTH = 11;
 const ARROW_HEAD_HALF_WIDTH = 4.5;
 const SPREAD_ROUNDS = 60;
@@ -4666,11 +4710,18 @@ function hardwareLabels(hardware) {
   return made;
 }
 
+// How a test turned out, right or wrong.
+function verdictElement(words, isGood) {
+  return labelElement(`${isGood ? '✓' : '✗'} ${words}`, isGood ? 'mark good' : 'mark bad');
+}
+
 function stepLabels(entry) {
   const made = [];
   shown.hardware.forEach((hardware) => made.push(...hardwareLabels(hardware)));
   const marks = (isStep(entry) && entry.step.marks) || [];
-  marks.forEach(([words, point]) => made.push({ element: labelElement(words, 'mark'), point }));
+  marks.forEach(([words, point, verdict]) => made.push(verdict
+    ? { element: verdictElement(words, verdict.good), point, verdict }
+    : { element: labelElement(words, 'mark'), point }));
   shown.parts.forEach((piece) => {
     if (piece.lab) made.push({ element: labelElement(piece.lab, 'mark'), piece });
   });
@@ -4723,7 +4774,13 @@ function anchorOf(label, apart) {
   return hardwareAnchor(label, apart);
 }
 
-function isLabelOfHiddenPart({ piece, hardware, placeNumber }) {
+function isVerdictShown({ verdict }) {
+  return Boolean(verdict) && (!verdict.on || insideAnySpan(verdict.on, shown.seconds));
+}
+
+function isLabelOfHiddenPart({ piece, hardware, placeNumber, verdict }) {
+  if (verdict) return !isVerdictShown({ verdict });
+  if (piece && labels.some(isVerdictShown)) return true; // the results have the picture to themselves
   if (piece && piece.tk && piece.tk.on && !insideAnySpan(piece.tk.on, shown.seconds)) return true;
   const isHidden = (name, home) => transparencyOf[partKey(name, add(home, shown.origin))] === 1;
   if (piece && !crash.scene && isStep(timeline[shown.index])) return isHidden(guide.drawn[piece.m] || piece.m, piece.t);
@@ -4841,7 +4898,7 @@ function labelDistance(width) {
 // The side of an outline that has room for a label, the side its anchor is on first.
 function sideWithRoom(box, outline, width, height) {
   const across = box.width + labelDistance(width) + LABEL_FROM_EDGE;
-  const upright = width < NARROW_PICTURE ? Infinity : box.height + labelDistance(width) + LABEL_FROM_EDGE;
+  const upright = width < NARROW_PICTURE && !box.label.verdict ? Infinity : box.height + labelDistance(width) + LABEL_FROM_EDGE;
   const room = {
     left: outline.left >= across,
     right: width - outline.right >= across,

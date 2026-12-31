@@ -12,85 +12,264 @@
   "chapters": {
     "fit": {
       "name": "Fit test",
-      "plate": "1",
-      "ins": "None",
-      "scr": "None",
-      "nut": "None",
-      "extra": "one insert of each size, a screw cap from plate 8, a pixel from plate 9, 10, 11 or 12, a lever connector, the charging board",
-      "opt": "",
-      "note": "",
-      "steps": [
-        {
-          "t": "Print plate 1 first",
-          "d": "Plate 1 holds the remote’s tight fits, so a bad one shows before the large prints.\nMeasure the fit test’s long side, marked 50. It is drawn 50.0 mm long, and about 49.85 mm is right: PETG shrinks a little as it cools.\nIf the slanted edge of the corner test curls up, print the front with 0.12 mm layers.",
-          "warn": null
-        },
-        {
-          "t": "Try the parts in it",
-          "d": "Each shape copies one tight place of the remote. Try the real part in it before you print the rest.",
-          "warn": "If a part doesn’t go in or falls out, change that size in the CAD model before you print the rest.",
-          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">Shape</th><th scope=\"col\">What goes in</th><th scope=\"col\">A good fit</th></tr></thead><tbody><tr><td>Two posts, M3 and M4</td><td>A heat insert in each. The holes are 4.8, 4.1 and 4.0 mm wide for M3, and 6.5, 5.7 and 5.6 mm for M4, from top to bottom.</td><td>The insert’s narrow end goes in by hand, and the insert stands straight.</td></tr><tr><td>Square pocket beside the 5</td><td>A pixel, 5 mm wide, pressed in from the smooth underside.</td><td>It holds by itself. A 2.5 mm hex key pushes it out again.</td></tr><tr><td>Round pocket</td><td>A screw cap from plate 8, pressed in from the smooth underside.</td><td>It holds by itself. The hex key pushes it out again.</td></tr><tr><td>Low frame with two lips</td><td>A lever connector, slid in between the lips.</td><td>The lips hold it, and it comes out again by hand.</td></tr><tr><td>Upright wall with a slot</td><td>The charging board’s USB-C port.</td><td>It slips in without force.</td></tr></tbody></table></div>"
-        },
-        {
-          "t": "Press a pixel and a cap in",
-          "d": "Stand the test piece on its posts, smooth side up.\nPress the pixel into the square pocket and the screw cap into the round one with your thumb.\nTurn the piece over and shake it. Both should stay in.\nPush each one out again from behind with a 2.5 mm hex key. It should take a firm push.",
-          "warn": null
-        }
-      ]
-    },
-    "alignment": {
-      "name": "Insert alignment tool",
-      "plate": "2",
-      "ins": "1 × M3 insert",
-      "scr": "None",
-      "nut": "None",
-      "extra": "one M3×8 for the alignment tool, a soldering iron with insert tips, tape",
-      "opt": "",
-      "note": "",
-      "steps": [
-        {
-          "t": "How to press an insert in straight",
-          "d": "Turn an M3×8 into the alignment tool’s hollow end until it stops. Its cold head presses the insert.\nStand the insert in the post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out above the post.\nRight away, push the alignment tool over the post until it sits flat. The insert has to be hot still, so the plastic around it is soft enough for the last millimeter.\nHold the tool for 10 seconds, or 30 for an M4 insert. The insert then sits about 0.4 mm below the post’s top.\nToo high or crooked? Warm the insert again for 5 to 8 seconds and press once more.",
-          "warn": "The iron and a fresh insert burn skin. Air the room."
-        },
-        {
-          "t": "Practice on an M3 post",
-          "d": "The practice piece has the same holes as the remote’s front, so try here before you work on the front.\nTape it to the table, because it’s light.\nPress one M3 insert into an M3 post, as in the step before.\nTurn an M3 screw into it. It should stand straight. The second M3 post is for another try.",
-          "warn": "Leave the M4 posts for later: an M4 insert is hotter and can soften the alignment tool."
-        }
-      ]
-    },
-    "sticktest": {
-      "name": "Joystick test",
-      "plate": "3",
-      "ins": "2 × M3 insert",
+      "plate": "1, 2 and 3",
+      "ins": "3 × M3 insert",
       "scr": "2 × M3×8",
       "nut": "None",
-      "extra": "one joystick with its plug, hot glue, the insert alignment tool, a soldering iron with insert tips",
+      "extra": "an M4 insert to try, a screw cap from plate 8, a lever connector, the charging board, one joystick with its plug, a caliper, an M3×8 for the alignment tool, a soldering iron with insert tips, hot glue, tape",
       "opt": "",
-      "note": "This plate takes under two hours to print and shows whether your joystick fits, before you print the big front. Its loose parts go into the remote later.",
+      "note": "These three plates take under four hours to print. They show whether everything fits before you print the big parts. The tools and loose parts of plates 2 and 3 are used again later.",
       "steps": [
         {
-          "t": "Press the two inserts in",
-          "d": "Turn the test piece over and lay it on the table, posts up.\nStand an M3 insert in the first post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out above the post.\nRight away, while the insert is hot, push the insert alignment tool over the post until it sits flat. Hold it for 10 seconds.\nDo the same with the second post.",
-          "warn": "The iron and a fresh insert burn skin. Air the room."
+          "t": "Plate 1: measure the long side",
+          "d": "Let plate 1 cool, then take both pieces off.\nMeasure the long side of the piece marked 50.",
+          "warn": null,
+          "expect": {
+            "good": [
+              "49.7 to 50.0 mm",
+              "PETG shrinks a little as it cools."
+            ],
+            "bad": [
+              [
+                "Clearly shorter or longer",
+                "The whole remote comes out that much off. The next tests show if the parts still fit."
+              ]
+            ]
+          }
         },
         {
-          "t": "Snap the spacer on and set up the tool",
-          "d": "Turn the test piece over, posts up.\nSnap the 3 mm spacer (three notches) onto the two posts. It goes on only one way round and should hold by itself.\nStand the centering tool on the table, fingers up, and lay the test piece over it.",
-          "warn": null
+          "t": "Plate 1: check the slanted edge",
+          "d": "Turn the corner test over and look at the slanted edge that lay on the build plate.\nRun a finger along it.",
+          "warn": null,
+          "expect": {
+            "good": [
+              "Smooth and even",
+              "Print the front, plate 4, as it is."
+            ],
+            "bad": [
+              [
+                "The edge is curled up or feels wavy",
+                "Print the front with 0.12 mm layers."
+              ]
+            ]
+          }
         },
         {
-          "t": "Build one joystick in",
-          "d": "Pull the joystick’s thumb cap off. Push its plug on and glue it.\nLower the joystick, stick first, between the tool’s four fingers. Slide it until the board lies flat on the spacer.\nPush the thin skin out of the clamp’s screw holes. Lay the clamp on: the board’s four corners go in its seats, inside the low lips.\nTighten two M3×8 in turns until the clamp sits firmly.\nLift it off the tool.",
-          "warn": "Check all four corners before you tighten. A corner on top of a lip makes the board tilt.",
-          "more": "<p>Where the plug’s glue goes: <a href=\"#sticks\">Joysticks</a>, step 1.</p>"
+          "t": "Plate 1: try an insert in each post",
+          "d": "Set a cold M3 insert in the post marked M3, narrow end down. Do the same with an M4 insert in the other post.\nDon’t melt them in. Take them out again.",
+          "warn": null,
+          "more": "<p>Width from top to bottom: 4.8, 4.1 and 4.0 mm for M3, and 6.5, 5.7 and 5.6 mm for M4.</p>",
+          "expect": {
+            "good": [
+              "The narrow end goes in by hand and the insert stands straight",
+              "The holes are right for the iron."
+            ],
+            "bad": [
+              [
+                "It doesn’t go in and leans",
+                "The holes came out too narrow. Change their size in the CAD model before you print the front."
+              ],
+              [
+                "It drops in all the way",
+                "The holes came out too wide. Change their size too."
+              ]
+            ]
+          }
         },
         {
-          "t": "Roll the stick",
-          "d": "Push the thumb cap on and press the ring in, without glue.\nRoll the stick all the way around and click it. It shouldn’t touch anything.\nIf it rubs, change the spacer as below. Use one spacer at a time, never two together.\nWrite down the spacer that fits, then take it apart. You need every part for the remote, except the test piece and its inserts.",
+          "t": "Plate 1: try a lever connector and the charging board",
+          "d": "Press a lever connector in between the two lips.\nSlide the charging board’s USB-C port into the slot in the upright wall, then take it out again.\nTurn the piece over.",
+          "warn": null,
+          "expect": {
+            "good": [
+              "The lips hold the connector, and the port goes in without force",
+              "You can still pull the connector out by hand."
+            ],
+            "bad": [
+              [
+                "The connector is loose or falls out",
+                "Hold it in the remote with a small dab of hot glue. Keep the glue off the levers and the wire holes."
+              ],
+              [
+                "The port doesn’t go in",
+                "Clean the slot with a knife. If that isn’t enough, make it larger in the CAD model."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Plate 1: press a pixel and a cap in",
+          "d": "Stand the piece on its posts, smooth side up.\nPress the pixel from plate 1 into the square pocket and a screw cap from plate 8 into the round one, with your thumb.\nTurn the piece over and shake it.\nPush each one out again from behind with a 2.5 mm hex key.",
+          "warn": null,
+          "expect": {
+            "good": [
+              "Both stay in, and it takes a firm push to get them out",
+              "You can print the pixels and caps as they are."
+            ],
+            "bad": [
+              [
+                "A pixel falls out",
+                "Hold the pixels in the remote with a tiny drop of glue for 3D prints."
+              ],
+              [
+                "It doesn’t go in with your thumb",
+                "Don’t force it. Make the pixel a little smaller in the CAD model."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Plate 2: press an insert in straight",
+          "d": "Tape the practice piece to the table. It has the same holes as the remote’s front.\nTurn an M3×8 into the alignment tool’s hollow end until it stops.\nStand an M3 insert in an M3 post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out.\nRight away, while it’s hot, push the alignment tool over the post until it sits flat. Hold it for 10 seconds, or 30 for an M4 insert.",
+          "warn": "The iron and a fresh insert burn skin. Air the room.",
+          "expect": {
+            "good": [
+              "The insert stands straight, about 0.4 mm below the post’s top",
+              "Let it cool before the next test."
+            ],
+            "bad": [
+              [
+                "It sticks out or stands crooked",
+                "Warm it again for 5 to 8 seconds and press once more with the tool."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Plate 2: test the insert with a screw",
+          "d": "Let the insert cool, then turn an M3×8 into it by hand.\nLook at the screw from two sides: a crooked insert is hard to see without it.\nThe second M3 post is for another try.",
+          "warn": "Leave the M4 posts for later: an M4 insert is hotter and can soften the alignment tool.",
+          "expect": {
+            "good": [
+              "The screw turns in easily and stands straight",
+              "You can start on the front’s inserts."
+            ],
+            "bad": [
+              [
+                "The screw leans",
+                "Warm the insert again and press it straight with the tool."
+              ],
+              [
+                "It’s stiff or squeaks",
+                "Usually that’s plastic in the thread. Turn the screw in and out a few times and wipe it."
+              ],
+              [
+                "The insert turns along",
+                "Melt it in again."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Plate 3: press two inserts into the test piece",
+          "d": "Turn the test piece over and lay it on the table, posts up.\nPress an M3 insert into each post with the iron and the alignment tool, as on plate 2.",
+          "warn": "The iron and a fresh insert burn skin. Air the room.",
+          "expect": {
+            "good": [
+              "Both sit straight, just below the post’s top",
+              "Check them with a screw, as on plate 2."
+            ],
+            "bad": [
+              [
+                "One is crooked",
+                "Warm it again and press it straight."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Plate 3: snap the spacer on",
+          "d": "Turn the test piece over, posts up.\nSnap the 3 mm spacer (three notches) onto the two posts. It goes on only one way round.\nStand the centering tool on the table, fingers up, and lay the test piece over it.",
+          "warn": null,
+          "expect": {
+            "good": [
+              "The spacer holds by itself, even upside down, and the piece lies flat on the tool",
+              "Keep the spacer on."
+            ],
+            "bad": [
+              [
+                "The spacer falls off",
+                "Check that it’s the right way round. If it still falls off, hold it with a finger until the clamp is on."
+              ],
+              [
+                "The piece rocks on the tool",
+                "Clean the edge of the round opening."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Plate 3: lay the joystick and the clamp in",
+          "d": "Pull the joystick’s thumb cap off. Push its plug on and glue it.\nLower the joystick, stick first, between the tool’s four fingers. Slide it until the board lies flat on the spacer.\nPush the thin skin out of the clamp’s screw holes and lay the clamp on.",
+          "warn": null,
+          "more": "<p>Where the plug’s glue goes: <a href=\"#sticks\">Joysticks</a>, step 1.</p>",
+          "expect": {
+            "good": [
+              "The board’s four corners sit in the clamp’s seats, inside the low lips, and the clamp lies level",
+              "Go on with the screws."
+            ],
+            "bad": [
+              [
+                "The clamp is tilted",
+                "A corner sits on a lip. Lift the clamp and move the board a little."
+              ],
+              [
+                "The tool doesn’t grip the stick",
+                "Press the joystick down gently until the fingers hold the stick."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Plate 3: screw the clamp on",
+          "d": "Tighten two M3×8 in turns until the clamp sits firmly.\nLift it off the tool.\nPush against the stick from the side.",
+          "warn": null,
+          "expect": {
+            "good": [
+              "The board doesn’t move, and the bare stick stands in the middle of the opening",
+              "The clamp works."
+            ],
+            "bad": [
+              [
+                "The board moves",
+                "Tighten the screws a little more and check the four corners."
+              ],
+              [
+                "The stick stands off center",
+                "Loosen the screws, set it on the tool again and tighten."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Plate 3: roll the stick",
+          "d": "Push the thumb cap on and press the ring in, without glue.\nRoll the stick all the way around and click it.\nTake it apart when it fits. You need every part for the remote, except the test piece and its inserts.",
           "warn": "Never use M3×10 with the 1 mm spacer: it reaches the end of the insert’s hole.",
-          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">What you see</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>The plug catches</td><td>Trim the glue</td></tr><tr><td>The cap’s dome rubs on the ring</td><td>Use the 4 mm spacer with two M3×10 and the low ring</td></tr><tr><td>The cap touches at full tilt</td><td>Try the low ring, then the 2 mm spacer</td></tr><tr><td>It rubs on one side only</td><td>Loosen the clamp and center the stick again</td></tr><tr><td>The joystick moves when you push it</td><td>Tighten the clamp a little</td></tr></tbody></table></div><p>3 mm fits HW-504 joysticks. The 1, 2 and 4 mm spacers are for other ones, one notch for each millimeter.</p>"
+          "more": "<p>3 mm fits HW-504 joysticks. The 1, 2 and 4 mm spacers are for other ones, one notch for each millimeter. Never use two together.</p>",
+          "expect": {
+            "good": [
+              "The stick touches nothing, all the way around and clicked",
+              "Use this spacer for both joysticks."
+            ],
+            "bad": [
+              [
+                "It rubs on one side only",
+                "Loosen the clamp and center the stick again."
+              ],
+              [
+                "The cap’s dome rubs on the ring",
+                "Use the 4 mm spacer with two M3×10 and the low ring."
+              ],
+              [
+                "The cap touches at full tilt",
+                "Try the low ring, then the 2 mm spacer."
+              ],
+              [
+                "The plug catches",
+                "Trim its glue."
+              ]
+            ]
+          }
         }
       ]
     },
@@ -111,8 +290,20 @@
         },
         {
           "t": "Practice on an M4 post",
-          "d": "Finish the M3 inserts first: an M4 insert is hotter and can soften the alignment tool.\nPress one M4 insert into an M4 post of the practice piece. Hold the alignment tool for 30 seconds.\nTurn an M4 screw into it. It should stand straight. The second M4 post is for another try.",
-          "warn": null
+          "d": "Finish the M3 inserts first: an M4 insert is hotter and can soften the alignment tool.\nPress one M4 insert into an M4 post of the practice piece. Hold the alignment tool for 30 seconds.\nLet it cool, then turn an M4 screw into it by hand. The second M4 post is for another try.",
+          "warn": null,
+          "expect": {
+            "good": [
+              "The screw turns in easily and stands straight",
+              "Go on with the front."
+            ],
+            "bad": [
+              [
+                "The screw leans",
+                "Warm the insert again and press it straight with the tool."
+              ]
+            ]
+          }
         },
         {
           "t": "Melt in two M4 inserts",
@@ -165,7 +356,7 @@
         },
         {
           "t": "Snap the spacers on",
-          "d": "Lay the front on its face.\nSnap one spacer onto each pair of posts, the thickness you found in the joystick test. It goes on only one way round, its open side toward the screen.",
+          "d": "Lay the front on its face.\nSnap one spacer onto each pair of posts, the thickness you found in the fit test. It goes on only one way round, its open side toward the screen.",
           "warn": null
         },
         {
@@ -177,7 +368,7 @@
           "t": "Put the joysticks in",
           "d": "Lower each joystick, stick first, between its tool’s four fingers, the plug toward the screen.\nSlide it until the board lies flat on the spacer.",
           "warn": null,
-          "more": "<p>To see it move: <a href=\"#sticktest\">Joystick test</a>, step 3.</p>"
+          "more": "<p>To see it move: <a href=\"#fit-10\">Fit test</a>, step 10.</p>"
         },
         {
           "t": "Screw the clamps on",

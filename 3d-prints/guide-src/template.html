@@ -276,6 +276,19 @@ body:not([data-page="guide"]) #step-count {
   font-weight: 500;
 }
 
+/* how a test turned out */
+.picture-label.good {
+  background: #1e6b3a;
+  border-color: #1e6b3a;
+  color: #fff;
+}
+
+.picture-label.bad {
+  background: #a3261c;
+  border-color: #a3261c;
+  color: #fff;
+}
+
 /* on the finished car a label is a button to its chapter */
 .picture-label.jump {
   pointer-events: auto;
@@ -920,6 +933,11 @@ aside {
   padding: 20px 22px;
 }
 
+/* a test's results stay in view */
+#card:has(.expected) {
+  max-height: 76%;
+}
+
 #card-chapter {
   color: var(--accent-ink);
   font: 600 13.5px/1.3 var(--display-font);
@@ -988,6 +1006,31 @@ aside {
   margin: 8px 0 0;
   font-size: 14px;
   color: var(--ink-dim);
+}
+
+/* what a test should show, and what to do if it doesn't */
+.expected {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.expected > div {
+  border-left: 4px solid #2f9e5a;
+  padding: 2px 0 2px 12px;
+}
+
+.expected .bad {
+  border-left-color: #d0453a;
+}
+
+.expected dt {
+  font-weight: 600;
+}
+
+.expected dd {
+  margin: 0;
 }
 
 .speed {
@@ -1966,7 +2009,8 @@ button.button {
     gap: 8px;
   }
 
-  #card {
+  #card,
+  #card:has(.expected) {
     max-height: none;
     overflow: visible;
     border-radius: 16px;

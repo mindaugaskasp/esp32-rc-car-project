@@ -24,8 +24,8 @@ Plate = namedtuple('Plate', 'number name time grams chapters')
 # (plate number, print time, grams, chapters), time and grams from the slice
 PLATE_FACTS = [
     ( 1, '1 h 5 min',     19, ['fit']),
-    ( 2, '53 min',        13, ['alignment', 'inserts']),
-    ( 3, '1 h 44 min',    29, ['sticktest', 'sticks']),
+    ( 2, '53 min',        13, ['fit', 'inserts']),
+    ( 3, '1 h 44 min',    29, ['fit', 'sticks']),
     ( 4, '6 h 42 min',   144, ['inserts']),
     ( 5, '2 h 24 min',    58, ['sticks', 'antenna', 'boards', 'battery', 'qr']),
     ( 6, '2 h 8 min',     52, ['sticks', 'antenna', 'grips']),
@@ -62,13 +62,23 @@ def show_earlier_hardware(scenes):
                 fitted += a_step['hw']
 
 
+def with_expected_result(step_words):
+    """A step that is a test holds 'expect': good, as [result, words], and bad, a list of [wrong result, what to do]."""
+    if 'expect' not in step_words:
+        return step_words
+    words = dict(step_words)
+    expected = words.pop('expect')
+    words['more'] = markup.expected_result(expected['good'], expected['bad']) + (words.get('more') or '')
+    return words
+
+
 def scenes_of(texts, drawings):
     """Every chapter by its key: the drawings of drawings.json with the words of texts.json."""
     scenes = {}
     for key, words in texts['chapters'].items():
         drawn = drawings['scene ' + key]
         assert len(words['steps']) == len(drawn['steps']), (key, len(words['steps']), len(drawn['steps']))
-        steps = [{**drawn_step, **step_words} for drawn_step, step_words in zip(drawn['steps'], words['steps'])]
+        steps = [{**drawn_step, **with_expected_result(step_words)} for drawn_step, step_words in zip(drawn['steps'], words['steps'])]
         scenes[key] = {**words, 'at': drawn['at'], 'hide': drawn['hide'], 'parts': drawn['parts'], 'steps': steps}
     show_earlier_hardware(scenes)
     return scenes

@@ -99,6 +99,18 @@ Assumed: the stem, 4.15 x 3.3 mm, good to about 0.4, and 5.4 above the metal top
 | `plug_d` | 28.2 mm | 27.5 to 28.4 | Guides that fit the front's opening, across. Why: the front's opening is 28.6 at its narrowest, 1.0 to 1.4 below the face |
 | `foot_d` | 39 mm | 37 to 41 | Feet on the face, across |
 
+## Corner test (`parts/corner_test.step`)
+
+Material: PETG, printed with the front's settings. Print it before the front. It is not part of the remote.
+
+It is cut out of the front at its lower left corner, so it follows every change of the front. It shows whether the corner comes off the bed without curling, and whether a lever connector and the pixels fit. Only the cuts have sizes of their own. They make a piece of 40 x 40 x 15 mm.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `reach_x` | 41.088 mm | 36 to 46 | Cut on the side of the screen, x in the remote's axes |
+| `reach_y` | 28 mm | 24 to 32 | Cut toward the stick, y in the remote's axes |
+| `deep` | 12 mm | 10 to 16 | Height kept behind the face's inside |
+
 ## Fit test (`parts/fit_test.step`)
 
 Material: PETG. No named sizes of its own; it takes them from the front. Print it first. Its plate is drawn exactly 50.0 mm long, which shows the real shrinkage.

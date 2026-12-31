@@ -24,7 +24,7 @@
 //             lab: label · first: only the first place is labeled · at: where the label points
 //             mvs: the group each place moves with
 //   step      t: title · d: lines · more: HTML under them · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
-//             hw: hardware going in · old: hardware already in · rides: {keys, ex}: hardware already in a part that starts apart by ex · marks: [words, point] · at: where it is drawn
+//             hw: hardware going in · old: hardware already in · rides: {keys, ex}: hardware already in a part that starts apart by ex · marks: [words, point, {good, on}]: with the third, how a test turned out and when it shows · at: where it is drawn
 //             hide: meshes of earlier chapters that it leaves out · alone: it is done at the table, without the car around it
 //             play: the procedure it plays, with its length (len), captions (caps) and, if it has one, a reading (read)
 //   paint     where the printed parts can be painted: parts: id, name, meshes · designs: name, looks by part id · palette: [name, color]
@@ -1364,7 +1364,7 @@ const TABLE_MESH = 'table_0'; // the table may lie under labels
 const LABEL_FROM_PIECES = 44;
 const LABEL_FROM_PIECES_IN_NARROW_PICTURE = 18;
 const LONGEST_LINE_TO_A_ROW = 130;
-const NARROW_PICTURE = 600; // rows of labels would run into each other in it
+const NARROW_PICTURE = 600; // rows of labels would run into each other in it, except the few short ones of a test's results
 const ARROW_HEAD_LENGTH = 11;
 const ARROW_HEAD_HALF_WIDTH = 4.5;
 const SPREAD_ROUNDS = 60;
@@ -1405,11 +1405,18 @@ function hardwareLabels(hardware) {
   return made;
 }
 
+// How a test turned out, right or wrong.
+function verdictElement(words, isGood) {
+  return labelElement(`${isGood ? '✓' : '✗'} ${words}`, isGood ? 'mark good' : 'mark bad');
+}
+
 function stepLabels(entry) {
   const made = [];
   shown.hardware.forEach((hardware) => made.push(...hardwareLabels(hardware)));
   const marks = (isStep(entry) && entry.step.marks) || [];
-  marks.forEach(([words, point]) => made.push({ element: labelElement(words, 'mark'), point }));
+  marks.forEach(([words, point, verdict]) => made.push(verdict
+    ? { element: verdictElement(words, verdict.good), point, verdict }
+    : { element: labelElement(words, 'mark'), point }));
   shown.parts.forEach((piece) => {
     if (piece.lab) made.push({ element: labelElement(piece.lab, 'mark'), piece });
   });
@@ -1462,7 +1469,13 @@ function anchorOf(label, apart) {
   return hardwareAnchor(label, apart);
 }
 
-function isLabelOfHiddenPart({ piece, hardware, placeNumber }) {
+function isVerdictShown({ verdict }) {
+  return Boolean(verdict) && (!verdict.on || insideAnySpan(verdict.on, shown.seconds));
+}
+
+function isLabelOfHiddenPart({ piece, hardware, placeNumber, verdict }) {
+  if (verdict) return !isVerdictShown({ verdict });
+  if (piece && labels.some(isVerdictShown)) return true; // the results have the picture to themselves
   if (piece && piece.tk && piece.tk.on && !insideAnySpan(piece.tk.on, shown.seconds)) return true;
   const isHidden = (name, home) => transparencyOf[partKey(name, add(home, shown.origin))] === 1;
   if (piece && !crash.scene && isStep(timeline[shown.index])) return isHidden(guide.drawn[piece.m] || piece.m, piece.t);
@@ -1580,7 +1593,7 @@ function labelDistance(width) {
 // The side of an outline that has room for a label, the side its anchor is on first.
 function sideWithRoom(box, outline, width, height) {
   const across = box.width + labelDistance(width) + LABEL_FROM_EDGE;
-  const upright = width < NARROW_PICTURE ? Infinity : box.height + labelDistance(width) + LABEL_FROM_EDGE;
+  const upright = width < NARROW_PICTURE && !box.label.verdict ? Infinity : box.height + labelDistance(width) + LABEL_FROM_EDGE;
   const room = {
     left: outline.left >= across,
     right: width - outline.right >= across,

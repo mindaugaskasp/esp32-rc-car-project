@@ -220,6 +220,13 @@ def printed_note(title, text, more_html=''):
     return '<section>\n<h2>%s</h2>\n<p>%s</p>%s\n</section>' % (escape(title), one_line(text), more_html)
 
 
+def expected_result(good, bad):
+    """What a test should show, then each (wrong result, what to do)."""
+    rows = [('good', '✓ ' + good[0], good[1])] + [('bad', '✗ ' + wrong, remedy) for wrong, remedy in bad]
+    return '<dl class="expected">%s</dl>' % ''.join(
+        '<div class="%s"><dt>%s</dt><dd>%s</dd></div>' % (kind, escape(result), escape(words)) for kind, result, words in rows)
+
+
 def printed_chapter(number, name, intro_html, plates, inserts, screws, nuts_and_more, steps):
     """steps: (title, text, warning or None, more HTML). plates: '4', or '11, 12 and 13', or '' where nothing is printed."""
     to_print = 'Print %s%s. ' % ('plates ' if ' and ' in plates else 'plate ', plates) if plates else ''
