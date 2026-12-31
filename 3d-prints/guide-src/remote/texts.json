@@ -116,7 +116,7 @@
       "ins": "None",
       "scr": "4 × M2×6",
       "nut": "None",
-      "extra": "the OLED screen, hot glue",
+      "extra": "the OLED screen with its plug, hot glue (optional)",
       "opt": "",
       "note": "",
       "steps": [
@@ -127,12 +127,12 @@
         },
         {
           "t": "Screw the screen in",
-          "d": "Set the screen in from inside, glass toward the window, pins toward the top edge.\nPut the four M2×6 through its corner holes, through the front and into the cover.\nTighten them a little at a time, corner to corner.",
+          "d": "The plug is already soldered to the screen.\nSet the screen in from inside, glass toward the window, plug toward the top edge. Lead its wires out flat to the side.\nPut the four M2×6 through its corner holes, through the front and into the cover.\nTighten them a little at a time, corner to corner.",
           "warn": "Stop when the cover sits flat. More force tears the thread out or cracks the screen’s board."
         },
         {
-          "t": "Plug the screen in and glue the plug",
-          "d": "Push the plug on. Its wires must leave to the side: a plug that stands up is too tall.\nRun hot glue round the plug where it meets the board, at most 3 mm thick.",
+          "t": "Secure the plug with hot glue (optional)",
+          "d": "Glue keeps the plug from working loose.\nRun it round the plug where it meets the board, at most 3 mm thick.",
           "warn": "Keep the glue off the screws and the screen’s flat cable."
         }
       ]

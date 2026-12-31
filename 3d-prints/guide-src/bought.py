@@ -92,7 +92,7 @@ NOTES = {
     LED_KIT: 'Only for the lamps of the optional off-road and rear bumpers.',
     'Analog joystick modules, pack of 5 (2 used)': 'HW-504 modules, also sold as KY-023.',
     '1S Li-ion charger and step-up module': 'Drawn as Adafruit 6106: bq25185 charger with a 5 V output, 29.2 × 19.1 mm.',
-    'Hook-up wire': 'About 20 cm for each signal, with JST XH plugs for the sticks, the screen and the ESP32. 0.25 to 0.5 mm² for the power.',
+    'Hook-up wire': 'About 20 cm for each signal, with JST XH plugs for the sticks and the ESP32. 0.25 to 0.5 mm² for the power.',
     '1S LiPo battery PKCELL LP785060, 2500 mAh': 'At most 62.5 × 50.5 × 8.1 mm, with a protection circuit and a 2-pin JST PH plug.',
     '2.4 GHz antenna with SMA jack and lead': 'Only for a board with an antenna socket.',
     SHOWN_ROWS[0]: 'Optional. It shows the car battery’s charge on the remote.',
