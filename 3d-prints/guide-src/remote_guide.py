@@ -25,17 +25,18 @@ Plate = namedtuple('Plate', 'number name time grams chapters')
 PLATE_FACTS = [
     ( 1, '1 h 5 min',     19, ['fit']),
     ( 2, '53 min',        13, ['fit', 'inserts']),
-    ( 3, '1 h 44 min',    29, ['fit', 'sticks']),
+    ( 3, '2 h 24 min',    39, ['fit']),
     ( 4, '6 h 42 min',   144, ['inserts']),
-    ( 5, '2 h 24 min',    58, ['sticks', 'antenna', 'boards', 'battery', 'qr']),
-    ( 6, '2 h 8 min',     52, ['sticks', 'antenna', 'grips']),
-    ( 7, '24 min',         7, ['screen', 'antenna']),
-    ( 8, '24 min',         4, ['grips', 'caps']),
-    ( 9, '16 min',         2, ['pixels']),
-    (10, '11 min',         1, ['pixels']),
-    (11, '9 min',          1, ['pixels']),
+    ( 5, '2 h 47 min',    43, ['sticks']),
+    ( 6, '1 h 40 min',    45, ['antenna', 'boards', 'battery', 'qr']),
+    ( 7, '2 h 2 min',     51, ['antenna', 'grips']),
+    ( 8, '24 min',         7, ['screen', 'antenna']),
+    ( 9, '24 min',         4, ['grips', 'caps']),
+    (10, '16 min',         2, ['pixels']),
+    (11, '11 min',         1, ['pixels']),
     (12, '9 min',          1, ['pixels']),
-    (13, '26 min',         7, ['qr']),
+    (13, '9 min',          1, ['pixels']),
+    (14, '26 min',         7, ['qr']),
 ]
 
 FRONT_MESH = 'front_0'

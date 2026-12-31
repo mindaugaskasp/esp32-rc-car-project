@@ -20,6 +20,8 @@ from bambu import way_between
 from removeplate import FILAMENT_SEQUENCE
 from removeplate import PICTURE
 
+PAUSES = 'Metadata/custom_gcode_per_layer.xml'
+
 
 class Move:
     def __init__(self, plates, plate, new_number):
@@ -58,6 +60,11 @@ def new_filament_sequence(text, move):
                       separators=(',', ':'))
 
 
+def new_pauses(text, move):
+    """A pause or filament change belongs to its plate by number."""
+    return re.sub(r'(<plate_info id=")(\d+)"', lambda found: '%s%d"' % (found[1], move.new_number[int(found[2])]), text)
+
+
 def main(source, result, plate, new_number):
     project = Project(source)
     settings = project.text(SETTINGS)
@@ -66,6 +73,8 @@ def main(source, result, plate, new_number):
     names = project.archive.namelist()
     if FILAMENT_SEQUENCE in names:
         changed[FILAMENT_SEQUENCE] = new_filament_sequence(project.text(FILAMENT_SEQUENCE), move)
+    if PAUSES in names:
+        changed[PAUSES] = new_pauses(project.text(PAUSES), move)
     with zipfile.ZipFile(result, 'w', zipfile.ZIP_DEFLATED) as copy:
         for name in names:
             copy.writestr(move.new_picture_name(name), changed.get(name) or project.archive.read(name), zipfile.ZIP_DEFLATED)

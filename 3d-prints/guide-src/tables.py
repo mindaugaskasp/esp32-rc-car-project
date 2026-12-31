@@ -18,6 +18,11 @@ Guide = namedtuple('Guide', 'title thing scenes pages printed data parts')
 
 # ---- the table of screws, inserts, nuts and washers
 
+def shown_plate_name(name):
+    """A plate's name as the page shows it. Bambu Studio takes no colon in a name, so the file has a dash there."""
+    return re.sub(r'^(Fit test \d+) - ', r'\1: ', name).replace(' - ', ', ')
+
+
 def chapter_of_each_hardware(scenes):
     """The first chapter that puts each piece of hardware in."""
     chapter_of = {}
@@ -70,7 +75,7 @@ def numbers_in(text):
 
 def plate_rows(named_plates, scenes):
     return markup.rows(
-        markup.plate_row(plate.number, plate.name.replace(' - ', ', '), plate.time, plate.grams,
+        markup.plate_row(plate.number, shown_plate_name(plate.name), plate.time, plate.grams,
                          [(chapter, scenes[chapter]['name']) for chapter in plate.chapters])
         for plate in named_plates)
 

@@ -4,7 +4,7 @@ These are the CAD model's named sizes. The STEP files here are generated from th
 
 "Rough" marks a size that is assumed or read from a photo, not measured. Each part also lists what it assumes about bought parts.
 
-`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the loose height spacers (1, 2 and 4 mm), the antenna blank, the test pieces, the insert practice piece and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
+`remote-printed-parts.step` holds the printed parts, closed. `remote-with-bought-parts.step` adds the boards, battery, sticks and screws as simple shapes. The wires, the centering tool, the other height spacers, the antenna blank, the test pieces, the insert practice piece and the insert alignment tool are in neither. Hot glue is drawn as a neat bead.
 
 ## Antenna blank (`parts/antenna_blank.step`)
 
@@ -87,13 +87,13 @@ Material: PETG. The table shows the drawing's own values. The long one, for the 
 
 Material: PETG. Used only to set the sticks, not part of the remote.
 
-Four springy fingers grip the bare stem, four feet stand flat on the face and the guides on them fit the front's round opening. It works with all four spacers, before the stick ring is glued in.
+Four springy fingers grip the bare stem, four feet stand flat on the face and the guides on them fit the front's round opening. It works with 1 to 4 mm of spacers, best with 1 to 3, before the stick ring is glued in.
 
 Assumed: the stem, 4.15 x 3.3 mm, good to about 0.4, and 5.4 above the metal top (photos of the owner's module).
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `gap` | 3 mm | 2.7 to 3.6 | Between the fingers, at rest. Why: the first tool had only a cone and did not hold on to the stick (tested). Rough: the stem's size is read from photos; the fingers take stems from 3.1 to 4.6, whichever way the flats lie |
+| `gap` | 3.1 mm | 2.7 to 3.6 | Between the fingers, at rest. Why: at 3.0 the stem went in too tightly in the printed tool (the owner's test, 2026-12-31). Rough: the stem's size is read from photos; the fingers take stems from about 3.2 to 4.6, whichever way the flats lie |
 | `finger` | 1.35 mm | 1 to 1.8 | Fingers, thickness. Why: at 1.35 a finger pushes with about 1.8 N for each mm it is bent (simulated). The tool then holds on with about 0.5 to 1.5 N: more than the loose stick weighs, too little to move it once it is clamped |
 | `slit` | 0.7 mm | 0.6 to 1 | Slits between the fingers |
 | `plug_d` | 28.2 mm | 27.5 to 28.4 | Guides that fit the front's opening, across. Why: the front's opening is 28.6 at its narrowest, 1.0 to 1.4 below the face |
@@ -184,18 +184,31 @@ Assumed: the shape. It suits an average adult hand, not a measured one.
 | `high` | 12 mm | 6 to 14 | Height of the grip over the panel |
 | `x0` | 44 mm | 42 to 46 | Seam to the back panel |
 
-## Height spacer (`parts/height_spacer_1.step`, `parts/height_spacer_2.step`, `parts/height_spacer_3.step`, `parts/height_spacer_4.step`)
+## Height spacer (`parts/height_spacer_1.step`, `parts/height_spacer_1_4.step`, `parts/height_spacer_2.step`, `parts/height_spacer_3.step`, `parts/height_spacer_4.step`, `parts/height_spacer_5.step`, `parts/height_spacer_6.step`)
 
-Material: PETG, solid. One single piece for each stick, never two together. **3 mm is the standard for HW-504 joysticks** (tested with cap and ring). 1, 2 and 4 mm are for other joysticks. One notch for each millimeter.
+Material: PETG, solid. They snap onto the front's two screw posts and into each other, so many heights can be made up; the thicknesses add up exactly. 1 mm, 3 mm and about 5 mm were tried on HW-504 joysticks and touched nothing. The closed remote has room for 1 to 4 mm; 5 and 6 are for the joystick test. The number is on the side of the joystick, the triangle on the side of the front, pointing to the open end. One notch for each millimeter up to 5; 1.4 and 6 have none.
 
-Four arms snap it onto the two screw posts, so it stays there upside down. It goes on only one way round. The 4 mm one needs M3x10 screws in place of M3x8. Never use M3x10 with the 1 mm one: it ends only 0.2 above the floor of the insert's pocket.
+The 1 and the 1.4 mm ones have a flat underside: they are always the last, next to the joystick, and only one of them goes into a stack. 1.4 is seven layers of 0.2.
+
+| Height in all | Screw | Thread, start / tight | Tip above the pocket's floor, tight |
+|---|---|---|---|
+| 1 mm | M3x8 | 4.4 / 5.0 mm | 2.1 mm |
+| 1.4 mm | M3x8 | 4.0 / 4.6 mm | 2.5 mm |
+| 2 mm | M3x8 | 3.4 / 4.0 mm | 3.1 mm |
+| 3 mm | M3x8 | 2.4 / 3.0 mm | 4.1 mm |
+| 4 mm | M3x10 | 3.4 / 4.0 mm | 3.1 mm |
+| 5 mm | M3x10 | 2.4 / 3.0 mm | 4.1 mm |
+| 6 mm | M3x12 | 3.4 / 4.0 mm | 3.1 mm |
+| 7 mm | M3x12 | 2.4 / 3.0 mm | 4.1 mm |
+
+Never M3x10 with 1 or 1.4 mm, never M3x12 with 3 mm or less: the screw reaches the pocket's floor or ends less than 0.6 above it.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `t` | 3 mm | 1 to 4 | Thickness. Why: it is hard plastic, because the screws press through the spacer, and they should clamp PETG on PETG only. Soft plastic would creep, and the stick would come loose. One for each stick, never two together. 3 mm is the standard for HW-504 joysticks: tested by the owner on 2026-12-31 with cap and ring, nothing touches. 1, 2 and 4 mm are for other joysticks |
-| `marks` | 3 | 1 to 4 | Notches |
-| `grip` | 0.15 mm | 0 to 0.3 | How far each arm is bent by the 10.0 post. Why: the first spacers lay loose and slipped while the board was laid in |
-| `arm_h` | 2 mm | 1.6 to 2.2 | Arms, height above the plate |
+| `t` | 3 mm | 1 to 6 | Thickness. Why: it is hard plastic, because the screws press through the spacer, and they should clamp PETG on PETG only. Soft plastic would creep, and the stick would come loose. Spacers snap onto the front's two screw posts and onto each other, and their thicknesses add up exactly: 3 + 2 is 5. 1 and 1.4 mm have a flat underside, so they are always the last, next to the joystick. 1.4 is seven whole layers; the owner wanted something between 1 and 2. 1 mm, 3 mm and about 5 mm were tried by the owner on 2026-12-31 on HW-504 joysticks: nothing touched. The closed remote has room for 1 to 4 mm; 5 and 6 are for the joystick test only |
+| `marks` | 3 | 0 to 5 | Notches |
+| `size` | 3 | 1 to 7 | Number on the underside; 7 stands for 1.4 |
+| `rib` | 0.05 mm | 0 to 0.1 | How far the ribs reach into the 10.0 post, on each side. Why: small ribs that give way, as on the pixels, and by the same measure: the owner's fit test showed 0.07 of play when they just touch, so they press 0.1 in all |
 
 ## Insert alignment tool (`parts/insert_alignment_tool.step`)
 
@@ -325,19 +338,28 @@ Material: TPU 95A.
 |---|---|---|---|
 | `proud` | 0.8 mm | 0.4 to 1.5 | How far it stands out. Why: it stands 0.8 proud, so a fall on an edge or a corner lands on it. It carries no clamping force, so the case can not work loose |
 
-## Stick ring (`parts/stick_ring.step`)
+## Stick ring (`parts/stick_ring_25.step`, `parts/stick_ring_26.step`, `parts/stick_ring_27.step`, `parts/stick_ring_28.step`)
 
-Material: PETG, 0.12 mm layers, printed on its visible face, seam at the back (in the notch).
+Material: PETG, 0.08 mm layers, stands flat on the bed, seam at the back (in the notch), no support.
 
-Assumed: the thumb cap, read from photos to about 0.7 mm, and the stick's largest tilt of 33 degrees (maker's figure for this type; clones may differ). Made for the 3 mm spacer; it also suits 1 and 2 mm. With 4 mm the cap may touch it near full tilt.
+A cone, low outside and rising toward the cap. Four openings to choose from; all fit the front and the joystick test piece. Slots on the underside: one is 25, two are 26, three are 27, four are 28. It goes on last, over the thumb plate, after centering; three ribs hold it. Lift it off before you take the cap off.
+
+First touch when the drawn cap tilts, in degrees: centered / 0.5 off center and clicked. "Free" is free up to 36.
+
+| Opening | 1 mm | 1.4 mm | 2 mm | 3 mm | 4 mm |
+|---|---|---|---|---|---|
+| 25 mm | 32.2 / 29.9 | 31.5 / 29.1 | 30.3 / 28.1 | 28.6 / 26.5 | 27.1 / 25.0 |
+| 26 mm | 34.8 / 32.4 | 34.0 / 31.7 | 32.8 / 30.5 | 31.0 / 28.8 | 29.3 / 27.2 |
+| 27 mm | free / 35.0 | free / 34.2 | 35.3 / 33.0 | 33.3 / 31.1 | 31.5 / 29.4 |
+| 28 mm | free / free | free / free | free / 34.8 | 35.1 / 32.9 | 33.2 / 31.2 |
+
+Assumed: the thumb cap, read from photos to about 0.7 mm, and the stick's largest tilt of 33 degrees (maker's figure for this type; clones may differ).
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `high` | 1.76 mm | 1 to 2 | Height above the face. Why: no higher and no wider, because at full tilt the thumb plate comes down to about 0.5 above the face at a radius of 19. Worked out for the 3 mm spacer, the stick at 33 degrees, 0.5 off center and clicked down |
-| `across` | 34.4 mm | 33.4 to 35.4 | Outside diameter |
-| `spigot` | 32 mm | 31.6 to 32.1 | Spigot in the recess, across |
-| `inside` | 30.2 mm | 29.4 to 31 | Opening at the top, across. Rough: from photos; at full tilt the neck of the cap leans toward this edge |
-| `soft` | 0.4 mm | 0.2 to 0.5 | Rounding of the edges one touches |
+| `opening` | 26 mm | 25 to 28 | Opening at the top, across. Rough: the cap is read from photos, good to about 0.7. Why: a narrower opening hides more, but the cap's neck meets it sooner. With 3 mm that is at a tilt of about 29, 31, 33 and 35 degrees for 25, 26, 27 and 28. 1 mm, 3 mm and about 5 mm were tried by the owner without touching (2026-12-31), with an earlier ring |
+| `marks` | 2 | 1 to 4 | Slots on the underside: 1 is 25, 2 is 26, 3 is 27, 4 is 28 |
+| `spigot` | 32 mm | 31.6 to 32.1 | Outside diameter, in the recess |
 | `grip_rib` | 0.25 mm | 0.15 to 0.35 | How far the three ribs stand out |
 
 ## Switch nut cap (`parts/switch_nut_cap.step`)
