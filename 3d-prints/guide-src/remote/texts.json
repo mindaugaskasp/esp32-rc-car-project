@@ -120,7 +120,7 @@
         },
         {
           "t": "Fit test 2: press an insert in straight",
-          "d": "Tape the practice piece to the table. It has the same holes as the remote’s front.\nTurn an M3×8 into the alignment tool’s hollow end until it stops.\nStand an M3 insert in an M3 post, narrow end down.\nSink it with the iron at 220 to 240 °C for 5 to 8 seconds. Stop while 1 mm still sticks out.\nRight away, while it’s hot, push the alignment tool over the post until it sits flat. Hold it for 10 seconds, or 30 for an M4 insert.",
+          "d": "Tape the practice piece to the table. It has the same holes as the remote’s front.\nTurn an M3×8 into the alignment tool’s hollow end until it stops.\nStand an M3 insert in an M3 post, narrow end down.\nSet the iron to 240 °C and sink the insert for 5 to 8 seconds. Stop while 1 mm still sticks out.\nRight away, while it’s hot, push the alignment tool over the post until it sits flat. Hold it for 10 seconds, or 30 for an M4 insert.",
           "warn": "The iron and a fresh insert burn skin. Air the room.",
           "expect": {
             "good": [
@@ -547,13 +547,14 @@
         },
         {
           "t": "Plug it in",
-          "d": "Turn the switch off and plug the battery into the charging board.\nTurn the switch on: the green light and the screen should light up. Turn it off again.",
+          "d": "Turn the switch off and plug the battery into the charging board.\nTurn the switch on: the green light and the screen should light up. Turn it off again.\nThe green light is on but the screen stays dark? Then the firmware may be missing.",
           "warn": "The plug’s plus and minus must match the marks on the charging board."
         },
         {
-          "t": "Close the panel",
-          "d": "Hook the panel’s top edge under the two ledges in the top wall and swing it down.\nPush the thin skin out of its two screw holes. Tighten the two M3×8 until the panel sits flat.",
-          "warn": "If it doesn’t go down by itself, move the wires. Don’t press: the battery lies behind it."
+          "t": "Load the firmware, then close the panel",
+          "d": "Is the firmware on the remote? If not, load it now, before you screw the back on.\nHook the panel’s top edge under the two ledges in the top wall and swing it down.\nPush the thin skin out of its two screw holes. Tighten the two M3×8 until the panel sits flat.\nIt doesn’t go down by itself? Move the wires. Don’t press: the battery lies behind it.",
+          "warn": "The first time, the firmware only goes in over USB. The charging board covers the ESP32’s USB port, so take it out for that.",
+          "more": "<p>How to load it: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#firmware\">Firmware</a>. Later updates work without a cable.</p>"
         }
       ]
     },

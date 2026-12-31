@@ -1,6 +1,6 @@
 # Draws the bought parts and some hardware from their sizes: drive train, wheels, shocks, motor, paper strip.
 # python3 bought_meshes.py   writes them into stl/. Run it after changing a size here, in shaftline.py or in shock.py.
-# The other screws, nuts, inserts, washers and hex keys exist only as files in stl/.
+# The other screws, nuts, washers and hex keys exist only as files in stl/.
 import math
 import os
 
@@ -9,6 +9,7 @@ import numpy as np
 import phone
 import shaftline
 import shock
+import soldering
 from printfile import read_stl
 from solids import FULL_TURN
 from solids import STL_FOLDER
@@ -389,6 +390,7 @@ MESHES = {
     'x_key25': hex_key_2_5,
     'paper': paper_strip,
     **PHONE_PIECES,
+    **soldering.INSERTS,
     'x_wall': wall,
     'cr_ground': ground,
     'cr_curb': curb,

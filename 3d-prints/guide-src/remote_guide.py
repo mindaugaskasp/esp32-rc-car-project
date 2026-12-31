@@ -12,6 +12,8 @@ import bought
 import hardware
 import markup
 import mesh
+import numpy as np
+import soldering
 import tables
 from threemf import ThreeMF
 
@@ -100,6 +102,14 @@ def grams_of(plates, is_tpu):
     return str(sum(plate.grams for plate in plates if (tables.TPU_MARK in plate.name) == is_tpu))
 
 
+def all_meshes():
+    """The remote's own shapes, those it shares with the car, and the soldering iron."""
+    of_the_car = mesh.meshes()
+    shared = {name: of_the_car[name] for name in (tables.SCREW_ARROW, *soldering.INSERTS)}
+    iron = {name: mesh.packed(np.array(draw(), float)) for name, draw in soldering.IRON.items()}
+    return {**read('meshes.json'), **shared, **iron}
+
+
 def read_guide():
     """The remote's guide, ready for build.py."""
     texts, drawings = read('texts.json'), read('drawings.json')
@@ -122,7 +132,7 @@ def read_guide():
         data=dict(
             page=dict(finished=texts['finished_name'], tips=texts['tips'], framing=drawings['framing']),
             start=texts['start'], finished=texts['finished'], speed='',
-            bought=bought_rows, drawn=drawings['drawn'], mesh={**read('meshes.json'), tables.SCREW_ARROW: mesh.meshes()[tables.SCREW_ARROW]}, acc=[],
+            bought=bought_rows, drawn=drawings['drawn'], mesh=all_meshes(), acc=[],
             scenes=scenes, order=list(scenes), car=drawings['car'], hw=drawings['hw'],
             drive=[], move={}, sus=None, paint=read('paint.json'), ch=[0, 0, 0],
             col=hardware.COLOR, len=hardware.LENGTH_MM, names=hardware.NAME, crash=[]),
