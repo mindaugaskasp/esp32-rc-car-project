@@ -4,7 +4,8 @@
 
 struct DashboardData {
     HomeState state;
-    float carBatteryVoltage; // shown only while the car is linked
+    bool hasCarBatteryReading; // false without a link or without a voltage sensor on the car
+    float carBatteryVoltage;
     float remoteBatteryVoltage;
     int carBatteryPercent; // estimated from voltage, see BatteryLogic.h
     int remoteBatteryPercent;

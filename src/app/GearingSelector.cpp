@@ -1,27 +1,27 @@
 #include "GearingSelector.h"
 #include "app/persistence/SettingsStore.h"
-#include "ui/GearingScreen.h"
-#include <Arduino.h>
+#include "ui/DriveTrainScreen.h"
+#include <stdio.h>
 
 GearingSelector gearingSelector;
 
-void GearingSelector::begin() {
-    _pinionTeeth = activeSettings().pinionTeeth;
-    _stepState = HeldAxisRepeatState{};
-    show();
+int GearingSelector::savedValue() const {
+    return activeSettings().driveTrain.pinionTeeth;
 }
 
-void GearingSelector::update(int joystickY, NavigationGesture gesture) {
-    const int steppedTeeth = stepPinionTeeth(_pinionTeeth, detectHeldAxisStep(_stepState, joystickY, millis()));
-    const bool saves = gesture == NavigationGesture::Tap;
-    if (saves) savePinionTeeth(steppedTeeth);
-    if (saves || steppedTeeth != _pinionTeeth) {
-        _pinionTeeth = steppedTeeth;
-        show();
-    }
-    if (gesture == NavigationGesture::LongPress) requestExit();
+int GearingSelector::steppedValue(int value, int direction) const {
+    return stepPinionTeeth(value, direction);
 }
 
-void GearingSelector::show() {
-    gearingScreen.show(_pinionTeeth, activeSettings().pinionTeeth);
+void GearingSelector::save(int value) {
+    savePinionTeeth(value);
+}
+
+void GearingSelector::show(int chosenValue) const {
+    char pinion[14];
+    snprintf(pinion, sizeof(pinion), "Pinion %dT", chosenValue);
+    DriveTrain driveTrain = activeSettings().driveTrain;
+    driveTrain.pinionTeeth = chosenValue;
+    driveTrainScreen.show(DriveTrainChoice{"GEARING", pinion, chosenValue == savedValue(), driveTrain,
+                                           "Y:+/-1T Rtap:save R<:back"});
 }

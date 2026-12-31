@@ -17,7 +17,7 @@ VehicleData JoystickSender::buildCommand(int joystickX, int joystickY,
     const AxisTuning& steering = settings.steering;
     const AxisTuning& throttle = settings.throttle;
     const ThrottleLimit limit = throttleLimitForDriveMode(settings.driveMode, throttle.ratePerMille,
-                                                          settings.pinionTeeth);
+                                                          settings.driveTrain);
     return makeCommand(
         conditionAxis(joystickX, steering.centerRaw, steering.minRaw, steering.maxRaw,
                       steering.deadzoneRaw, steering.expoPerMille, steering.ratePerMille,

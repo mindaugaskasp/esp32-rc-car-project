@@ -51,7 +51,8 @@ Home  (root, shown with or without the car; left stick is live throttle)
                ├─ Calibration       ¹ ── R> ───→ wizard ──→ result
                ├─ Motor ──────────────── R> ───→ MOTOR
                │                                   ├─ Throttle Feel    ¹
-               │                                   └─ Gearing          (pinion teeth; scales the slow modes)
+               │                                   ├─ Gearing          (pinion teeth; scales the slow modes)
+               │                                   └─ Car Battery      (2S or 3S; percentage, warning, slow modes)
                ├─ Debug Info        ¹ (3 pages; listed only while `DEBUG_MODE_ENABLED` is true)
                ├─ Radio             ¹ ── R> ───→ RADIO
                │                                   ├─ Long Range
@@ -74,11 +75,13 @@ speaks another link protocol version), `NOT ARMED`, the drive mode once ready, o
 releases work together while `LINK_PROTOCOL_VERSION` matches.
 
 Each battery shows its voltage and a charge percentage estimated from it. The figure
-dips while driving, because a cell under load reads lower than it rests.
+dips while driving, because a cell under load reads lower than it rests. The car's stays
+`--.--V` while it is not linked, or while its reading is too low for any battery, as it
+usually is without a voltage sensor.
 
 When a battery runs low its reading is boxed and the line above the state reads
-`CHARGE THE REMOTE`, `CHARGE THE CAR` or `CHARGE CAR AND REMOTE`. The thresholds are
-`BATTERY_REMOTE_LOW_MILLIVOLTS` and `BATTERY_CAR_LOW_MILLIVOLTS` in
+`CHARGE THE REMOTE`, `CHARGE THE CAR` or `CHARGE CAR AND REMOTE`. The threshold is
+`BATTERY_LOW_CELL_MILLIVOLTS` for each cell, in
 [`src/config/BatteryConfig.h`](../src/config/BatteryConfig.h).
 
 Menu cursors move one row per push of the left stick, repeat while it is held, and wrap
@@ -96,6 +99,7 @@ string may not exceed **32 characters**.
 | Menu, Motor, Radio, System | menu | — (`R>` opens the row) | — | → one level up | Y: move cursor | `Y:move R>:open R<:back` |
 | Drive Mode | mode | apply highlighted row² | — | → menu | Y: move cursor | `Y:move Rtap:set R<:back` |
 | Gearing | mode | save the shown pinion | — | → menu | Y: one tooth up / down | `Y:+/-1T Rtap:save R<:back` |
+| Car Battery | mode | save the shown battery | — | → menu | Y: one cell up / down | `Y:+/-1S Rtap:save R<:back` |
 | Safety Stop | mode | — | — | → menu | ignored | `Rhold:exit  sticks ignored` |
 | Long Range | mode | toggle PHY | — | → menu | — | `Rtap:toggle  Rhold:exit` |
 | WiFi Ping | mode | reset stats | — | → menu | — | `Rtap:reset  Rhold:exit` |
@@ -157,10 +161,18 @@ the slowest the motor itself runs smoothly. The Drive Mode screen shows the resu
 percentages. Throttle Feel sits on the same Motor page and is no longer in the
 Calibration list.
 
+## Car Battery
+
+Motor → Car Battery tells the remote whether the car runs on 2S or 3S. The charge
+percentage and the low-battery warning are worked out for each cell, so both need it. The
+motor turns in proportion to the voltage, so the limited drive modes are scaled as in
+Gearing: on 3S their caps are two thirds of those on 2S. Full Power is never changed: on 3S
+it is half as much voltage again. The car sends only its voltage, so it needs no reflash.
+
 ## Saved settings
 
-Drive mode, stick calibration, deadzone / expo / rate and the servo calibration are
-kept in the remote's flash and survive a power cycle — the stored fields are listed in
+Drive mode, stick calibration, deadzone / expo / rate, the servo calibration, the pinion
+and the car's battery are kept in the remote's flash and survive a power cycle — the stored fields are listed in
 [`src/app/persistence/SettingsSchema.h`](../src/app/persistence/SettingsSchema.h).
 **Reset Settings** returns all of them to the firmware defaults in `src/config/`.
 

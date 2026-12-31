@@ -5,7 +5,7 @@
 enum class TransmitterOperatingMode : uint8_t {
     Dashboard, Debug, ModeSelect, Calibration, WifiPing,
     Safety, LinkMode, DriveModeSelect, SettingsReset, FirmwareUpdate, Version, Reboot,
-    ThrottleFeel, Gearing
+    ThrottleFeel, Gearing, CarBattery
 };
 
 // The mode menu: a top page and the Motor, Radio and System pages under it. Rows show their

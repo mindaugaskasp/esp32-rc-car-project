@@ -39,12 +39,17 @@
 // The motor pinion the caps above were tuned on. The wheels turn in proportion to the
 // pinion's tooth count for the same throttle, so a limited mode's cap is raised for a
 // smaller pinion and lowered for a larger one, and each mode keeps the road speed it
-// was tuned for (drivers/controls/DriveModeLogic.h). The floor is not scaled: it is
+// was tuned for (drivers/controls/DriveTrainLogic.h). The floor is not scaled: it is
 // the slowest the motor itself runs smoothly, whatever it is geared to. Retune the
 // caps on a different pinion and this must name that pinion.
 #define DRIVE_MODE_REFERENCE_PINION_TEETH 24
 
-// The pinions the Gearing screen offers.
+// The car battery the caps were tuned on. The motor turns in proportion to the voltage,
+// so the caps are scaled for another cell count as they are for another pinion.
+#define DRIVE_MODE_REFERENCE_CELL_COUNT 2
+
+// The pinions the Gearing screen offers. The batteries of the Car Battery screen are
+// BATTERY_CAR_CELL_COUNT_MIN and _MAX (BatteryConfig.h).
 #define PINION_TEETH_MIN 8
 #define PINION_TEETH_MAX 40
 

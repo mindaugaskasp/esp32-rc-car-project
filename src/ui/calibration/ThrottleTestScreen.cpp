@@ -32,7 +32,7 @@ VehicleData ThrottleTestScreen::update(int rawY, NavigationGesture gesture) {
 int ThrottleTestScreen::levelCommand() const {
     const RuntimeSettings& settings = activeSettings();
     const ThrottleLimit limit = throttleLimitForDriveMode(settings.driveMode, settings.throttle.ratePerMille,
-                                                          settings.pinionTeeth);
+                                                          settings.driveTrain);
     return computeThrottleTestCommand(_levelPercent, settings.throttle.expoPerMille, limit);
 }
 
@@ -51,7 +51,7 @@ void ThrottleTestScreen::show() const {
     const DriveMode mode = activeSettings().driveMode;
     char modeLine[32];
     snprintf(modeLine, sizeof(modeLine), "%s, max %d%%", driveModeName(mode),
-             driveModeMaxThrottlePercent(mode, activeSettings().pinionTeeth));
+             driveModeMaxThrottlePercent(mode, activeSettings().driveTrain));
     driver->font(ScreenFont::Small);
     driver->text((ScreenDriver::W - driver->textW(modeLine)) / 2, MODE_BASELINE_Y, modeLine);
 

@@ -9,7 +9,7 @@
 // reading either itself.
 class DriveModeScreen {
 public:
-    void show(DriveMode activeMode, int8_t cursorIndex, int pinionTeeth);
+    void show(DriveMode activeMode, int8_t cursorIndex, const DriveTrain& driveTrain);
 };
 
 extern DriveModeScreen driveModeScreen;

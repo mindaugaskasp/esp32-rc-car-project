@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include "config/ControlConfig.h"
+#include "drivers/controls/DriveTrainLogic.h"
 #include "drivers/controls/InputConditioningLogic.h"
 
 // The driver-selectable speed limit. Pure and header-only (no Arduino/hardware
@@ -27,7 +28,7 @@ struct ThrottleLimit {
     int floorPerMille;
 };
 
-// Share of full power the mode allows on the pinion the caps were tuned on,
+// Share of full power the mode allows on the drive train the caps were tuned on,
 // per-mille. Full Power is the whole scale, so it is the one mode that adds nothing
 // to the tuned configuration.
 inline int tunedThrottleCapForDriveMode(DriveMode mode) {
@@ -45,22 +46,11 @@ inline bool isLimitedDriveMode(DriveMode mode) {
     return tunedThrottleCapForDriveMode(mode) < RESPONSE_FULL_SCALE;
 }
 
-inline int clampPinionTeeth(int pinionTeeth) {
-    if (pinionTeeth < PINION_TEETH_MIN) return PINION_TEETH_MIN;
-    if (pinionTeeth > PINION_TEETH_MAX) return PINION_TEETH_MAX;
-    return pinionTeeth;
-}
-
-inline int stepPinionTeeth(int pinionTeeth, int direction) {
-    return clampPinionTeeth(pinionTeeth + direction);
-}
-
-// The mode's cap on the fitted pinion: the share of full power that gives the road
-// speed the mode was tuned for. See DRIVE_MODE_REFERENCE_PINION_TEETH.
-inline int throttleCapForDriveMode(DriveMode mode, int pinionTeeth) {
+// The mode's cap on the fitted drive train: the share of full power that gives the road
+// speed the mode was tuned for.
+inline int throttleCapForDriveMode(DriveMode mode, const DriveTrain& driveTrain) {
     if (!isLimitedDriveMode(mode)) return RESPONSE_FULL_SCALE;
-    const int capPerMille = tunedThrottleCapForDriveMode(mode) * DRIVE_MODE_REFERENCE_PINION_TEETH
-        / clampPinionTeeth(pinionTeeth);
+    const int capPerMille = throttleForSameRoadSpeed(tunedThrottleCapForDriveMode(mode), driveTrain);
     const int lowestCapPerMille = DRIVE_MODE_THROTTLE_FLOOR + DRIVE_MODE_MIN_RANGE;
     if (capPerMille < lowestCapPerMille) return lowestCapPerMille;
     return capPerMille > RESPONSE_FULL_SCALE ? RESPONSE_FULL_SCALE : capPerMille;
@@ -71,14 +61,14 @@ inline int throttleCapForDriveMode(DriveMode mode, int pinionTeeth) {
 // still gives — and what the limited modes take their share of. An unlimited mode
 // carries no floor, leaving the default behavior byte-for-byte unchanged; a limited
 // one keeps it even when a small pinion has raised its cap to the whole scale.
-inline ThrottleLimit throttleLimitForDriveMode(DriveMode mode, int tunedRatePerMille, int pinionTeeth) {
+inline ThrottleLimit throttleLimitForDriveMode(DriveMode mode, int tunedRatePerMille, const DriveTrain& driveTrain) {
     if (!isLimitedDriveMode(mode)) return ThrottleLimit{tunedRatePerMille, RESPONSE_NO_FLOOR};
-    return ThrottleLimit{tunedRatePerMille * throttleCapForDriveMode(mode, pinionTeeth) / RESPONSE_FULL_SCALE,
+    return ThrottleLimit{tunedRatePerMille * throttleCapForDriveMode(mode, driveTrain) / RESPONSE_FULL_SCALE,
                          DRIVE_MODE_THROTTLE_FLOOR};
 }
 
-inline int driveModeMaxThrottlePercent(DriveMode mode, int pinionTeeth) {
-    return throttleCapForDriveMode(mode, pinionTeeth) * 100 / RESPONSE_FULL_SCALE;
+inline int driveModeMaxThrottlePercent(DriveMode mode, const DriveTrain& driveTrain) {
+    return throttleCapForDriveMode(mode, driveTrain) * 100 / RESPONSE_FULL_SCALE;
 }
 
 inline const char* driveModeName(DriveMode mode) {

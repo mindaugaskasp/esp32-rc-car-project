@@ -70,33 +70,47 @@ void test_degenerate_smoothing_config_passes_sample_through() {
 
 // --- Low-voltage warning latch ---
 
+static int lowMillivolts(int cellCount) { return cellCount * BATTERY_LOW_CELL_MILLIVOLTS; }
+
+static void forEveryPack(void (*check)(int cellCount)) {
+    for (int cellCount = BATTERY_REMOTE_CELL_COUNT; cellCount <= BATTERY_CAR_CELL_COUNT_MAX; cellCount++) check(cellCount);
+}
+
 void test_warning_trips_below_threshold() {
-    TEST_ASSERT_TRUE(updateLowVoltageWarning(false, BATTERY_CAR_LOW_MILLIVOLTS - 1,
-                                             BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS));
+    forEveryPack([](int cellCount) {
+        TEST_ASSERT_TRUE(updateLowVoltageWarning(false, lowMillivolts(cellCount) - 1, cellCount));
+    });
 }
 
 void test_no_warning_at_or_above_threshold() {
-    TEST_ASSERT_FALSE(updateLowVoltageWarning(false, BATTERY_CAR_LOW_MILLIVOLTS,
-                                              BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS));
-    TEST_ASSERT_FALSE(updateLowVoltageWarning(false, 8400,
-                                              BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS));
+    forEveryPack([](int cellCount) {
+        TEST_ASSERT_FALSE(updateLowVoltageWarning(false, lowMillivolts(cellCount), cellCount));
+    });
+}
+
+void test_a_full_smaller_pack_is_low_for_a_bigger_one() {
+    const int fullSmallPack = BATTERY_CAR_CELL_COUNT_MIN * LITHIUM_CELL_CHARGE_CURVE[LITHIUM_CELL_CHARGE_POINT_COUNT - 1].cellMillivolts;
+    TEST_ASSERT_FALSE(updateLowVoltageWarning(false, fullSmallPack, BATTERY_CAR_CELL_COUNT_MIN));
+    TEST_ASSERT_TRUE(updateLowVoltageWarning(false, fullSmallPack, BATTERY_CAR_CELL_COUNT_MAX));
 }
 
 void test_warning_holds_through_hysteresis_band() {
-    // Recovered above the trip point but not past the hysteresis — stays latched
-    TEST_ASSERT_TRUE(updateLowVoltageWarning(true, BATTERY_CAR_LOW_MILLIVOLTS + BATTERY_WARNING_HYSTERESIS_MILLIVOLTS - 1,
-                                             BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS));
+    forEveryPack([](int cellCount) {
+        const int recovered = lowMillivolts(cellCount) + BATTERY_WARNING_HYSTERESIS_MILLIVOLTS;
+        TEST_ASSERT_TRUE(updateLowVoltageWarning(true, recovered - 1, cellCount));
+        TEST_ASSERT_FALSE(updateLowVoltageWarning(true, recovered, cellCount));
+    });
 }
 
-void test_warning_clears_above_hysteresis_band() {
-    TEST_ASSERT_FALSE(updateLowVoltageWarning(true, BATTERY_CAR_LOW_MILLIVOLTS + BATTERY_WARNING_HYSTERESIS_MILLIVOLTS,
-                                              BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS));
-}
-
-void test_no_reading_never_warns() {
-    TEST_ASSERT_FALSE(updateLowVoltageWarning(false, 0, BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS));
-    TEST_ASSERT_FALSE(updateLowVoltageWarning(true, 0, BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS));
-    TEST_ASSERT_FALSE(updateLowVoltageWarning(true, -100, BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS));
+void test_a_reading_below_any_pack_never_warns() {
+    forEveryPack([](int cellCount) {
+        const int lowestPack = cellCount * BATTERY_LOWEST_CELL_MILLIVOLTS;
+        TEST_ASSERT_TRUE(isPackReading(lowestPack, cellCount));
+        TEST_ASSERT_FALSE(isPackReading(lowestPack - 1, cellCount));
+        TEST_ASSERT_FALSE(updateLowVoltageWarning(true, lowestPack - 1, cellCount));
+        TEST_ASSERT_FALSE(updateLowVoltageWarning(true, 0, cellCount));
+        TEST_ASSERT_FALSE(updateLowVoltageWarning(true, -100, cellCount));
+    });
 }
 
 static const CellChargePoint& emptyCell() { return LITHIUM_CELL_CHARGE_CURVE[0]; }
@@ -186,8 +200,8 @@ int main() {
     RUN_TEST(test_warning_trips_below_threshold);
     RUN_TEST(test_no_warning_at_or_above_threshold);
     RUN_TEST(test_warning_holds_through_hysteresis_band);
-    RUN_TEST(test_warning_clears_above_hysteresis_band);
-    RUN_TEST(test_no_reading_never_warns);
+    RUN_TEST(test_a_full_smaller_pack_is_low_for_a_bigger_one);
+    RUN_TEST(test_a_reading_below_any_pack_never_warns);
     RUN_TEST(test_percent_is_pinned_at_both_ends_of_the_curve);
     RUN_TEST(test_percent_matches_every_point_on_the_curve);
     RUN_TEST(test_percent_lies_between_neighbouring_points);

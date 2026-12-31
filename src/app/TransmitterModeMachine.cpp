@@ -1,4 +1,5 @@
 #include "TransmitterModeMachine.h"
+#include "app/CarBatterySelector.h"
 #include "app/DashboardMode.h"
 #include "app/DebugMode.h"
 #include "app/DriveModeSelector.h"
@@ -41,6 +42,7 @@ static SettingScreen* settingScreenFor(TransmitterOperatingMode mode) {
         case TransmitterOperatingMode::LinkMode: return &linkMode;
         case TransmitterOperatingMode::DriveModeSelect: return &driveModeSelector;
         case TransmitterOperatingMode::Gearing: return &gearingSelector;
+        case TransmitterOperatingMode::CarBattery: return &carBatterySelector;
         case TransmitterOperatingMode::SettingsReset: return &settingsResetMode;
         case TransmitterOperatingMode::FirmwareUpdate: return &firmwareUpdateMode;
         case TransmitterOperatingMode::Version: return &versionMode;

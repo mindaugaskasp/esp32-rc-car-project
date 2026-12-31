@@ -20,14 +20,18 @@ inline int applyBatteryCalibration(int millivolts, int calibrationPerMille) {
     return static_cast<int>(static_cast<long>(millivolts) * calibrationPerMille / 1000);
 }
 
-// Low-voltage warning latch with hysteresis: trips below the threshold, clears
-// only after recovering above threshold + hysteresis. Nonpositive readings mean
-// "no measurement yet" (e.g. telemetry not received) and never warn.
-inline bool updateLowVoltageWarning(bool wasLow, int millivolts,
-                                    int lowThresholdMillivolts, int hysteresisMillivolts) {
-    if (millivolts <= 0) return false;
-    if (wasLow) return millivolts < lowThresholdMillivolts + hysteresisMillivolts;
-    return millivolts < lowThresholdMillivolts;
+// False for a reading no pack of this size can give, and for none at all.
+inline bool isPackReading(int packMillivolts, int cellCount) {
+    return packMillivolts > 0 && packMillivolts >= cellCount * BATTERY_LOWEST_CELL_MILLIVOLTS;
+}
+
+// Low-voltage warning latch with hysteresis: trips below the pack's threshold, clears
+// only after recovering above threshold + hysteresis. No pack reading never warns.
+inline bool updateLowVoltageWarning(bool wasLow, int packMillivolts, int cellCount) {
+    if (!isPackReading(packMillivolts, cellCount)) return false;
+    const int lowThresholdMillivolts = cellCount * BATTERY_LOW_CELL_MILLIVOLTS;
+    if (wasLow) return packMillivolts < lowThresholdMillivolts + BATTERY_WARNING_HYSTERESIS_MILLIVOLTS;
+    return packMillivolts < lowThresholdMillivolts;
 }
 
 // EMA across samples; NUM/DEN = weight of the newest sample. A negative

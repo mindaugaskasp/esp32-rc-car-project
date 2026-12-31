@@ -71,7 +71,7 @@ static void drawBatteryReading(ScreenDriver& driver, const ReadingPart* parts, b
 static void drawCarBattery(ScreenDriver& driver, const DashboardData& dashboard) {
     char voltage[8] = "--.--V";
     char percent[8] = "";
-    if (isCarLinkedIn(dashboard.state)) {
+    if (dashboard.hasCarBatteryReading) {
         snprintf(voltage, sizeof(voltage), "%.2fV", dashboard.carBatteryVoltage);
         snprintf(percent, sizeof(percent), "%d%%", dashboard.carBatteryPercent);
     }

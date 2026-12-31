@@ -10,7 +10,7 @@
 #include <stdio.h>
 
 enum class MenuPage : uint8_t { Top, Motor, Radio, System };
-enum class MenuValue : uint8_t { None, DriveMode, Pinion, RadioMode, LongRange, Version };
+enum class MenuValue : uint8_t { None, DriveMode, Pinion, CarBattery, RadioMode, LongRange, Version };
 
 // Single source of truth for the menu: every row, the page it is on, and what opening
 // it does — enter `mode`, or open `opensPage` when that is not the top page.
@@ -34,6 +34,7 @@ static constexpr MenuEntry MENU[] = {
     {"System", MenuPage::Top, NO_MODE, MenuPage::System, MenuValue::Version, false, false},
     {"Throttle Feel", MenuPage::Motor, TransmitterOperatingMode::ThrottleFeel, MenuPage::Top, MenuValue::None, true, false},
     {"Gearing", MenuPage::Motor, TransmitterOperatingMode::Gearing, MenuPage::Top, MenuValue::Pinion, false, false},
+    {"Car Battery", MenuPage::Motor, TransmitterOperatingMode::CarBattery, MenuPage::Top, MenuValue::CarBattery, false, false},
     {"Long Range", MenuPage::Radio, TransmitterOperatingMode::LinkMode, MenuPage::Top, MenuValue::LongRange, true, false},
     {"WiFi Ping", MenuPage::Radio, TransmitterOperatingMode::WifiPing, MenuPage::Top, MenuValue::None, true, false},
     {"Firmware Update", MenuPage::System, TransmitterOperatingMode::FirmwareUpdate, MenuPage::Top, MenuValue::None, false, false},
@@ -52,6 +53,7 @@ static MenuPage currentPage = MenuPage::Top;
 static TransmitterOperatingMode chosenMode = TransmitterOperatingMode::Dashboard;
 static char versionText[FIRMWARE_VERSION_TEXT_SIZE];
 static char pinionText[8];
+static char carBatteryText[8];
 
 static const char* pageTitle(MenuPage page) {
     switch (page) {
@@ -68,6 +70,7 @@ static const char* currentValueText(MenuValue value) {
     switch (value) {
         case MenuValue::DriveMode: return driveModeName(activeSettings().driveMode);
         case MenuValue::Pinion: return pinionText;
+        case MenuValue::CarBattery: return carBatteryText;
         case MenuValue::RadioMode: return longRange ? "LONG RANGE" : "STANDARD";
         case MenuValue::LongRange: return longRange ? "ON" : "OFF";
         case MenuValue::Version: return versionText;
@@ -92,7 +95,8 @@ static bool refreshPageRows() {
 
 static void openPage(MenuPage page, const MenuEntry* cursorEntry) {
     formatFirmwareVersion(builtFirmwareVersion(), versionText, sizeof(versionText));
-    snprintf(pinionText, sizeof(pinionText), "%dT", activeSettings().pinionTeeth);
+    snprintf(pinionText, sizeof(pinionText), "%dT", activeSettings().driveTrain.pinionTeeth);
+    snprintf(carBatteryText, sizeof(carBatteryText), "%dS", activeSettings().driveTrain.batteryCellCount);
     currentPage = page;
     pageRowCount = 0;
     int8_t cursor = 0;

@@ -17,6 +17,7 @@ void saveSteeringTuning(const AxisTuning& tuning);
 void saveThrottleTuning(const AxisTuning& tuning);
 void saveServoCalibration(const ServoCalibration& calibration);
 void savePinionTeeth(int pinionTeeth);
+void saveCarBatteryCellCount(int cellCount);
 
 // Sends a calibration to the car without storing it, so the wheels show it while it
 // is tuned; ending the preview puts the saved one back on the wire.

@@ -26,5 +26,5 @@ void DriveModeSelector::update(int joystickY, NavigationGesture gesture) {
 }
 
 void DriveModeSelector::show() {
-    driveModeScreen.show(activeSettings().driveMode, _cursor, activeSettings().pinionTeeth);
+    driveModeScreen.show(activeSettings().driveMode, _cursor, activeSettings().driveTrain);
 }

@@ -46,19 +46,19 @@ void DashboardMode::show() {
     _lastRepaintAt = millis();
 
     const TelemetryData latest = telemetryLink.getLatest();
-    _carBatteryLow = updateLowVoltageWarning(_carBatteryLow, latest.batteryMillivolts,
-                                             BATTERY_CAR_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS);
-    _remoteBatteryLow = updateLowVoltageWarning(_remoteBatteryLow, getBatteryMillivolts(),
-                                                BATTERY_REMOTE_LOW_MILLIVOLTS, BATTERY_WARNING_HYSTERESIS_MILLIVOLTS);
+    const int carCellCount = activeSettings().driveTrain.batteryCellCount;
+    _carBatteryLow = updateLowVoltageWarning(_carBatteryLow, latest.batteryMillivolts, carCellCount);
+    _remoteBatteryLow = updateLowVoltageWarning(_remoteBatteryLow, getBatteryMillivolts(), BATTERY_REMOTE_CELL_COUNT);
 
     DashboardData dashboard;
     dashboard.state = _shownState;
+    dashboard.hasCarBatteryReading = isCarLinkedIn(_shownState) && isPackReading(latest.batteryMillivolts, carCellCount);
     dashboard.carBatteryVoltage = static_cast<float>(latest.batteryMillivolts) / 1000.0f;
     dashboard.carSignalStrengthDbm = latest.commandRssiDbm;
     dashboard.wifiChannel = getSelectedChannel();
     dashboard.remoteBatteryVoltage = getBatteryVoltage();
     _shownCarBatteryPercent = steadiedBatteryPercent(
-        _shownCarBatteryPercent, batteryPercentFromMillivolts(latest.batteryMillivolts, BATTERY_CAR_CELL_COUNT),
+        _shownCarBatteryPercent, batteryPercentFromMillivolts(latest.batteryMillivolts, carCellCount),
         BATTERY_PERCENT_HYSTERESIS);
     _shownRemoteBatteryPercent = steadiedBatteryPercent(
         _shownRemoteBatteryPercent, batteryPercentFromMillivolts(getBatteryMillivolts(), BATTERY_REMOTE_CELL_COUNT),

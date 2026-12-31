@@ -130,16 +130,25 @@ void test_default_servo_calibration_is_the_firmware_configuration() {
     TEST_ASSERT_EQUAL(SERVO_DEFAULT_TRAVEL_MICROS, servo.rightTravelMicros);
 }
 
-void test_default_pinion_is_the_one_the_drive_modes_were_tuned_on() {
-    TEST_ASSERT_EQUAL(DRIVE_MODE_REFERENCE_PINION_TEETH, defaultRuntimeSettings().pinionTeeth);
+void test_default_drive_train_is_the_one_the_drive_modes_were_tuned_on() {
+    TEST_ASSERT_EQUAL(DRIVE_MODE_REFERENCE_PINION_TEETH, defaultRuntimeSettings().driveTrain.pinionTeeth);
+    TEST_ASSERT_EQUAL(DRIVE_MODE_REFERENCE_CELL_COUNT, defaultRuntimeSettings().driveTrain.batteryCellCount);
 }
 
 void test_stored_pinion_is_sanitised() {
     RuntimeSettings settings = defaultRuntimeSettings();
-    settings.pinionTeeth = 0;
-    TEST_ASSERT_EQUAL(PINION_TEETH_MIN, sanitizedRuntimeSettings(settings).pinionTeeth);
-    settings.pinionTeeth = PINION_TEETH_MAX + 100;
-    TEST_ASSERT_EQUAL(PINION_TEETH_MAX, sanitizedRuntimeSettings(settings).pinionTeeth);
+    settings.driveTrain.pinionTeeth = 0;
+    TEST_ASSERT_EQUAL(PINION_TEETH_MIN, sanitizedRuntimeSettings(settings).driveTrain.pinionTeeth);
+    settings.driveTrain.pinionTeeth = PINION_TEETH_MAX + 100;
+    TEST_ASSERT_EQUAL(PINION_TEETH_MAX, sanitizedRuntimeSettings(settings).driveTrain.pinionTeeth);
+}
+
+void test_stored_car_battery_is_sanitised() {
+    RuntimeSettings settings = defaultRuntimeSettings();
+    settings.driveTrain.batteryCellCount = 0;
+    TEST_ASSERT_EQUAL(BATTERY_CAR_CELL_COUNT_MIN, sanitizedRuntimeSettings(settings).driveTrain.batteryCellCount);
+    settings.driveTrain.batteryCellCount = BATTERY_CAR_CELL_COUNT_MAX + 1;
+    TEST_ASSERT_EQUAL(BATTERY_CAR_CELL_COUNT_MAX, sanitizedRuntimeSettings(settings).driveTrain.batteryCellCount);
 }
 
 int main() {
@@ -158,7 +167,8 @@ int main() {
     RUN_TEST(test_stored_drive_mode_index_is_range_checked);
     RUN_TEST(test_stored_servo_calibration_is_sanitised);
     RUN_TEST(test_default_servo_calibration_is_the_firmware_configuration);
-    RUN_TEST(test_default_pinion_is_the_one_the_drive_modes_were_tuned_on);
+    RUN_TEST(test_default_drive_train_is_the_one_the_drive_modes_were_tuned_on);
     RUN_TEST(test_stored_pinion_is_sanitised);
+    RUN_TEST(test_stored_car_battery_is_sanitised);
     return UNITY_END();
 }

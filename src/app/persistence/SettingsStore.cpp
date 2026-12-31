@@ -112,9 +112,15 @@ void saveServoCalibration(const ServoCalibration& calibration) {
 }
 
 void savePinionTeeth(int pinionTeeth) {
-    settings.pinionTeeth = clampPinionTeeth(pinionTeeth);
+    settings.driveTrain.pinionTeeth = clampPinionTeeth(pinionTeeth);
     writeAllFields();
-    debugLogger.logf("[SETTINGS] Saved pinion: %dT", settings.pinionTeeth);
+    debugLogger.logf("[SETTINGS] Saved pinion: %dT", settings.driveTrain.pinionTeeth);
+}
+
+void saveCarBatteryCellCount(int cellCount) {
+    settings.driveTrain.batteryCellCount = clampCarBatteryCellCount(cellCount);
+    writeAllFields();
+    debugLogger.logf("[SETTINGS] Saved car battery: %dS", settings.driveTrain.batteryCellCount);
 }
 
 void resetSettingsToDefaults() {
