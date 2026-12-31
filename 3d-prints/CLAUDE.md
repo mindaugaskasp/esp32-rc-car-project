@@ -9,8 +9,8 @@ Each fact below is marked where it matters: **tested** (printed and tried by the
 
 | Thing | Where | Notes |
 |---|---|---|
-| Print file | `3d-prints/esp32-rc-car.3mf` | The one Bambu Studio project for every part of the car, one plate per part group, numbered in the order of the guide: the build first, optional parts from plate 23. A 3MF is a zip: plate names are `plater_name` in `Metadata/model_settings.config`. |
-| Remote's print file | `3d-prints/esp32-rc-remote.3mf` | The remote's ten plates, test pieces first. A file of its own because Bambu Studio takes at most 36 plates: it crashes on a file with 37 (**tested**), and the car's has 35. |
+| Print file | `3d-prints/esp32-rc-car.3mf` | The one Bambu Studio project for every part of the car, one plate per part group, numbered in the order of the guide: the build first, optional parts from plate 23. A 3MF is a zip: plate names are `plater_name` in `Metadata/model_settings.config`. A plate name may not hold `<>:/\|?*"`: Bambu Studio then stops with an error (**tested**). |
+| Remote's print file | `3d-prints/esp32-rc-remote.3mf` | The remote's eleven plates, test pieces first. A file of its own because Bambu Studio takes at most 36 plates: it crashes on a file with 37 (**tested**), and the car's has 35. |
 | Assembly guide | `3d-prints/assembly-guide.html` | The car's guide and the site's front page. Generated from `3d-prints/guide-src/` (see Building the guide) and never edited by hand. Menu, the same in both guides: 3D guide (asks car or remote; the chosen one has Steps and Print files), Accessories, Parts List and Wiring (both show the car and the remote). Pushed to `main`, it is deployed to GitHub Pages by `.github/workflows/assembly-guide-pages.yml`. |
 | Remote's guide | `3d-prints/remote-assembly-guide.html` | The remote's guide, generated in the same build from `guide-src/remote/`, with the car guide's template and viewer. |
 | Bought parts | `parts.txt` (repo root) | Single source for names and prices. The Parts List reads it at build time: one table for the CAR group, one for the REMOTE group. One line per part and price, no prose. `*` = estimate, `-` = no price yet. |
@@ -42,12 +42,19 @@ Parts of this project are changes and additions to HydranceAK's "Upgraded 100 km
 The owner's own case design (V3), redrawn slimmer and with grips. Wired part by part, without a circuit board, so room for wires comes before thinness.
 
 - Power: flat battery → its plug on the Adafruit bq25185 charging board → on/off toggle → the ESP32's 5V pin. There is no debug switch.
-- Battery: 10 mm thick (the owner's figure); 61 × 52 mm is **assumed** from V3's larger recess.
-- Sticks: KY-023 modules. Each slides on its mount until the centering tool fits, then two M3×8 hold it. The ring goes on last, with two drops of glue. Cap sizes are from photos.
-- Ground and 3.3 V are shared through WAGO 221-413 connectors, one of each per side.
-- The back panel (two M3 screws, caps with a dot) comes off with the battery on it and opens the way to battery plug, charging board and ESP32. A stick or a WAGO also needs the grips off.
-- The straight jumper plugs on the ESP32 set the thickness. Soldered wires or 90° plugs would allow about 26 mm all over (calculated).
-- PETG, except the band and the screw caps (TPU 95A): screws clamp PETG on PETG only, because TPU creeps. The grips are PETG because a TPU shell was heavier and floppy at the top.
+- Battery: PKCELL LP785060, 2500 mAh, at most 62.5 × 50.5 × 8.1 mm (maker's drawing), leads and protection board at one short end. The pocket leaves 1 mm for soft foam tape.
+- Sticks: HW-504 modules, sizes read from the owner's photos. Each slides on its mount until the centering tool fits, then two M3×8 hold it. Shims of 0.4, 0.6 and 1.0 mm set the height; start with 1.0. The rings press in without glue.
+- Plugs are JST XH, on the sticks and upright on both long edges of the ESP32. **Hot glue holds every plug, 3 mm thick at most** (the owner's wish: a loose plug made a stick jump). Hot glue is for the remote only; on the car only LEDs may get it. The owner prefers it to cable ties.
+- Room for glue and wires: filled in the model with 3 mm of glue and the owner's loose wiring, the case closes; with 5 mm it does not. The tightest places are the ESP32's plugs (glue on top only) and the switch's tags. Check that fill again before making the case slimmer.
+- The remote has no protection in the firmware against a loose stick wire; the owner chose the hardware fix.
+- Ground and 3.3 V are shared through WAGO 221-413 connectors, one of each per side (the owner declined larger ones).
+- The back panel (two M3 screws, caps with a dot) comes off with the battery on it and opens the way to battery plug, charging board and ESP32. A stick or a WAGO also needs the grips off. The ESP32's own USB port is free only while the charging board is out.
+- Thickness: about 3.7 mm less at the lower edge is possible; then the charging board's terminal sets it, and about 30 cm³ of room for wires is lost.
+- All 12 insert posts are 10.0 mm round at the top. The insert stamp (PETG, one M3×8, nothing to adjust) slips over them and presses each insert straight with its cold screw head. The two M4 inserts come last: they heat the stamp about 10 °C past what PETG holds (calculated), which the owner accepted to do without a change to ASA. A larger block with two set screws was too bulky and complicated for the owner. Keep the posts' tops when the front changes.
+- The joystick mount test is cut out of the front in the CAD model, so it is exported again whenever the front changes. Its plate holds one real clamp, shim set, ring and the centering tool, which go on into the remote; plate 4 and 5 hold the rest.
+- Eight screw seats (stick clamps, board clamps, panel) print closed by a 0.3 mm skin, pushed through once with a hex key.
+- The screen's cover keeps M2×6 screws in plastic. M2 inserts were rejected: only 0.7 mm would remain behind the visible face.
+- PETG, except the band and the screw caps (TPU 95A): screws clamp PETG on PETG only, because TPU creeps; that includes the height shims under the stick clamps. The grips are PETG because a TPU shell was heavier and floppy at the top.
 - The two 5.2 mm holes above the screen are for 5 mm LEDs, which are not wired. A printed plug closes the left one until then.
 - Vents sit in the short sides, not in the top edge: rain (the owner's wish).
 - `elefant_foot_compensation` is 0 for the front and its test pieces. At the usual 0.15 the first layer shrinks under the bevel, and only 17 % of the second layer's outer line rests on it.
@@ -180,5 +187,5 @@ Traps:
 - Speeds and drop heights in the crash view: rough, from an assumed tire stiffness and shock stroke.
 - Steering links from the owner's metal M3 ball ends and 42 mm of M3 steel rod: idea in the CAD model, not on the car. The wheel links need 20.5° of tilt; the ball ends' limit is unknown.
 - Accessory rail: rattle and knob reach untested.
-- Remote: nothing printed yet. Strength, drops, comfort of the grips, and the hold of band and caps are untested; the sticks clear their rings by about 1 mm at full tilt, or 0.6 mm when 0.5 mm off center, by calculation. The front's bevel starts on the print bed as a 45° slope (the owner's wish for the look), the kind of edge that curled up before: print the corner test first.
+- Remote: nothing printed yet. Fit, strength and glue room are from the model and photos. The sticks clear their rings by about 1 mm at full tilt, or 0.6 mm when 0.5 mm off center, by calculation. Simulated sideways force that breaks it: insert posts 60 to 136 N, lower corner of the rim 105 N, lower middle wall 85 N; a fall from 1 m can still crack it. Drops, heat, wear, and the hold of glue, band and caps are untested. The insert stamp is untried: about 0.7° off straight, 2.5° at worst, calculated. The front's bevel starts on the print bed as a 45° slope (the owner's wish for the look), the kind of edge that curled up before: print the corner test first.
 - Top-speed table in the guide: calculated, about ±10 km/h.

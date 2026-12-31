@@ -6,7 +6,7 @@ Analog joystick modules, pack of 5 (2 used)       8.00 *
 OLED 2.42" 128x64 I2C SSD1309                    18.00 *
 Toggle switches, pack of 5 (1 used)               7.00 *
 1S Li-ion charger and step-up module                 -
-1S LiPo flat pack, up to 61 x 52 x 10 mm             -
+1S LiPo battery PKCELL LP785060, 2500 mAh            -
 Lever connectors Wago 221-413, 3 wires (4 used)      -
 2.4 GHz antenna with SMA jack and lead               -
 5 mm LED, green (power light)                        -

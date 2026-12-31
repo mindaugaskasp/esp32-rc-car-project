@@ -573,4 +573,4 @@ HARDWARE = {
 
 # Drawn, but not bought again: the phone holder's four M3×16 come out of the brace,
 # the plow's turned blade shows screws that an earlier step has counted, and the spoiler brings its own two to the adapter.
-NOT_COUNTED = ('ph_hin1', 'ph_hin2', 'pl_ang_r', 'pl_hscr_r', 'tl_spw', 'tl_sps')
+NOT_COUNTED = ('ph_hin1', 'ph_hin2', 'pl_ang_r', 'pl_hscr_r', 'tl_spw', 'tl_sps', 'jt_scr')

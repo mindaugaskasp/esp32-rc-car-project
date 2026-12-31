@@ -103,7 +103,7 @@ def hardware_row(count, icon, name, note, places):
 def plate_row(number, name, time, grams, chapters):
     """One row of the Print files table. chapters: (chapter id, chapter name) of each chapter that uses the plate."""
     links = ', '.join('<a href="#%s">%s</a>' % chapter for chapter in chapters)
-    return ('<tr id="plate-%d"><td class="n">%d</td><td>%s</td><td>%s, %d g</td><td>%s</td></tr>'
+    return ('<tr id="plate-%d"><td class="n">%d</td><td>%s</td><td>%s,<br>%d g</td><td>%s</td></tr>'
             % (number, number, escape(name), time, grams, links))
 
 

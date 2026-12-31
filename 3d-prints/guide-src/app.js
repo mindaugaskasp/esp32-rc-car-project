@@ -21,6 +21,7 @@
 //             mvs: the group each place moves with
 //   step      t: title · d: lines · more: HTML under them · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
 //             hw: hardware going in · old: hardware already in · marks: [words, point] · at: where it is drawn
+//             hide: meshes of earlier chapters that it leaves out
 //             play: the procedure it plays, with its length (len), captions (caps) and reading (read)
 //   paint     where the printed parts can be painted: parts: id, name, meshes · designs: name, looks by part id · palette: [name, color]
 //             a look: [color, finish]
@@ -566,7 +567,7 @@ function restOfCarAt(index) {
   partsOfEntry(index).forEach((part) => {
     drawnByStep[part.m] = true;
   });
-  entry.chapter.hide.forEach((meshName) => {
+  entry.chapter.hide.concat(entry.step.hide || []).forEach((meshName) => {
     drawnByStep[meshName] = true;
   });
   return guide.car.filter((piece) => piece.sec < entry.chapterNumber && !drawnByStep[piece.m]);

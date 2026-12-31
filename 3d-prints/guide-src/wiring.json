@@ -46,14 +46,14 @@
   "remote": {
     "pins": "Esp32PinsTransmitter.h",
     "diagram": "wiring-remote.svg",
-    "intro": "The battery plugs into the charging board. Its 5 V output goes through the on/off switch to the ESP32. The sticks and the screen run on 3.3 V. Leave the battery unplugged while you wire.",
+    "intro": "The battery plugs into the charging board. Its 5 V output goes through the on/off switch to the ESP32. The sticks and the screen run on 3.3 V. Leave the battery unplugged while you wire. Hot glue keeps the plugs from working loose: the build steps show where it goes.",
     "parts": [
-      {"id": "stick-left", "name": "Left stick", "what": "A KY-023 module. Its VRx and SW pins stay free.", "wires": [
+      {"id": "stick-left", "name": "Left stick", "what": "An HW-504 module. Its VRx and SW pins stay free.", "wires": [
         {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through the left GND connector"},
         {"from": "+5V", "to": "ESP32", "at": "3V3", "kind": "power", "does": "Through the left 3V3 connector"},
         {"from": "VRy", "to": "ESP32", "pin": "THROTTLE_Y_PIN", "kind": "analog", "does": "Throttle and menu"}],
        "warn": "The pin says +5V, but it goes to 3V3. With 5 V the stick would send more than the ESP32’s pins can take."},
-      {"id": "stick-right", "name": "Right stick", "what": "A KY-023 module. Its VRy pin stays free.", "wires": [
+      {"id": "stick-right", "name": "Right stick", "what": "An HW-504 module. Its VRy pin stays free.", "wires": [
         {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through the right GND connector"},
         {"from": "+5V", "to": "ESP32", "at": "3V3", "kind": "power", "does": "Through the right 3V3 connector"},
         {"from": "VRx", "to": "ESP32", "pin": "STEERING_X_PIN", "kind": "analog", "does": "Steering"},

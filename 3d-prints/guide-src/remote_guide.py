@@ -22,16 +22,17 @@ Plate = namedtuple('Plate', 'number name time grams chapters')
 
 # (plate number, print time, grams, chapters), time and grams from the slice
 PLATE_FACTS = [
-    ( 1, '51 min',        15, ['fit']),
-    ( 2, '5 h 9 min',    114, ['inserts']),
-    ( 3, '2 h 6 min',     53, ['sticks', 'antenna', 'boards', 'battery']),
-    ( 4, '2 h 3 min',     49, ['sticks', 'antenna', 'grips']),
-    ( 5, '24 min',         6, ['screen', 'antenna']),
-    ( 6, '23 min',         4, ['grips', 'caps']),
-    ( 7, '16 min',         2, ['pixels']),
-    ( 8, '11 min',         1, ['pixels']),
-    ( 9, '10 min',         1, ['pixels']),
+    ( 1, '1 h 33 min',    26, ['fit', 'stamp', 'inserts']),
+    ( 2, '1 h 9 min',     21, ['sticktest', 'sticks']),
+    ( 3, '6 h 43 min',   144, ['inserts']),
+    ( 4, '1 h 53 min',    49, ['sticks', 'antenna', 'boards', 'battery']),
+    ( 5, '2 h 5 min',     52, ['sticks', 'antenna', 'grips']),
+    ( 6, '24 min',         7, ['screen', 'antenna']),
+    ( 7, '24 min',         4, ['grips', 'caps']),
+    ( 8, '16 min',         2, ['pixels']),
+    ( 9, '11 min',         1, ['pixels']),
     (10, '10 min',         1, ['pixels']),
+    (11, '10 min',         1, ['pixels']),
 ]
 
 M2_SCREW = ('s_m2x6', 'M2×6 screw for plastic', 'Self-tapping, small round head. A plain M2×6 also cuts its way in')
@@ -74,6 +75,8 @@ def read_guide():
     scenes = scenes_of(texts, drawings)
     plates = named_plates(ThreeMF(PRINT_FILE), scenes)
     bought_table, bought_rows = bought.remote_rows()
+    rows_missing = set(drawings['drawn'].values()) - {row['id'] for row in bought_rows}
+    assert not rows_missing, ('drawings.json: no such row in the Parts List', rows_missing)
     kinds_used = {pieces['typ'] for pieces in drawings['hw'].values()}
     to_buy = [row for row in [M2_SCREW] + hardware.TO_BUY if row[0] in kinds_used]
     return tables.Guide(
