@@ -17,6 +17,7 @@
 //             sg: it stays faint in See through
 //             mv: the group it moves with when the car steers or springs
 //             sp: [point, axis, turns per turn of the motor] it spins on
+//             on: for a screw or insert, the number of the piece it sits in · step: of its chapter, the step that fits it
 //   hardware  typ: mesh · pos: places · dir: the way it points · frm, out: the way and how far it is pulled out
 //             early: it goes into its part before the step's parts come together · into: how that part's name begins,
 //             where another part lies closer
@@ -25,7 +26,8 @@
 //             mvs: the group each place moves with
 //   step      t: title · d: lines · more: HTML under them · warn: warning · cam: [turn, height] in degrees · fit: {c, r}, the ball to frame
 //             hw: hardware going in · old: hardware already in · rides: {keys, ex}: hardware already in a part that starts apart by ex · marks: [words, point, {good, on}]: good tells how a test turned out, on when the label shows · at: where it is drawn
-//             hide: meshes of earlier chapters that it leaves out · alone: it is done at the table, without the car around it
+//             around: the numbers of the pieces around it, counted through car and then drive
+//             kept: screws and inserts from earlier steps, each as a piece that goes where its part goes
 //             play: the procedure it plays, with its length (len), captions (caps) and, if it has one, a reading (read)
 //   paint     where the printed parts can be painted: parts: id, name, meshes · designs: name, looks by part id · palette: [name, color]
 //             a look: [color, finish]
@@ -535,6 +537,7 @@ const shown = {
   earlyApart: 0, // the same for hardware that goes in before the parts come together
   carried: new Map(), // for each piece of hardware going in, how far its part starts from its place
   restOfCar: [],
+  kept: [],
   origin: [0, 0, 0], // where the chapter's own axes sit
   carMoves: false,
   seconds: 0, // how far a played procedure has come
@@ -579,19 +582,16 @@ function showsWholeCar(entry) {
   return !isStep(entry);
 }
 
+const pieceOfBuild = (number) => guide.car[number] || guide.drive[number - guide.car.length];
+
 // The pieces of the car that earlier chapters have fitted, without those the step draws itself.
 function restOfCarAt(index) {
   const entry = timeline[index];
-  if (showsWholeCar(entry)) return guide.car;
-  if (entry.step.alone) return [];
-  const drawnByStep = {};
-  partsOfEntry(index).forEach((part) => {
-    drawnByStep[part.m] = true;
-  });
-  entry.chapter.hide.concat(entry.step.hide || []).forEach((meshName) => {
-    drawnByStep[meshName] = true;
-  });
-  return [...guide.car, ...guide.drive].filter((piece) => piece.sec < entry.chapterNumber && !drawnByStep[piece.m]);
+  if (showsWholeCar(entry)) return [...guide.car, ...guide.onCar];
+  const around = new Set(entry.step.around.map((number) => pieceOfBuild(number)));
+  const isFittedBefore = ({ sec, step }) => sec < entry.chapterNumber || (sec === entry.chapterNumber && step < entry.stepNumber);
+  const screws = guide.onCar.filter((screw) => isFittedBefore(screw) && around.has(guide.car[screw.on]));
+  return [...around, ...screws];
 }
 
 // 1: pulled apart, 0: fitted. A step starts apart, comes together and then rests.
@@ -910,8 +910,9 @@ function crashPieces() {
     return drawnPiece(thing, thing, look);
   });
   const onCar = guide.car.map((piece, number) => crashedPiece(piece, 'car', number));
+  const screws = guide.onCar.filter(({ on }) => scene.hide.indexOf(on) < 0).map((screw) => crashedPiece(screw, 'car', screw.on));
   const turning = guide.drive.map((piece, number) => crashedPiece(piece, 'drive', number));
-  return [...things, ...onCar.filter((piece, number) => scene.hide.indexOf(number) < 0), ...turning];
+  return [...things, ...onCar.filter((piece, number) => scene.hide.indexOf(number) < 0), ...screws, ...turning];
 }
 
 // ---- The pieces of one frame, in drawing order
@@ -940,6 +941,7 @@ function drawnPiece(piece, place, look, home = piece.t) {
     ghost: Boolean(look.ghost),
     pane: Boolean(look.pane),
     boughtRow: guide.drawn[piece.m],
+    screw: piece.m in guide.names,
     outlined: Boolean(piece.tk) && insideAnySpan(piece.tk.hot, shown.seconds),
   };
 }
@@ -1004,9 +1006,9 @@ function heated(color, heat) {
   return `#${mixed.map((part) => Math.round(part * 255).toString(16).padStart(2, '0')).join('')}`;
 }
 
-function stepPieces(apart) {
+function stepPieces(apart, parts = shown.parts) {
   const pieces = [];
-  shown.parts.forEach((part) => {
+  parts.forEach((part) => {
     const tracks = part.tk;
     if (shown.carMoves && part.m === STEERING_CHAPTER_WHEEL_MESH) return;
     if (tracks && tracks.on && !insideAnySpan(tracks.on, shown.seconds)) return;
@@ -1061,7 +1063,7 @@ function earlierHardwarePieces() {
 function piecesToDraw(apart) {
   if (crash.scene) return crashPieces();
   return [
-    ...restOfCarPieces(), ...driveTrainPieces(), ...stepPieces(apart), ...hardwarePieces(apart),
+    ...restOfCarPieces(), ...driveTrainPieces(), ...stepPieces(apart), ...stepPieces(apart, shown.kept), ...hardwarePieces(apart),
     ...earlierHardwarePieces(), ...ridingHardwarePieces(apart),
   ].map(asTheViewerWants);
 }
@@ -1377,7 +1379,7 @@ function labelElement(text, kind, color) {
   const element = document.createElement(kind === 'jump' ? 'button' : 'span');
   element.className = `picture-label ${kind}`;
   element.textContent = text;
-  if (color) element.style.borderLeftColor = color;
+  if (color) element.style.setProperty('--its-color', color);
   byId('label-layer').appendChild(element);
   return element;
 }
@@ -1400,7 +1402,7 @@ function hardwareLabels(hardware) {
   const count = forAll || hardware.first ? 1 : hardware.pos.length;
   const made = [];
   for (let placeNumber = 0; placeNumber < count; placeNumber++) {
-    const element = labelElement(hardware.lab, 'screw', guide.col[hardware.typ]);
+    const element = labelElement(hardware.lab, `screw ${hardware.typ}`, guide.col[hardware.typ]);
     made.push({ element, hardware, placeNumber: forAll ? -1 : placeNumber });
   }
   return made;
@@ -1805,6 +1807,7 @@ function enterEntry(index) {
   shown.hardware = hardwareOfEntry(index);
   hangHardwareOnParts();
   shown.earlierHardware = isStep(entry) ? (entry.step.old || []).map((key) => guide.hw[key]) : [];
+  shown.kept = (isStep(entry) && entry.step.kept) || [];
   shown.ridingHardware = isStep(entry) ? entry.step.rides : null;
   shown.restOfCar = restOfCarAt(index);
   shown.origin = isStep(entry) ? originOf(entry) : [0, 0, 0];

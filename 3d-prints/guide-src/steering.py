@@ -203,11 +203,13 @@ def following_steering(parts):
     return [dict(a_part, mv=GROUP_AT[_where(a_part)]) if _where(a_part) in GROUP_AT else a_part for a_part in parts]
 
 
+POST_BEARINGS = [part('post_bearing', ALUMINUM, (side * POST_X, POST_Y, POST_Z)) for side in (RIGHT, LEFT)]
+
 # what each chapter adds to the car, as the finished car draws it
 HUBS_ON_CAR = following_steering(BOTH_HUBS)
 STEERING_ON_CAR = following_steering(
     [SERVO_BODY] + POSTS_AND_BAR + BOTH_WHEEL_LINKS + ALL_POST_SPACERS + ALL_HUB_SPACERS
-    + BALLS_AT_POSTS + BALLS_AT_HUBS)
+    + BALLS_AT_POSTS + BALLS_AT_HUBS) + POST_BEARINGS
 SERVO_LINK_ON_CAR = following_steering(
     [SERVOS_ARM] + SERVO_LINK + SERVO_LINK_SPACERS + SERVO_LINK_BALL_AT_POST + SERVO_LINK_BALL_AT_ARM)
 

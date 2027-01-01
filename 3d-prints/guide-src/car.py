@@ -12,12 +12,15 @@ from drawing import BATTERY
 from drawing import BOARD
 from drawing import BOTTOM_PLATE_PANE
 from drawing import BOX
+from drawing import CABLE_TIE
 from drawing import ESC_BLACK
+from drawing import FOAM
 from drawing import LID
 from drawing import MOTOR
 from drawing import PINION
 from drawing import PRINTED
 from drawing import SPUR
+from drawing import STEEL
 from drawing import TPU
 from drawing import on_car
 from drawing import part
@@ -25,6 +28,7 @@ from drivetrain import PINION_SPEED
 from drivetrain import SPUR_SPEED
 from geometry import Y_DOWN_Z_TO_FRONT
 from geometry import add
+from motor_mount import LOCK_SCREW_TIP
 from spec import ACCESSORY_FORWARD
 from spec import ANTENNA
 from spec import ANTENNA_JACK
@@ -59,9 +63,13 @@ FITTED_IN = {
     'jack': 'lid',
     'antenna': 'lid',
     'antenna_nut': 'lid',
+    'foam': 'lid',
     'esc': 'esc',
+    'ties': 'esc',
     'battery': 'frame',
     'motor': 'motor',
+    'clamp': 'motor',
+    'lock_screw': 'motor',
     'pinion': 'motor',
     'spur': 'shaft',
     **{mesh: 'phone' for mesh in phone.MESHES},
@@ -86,12 +94,14 @@ LABELED = [
     part('base', BOX, BOX_ON_BRACE, chapter='box'),
     part('board', BOARD, add(BOX_ON_BRACE, BOARD_IN_BOX)),
     part('lid', LID, BOX_ON_BRACE, chapter='lid'),
+    part('foam', FOAM, BOX_ON_BRACE),
     part('jack', ANTENNA_JACK_BRASS, add(BOX_ON_BRACE, ANTENNA_JACK)),
     part('nut', LID, add(BOX_ON_BRACE, ANTENNA_NUT), turn=[[0, 0, -1], [0, 1, 0], [1, 0, 0]], chapter='lid'),
     part('antenna_nut', ANTENNA_BLACK, add(BOX_ON_BRACE, ANTENNA)),
     part('antenna', ANTENNA_BLACK, add(BOX_ON_BRACE, ANTENNA)),
     part('holder', PRINTED, ESC_HOLDER_ON_BRACE, chapter='esc'),
     part('esc', ESC_BLACK, add(ESC_HOLDER_ON_BRACE, ESC_IN_HOLDER)),
+    part('ties', CABLE_TIE, ESC_HOLDER_ON_BRACE),
     part('rail', PRINTED, CAR_ORIGIN, chapter='rail'),
     part('battery', BATTERY, add(CAR_ORIGIN, BATTERY_IN_RAIL)),
     part('cap', PRINTED, add(CAR_ORIGIN, BATTERY_FRAME_ON_RAIL), chapter='frame'),
@@ -99,7 +109,9 @@ LABELED = [
     part('cover', PRINTED, CAR_ORIGIN, chapter='guard'),
     part('mount', PRINTED, MOTOR_MOUNT, chapter='motor'),
     part('motor', MOTOR, MOTOR_AT, turn=Y_DOWN_Z_TO_FRONT),
+    part('clamp', CABLE_TIE, MOTOR_MOUNT),
     _spinning(part('pinion', PINION, MOTOR_AT, turn=Y_DOWN_Z_TO_FRONT), PINION_SPEED),
+    dict(part('lock_screw', STEEL, add(MOTOR_MOUNT, LOCK_SCREW_TIP)), sp=[list(MOTOR_AT), list(TO_FRONT), PINION_SPEED]),
     _spinning(part('spur', SPUR, add(CAR_ORIGIN, SPUR_ON_CAR), turn=Y_DOWN_Z_TO_FRONT), SPUR_SPEED),
     part('acc_rail', PRINTED, PHONE_STAND_ON_BRACE, chapter='phone'),
     part('phone_base', PRINTED, PHONE_STAND_ON_BRACE, chapter='phone'),
@@ -122,7 +134,7 @@ BOTTOM_PLATE = [dict(half, c=BOTTOM_PLATE_PANE, g=1, pane=1) for half in chassis
 # In the car's axes, without a label: (the chapter that fits them, parts)
 UNLABELED = [
     ('floor', BOTTOM_PLATE),
-    ('gear', [*chassis.GEARBOX_BOTTOM.values(), chassis.GEARBOX_TOP[chassis.REAR]]),
+    ('gear', [*chassis.GEARBOX_BOTTOM.values(), *chassis_chapters.GEARBOX_BEARINGS, chassis.GEARBOX_TOP[chassis.REAR]]),
     ('arms', suspension.following_suspension(chassis.FRONT_ARMS + chassis.REAR_ARMS)),
     ('arms', steering.HUBS_ON_CAR),
     ('arms', suspension.following_rear_hubs(chassis_chapters.REAR_HUB_SET)),

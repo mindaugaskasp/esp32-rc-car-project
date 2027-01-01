@@ -16,6 +16,7 @@ import numpy as np
 import resistors
 import screw_cylinders
 import soldering
+import surroundings
 import tables
 import usb_cable
 from threemf import ThreeMF
@@ -120,6 +121,7 @@ def read_guide():
     """The remote's guide, ready for build.py."""
     texts, drawings = read('texts.json'), read('drawings.json')
     scenes = scenes_of(texts, drawings)
+    surroundings.add_surroundings(scenes, drawings['car'])
     plates = named_plates(ThreeMF(PRINT_FILE), scenes)
     bought_table, bought_rows = bought.remote_rows()
     rows_missing = set(drawings['drawn'].values()) - {row['id'] for row in bought_rows}
@@ -139,7 +141,7 @@ def read_guide():
             page=dict(finished=texts['finished_name'], tips=texts['tips'], framing=drawings['framing']),
             start=texts['start'], finished=texts['finished'], speed='',
             bought=bought_rows, drawn=drawings['drawn'], mesh=all_meshes(), acc=[],
-            scenes=scenes, order=list(scenes), car=drawings['car'], hw=drawings['hw'],
+            scenes=scenes, order=list(scenes), car=drawings['car'], onCar=[], hw=drawings['hw'],
             drive=[], move={}, sus=None, paint=read('paint.json'), ch=[0, 0, 0],
             col=hardware.COLOR, len=hardware.LENGTH_MM, names=hardware.NAME, crash=[]),
         parts=dict(

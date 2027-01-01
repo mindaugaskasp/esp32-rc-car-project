@@ -37,6 +37,10 @@ def all_meshes():
     return faces
 
 
+def triangles_by_name():
+    return {name: np.array(faces, float).reshape(-1, 3, 3) for name, faces in all_meshes().items()}
+
+
 def sources_fingerprint():
     """Changes when an STL file, the print file or the code that shapes the meshes changes."""
     paths = [os.path.join(STL_FOLDER, name + '.stl') for name in stl_names()]

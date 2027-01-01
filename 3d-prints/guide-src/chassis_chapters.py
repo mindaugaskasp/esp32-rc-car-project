@@ -101,19 +101,25 @@ DRIVE_GEAR_BEARINGS_Y = (26, 31)
 RING_GEAR_X, RING_GEAR_RADIUS = 10, 20
 
 
-def _gears(end):
-    """What goes into a gearbox: the differential, its drive gear with the shaft, and the bearings of both."""
-    axle_y, gears, shaft, toward_middle = (
-        (HUB_Y, FRONT_DIFFERENTIAL, FRONT_INPUT_SHAFT, -1) if end == FRONT
-        else (REAR_AXLE_Y, REAR_DIFFERENTIAL, REAR_INPUT_SHAFT, 1))
+def _bearings(end):
+    axle_y, toward_middle = (HUB_Y, -1) if end == FRONT else (REAR_AXLE_Y, 1)
     along_shaft = (0, toward_middle, 0)
-    return gears + [shaft] + [
+    return [
         part('sx_big', ALUMINUM, (side * DIFFERENTIAL_BEARING_X, axle_y, SHAFT_HEIGHT_MM), turn=axes_with_z_along((side, 0, 0)))
         for side in SIDES
     ] + [
         part('sx_small', ALUMINUM, (0, ARMS_Y[end] + toward_middle * y, SHAFT_HEIGHT_MM), turn=axes_with_z_along(along_shaft))
         for y in DRIVE_GEAR_BEARINGS_Y
     ]
+
+
+GEARBOX_BEARINGS = _bearings(FRONT) + _bearings(REAR)
+
+
+def _gears(end):
+    """What goes into a gearbox: the differential, its drive gear with the shaft, and the bearings of both."""
+    gears, shaft = (FRONT_DIFFERENTIAL, FRONT_INPUT_SHAFT) if end == FRONT else (REAR_DIFFERENTIAL, REAR_INPUT_SHAFT)
+    return gears + [shaft] + _bearings(end)
 
 
 def _top_of_ring_gear(end):

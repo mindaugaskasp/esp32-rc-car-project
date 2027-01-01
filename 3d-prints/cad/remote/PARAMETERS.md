@@ -125,6 +125,8 @@ Four holders grip a lever connector each: a stiff hook on one side, a springy ar
 
 One light hole, 5.2 mm, for the green power light.
 
+The ESP32 board has 0.9 to 1 mm of play both ways. To take it out, take off its clamp, put a flat screwdriver into the hollow under the corner next to the screen, push the board toward the screen, lift that end and draw the board out from under the two hooks.
+
 Assumed: the joystick board and the stick's place on it (photos of the module, good to about 0.5 mm), the lever connector (assumed to be a WAGO 221-413), the antenna jack (usual SMA sizes), how many connectors sit on the ESP32 and where (photo), the size of a hand-made bead of hot glue, and the PETG shrinkage. The ESP32 board and the charger board follow their makers' drawings.
 
 | Name | Value | Range | Note |
@@ -172,7 +174,10 @@ Assumed: the joystick board and the stick's place on it (photos of the module, g
 | `corner_up` | 19 mm | 15 to 20 | Inside radius of the upper corners |
 | `corner_low` | 16.5 mm | 13 to 17 | Inside radius of the lower corners |
 | `band_ridge` | 0.4 mm | 0.3 to 0.5 | Height of the ridge under the band. Why: the band is stretched and would pull off where the edge curves inward; its groove hooks behind this ridge |
-| `lip_top` | 6.2 mm | 5 to 7 | Height of the lips over the ESP32's corners |
+| `esp_end` | 0.7 mm | 0.5 to 0.8 | Room at the ESP32's USB end. Why: the owner's test on 2027-01-01: the board went in, but too tight to take out with ease. Before, it had 0.7 and, lifted by the solder under it, only 0.1 along. Why: the play lies toward the screen, so connectors on the lower row come off the lower wall. Along, the two screw posts at the left end stop the board, as before |
+| `esp_low` | 0.05 mm | 0 to 0.3 | Room below the ESP32, toward the lower wall |
+| `esp_high` | 0.87 mm | 0.5 to 0.9 | Room above the ESP32, toward the screen |
+| `lip_top` | 7.2 mm | 6.8 to 7.4 | Height of the lips over the ESP32's corners |
 | `jst_room` | 0.8 mm | 0.4 to 1 | Extra room for JST XH connectors on the ESP32. Why: a JST XH header reaches 3.4 past its pins on its thicker side, over the board's edge, and would touch the wall. The slope at its end prints without support |
 | `mouth3_d` | 4.8 mm | 4.7 to 5 | Mouth for an M3 insert's knurl. Rough: a dealer lists 6.3 knurl, 5.5 narrow end and 5.6 hole for the M4 insert; for the M3 one 4.6, 3.9 and 4.0 are assumed. Holes on this printer come out 0.1 to 0.2 tighter than drawn. The insert cylinder sets the inserts level with the top. The knurl then loses about 30 % of its bite in the wider mouth |
 | `lead3_d` | 4.1 mm | 4 to 4.2 | Lead bore for an M3 insert's narrow end |
@@ -191,6 +196,9 @@ Assumed: the shape. It suits an average adult hand, not a measured one.
 | `t` | 2.4 mm | 2.2 to 3 | Thickness beside the panel. Why: no support marks where the palm lies, and the shell runs over into the thin middle without a step |
 | `high` | 12 mm | 6 to 14 | Height of the grip over the panel |
 | `x0` | 44 mm | 42 to 46 | Seam to the back panel |
+| `groove_deep` | 1.2 mm | 1 to 1.4 | Groove for the front's tongue, depth at its edges. Why: the flat shoulder inside the groove carries the grip, never the tongue. The first groove was just as deep as the tongue and 0.15 wider on each side, and a printed grip could ride on it (the owner's print, 2027-01-01) |
+| `groove_out` | 0.2 mm | 0.15 to 0.25 | Groove: room on the outer side of the tongue |
+| `groove_in` | 0.25 mm | 0.15 to 0.4 | Groove: room on the inner side of the tongue |
 
 ## Height spacer (`parts/height_spacer_1.step`, `parts/height_spacer_1_4.step`, `parts/height_spacer_2.step`, `parts/height_spacer_3.step`, `parts/height_spacer_4.step`, `parts/height_spacer_5.step`, `parts/height_spacer_6.step`)
 

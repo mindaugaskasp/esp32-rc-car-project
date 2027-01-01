@@ -588,7 +588,7 @@ CHAPTERS = {
             Step(
                 'Center the servo',
                 'Stand the car so that no wheel touches the table, plug the battery in and turn the remote on.\n'
-                'On the remote, open Calibration, then Servo Alignment. Its first page holds the servo in its middle.\n'
+                'On the remote, open Steering, then Servo Alignment. Its first page holds the servo in its middle.\n'
                 'Push the servo’s arm onto its shaft, pointing straight up.\n'
                 'Unplug the battery. To leave the page without saving, hold the right stick pressed.',
                 more=SERVO_ALIGNMENT_KEYS),

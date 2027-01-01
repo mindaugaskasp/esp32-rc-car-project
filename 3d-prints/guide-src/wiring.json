@@ -49,10 +49,11 @@
     "diagram": "wiring-remote.svg",
     "intro": "The battery plugs into the charging board. Its 5 V output goes through the on/off switch to the ESP32. The sticks and the screen run on 3.3 V. Leave the battery unplugged while you wire. The build steps show where hot glue holds the plugs.",
     "parts": [
-      {"id": "stick-left", "name": "Left stick", "what": "An HW-504 joystick. Its VRx and SW pins stay free.", "wires": [
+      {"id": "stick-left", "name": "Left stick", "what": "An HW-504 joystick. Its VRx pin stays free.", "wires": [
         {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through the left GND connector"},
         {"from": "+5V", "to": "ESP32", "at": "3V3", "kind": "power", "does": "Through the left 3V3 connector"},
-        {"from": "VRy", "to": "ESP32", "pin": "THROTTLE_Y_PIN", "kind": "analog", "does": "Throttle and menu"}],
+        {"from": "VRy", "to": "ESP32", "pin": "THROTTLE_Y_PIN", "kind": "analog", "does": "Throttle and menu"},
+        {"from": "SW", "to": "ESP32", "pin": "THROTTLE_SW_PIN", "kind": "digital", "does": "The click, drive mode"}],
        "warn": "The pin says +5V, but it goes to 3V3. With 5 V the stick would send more than the ESP32’s pins can take."},
       {"id": "stick-right", "name": "Right stick", "what": "An HW-504 joystick. Its VRy pin stays free.", "wires": [
         {"from": "GND", "to": "ESP32", "at": "GND", "kind": "gnd", "does": "Through the right GND connector"},

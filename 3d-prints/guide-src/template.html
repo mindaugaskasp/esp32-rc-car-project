@@ -266,7 +266,17 @@ body:not([data-page="guide"]) #step-count {
 
 /* a screw's label carries its color on the left edge */
 .picture-label.screw {
-  border-left-width: 5px;
+  border-left: 5px solid var(--its-color);
+}
+
+/* M3 and M4 inserts look alike, so their labels do not */
+.picture-label.i_m3 {
+  background: #f0e1be;
+}
+
+.picture-label.i_m4 {
+  background: #eecbb8;
+  border-left-color: #c8642a;
 }
 
 .picture-label.mark {

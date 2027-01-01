@@ -13,10 +13,10 @@
     "fit": {
       "name": "Fit test",
       "plate": "1, 2 and 3",
-      "ins": "3 × M3 insert",
+      "ins": "3 × M3 insert, 1 × M4 insert",
       "scr": "2 × M3×8",
       "nut": "None",
-      "extra": "an M4 insert to try, a screw cap from plate 9, a lever connector, the charging board, one joystick with its plug, a caliper, one M3×25 and one M4×25, three M3 and four M4 washers, hex keys 2.5 and 3 mm, a soldering iron with insert tips, hot glue, tape",
+      "extra": "an M4×12 to try, a screw cap from plate 9, a lever connector, the charging board, one joystick with its plug, a caliper, one M3×25 and one M4×25, three M3 and four M4 washers, hex keys 2.5 and 3 mm, a soldering iron with insert tips, hot glue, tape",
       "opt": "",
       "note": "These three plates take about four and a half hours to print. They show whether everything fits before you print the big parts. The two cylinders for the inserts are used again on the front.",
       "steps": [
@@ -162,12 +162,12 @@
         },
         {
           "t": "Fit test 2: test the insert with a screw",
-          "d": "Let the insert cool, then turn an M3×8 into it by hand.\nLook at the screw from two sides: a crooked insert is hard to see without it.\nThe second M3 post is for another try.\nLeave the M4 posts empty for now. They come later, in Heat inserts.",
+          "d": "Let the insert cool, then turn an M3×8 into it by hand.\nLook at the screw from two sides: a crooked insert is hard to see without it.\nThe second M3 post is for another try.",
           "warn": null,
           "expect": {
             "good": [
               "The screw turns in easily and stands straight",
-              "You can start on the front’s inserts."
+              "Go on with the M4 insert."
             ],
             "bad": [
               [
@@ -181,6 +181,23 @@
               [
                 "The insert turns along",
                 "Melt it in again."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Fit test 2: do the same with an M4 insert",
+          "d": "Use the M4 cylinder and put an M4 insert into one of the two M4 posts, with the wider holes.\nWait 50 seconds before you turn the long screw out.\nLet the insert cool, then turn an M4×12 into it by hand. The second M4 post is for another try.",
+          "warn": null,
+          "expect": {
+            "good": [
+              "The screw turns in easily and stands straight",
+              "You’re ready for the front’s inserts."
+            ],
+            "bad": [
+              [
+                "The screw leans",
+                "Warm the insert again and use the cylinder once more."
               ]
             ]
           }
@@ -322,7 +339,7 @@
     "inserts": {
       "name": "Heat inserts",
       "plate": "2 and 4",
-      "ins": "10 × M3 insert, 3 × M4 insert",
+      "ins": "10 × M3 insert, 2 × M4 insert",
       "scr": "None",
       "nut": "None",
       "extra": "the two cylinders for the inserts from plate 2, with their screws and washers, hex keys 2.5 and 3 mm, a soldering iron with insert tips",
@@ -330,30 +347,8 @@
       "note": "",
       "steps": [
         {
-          "t": "Melt in ten M3 inserts",
-          "d": "Lay the front on its face.\nPut an M3 insert into each of the ten posts in the picture. Leave the two marked “M4, later” empty.\nSink each one with the iron until 1 mm still sticks out. Right away, pull it straight with the M3 cylinder, as in the fit test.",
-          "warn": null
-        },
-        {
-          "t": "Practice on an M4 post",
-          "d": "Use the M4 cylinder, the same way as for M3: put one M4 insert into an M4 post of the practice piece.\nWait 50 seconds before you turn the screw out.\nLet the insert cool, then turn an M4 screw into it by hand. The second M4 post is for another try.",
-          "warn": null,
-          "expect": {
-            "good": [
-              "The screw turns in easily and stands straight",
-              "Go on with the front."
-            ],
-            "bad": [
-              [
-                "The screw leans",
-                "Warm the insert again and use the cylinder once more."
-              ]
-            ]
-          }
-        },
-        {
-          "t": "Melt in two M4 inserts",
-          "d": "They go into the two posts you left empty. Use the M4 cylinder.\nWait 50 seconds before you turn the screw out, and 2 minutes before the second insert.\nLet the front cool.",
+          "t": "Melt in all 12 heat inserts",
+          "d": "Lay the front on its face.\nThe picture names the insert for every post: ten are M3. The two M4 go into the posts with the wider holes.\nSink each one with the iron until 1 mm still sticks out. Right away, pull it straight with the cylinder of its size, as in the fit test.\nWait before you turn the long screw out: 20 seconds for M3, 50 for M4. Let the M4 cylinder cool for 2 minutes before you use it again.\nLet the front cool.",
           "warn": "Do this before any electronics are in the front."
         }
       ]
@@ -498,7 +493,7 @@
           "t": "Fit the ESP32",
           "d": "Tip: load the firmware now, while the board is still in your hand. The USB cable powers it, and nothing covers the port yet.\nSolder the connectors on the side with the parts. Upright JST XH ones fit.\nFit the board as in the picture, the connectors facing you and the USB end toward the right stick.\nPush the antenna’s small plug onto the ESP32 until it clicks.",
           "warn": "Tighten only until the clamp holds. The board shouldn’t bend.",
-          "more": "<p>How to load it: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#firmware\">Firmware</a>.</p>"
+          "more": "<p>How to load it: <a href=\"https://github.com/mindaugaskasp/esp32-rc-car-project#firmware\">Firmware</a>.</p><p>To take the board out later: remove its clamp, put a flat screwdriver into the hollow at the corner next to the screen, lift that end and draw the board out from under the two hooks.</p>"
         },
         {
           "t": "Fit the charging board",
@@ -521,7 +516,7 @@
           "t": "Wire the sticks and the screen",
           "d": "Follow the table. Press the wires into the combs beside the screen.\nLay spare wire over the lever connectors and tie it to the small arches in the lower corners and beside the sticks.",
           "warn": null,
-          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">From</th><th scope=\"col\">To the ESP32</th></tr></thead><tbody><tr><td>Left stick, VRy (throttle)</td><td>GPIO4</td></tr><tr><td>Right stick, VRx (steering)</td><td>GPIO9</td></tr><tr><td>Right stick, SW (click)</td><td>GPIO10</td></tr><tr><td>Screen, SDA</td><td>GPIO17</td></tr><tr><td>Screen, SCL</td><td>GPIO18</td></tr><tr><td>Power pin of both sticks and the screen</td><td>3V3, through the 3V3 connectors</td></tr><tr><td>Ground of both sticks and the screen</td><td>GND, through the GND connectors</td></tr></tbody></table></div><p>Wire by wire: <a href=\"#wiring-remote\">Wiring</a>.</p>"
+          "more": "<div class=\"scroll\"><table><thead><tr><th scope=\"col\">From</th><th scope=\"col\">To the ESP32</th></tr></thead><tbody><tr><td>Left stick, VRy (throttle)</td><td>GPIO4</td></tr><tr><td>Left stick, SW (click)</td><td>GPIO5</td></tr><tr><td>Right stick, VRx (steering)</td><td>GPIO9</td></tr><tr><td>Right stick, SW (click)</td><td>GPIO10</td></tr><tr><td>Screen, SDA</td><td>GPIO17</td></tr><tr><td>Screen, SCL</td><td>GPIO18</td></tr><tr><td>Power pin of both sticks and the screen</td><td>3V3, through the 3V3 connectors</td></tr><tr><td>Ground of both sticks and the screen</td><td>GND, through the GND connectors</td></tr></tbody></table></div><p>Wire by wire: <a href=\"#wiring-remote\">Wiring</a>.</p>"
         },
         {
           "t": "Wire the power",

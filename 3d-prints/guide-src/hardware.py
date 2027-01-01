@@ -481,7 +481,7 @@ HARDWARE = {
     # ---- gearboxes: inserts on the bench, the bottoms, then the slanted screws, two at each end of each gearbox
     'gb_ins': hardware(
         'i_m4', [add(middle, (x, INSERT_FACE_FROM_MIDDLE, INSERTS_BELOW_SEAM))
-                 for middle in GEARBOX_BOTTOMS_ON_THE_BENCH for x in BUMPER_HOLES_X], TO_REAR, '4 × M4 insert'),
+                 for middle in GEARBOX_BOTTOMS_ON_THE_BENCH for x in BUMPER_HOLES_X], TO_REAR, 'M4 insert'),
     'gb_low': hardware(
         's_m4x16', [at_end(end, (x, GEARBOX_MIDDLE_Y + y, BOTTOM_PLATE_SEAT_Z)) for end in (FRONT, REAR)
                     for x in (10, -10) for y in (-20, 20)], UP, 'M4×16', first=1),
@@ -545,8 +545,8 @@ HARDWARE = {
         'n_m3', _on_arms(REAR, LOWER, SHOCK_LOWER_NUT[REAR]), TO_FRONT, 'lock nut, into the slot', stands_off=22, ways=_up_from_arms(REAR, LOWER)),
 
     # ---- steering base: inserts and screws from below, then the cover plate's two screws from above
-    'sb_ins4': hardware('i_m4', [(x, STEERING_BASE_SCREWS_Y, 0) for x in STEERING_BASE_M4_X], UP, 'M4 insert', first=1),
-    'sb_ins3': hardware('i_m3', [(x, STEERING_BASE_SCREWS_Y, 0) for x in STEERING_BASE_M3_X], UP, 'M3 insert', first=1),
+    'sb_ins4': hardware('i_m4', [(x, STEERING_BASE_SCREWS_Y, 0) for x in STEERING_BASE_M4_X], UP, 'M4 insert'),
+    'sb_ins3': hardware('i_m3', [(x, STEERING_BASE_SCREWS_Y, 0) for x in STEERING_BASE_M3_X], UP, 'M3 insert'),
     'sb_m4': hardware(
         's_m4x16', [(x, STEERING_BASE_SCREWS_Y, BOTTOM_PLATE_SEAT_Z) for x in STEERING_BASE_M4_X], UP, 'M4×16', first=1),
     'sb_m3': hardware(
@@ -558,7 +558,7 @@ HARDWARE = {
 
     # ---- rear quick connect: the adapter's inserts and nut, the knob's screw, the socket, the spoiler and the bumper
     'tl_ains': hardware(
-        'i_m4', [(-20, -176.35, 15), (20, -176.35, 15), (-40, -208, 21), (40, -208, 21)], TO_FRONT, '4 × M4 insert'),
+        'i_m4', [(-20, -176.35, 15), (20, -176.35, 15), (-40, -208, 21), (40, -208, 21)], TO_FRONT, 'M4 insert'),
     'tl_anut': hardware('n_m3', [(0, -166, 30.4)], UP, 'lock nut', stands_off=30, comes_from=UP),
     'tl_hnut': hardware('n_m3', [(0, -166, 17.8)], UP, 'lock nut', stands_off=16, comes_from=UP),
     'tl_hand': hardware('s_m3x20', [(0, -166, 15)], UP, 'M3×20', stands_off=44),
@@ -575,7 +575,7 @@ HARDWARE = {
 
     # ---- steering: the bar's inserts, the right hub's nut, and the left side, which carries no labels
     'po_ins': hardware(
-        'i_m3', [(x, BAR_Y, BAR_Z) for x in (POST_X, -POST_X)], DOWN, 'M3 insert', stands_off=30, first=1, early=True, into='st_post'),
+        'i_m3', [(x, BAR_Y, BAR_Z) for x in (POST_X, -POST_X)], DOWN, 'M3 insert', stands_off=30, early=True, into='st_post'),
     'st_hubn': hardware(
         'n_m3', _on_axis(hub_ball(RIGHT), hub_screw_axis(RIGHT), -13.7), _axis(negated(hub_screw_axis(RIGHT))),
         'lock nut in its pocket', stands_off=14, comes_from=_axis(negated(hub_screw_axis(RIGHT))), mv='hubR'),

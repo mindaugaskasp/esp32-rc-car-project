@@ -9,6 +9,7 @@ import chapters
 import crash
 import crash_scenes
 import drivetrain
+import fitted
 import hardware
 import markup
 import mesh
@@ -16,6 +17,7 @@ import motion
 import plates
 import printfile
 import steering
+import surroundings
 import tables
 import texts
 import weights
@@ -199,7 +201,7 @@ def drawn_meshes(scenes, whole_car, crashes):
             | {tables.SCREW_ARROW})
 
 
-def page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes):
+def page_data(scenes, whole_car, turning, on_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes):
     """The page's data block. app.js reads these keys."""
     crashes = crash_scenes.for_page(whole_car)
     return dict(
@@ -214,8 +216,9 @@ def page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, b
         scenes=scenes,
         order=list(scenes),
         car=whole_car,
+        onCar=on_car,
         hw=hardware.HARDWARE,
-        drive=car.drive_train(list(scenes)),
+        drive=turning,
         move=motion.moves_for_page(),
         sus=motion.SUSPENSION,
         ch=list(CAR_ORIGIN),
@@ -240,6 +243,9 @@ def read():
     motion.print_report()
     scenes = page_chapters()
     whole_car = car.whole_car(list(scenes))
+    turning = car.drive_train(list(scenes))
+    surroundings.add_surroundings(scenes, whole_car + turning)
+    on_car = fitted.keep_fitted(scenes, whole_car, mesh.triangles_by_name())
     named_plates = checked_plates(scenes)
     packed_meshes = mesh.meshes()
     grams = {plate.number: plate.grams for plate in named_plates}
@@ -265,7 +271,7 @@ def read():
             OPTIONAL_PLATE_TOTALS=all_totals,
             PLATE_COUNT=str(len(named_plates)))),
         printed=tables.printed_guide(texts.START, scenes, finished, speed),
-        data=page_data(scenes, whole_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes),
+        data=page_data(scenes, whole_car, turning, on_car, packed_meshes, named_plates, finished, speed, bought_rows, bought_meshes),
         parts=dict(
             CAR_BOUGHT=bought_table,
             CAR_SCREWS=tables.hardware_rows(scenes, hardware.HARDWARE, hardware.TO_BUY),

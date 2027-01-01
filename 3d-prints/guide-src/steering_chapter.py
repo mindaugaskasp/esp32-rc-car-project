@@ -2,7 +2,6 @@
 # In the car's axes. steering.py places the pieces these pictures show.
 from chassis import FRONT_ARMS
 from chassis import as_context
-from drawing import ALUMINUM
 from drawing import BALL
 from drawing import PRINTED
 from drawing import around
@@ -24,9 +23,6 @@ from picture_aids import named
 from spec import CAR_ORIGIN
 from spec import LEFT
 from spec import POST_FRONT_ARM_BALL
-from spec import POST_X
-from spec import POST_Y
-from spec import POST_Z
 from spec import RIGHT
 from spec import SERVO_LINK_AT_ARM
 from spec import SERVO_SHAFT_Y
@@ -52,6 +48,7 @@ from steering import FLAT_EYE_HEIGHT
 from steering import HUB
 from steering import HUB_SPACERS
 from steering import LEFT_POST
+from steering import POST_BEARINGS
 from steering import POSTS_AND_BAR
 from steering import POST_SPACERS
 from steering import RIGHT_POST
@@ -84,7 +81,6 @@ POSTS_COME_FROM = (0, 0, 16)
 BEARING_COMES_FROM = 24
 POST_ARM_TOP_Z = 38       # just above the posts' front arms
 MEASURED_BESIDE_ARM_X = 69
-POST_BEARINGS = [part('post_bearing', ALUMINUM, (side * POST_X, POST_Y, POST_Z)) for side in (RIGHT, LEFT)]
 
 
 def _link_set(side):
