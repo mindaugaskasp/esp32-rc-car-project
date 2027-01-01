@@ -24,6 +24,11 @@
 #define JOY_DEADZONE_MIN 0
 #define JOY_DEADZONE_MAX 400
 
+// How far from its rest point (raw ADC) a stick must be pushed to count as touched on
+// purpose, about a seventh of its travel to one side. A knock on the table does not wake
+// a sleeping remote.
+#define STICK_TOUCH_DEFLECTION_RAW 300
+
 // Full-scale 12-bit ADC reading; pivot for axis inversion.
 #define ADC_MAX_RAW 4095
 
@@ -56,9 +61,10 @@
 #define THROTTLE_JOY_MAX 4095
 
 // Per-axis response curve applied on the transmitter before send (see
-// InputConditioningLogic.h). Per-mille, 0..1000:
-//   *_EXPO — 0 = linear; higher softens response near center, endpoint unchanged.
-//   *_RATE — 1000 = full travel; lower caps the top end.
+// InputConditioningLogic.h). Per-mille:
+//   *_EXPO — -1000..1000, 0 = linear; above 0 gentler near center, below 0 sharper,
+//            endpoint unchanged.
+//   *_RATE — 0..1000, 1000 = full travel; lower caps the top end.
 // Defaults reproduce the original linear, full-range behavior.
 #define STEERING_EXPO 0
 #define STEERING_RATE 1000

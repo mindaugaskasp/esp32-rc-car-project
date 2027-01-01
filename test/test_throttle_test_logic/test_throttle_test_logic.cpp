@@ -2,9 +2,9 @@
 #include "ui/calibration/ThrottleTestLogic.h"
 
 static const ThrottleLimit FULL_POWER =
-    throttleLimitForDriveMode(DriveMode::FullPower, RESPONSE_FULL_SCALE, referenceDriveTrain());
+    buildThrottleLimitForDriveMode(DriveMode::FullPower, RESPONSE_FULL_SCALE, buildReferenceDriveTrain());
 static const ThrottleLimit SLOW =
-    throttleLimitForDriveMode(DriveMode::Slow, RESPONSE_FULL_SCALE, referenceDriveTrain());
+    buildThrottleLimitForDriveMode(DriveMode::Slow, RESPONSE_FULL_SCALE, buildReferenceDriveTrain());
 
 void setUp() {}
 void tearDown() {}

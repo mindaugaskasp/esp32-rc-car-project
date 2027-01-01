@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "config/DebugConfig.h"
 #include "comm/CarFirmwareUpdate.h"
+#include "comm/FirmwareVersion.h"
 #include "config/LinkHealthConfig.h"
 #include "config/WatchdogConfig.h"
 #include "config/WifiConfig.h"
@@ -24,7 +25,7 @@
 // Status LED: white while booting, red blink once running but with no transmitter
 // linked, green blink once commands are flowing, magenta blink when the transmitter
 // speaks another protocol version. See docs/status-led.md.
-static StatusColor linkStatusColor() {
+static StatusColor getLinkStatusColor() {
     if (vehicleCommandReceiver.hasProtocolMismatch()) return StatusColor::Magenta;
     return vehicleCommandReceiver.isLinkAlive() ? StatusColor::Green : StatusColor::Red;
 }
@@ -61,7 +62,7 @@ static void initCarHardware(bool actuatorsStarted) {
 
     initStatusLed();
     setStatusLed(StatusColor::White);
-    debugLogger.logBoot("RC car");
+    logFirmwareStart("RC car");
     printMacAddress();
 
     initBatteryMonitor();
@@ -77,7 +78,7 @@ static void joinTransmitterChannel() {
     initEspNow();
     blinkStatusLed(StatusColor::Red, STATUS_BLINK_PERIOD_MS); // running; no transmitter link yet
 
-    const uint8_t lastChannel = retainedLinkChannel();
+    const uint8_t lastChannel = getRetainedLinkChannel();
     const uint8_t advertisedChannel = lastChannel != 0 ? 0 : waitForChannelAdvertisement(TRANSMITTER_MAC);
     addPeer(TRANSMITTER_MAC);
     capturePeerSignalStrength(TRANSMITTER_MAC);
@@ -105,8 +106,8 @@ void loop() {
     updateBatteryMonitor();
     vehicleCommandReceiver.update();
     updateEsc();
-    if (vehicleCommandReceiver.firmwareUpdateRequested()) runCarFirmwareUpdateUntilRestart();
+    if (vehicleCommandReceiver.isFirmwareUpdateRequested()) runCarFirmwareUpdateUntilRestart();
 
-    blinkStatusLedOnChange(linkStatusColor(), STATUS_BLINK_PERIOD_MS);
+    blinkStatusLedOnChange(getLinkStatusColor(), STATUS_BLINK_PERIOD_MS);
     updateStatusLed();
 }

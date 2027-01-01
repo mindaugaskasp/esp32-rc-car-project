@@ -2,13 +2,13 @@
 #include <Arduino.h>
 
 void SteppedSettingSelector::begin() {
-    _chosenValue = savedValue();
+    _chosenValue = getSavedValue();
     _stepState = HeldAxisRepeatState{};
     show(_chosenValue);
 }
 
 void SteppedSettingSelector::update(int joystickY, NavigationGesture gesture) {
-    const int stepped = steppedValue(_chosenValue, detectHeldAxisStep(_stepState, joystickY, millis()));
+    const int stepped = getSteppedValue(_chosenValue, detectHeldAxisStep(_stepState, joystickY, millis()));
     const bool saves = gesture == NavigationGesture::Tap;
     if (saves) save(stepped);
     if (saves || stepped != _chosenValue) {

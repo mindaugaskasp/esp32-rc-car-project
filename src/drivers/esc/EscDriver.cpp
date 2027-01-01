@@ -35,6 +35,6 @@ void setThrottleCommand(int command) {
 }
 
 void updateEsc() {
-    const int nextMicros = shapedEscMicros(shaping, requestedEscMicros, currentEscMicros, millis());
+    const int nextMicros = computeShapedEscMicros(shaping, requestedEscMicros, currentEscMicros, millis());
     if (nextMicros != currentEscMicros) writeEscMicros(nextMicros);
 }

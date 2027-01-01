@@ -12,30 +12,29 @@ JoystickSender joystickSender;
 // result normalised onto the fixed wire scale so the car needs to know nothing about
 // which sticks are fitted. The drive mode supplies the throttle's rate and floor,
 // which is the whole of the speed limit.
-VehicleData JoystickSender::buildCommand(int joystickX, int joystickY,
-                                         const RuntimeSettings& settings) {
+VehicleData JoystickSender::buildStickCommand(int joystickX, int joystickY,
+                                              const RuntimeSettings& settings) {
     const AxisTuning& steering = settings.steering;
     const AxisTuning& throttle = settings.throttle;
-    const ThrottleLimit limit = throttleLimitForDriveMode(settings.driveMode, throttle.ratePerMille,
-                                                          settings.driveTrain);
-    return makeCommand(
-        conditionAxis(joystickX, steering.centerRaw, steering.minRaw, steering.maxRaw,
-                      steering.deadzoneRaw, steering.expoPerMille, steering.ratePerMille,
-                      RESPONSE_NO_FLOOR),
-        conditionAxis(joystickY, throttle.centerRaw, throttle.minRaw, throttle.maxRaw,
-                      throttle.deadzoneRaw, throttle.expoPerMille, limit.ratePerMille,
-                      limit.floorPerMille));
+    const ThrottleLimit limit = buildThrottleLimitForDriveMode(settings.driveMode, throttle.ratePerMille,
+                                                               settings.driveTrain);
+    return buildCommand(
+        computeConditionedAxis(joystickX, steering.centerRaw, steering.minRaw, steering.maxRaw,
+                               steering.deadzoneRaw, steering.expoPerMille, steering.ratePerMille,
+                               RESPONSE_NO_FLOOR),
+        computeConditionedAxis(joystickY, throttle.centerRaw, throttle.minRaw, throttle.maxRaw,
+                               throttle.deadzoneRaw, throttle.expoPerMille, limit.ratePerMille,
+                               limit.floorPerMille));
 }
 
 void JoystickSender::send(int joystickX, int joystickY, const RuntimeSettings& settings) {
     const unsigned long now = millis();
-    const JoystickRest rest{{settings.steering.centerRaw, settings.steering.deadzoneRaw},
-                            {settings.throttle.centerRaw, settings.throttle.deadzoneRaw}};
+    const JoystickRest rest = buildJoystickRest(settings);
     if (!shouldSendJoystickSample(_sendState, joystickX, joystickY, now, rest)) return;
 
     debugLogger.logJoystick(joystickX, joystickY);
-    sendVehicleCommand(buildCommand(joystickX, joystickY, settings));
+    sendVehicleCommand(buildStickCommand(joystickX, joystickY, settings));
     if (isPacketTraceEnabled()) debugLogger.logSamplef("[TRACE] TX cmd x=%d y=%d", joystickX, joystickY);
 
-    _sendState = afterJoystickSend(_sendState, joystickX, joystickY, now, rest);
+    _sendState = buildStateAfterJoystickSend(_sendState, joystickX, joystickY, now, rest);
 }

@@ -13,7 +13,7 @@ public:
         _hasPreviousPass = true;
     }
 
-    unsigned long longestGapMs() const { return _longestGapMs; }
+    unsigned long getLongestGapMs() const { return _longestGapMs; }
 
     void startWindow() { _longestGapMs = 0; }
 

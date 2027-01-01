@@ -71,7 +71,7 @@ void test_reversed_direction_mirrors_the_pulse_and_keeps_each_sides_travel() {
 }
 
 void test_default_calibration_uses_the_configured_travel() {
-    const ServoCalibration calibration = defaultServoCalibration();
+    const ServoCalibration calibration = buildDefaultServoCalibration();
     TEST_ASSERT_EQUAL(SERVO_DEFAULT_TRIM_MICROS, calibration.trimMicros);
     TEST_ASSERT_EQUAL(SERVO_DEFAULT_TRAVEL_MICROS, calibration.leftTravelMicros);
     TEST_ASSERT_EQUAL(SERVO_DEFAULT_TRAVEL_MICROS, calibration.rightTravelMicros);
@@ -79,7 +79,7 @@ void test_default_calibration_uses_the_configured_travel() {
 }
 
 void test_sanitising_bounds_trim_and_travel() {
-    const ServoCalibration cleaned = sanitizedServoCalibration(
+    const ServoCalibration cleaned = buildSanitizedServoCalibration(
         ServoCalibration{SERVO_TRIM_MAX_MICROS + 1000, 0, SERVO_TRAVEL_MAX_MICROS + 1000, true});
     TEST_ASSERT_TRUE(cleaned.isDirectionReversed);
     TEST_ASSERT_EQUAL(SERVO_TRIM_MAX_MICROS, cleaned.trimMicros);

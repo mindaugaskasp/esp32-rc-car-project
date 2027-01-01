@@ -8,14 +8,14 @@ static constexpr uint8_t HIGHEST_WIFI_CHANNEL = 14;
 
 // Flash is only written when the channel differs from the stored one: NVS skips a
 // write whose value is unchanged.
-void retainLinkChannel(uint8_t channel) {
+void setRetainedLinkChannel(uint8_t channel) {
     Preferences storage;
     if (!storage.begin(STORAGE_NAMESPACE, /*readOnly=*/false)) return;
     storage.putUChar(CHANNEL_KEY, channel);
     storage.end();
 }
 
-uint8_t retainedLinkChannel() {
+uint8_t getRetainedLinkChannel() {
     Preferences storage;
     if (!storage.begin(STORAGE_NAMESPACE, /*readOnly=*/true)) return NO_CHANNEL;
     const uint8_t channel = storage.getUChar(CHANNEL_KEY, NO_CHANNEL);

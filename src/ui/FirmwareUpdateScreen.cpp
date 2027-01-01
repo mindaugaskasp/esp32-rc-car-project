@@ -18,13 +18,13 @@ static bool drawPage(const char* const bodyLines[BODY_LINE_COUNT], const char* f
     if (!driver) return false;
     driver->clear();
     drawScreenHeader(*driver, "FIRMWARE UPDATE");
-    driver->font(ScreenFont::Small);
+    driver->setFont(ScreenFont::Small);
     for (int line = 0; line < BODY_LINE_COUNT; line++) {
-        driver->text(0, FIRST_LINE_BASELINE + line * LINE_HEIGHT, bodyLines[line]);
+        driver->drawText(0, FIRST_LINE_BASELINE + line * LINE_HEIGHT, bodyLines[line]);
     }
-    driver->hline(0, FOOTER_RULE_Y, ScreenDriver::W);
-    driver->font(ScreenFont::Tiny);
-    driver->text(0, FOOTER_BASELINE, footer);
+    driver->drawHorizontalLine(0, FOOTER_RULE_Y, ScreenDriver::W);
+    driver->setFont(ScreenFont::Tiny);
+    driver->drawText(0, FOOTER_BASELINE, footer);
     return true;
 }
 

@@ -18,14 +18,14 @@ void WifiPingMode::begin() {
     _lastSendTime = 0;
     _lastScreenUpdate = 0;
 
-    telemetryLink.drainRttStats(); // discard anything accumulated before entering this mode
+    telemetryLink.takeRttStats(); // discard anything accumulated before entering this mode
     _deliveryAtBegin = getRadioDeliveryStats();
 }
 
 void WifiPingMode::sendPingIfDue(unsigned long now) {
     if (_lastSendTime != 0 && now - _lastSendTime < SEND_INTERVAL_MS) return;
 
-    VehicleData ping = makeNeutralCommand();
+    const VehicleData ping = buildNeutralCommand();
     sendVehicleCommand(ping);
     _lastSendTime = now;
 }
@@ -39,7 +39,7 @@ void WifiPingMode::accumulateRttStats() {
     _stats.received = delivery.deliveredCount - _deliveryAtBegin.deliveredCount;
     _stats.sent = _stats.received + delivery.undeliveredCount - _deliveryAtBegin.undeliveredCount;
 
-    const TelemetryLink::RttDrainResult drained = telemetryLink.drainRttStats();
+    const TelemetryLink::RttDrainResult drained = telemetryLink.takeRttStats();
 
     if (drained.sampleCount == 0) return;
 

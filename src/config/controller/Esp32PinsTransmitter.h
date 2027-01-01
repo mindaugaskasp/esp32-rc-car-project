@@ -10,11 +10,14 @@
 constexpr int THROTTLE_Y_PIN = 4; // ADC1_CH3 — left stick, throttle
 constexpr int STEERING_X_PIN = 9; // ADC1_CH8 — right stick, steering
 
-// The remote's only push-button: the steering-stick click (active LOW, INPUT_PULLUP).
+// The navigation button: the steering-stick click (active LOW, INPUT_PULLUP).
 // It carries the whole UI through tap / double-tap / long-press — see
-// drivers/controls/NavigationGestureLogic.h. The left stick's own switch is
-// deliberately unused and need not be wired; GPIO5 is free.
+// drivers/controls/NavigationGestureLogic.h.
 constexpr int STEERING_SW_PIN = 10; // right stick (steering) button — the navigation button
+
+// The left stick's click switches the drive mode on the home screen (active LOW,
+// INPUT_PULLUP, so it may also stay unwired).
+constexpr int THROTTLE_SW_PIN = 5; // left stick (throttle) button
 
 // Battery voltage sense — remote battery + through a divider module (values in
 // BatteryConfig.h), never directly. GPIO1 is on ADC1 (usable while WiFi/ESP-NOW

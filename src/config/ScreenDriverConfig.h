@@ -25,6 +25,12 @@
 // Layout coordinates are unaffected (text width is measured post-scale).
 constexpr int SCREEN_FONT_SCALE_OFFSET = -1;
 
+// Brightness, 0 to 255. The first is the library's own value for the SSD1309. Inverted,
+// most of the panel is lit, and at full brightness that would draw several times the
+// current.
+constexpr uint8_t SCREEN_CONTRAST = 111;
+constexpr uint8_t SCREEN_INVERTED_CONTRAST = 40;
+
 // Shortest time between the start of two frames sent to the panel, so screens that
 // redraw every tick do not keep the bus busy continuously.
 constexpr unsigned long SCREEN_MIN_FRAME_INTERVAL_MS = 100;
@@ -35,9 +41,10 @@ constexpr unsigned long SCREEN_MIN_FRAME_INTERVAL_MS = 100;
 constexpr uint8_t SCREEN_BAND_TILE_ROWS = 2;
 
 // How long one I2C transfer to the panel may take. A healthy one (24 bytes at 400 kHz)
-// is under a millisecond; the core's 50 ms default would make a stuck bus hold the
-// loop for half a second per band before SCREEN_BAND_STALL_MS could notice.
-constexpr uint16_t SCREEN_I2C_TIMEOUT_MS = 10;
+// is under a millisecond. A band is 18 of them, and a stuck bus is noticed only after the
+// whole band, so this must hold the loop past SCREEN_BAND_STALL_MS but stay well inside
+// the car's COMMAND_LOSS_TIMEOUT_MS (LinkHealthConfig.h).
+constexpr uint16_t SCREEN_I2C_TIMEOUT_MS = 4;
 
 // A band that takes this long means the I2C bus is stuck (a pinched or shorted wire):
 // every transfer is then running into SCREEN_I2C_TIMEOUT_MS, and redrawing would hold

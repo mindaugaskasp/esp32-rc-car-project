@@ -42,9 +42,9 @@ inline bool isPlausibleRestSample(int raw) {
 // deviation of any at-rest sample from the center, clamped to a plausible ceiling,
 // scaled by a safety margin, and floored so the suggestion is always usable.
 // restMin/restMax are the extremes seen while the stick was released.
-inline int suggestDeadzone(int center, int restMin, int restMax) {
-    int lowDeviation = center - restMin;
-    int highDeviation = restMax - center;
+inline int computeSuggestedDeadzone(int center, int restMin, int restMax) {
+    const int lowDeviation = center - restMin;
+    const int highDeviation = restMax - center;
     int deviation = lowDeviation > highDeviation ? lowDeviation : highDeviation;
     if (deviation < 0) deviation = 0;
     if (deviation > CALIBRATION_MAX_REST_DEVIATION) deviation = CALIBRATION_MAX_REST_DEVIATION;

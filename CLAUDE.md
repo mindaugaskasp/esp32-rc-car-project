@@ -43,6 +43,7 @@ Board membership lives **only** in `build_src_filter`, never in a folder name. `
 
 Classes/types PascalCase · functions/variables camelCase · constants and macros UPPER_SNAKE_CASE · enum values PascalCase · files PascalCase (`ServoDriver.h`).
 
+- **A function's prefix says what it does to data:** `set` changes it, `get` returns it, `build` assembles and returns it (`setSystemInfo`, `getSystemInfo`, `buildSystemInfo`). A verb that says more may stand in their place (`compute`, `read`, `save`, `clear`); a yes-or-no function asks a question (`is`, `has`, `should`). Never a bare noun: no `systemInfo = systemInfo()`.
 - **No single-character names.** Sole exception: `x`/`y`/`w`/`h` in the display drawing API.
 - **No cryptic abbreviations** — `TransmitterOperatingMode`, not `TxMode`. Exempt only: `Esc`, `Pwm`, `Adc`, `Rpm`, `Rtt`, `Mac`, `I2C`, `Micros`, fixed-width suffixes.
 - Always `enum class`, never unscoped `enum`.
@@ -69,4 +70,4 @@ Tests live in `test/test_<name>/` and run natively under Unity (`make test`); th
 
 ## Workflow
 
-`make help` lists every target. `make test` runs unit tests, `make check` runs cppcheck on both firmwares, `build-tx`/`build-rx` static-check then compile, and `upload-tx`/`upload-rx` flash using ports cached in `.ports` (`make set-tx`/`set-rx`, overridable with `PORT=`). Every build and upload runs `pio check` first — **no medium or high severity defect may exist for a build to pass.** Formatting is governed by `.clang-format`.
+`make help` lists every target. `make test` runs unit tests, `make check` runs the code rules and cppcheck on both firmwares, `build-tx`/`build-rx` static-check then compile, and `upload-tx`/`upload-rx` flash using ports cached in `.ports` (`make set-tx`/`set-rx`, overridable with `PORT=`). Every build and upload runs `pio check` first — **no medium or high severity defect may exist for a build to pass.** `make lint` checks what a machine can check of this file with clang-tidy (`.clang-tidy`, `scripts/lint_firmware.py`): names, sizes, layers, casts, `const`. Fix the finding; change a rule there only when it is wrong every time. Formatting is governed by `.clang-format`.

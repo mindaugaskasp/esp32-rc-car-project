@@ -38,8 +38,8 @@ inline int32_t computeRoundTripMicros(uint32_t nowMicros, uint32_t echoTimestamp
     return static_cast<int32_t>(elapsedMicros - echoHeldMicros);
 }
 
-inline int roundedMillisFromMicros(int32_t micros) {
-    return static_cast<int>((micros + 500) / 1000);
+inline int computeRoundedMillisFromMicros(int32_t micros) {
+    return ((micros + 500) / 1000);
 }
 
 // How much a counter that only grows has grown since the previous call.
@@ -62,7 +62,7 @@ static constexpr int SIGNAL_TWO_BARS_DBM = -80;
 static constexpr int SIGNAL_THREE_BARS_DBM = -70;
 static constexpr int SIGNAL_FOUR_BARS_DBM = -60;
 
-inline int signalBarCount(int signalStrengthDbm) {
+inline int getSignalBarCount(int signalStrengthDbm) {
     if (signalStrengthDbm == 0) return 0;
     if (signalStrengthDbm >= SIGNAL_FOUR_BARS_DBM) return SIGNAL_BAR_COUNT;
     if (signalStrengthDbm >= SIGNAL_THREE_BARS_DBM) return 3;

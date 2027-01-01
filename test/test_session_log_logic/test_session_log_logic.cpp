@@ -6,7 +6,7 @@ void tearDown() {}
 
 static SessionLogIndex appendTimes(int count) {
     SessionLogIndex index{0, 0};
-    for (int append = 0; append < count; append++) index = afterSessionLogAppend(index);
+    for (int append = 0; append < count; append++) index = buildIndexAfterAppend(index);
     return index;
 }
 
@@ -32,8 +32,8 @@ void test_write_cursor_wraps() {
 
 void test_partial_ring_reads_oldest_first_from_slot_zero() {
     const SessionLogIndex index = appendTimes(3);
-    TEST_ASSERT_EQUAL_UINT16(0, sessionLogSlotForAge(index, 0));
-    TEST_ASSERT_EQUAL_UINT16(2, sessionLogSlotForAge(index, 2));
+    TEST_ASSERT_EQUAL_UINT16(0, getSessionLogSlotForAge(index, 0));
+    TEST_ASSERT_EQUAL_UINT16(2, getSessionLogSlotForAge(index, 2));
 }
 
 // Once wrapped, the oldest line sits just after the write cursor — reading from
@@ -41,14 +41,14 @@ void test_partial_ring_reads_oldest_first_from_slot_zero() {
 void test_wrapped_ring_reads_oldest_from_the_write_cursor() {
     const SessionLogIndex index = appendTimes(SESSION_LOG_LINE_COUNT + 1);
     TEST_ASSERT_EQUAL_UINT16(1, index.nextSlot);
-    TEST_ASSERT_EQUAL_UINT16(1, sessionLogSlotForAge(index, 0));
+    TEST_ASSERT_EQUAL_UINT16(1, getSessionLogSlotForAge(index, 0));
 }
 
 void test_every_slot_is_visited_exactly_once_when_full() {
     const SessionLogIndex index = appendTimes(SESSION_LOG_LINE_COUNT + 7);
     bool seen[SESSION_LOG_LINE_COUNT] = {false};
     for (uint16_t age = 0; age < index.lineCount; age++) {
-        const uint16_t slot = sessionLogSlotForAge(index, age);
+        const uint16_t slot = getSessionLogSlotForAge(index, age);
         TEST_ASSERT_TRUE(slot < SESSION_LOG_LINE_COUNT);
         TEST_ASSERT_FALSE(seen[slot]);
         seen[slot] = true;

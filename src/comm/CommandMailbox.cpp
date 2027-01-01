@@ -54,7 +54,7 @@ bool CommandMailbox::takeGapFlag() {
     return gap;
 }
 
-CommandMailbox::Status CommandMailbox::status() const {
+CommandMailbox::Status CommandMailbox::getStatus() const {
     portENTER_CRITICAL(&_mux);
     const Status snapshot = _status;
     portEXIT_CRITICAL(&_mux);

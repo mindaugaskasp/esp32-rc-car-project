@@ -17,7 +17,7 @@ public:
     void send(int joystickX, int joystickY, const RuntimeSettings& settings);
 
 private:
-    static VehicleData buildCommand(int joystickX, int joystickY, const RuntimeSettings& settings);
+    static VehicleData buildStickCommand(int joystickX, int joystickY, const RuntimeSettings& settings);
 
     JoystickSendState _sendState{};
 };

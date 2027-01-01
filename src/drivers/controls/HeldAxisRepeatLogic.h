@@ -19,13 +19,13 @@ struct HeldAxisRepeatState {
 };
 
 // How long the stick must have been held for the next step to be due.
-inline unsigned long heldAxisStepDueAfterMs(unsigned long stepsTaken) {
+inline unsigned long computeHeldAxisStepDueMs(unsigned long stepsTaken) {
     if (stepsTaken == 0) return NAV_GESTURE_MIN_HOLD_MS;
     return NAV_GESTURE_MIN_HOLD_MS + NAV_HOLD_REPEAT_DELAY_MS
         + (stepsTaken - 1) * NAV_HOLD_REPEAT_INTERVAL_MS;
 }
 
-inline int heldAxisDirection(int joystickY) {
+inline int getHeldAxisDirection(int joystickY) {
     if (joystickY > JOY_GESTURE_UP_RAW) return HELD_AXIS_UP;
     if (joystickY < JOY_GESTURE_DOWN_RAW) return HELD_AXIS_DOWN;
     return HELD_AXIS_NONE;
@@ -33,7 +33,7 @@ inline int heldAxisDirection(int joystickY) {
 
 // Returns HELD_AXIS_UP / HELD_AXIS_DOWN on a tick that should step, else HELD_AXIS_NONE.
 inline int detectHeldAxisStep(HeldAxisRepeatState& state, int joystickY, unsigned long nowMs) {
-    const int direction = heldAxisDirection(joystickY);
+    const int direction = getHeldAxisDirection(joystickY);
     if (direction != state.heldDirection) {
         state.heldDirection = direction;
         state.heldSinceMs = nowMs;
@@ -41,7 +41,7 @@ inline int detectHeldAxisStep(HeldAxisRepeatState& state, int joystickY, unsigne
         return HELD_AXIS_NONE;
     }
     if (direction == HELD_AXIS_NONE) return HELD_AXIS_NONE;
-    if (nowMs - state.heldSinceMs < heldAxisStepDueAfterMs(state.stepsTaken)) return HELD_AXIS_NONE;
+    if (nowMs - state.heldSinceMs < computeHeldAxisStepDueMs(state.stepsTaken)) return HELD_AXIS_NONE;
     state.stepsTaken++;
     return direction;
 }

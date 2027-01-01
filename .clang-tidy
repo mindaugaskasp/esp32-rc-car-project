@@ -1,0 +1,98 @@
+# The code rules of CLAUDE.md that a machine can check. Run: make lint
+# Every finding fails the build, so a check belongs here only if it is right every time.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-signed-char-misuse,
+  -bugprone-throwing-static-initialization,
+  clang-analyzer-*,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
+  concurrency-*,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-no-malloc,
+  cppcoreguidelines-pro-type-cstyle-cast,
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-use-enum-class,
+  google-build-using-namespace,
+  google-explicit-constructor,
+  google-readability-casting,
+  modernize-avoid-c-style-cast,
+  misc-const-correctness,
+  misc-redundant-expression,
+  misc-unused-parameters,
+  modernize-use-nullptr,
+  modernize-use-override,
+  performance-*,
+  readability-else-after-return,
+  readability-function-cognitive-complexity,
+  readability-function-size,
+  readability-identifier-length,
+  readability-identifier-naming,
+  readability-make-member-function-const,
+  readability-redundant-*,
+  readability-simplify-boolean-expr,
+  custom-*
+HeaderFilterRegex: '/src/'
+WarningsAsErrors: '*'
+
+CheckOptions:
+  # A parameter type is often dictated by a callback of the framework.
+  misc-const-correctness.AnalyzeParameters: false
+  readability-function-size.LineThreshold: 35
+  readability-function-size.NestingThreshold: 3
+  readability-function-cognitive-complexity.Threshold: 15
+  # x, y, w and h are the display drawing API.
+  readability-identifier-length.MinimumVariableNameLength: 2
+  readability-identifier-length.MinimumParameterNameLength: 2
+  readability-identifier-length.IgnoredVariableNames: '^[xywhWH]$'
+  readability-identifier-length.IgnoredParameterNames: '^[xywh]$'
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: CamelCase
+  readability-identifier-naming.FunctionCase: camelBack
+  readability-identifier-naming.MethodCase: camelBack
+  readability-identifier-naming.ParameterCase: camelBack
+  readability-identifier-naming.GlobalConstantCase: UPPER_CASE
+  readability-identifier-naming.PrivateMemberCase: camelBack
+  readability-identifier-naming.PrivateMemberPrefix: _
+
+# set changes data, get returns it, build assembles and returns it. A verb that says more
+# (compute, read, find, save, clear) may stand in their place, a bare noun may not.
+CustomChecks:
+  - Name: function-named-for-what-it-returns
+    Query: |
+      match functionDecl(
+        isExpansionInFileMatching("/src/"),
+        unless(isImplicit()), unless(cxxConstructorDecl()), unless(cxxDestructorDecl()),
+        unless(hasAncestor(lambdaExpr())), unless(returns(voidType())), unless(returns(booleanType())),
+        unless(matchesName("::(get|build|compute|read|find|count|detect|clamp|step|scan|join|wait|take|create|apply|encode|decode|process|update|dispatch)([A-Z][A-Za-z0-9]*)?$"))
+      ).bind("function")
+    Diagnostic:
+      - BindName: function
+        Message: "a function that returns something starts with get, build, compute or another verb of .clang-tidy"
+        Level: Warning
+  - Name: predicate-named-as-a-question
+    Query: |
+      match functionDecl(
+        isExpansionInFileMatching("/src/"), returns(booleanType()),
+        unless(isExternC()), unless(hasAncestor(lambdaExpr())),
+        unless(matchesName("::(is|has|was|did|should|may|init|update|take|send|process|apply|read|hold|draw|log|try|refresh|revert|rejoin|stash)([A-Z][A-Za-z0-9]*)?$"))
+      ).bind("function")
+    Diagnostic:
+      - BindName: function
+        Message: "a yes-or-no function starts with is, has, was, did, should or may"
+        Level: Warning
+  - Name: setter-named-set
+    Query: |
+      match functionDecl(
+        isExpansionInFileMatching("/src/"), isDefinition(), returns(voidType()), parameterCountIs(1),
+        unless(hasAncestor(lambdaExpr())),
+        hasBody(compoundStmt(statementCountIs(1), has(binaryOperator(isAssignmentOperator())))),
+        unless(matchesName("::set[A-Z][A-Za-z0-9]*$"))
+      ).bind("function")
+    Diagnostic:
+      - BindName: function
+        Message: "a function that stores its argument starts with set"
+        Level: Warning

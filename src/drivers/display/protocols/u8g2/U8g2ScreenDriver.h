@@ -17,23 +17,28 @@ public:
     void clear() override;
     void queueFrame() override;
     void sendQueuedFrameIfDue() override;
+    bool isReadyForFrame() const override;
     void sendFrameNow() override;
-    void font(ScreenFont fontChoice) override;
-    void text(int x, int y, const char* content) override;
-    void scrollText(int y, const char* content) override;
-    int textW(const char* content) override;
-    void hline(int x, int y, int w) override;
-    void vline(int x, int y, int h) override;
-    void box(int x, int y, int w, int h) override;
-    void frame(int x, int y, int w, int h) override;
+    void setInverted(bool isInverted) override;
+    void turnOff() override;
+    void setFont(ScreenFont fontChoice) override;
+    void drawText(int x, int y, const char* content) override;
+    void drawScrollingText(int y, const char* content) override;
+    int getTextWidth(const char* content) override;
+    void drawHorizontalLine(int x, int y, int w) override;
+    void drawVerticalLine(int x, int y, int h) override;
+    void drawLine(int startX, int startY, int endX, int endY) override;
+    void drawBox(int x, int y, int w, int h) override;
+    void drawFrame(int x, int y, int w, int h) override;
 
 private:
     void sendBand(uint8_t tileRow);
 
-    U8G2& display;
+    U8G2& _display;
     static constexpr int NO_BAND_PENDING = -1;
-    bool frameQueued = false;
-    bool busStalled = false;
-    int nextBandTileRow = NO_BAND_PENDING;
-    unsigned long lastFrameSentAtMs = 0;
+    bool _isFrameQueued = false;
+    bool _isBusStalled = false;
+    bool _isInverted = false;
+    int _nextBandTileRow = NO_BAND_PENDING;
+    unsigned long _lastFrameStartedAtMs = 0;
 };

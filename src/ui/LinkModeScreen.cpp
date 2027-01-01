@@ -11,19 +11,19 @@ void LinkModeScreen::show(LinkPhyMode applied, bool switching) {
     driver->clear();
     drawScreenHeader(*driver, "LINK MODE");
 
-    driver->font(ScreenFont::Large);
-    driver->text(4, 37, applied == LinkPhyMode::LongRange ? "LONG RANGE" : "STANDARD");
+    driver->setFont(ScreenFont::Large);
+    driver->drawText(4, 37, applied == LinkPhyMode::LongRange ? "LONG RANGE" : "STANDARD");
 
-    driver->font(ScreenFont::Small);
+    driver->setFont(ScreenFont::Small);
     if (switching) {
-        driver->text(0, 52, "Switching...");
+        driver->drawText(0, 52, "Switching...");
     } else {
-        driver->text(0, 52, applied == LinkPhyMode::LongRange ? "Extended range" : "Normal range");
+        driver->drawText(0, 52, applied == LinkPhyMode::LongRange ? "Extended range" : "Normal range");
     }
 
-    driver->hline(0, 55, ScreenDriver::W);
-    driver->font(ScreenFont::Tiny);
-    driver->text(0, 63, "Rtap:toggle  Rhold:exit");
+    driver->drawHorizontalLine(0, 55, ScreenDriver::W);
+    driver->setFont(ScreenFont::Tiny);
+    driver->drawText(0, 63, "Rtap:toggle  Rhold:exit");
 
     driver->queueFrame();
 }

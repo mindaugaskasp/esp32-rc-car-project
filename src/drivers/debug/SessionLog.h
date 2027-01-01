@@ -11,5 +11,5 @@ void initSessionLog(); // call before the first log line of the boot
 void appendSessionLog(const char* line);
 // A line repeated every few seconds gets a slot of its own, so it cannot push the
 // events out of the rolling log.
-void retainLatestStatusLine(StatusLineSlot slot, const char* line);
+void setLatestStatusLine(StatusLineSlot slot, const char* line);
 void dumpRetainedSessionLog();

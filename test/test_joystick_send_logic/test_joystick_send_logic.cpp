@@ -17,7 +17,7 @@ static const int FULL_FORWARD_Y = THROTTLE_JOY_MAX;
 
 // Transmits one sample and advances the state, as the sender does.
 static void transmit(int joystickX, int joystickY, unsigned long nowMs) {
-    state = afterJoystickSend(state, joystickX, joystickY, nowMs, REST);
+    state = buildStateAfterJoystickSend(state, joystickX, joystickY, nowMs, REST);
 }
 
 // --- First send ---

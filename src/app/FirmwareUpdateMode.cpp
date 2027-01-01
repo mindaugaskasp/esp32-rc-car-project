@@ -1,4 +1,5 @@
 #include "FirmwareUpdateMode.h"
+#include "app/persistence/RecordKeeper.h"
 #include "comm/DataTypes.h"
 #include "comm/FirmwareUpdateRequestLogic.h"
 #include "comm/TelemetryLink.h"
@@ -35,18 +36,19 @@ static void showRemoteUpdateState(FirmwareUpdateState state) {
 // delay() is safe: the control link has been shut down, so there is nothing left to
 // keep responsive, and this loop only ever ends in a restart.
 [[noreturn]] static void runRemoteFirmwareUpdateUntilRestart() {
+    saveRecords();
     startFirmwareUpdateAccessPoint(FIRMWARE_UPDATE_REMOTE_ACCESS_POINT, showUploadProgress);
     FirmwareUpdateState shownState = FirmwareUpdateState::WaitingForUpload;
     showRemoteUpdateState(shownState);
     while (true) {
         feedLoopWatchdog();
-        const FirmwareUpdateState state = serviceFirmwareUpdate();
+        const FirmwareUpdateState state = processFirmwareUpdate();
         if (state != shownState) showRemoteUpdateState(state);
         shownState = state;
         indicateFirmwareUpdateState(state);
 
         updateNavigationInput();
-        if (currentNavigationGesture() == NavigationGesture::LongPress) ESP.restart();
+        if (getCurrentNavigationGesture() == NavigationGesture::LongPress) ESP.restart();
         delay(FIRMWARE_UPDATE_SERVICE_INTERVAL_MS);
     }
 }
@@ -94,10 +96,10 @@ void FirmwareUpdateMode::requestCarUpdate(unsigned long now) {
 void FirmwareUpdateMode::advanceCarRequest(unsigned long now) {
     if (_carUpdateStage != CarUpdateStage::Requesting) return;
     if (now - _carRequestStartedAtMs <= FIRMWARE_UPDATE_REQUEST_BURST_MS) {
-        sendVehicleCommand(makeFirmwareUpdateRequest());
+        sendVehicleCommand(buildFirmwareUpdateRequest());
         return;
     }
-    if (didCarEnterUpdateMode(_carWasLinkedAtRequest, telemetryLink.millisSinceLastReport())) {
+    if (didCarEnterUpdateMode(_carWasLinkedAtRequest, telemetryLink.getMillisSinceLastReport())) {
         _carUpdateStage = CarUpdateStage::Underway;
         return;
     }

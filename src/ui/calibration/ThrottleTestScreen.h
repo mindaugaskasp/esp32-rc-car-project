@@ -16,6 +16,6 @@ private:
     int _levelPercent = 0;
     HeldAxisRepeatState _stepState{};
 
-    int levelCommand() const;
+    int getLevelCommand() const;
     void show() const;
 };

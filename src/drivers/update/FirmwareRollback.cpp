@@ -13,7 +13,10 @@ extern "C" bool verifyRollbackLater() {
     return true;
 }
 
+static volatile bool onProbation = true; // cleared by the timer's own task
+
 static void endFirmwareProbation(void* /*unused*/) {
+    onProbation = false;
     esp_ota_mark_app_valid_cancel_rollback();
 }
 
@@ -23,4 +26,8 @@ void startFirmwareProbation() {
                                                  "fw-probation", false};
     if (esp_timer_create(&timerConfig, &probationTimer) != ESP_OK) return;
     esp_timer_start_once(probationTimer, FIRMWARE_PROBATION_MS * MICROS_PER_MILLI);
+}
+
+bool isFirmwareOnProbation() {
+    return onProbation;
 }

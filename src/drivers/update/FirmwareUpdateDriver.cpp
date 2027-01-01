@@ -39,7 +39,7 @@ void startFirmwareUpdateAccessPoint(const char* accessPointName,
     }
 
     ArduinoOTA.setMdnsEnabled(false);
-    ArduinoOTA.onStart([]() { state = FirmwareUpdateState::Receiving; });
+    ArduinoOTA.onStart([] { state = FirmwareUpdateState::Receiving; });
     ArduinoOTA.onProgress(onUploadProgress);
     ArduinoOTA.onError([](ota_error_t error) {
         state = FirmwareUpdateState::Failed;
@@ -49,7 +49,7 @@ void startFirmwareUpdateAccessPoint(const char* accessPointName,
     debugLogger.logf("[UPDATE] Waiting for an upload on access point %s", accessPointName);
 }
 
-FirmwareUpdateState serviceFirmwareUpdate() {
+FirmwareUpdateState processFirmwareUpdate() {
     ArduinoOTA.handle();
     if (state != FirmwareUpdateState::WaitingForUpload) return state;
     return WiFi.softAPgetStationNum() > 0 ? FirmwareUpdateState::ComputerJoined

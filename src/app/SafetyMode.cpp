@@ -12,13 +12,13 @@ void SafetyMode::begin() {
 }
 
 void SafetyMode::update(int, NavigationGesture gesture) {
-    unsigned long now = millis();
+    const unsigned long now = millis();
 
     // Force the ESC to neutral every tick. Sending continuously (not just on the
     // heartbeat cadence) cancels creep immediately and keeps the receiver's
     // packet-loss watchdog from tripping while the stop is engaged.
     if (_lastSendTime == 0 || now - _lastSendTime >= SEND_INTERVAL_MS) {
-        VehicleData stop = makeNeutralCommand();
+        const VehicleData stop = buildNeutralCommand();
         sendVehicleCommand(stop);
         _lastSendTime = now;
     }

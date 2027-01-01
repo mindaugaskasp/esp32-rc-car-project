@@ -1,5 +1,6 @@
 #include "RebootMode.h"
 #include "app/RebootCountdownLogic.h"
+#include "app/persistence/RecordKeeper.h"
 #include "ui/BootScreen.h"
 #include <Arduino.h>
 #include <stdio.h>
@@ -25,7 +26,10 @@ void RebootMode::update(int, NavigationGesture gesture) {
         requestExit();
         return;
     }
-    const int secondsRemaining = rebootSecondsRemaining(millis() - _startedAtMs);
-    if (secondsRemaining == 0) ESP.restart();
+    const int secondsRemaining = computeRebootSecondsRemaining(millis() - _startedAtMs);
+    if (secondsRemaining == 0) {
+        saveRecords();
+        ESP.restart();
+    }
     if (secondsRemaining != _shownSecondsRemaining) showSecondsRemaining(secondsRemaining);
 }

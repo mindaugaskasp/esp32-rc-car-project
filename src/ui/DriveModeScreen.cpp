@@ -20,21 +20,21 @@ void DriveModeScreen::show(DriveMode activeMode, int8_t cursorIndex, const Drive
     driver->clear();
     drawScreenHeader(*driver, "DRIVE MODE");
 
-    driver->font(ScreenFont::Small);
-    const int8_t firstRow = firstVisibleMenuRow(cursorIndex, DRIVE_MODE_COUNT, VISIBLE_ROW_COUNT);
+    driver->setFont(ScreenFont::Small);
+    const int8_t firstRow = computeFirstVisibleMenuRow(cursorIndex, DRIVE_MODE_COUNT, VISIBLE_ROW_COUNT);
     for (int8_t row = 0; row < VISIBLE_ROW_COUNT && firstRow + row < DRIVE_MODE_COUNT; row++) {
         const int8_t index = static_cast<int8_t>(firstRow + row);
-        const DriveMode mode = driveModeAtIndex(index);
+        const DriveMode mode = getDriveModeAtIndex(index);
         char rowText[26];
         snprintf(rowText, sizeof(rowText), "%c %s %d%%%s", index == cursorIndex ? '>' : ' ',
-                 driveModeName(mode), driveModeMaxThrottlePercent(mode, driveTrain),
+                 getDriveModeName(mode), getDriveModeMaxThrottlePercent(mode, driveTrain),
                  mode == activeMode ? " *" : "");
-        driver->text(0, ROW_FIRST_BASELINE + row * ROW_HEIGHT, rowText);
+        driver->drawText(0, ROW_FIRST_BASELINE + row * ROW_HEIGHT, rowText);
     }
 
-    driver->hline(0, FOOTER_RULE_Y, ScreenDriver::W);
-    driver->font(ScreenFont::Tiny);
-    driver->text(0, FOOTER_BASELINE, "Y:move Rtap:set R<:back");
+    driver->drawHorizontalLine(0, FOOTER_RULE_Y, ScreenDriver::W);
+    driver->setFont(ScreenFont::Tiny);
+    driver->drawText(0, FOOTER_BASELINE, "Y:move Rtap:set R<:back");
 
     driver->queueFrame();
 }

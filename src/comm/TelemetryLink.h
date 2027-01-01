@@ -24,7 +24,7 @@ public:
 
     // The one answer to "when was the car last heard": the status LED, the dashboard,
     // the link-mode handshake and the log all ask here. UINT32_MAX before the first report.
-    unsigned long millisSinceLastReport() const;
+    unsigned long getMillisSinceLastReport() const;
     // False once the car has been silent for LINK_SILENCE_TIMEOUT_MS, and before its first report.
     bool isCarLinked() const;
 
@@ -61,7 +61,7 @@ public:
     // whichever mode last drained them gets exactly the samples since then,
     // so multiple replies arriving between two loop() ticks are never lost
     // the way a single "latest RTT" read would lose them.
-    RttDrainResult drainRttStats();
+    RttDrainResult takeRttStats();
 
     // ESP-NOW callback entry point. Public only because the C callback API
     // can't reach a private member — not part of the intended call surface.

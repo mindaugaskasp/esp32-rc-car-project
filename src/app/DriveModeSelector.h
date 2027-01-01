@@ -17,7 +17,7 @@ public:
     void update(int joystickY, NavigationGesture gesture) override;
 
 private:
-    void show();
+    void show() const;
 
     int8_t _cursor = 0;
     MenuCursorState _cursorState{};

@@ -13,7 +13,7 @@ struct ServoCalibration {
     bool isDirectionReversed;
 };
 
-inline ServoCalibration defaultServoCalibration() {
+inline ServoCalibration buildDefaultServoCalibration() {
     return ServoCalibration{SERVO_DEFAULT_TRIM_MICROS, SERVO_DEFAULT_TRAVEL_MICROS,
                             SERVO_DEFAULT_TRAVEL_MICROS, SERVO_DEFAULT_DIRECTION_REVERSED};
 }
@@ -38,7 +38,7 @@ inline int clampServoTravelMicros(int travelMicros) {
 
 // Storage and the radio can both hand back anything; clamping keeps the car
 // steerable in every case.
-inline ServoCalibration sanitizedServoCalibration(const ServoCalibration& calibration) {
+inline ServoCalibration buildSanitizedServoCalibration(const ServoCalibration& calibration) {
     return ServoCalibration{clampServoTrimMicros(calibration.trimMicros),
                             clampServoTravelMicros(calibration.leftTravelMicros),
                             clampServoTravelMicros(calibration.rightTravelMicros),

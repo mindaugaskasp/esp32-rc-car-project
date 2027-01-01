@@ -36,6 +36,11 @@
 // receiver's failsafe arming.
 #define DRIVE_MODE_THROTTLE_FLOOR 160
 
+// A click of the left stick switches the mode on the home screen. It counts with the
+// throttle at most this far from its rest point (raw ADC), about a seventh of its travel
+// to one side; while it is held there, the car gets neutral.
+#define DRIVE_MODE_CLICK_THROTTLE_BAND_RAW 300
+
 // The motor pinion the caps above were tuned on. The wheels turn in proportion to the
 // pinion's tooth count for the same throttle, so a limited mode's cap is raised for a
 // smaller pinion and lowered for a larger one, and each mode keeps the road speed it

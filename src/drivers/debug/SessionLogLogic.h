@@ -23,7 +23,7 @@ struct SessionLogIndex {
     uint16_t lineCount;  // lines held, saturating at SESSION_LOG_LINE_COUNT
 };
 
-inline SessionLogIndex afterSessionLogAppend(const SessionLogIndex& index) {
+inline SessionLogIndex buildIndexAfterAppend(const SessionLogIndex& index) {
     const uint16_t nextSlot = static_cast<uint16_t>((index.nextSlot + 1) % SESSION_LOG_LINE_COUNT);
     const uint16_t lineCount = index.lineCount < SESSION_LOG_LINE_COUNT
         ? static_cast<uint16_t>(index.lineCount + 1) : SESSION_LOG_LINE_COUNT;
@@ -32,7 +32,7 @@ inline SessionLogIndex afterSessionLogAppend(const SessionLogIndex& index) {
 
 // Slot holding the n-th oldest retained line. Once the ring has wrapped the oldest
 // line sits just after the write cursor, not at slot zero.
-inline uint16_t sessionLogSlotForAge(const SessionLogIndex& index, uint16_t ageFromOldest) {
+inline uint16_t getSessionLogSlotForAge(const SessionLogIndex& index, uint16_t ageFromOldest) {
     if (index.lineCount < SESSION_LOG_LINE_COUNT) return ageFromOldest;
     return static_cast<uint16_t>((index.nextSlot + ageFromOldest) % SESSION_LOG_LINE_COUNT);
 }

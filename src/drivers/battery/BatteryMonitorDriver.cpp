@@ -13,11 +13,11 @@ static int readBatteryMillivolts() {
     // analogReadMilliVolts already applies the factory ADC calibration.
     long burstSumMillivolts = 0;
     for (int readIndex = 0; readIndex < BATTERY_ADC_BURST_READS; readIndex++) {
-        burstSumMillivolts += analogReadMilliVolts(BATTERY_SENSE_PIN);
+        burstSumMillivolts += static_cast<long>(analogReadMilliVolts(BATTERY_SENSE_PIN));
     }
-    int adcMillivolts = static_cast<int>(burstSumMillivolts / BATTERY_ADC_BURST_READS);
-    int packMillivolts = batteryMillivoltsFromAdc(adcMillivolts,
-                                                  BATTERY_DIVIDER_TOP_OHMS, BATTERY_DIVIDER_BOTTOM_OHMS);
+    const int adcMillivolts = static_cast<int>(burstSumMillivolts / BATTERY_ADC_BURST_READS);
+    const int packMillivolts = computeBatteryMillivoltsFromAdc(adcMillivolts,
+                                                               BATTERY_DIVIDER_TOP_OHMS, BATTERY_DIVIDER_BOTTOM_OHMS);
     return applyBatteryCalibration(packMillivolts, BATTERY_CALIBRATION_PER_MILLE);
 }
 
@@ -30,13 +30,13 @@ void initBatteryMonitor() {
 }
 
 void updateBatteryMonitor() {
-    unsigned long now = millis();
+    const unsigned long now = millis();
     if (now - lastSampleTimeMs < BATTERY_SAMPLE_INTERVAL_MS) return;
     lastSampleTimeMs = now;
     const int sampleMillivolts = readBatteryMillivolts();
     if (sampleMillivolts < lowestMillivolts) lowestMillivolts = sampleMillivolts;
-    smoothedMillivolts = smoothBatteryMillivolts(smoothedMillivolts, sampleMillivolts,
-                                                 BATTERY_SMOOTHING_NUM, BATTERY_SMOOTHING_DEN);
+    smoothedMillivolts = computeSmoothedBatteryMillivolts(smoothedMillivolts, sampleMillivolts,
+                                                          BATTERY_SMOOTHING_NUM, BATTERY_SMOOTHING_DEN);
 }
 
 uint16_t getLowestBatteryMillivolts() {

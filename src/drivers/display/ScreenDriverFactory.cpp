@@ -43,7 +43,7 @@ static void recoverI2cBus() {
 static constexpr uint8_t OLED_ADDRESS_PRIMARY = 0x3C;
 static constexpr uint8_t OLED_ADDRESS_ALTERNATE = 0x3D;
 
-static bool i2cDeviceResponds(uint8_t sevenBitAddress) {
+static bool isI2cDeviceResponding(uint8_t sevenBitAddress) {
     Wire.beginTransmission(sevenBitAddress);
     return Wire.endTransmission() == 0;
 }
@@ -60,8 +60,8 @@ static void openI2cBus() {
 
 // Modules ship at 0x3C or 0x3D. Returns 0 when nothing answers.
 static uint8_t detectPanelAddress() {
-    if (i2cDeviceResponds(OLED_ADDRESS_PRIMARY)) return OLED_ADDRESS_PRIMARY;
-    if (i2cDeviceResponds(OLED_ADDRESS_ALTERNATE)) return OLED_ADDRESS_ALTERNATE;
+    if (isI2cDeviceResponding(OLED_ADDRESS_PRIMARY)) return OLED_ADDRESS_PRIMARY;
+    if (isI2cDeviceResponding(OLED_ADDRESS_ALTERNATE)) return OLED_ADDRESS_ALTERNATE;
     return 0;
 }
 

@@ -7,7 +7,7 @@ void tearDown() {}
 void test_first_pass_has_no_gap_to_measure() {
     LoopGapMonitor monitor;
     monitor.notePass(5000);
-    TEST_ASSERT_EQUAL(0, monitor.longestGapMs());
+    TEST_ASSERT_EQUAL(0, monitor.getLongestGapMs());
 }
 
 void test_longest_gap_is_kept_over_shorter_ones() {
@@ -16,7 +16,7 @@ void test_longest_gap_is_kept_over_shorter_ones() {
     monitor.notePass(102);
     monitor.notePass(140);
     monitor.notePass(141);
-    TEST_ASSERT_EQUAL(38, monitor.longestGapMs());
+    TEST_ASSERT_EQUAL(38, monitor.getLongestGapMs());
 }
 
 void test_a_new_window_forgets_the_old_longest_gap() {
@@ -24,7 +24,7 @@ void test_a_new_window_forgets_the_old_longest_gap() {
     monitor.notePass(100);
     monitor.notePass(180);
     monitor.startWindow();
-    TEST_ASSERT_EQUAL(0, monitor.longestGapMs());
+    TEST_ASSERT_EQUAL(0, monitor.getLongestGapMs());
 }
 
 void test_a_gap_spanning_the_window_boundary_is_still_measured() {
@@ -32,7 +32,7 @@ void test_a_gap_spanning_the_window_boundary_is_still_measured() {
     monitor.notePass(100);
     monitor.startWindow();
     monitor.notePass(160);
-    TEST_ASSERT_EQUAL(60, monitor.longestGapMs());
+    TEST_ASSERT_EQUAL(60, monitor.getLongestGapMs());
 }
 
 int main() {

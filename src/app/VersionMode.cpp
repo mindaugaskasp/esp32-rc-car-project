@@ -4,15 +4,15 @@
 
 VersionMode versionMode;
 
-static CarVersionStatus currentCarVersionStatus() {
+static CarVersionStatus getCurrentCarVersionStatus() {
     if (telemetryLink.hasProtocolMismatch()) return CarVersionStatus::OtherProtocol;
     return telemetryLink.getReceivedCount() > 0 ? CarVersionStatus::Known : CarVersionStatus::NotHeard;
 }
 
 void VersionMode::show() {
-    _shownCarStatus = currentCarVersionStatus();
+    _shownCarStatus = getCurrentCarVersionStatus();
     _shownCarVersion = telemetryLink.getLatest().firmwareVersion;
-    versionScreen.show(builtFirmwareVersion(), _shownCarStatus, _shownCarVersion);
+    versionScreen.show(getBuiltFirmwareVersion(), _shownCarStatus, _shownCarVersion);
 }
 
 void VersionMode::begin() {
@@ -24,7 +24,7 @@ void VersionMode::update(int, NavigationGesture gesture) {
         requestExit();
         return;
     }
-    const bool carChanged = currentCarVersionStatus() != _shownCarStatus
+    const bool carChanged = getCurrentCarVersionStatus() != _shownCarStatus
         || !isSameFirmwareVersion(telemetryLink.getLatest().firmwareVersion, _shownCarVersion);
     if (carChanged) show();
 }

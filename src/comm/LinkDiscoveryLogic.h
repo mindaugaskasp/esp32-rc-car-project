@@ -45,9 +45,9 @@ constexpr LinkDiscoveryWindows RECEIVER_DISCOVERY_WINDOWS{LINK_DISCOVERY_ALTERNA
 //   * inside ALTERNATE_AFTER — the link is merely quiet, stay operational;
 //   * past this board's campAfterMs — camp on discovery and never leave;
 //   * between the two — alternate on this board's windows.
-inline LinkChannelPhase nextLinkChannelPhase(LinkChannelPhase current, unsigned long silentMs,
-                                             unsigned long phaseElapsedMs,
-                                             const LinkDiscoveryWindows& windows) {
+inline LinkChannelPhase getNextLinkChannelPhase(LinkChannelPhase current, unsigned long silentMs,
+                                                unsigned long phaseElapsedMs,
+                                                const LinkDiscoveryWindows& windows) {
     if (silentMs < LINK_DISCOVERY_ALTERNATE_AFTER_MS) return LinkChannelPhase::Operational;
     if (silentMs >= windows.campAfterMs) return LinkChannelPhase::Discovery;
 
@@ -68,8 +68,8 @@ inline bool shouldJoinAdvertisedChannel(bool commandHeardSinceAdvertisement,
 // Silence as the channel schedule judges it. Joining an advertised channel starts the
 // wait afresh, and the first LINK_DISCOVERY_JOIN_GRACE_MS there are not silence at
 // all: the transmitter is still finishing its advertisement window.
-inline unsigned long silenceForChannelSchedule(unsigned long sinceLastCommandMs,
-                                               unsigned long sinceJoinedChannelMs) {
+inline unsigned long computeSilenceForChannelSchedule(unsigned long sinceLastCommandMs,
+                                                      unsigned long sinceJoinedChannelMs) {
     const bool commandHeardSinceJoining = sinceLastCommandMs < sinceJoinedChannelMs;
     if (commandHeardSinceJoining) return sinceLastCommandMs;
     if (sinceJoinedChannelMs < LINK_DISCOVERY_JOIN_GRACE_MS) return 0;
@@ -78,8 +78,8 @@ inline unsigned long silenceForChannelSchedule(unsigned long sinceLastCommandMs,
 
 // A car that starts up knowing only the channel it last served has no link to wait
 // out: it is searching from its first moment, and goes on until a command arrives.
-inline unsigned long silenceWhileSearchingFromStart(unsigned long sinceLastCommandMs,
-                                                    unsigned long sinceStartMs) {
+inline unsigned long computeSilenceWhileSearchingFromStart(unsigned long sinceLastCommandMs,
+                                                           unsigned long sinceStartMs) {
     const bool commandHeardSinceStart = sinceLastCommandMs < sinceStartMs;
     if (commandHeardSinceStart) return sinceLastCommandMs;
     return LINK_DISCOVERY_ALTERNATE_AFTER_MS + sinceStartMs;

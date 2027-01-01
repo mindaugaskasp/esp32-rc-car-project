@@ -4,7 +4,7 @@
 #include <Arduino.h>
 
 static LinkPhyMode outgoingLinkMode = LinkPhyMode::Standard;
-static ServoCalibration outgoingServoCalibration = defaultServoCalibration();
+static ServoCalibration outgoingServoCalibration = buildDefaultServoCalibration();
 static uint16_t nextSequenceNumber = 0;
 static unsigned long lastSentAtMs = 0;
 
@@ -13,13 +13,13 @@ void setOutgoingLinkMode(LinkPhyMode mode) {
 }
 
 void setOutgoingServoCalibration(const ServoCalibration& calibration) {
-    outgoingServoCalibration = sanitizedServoCalibration(calibration);
+    outgoingServoCalibration = buildSanitizedServoCalibration(calibration);
 }
 
 void sendVehicleCommand(VehicleData command) {
     command.protocolVersion = LINK_PROTOCOL_VERSION;
     command.sequenceNumber = nextSequenceNumber++;
-    command.linkMode = linkModeToWire(outgoingLinkMode);
+    command.linkMode = encodeLinkMode(outgoingLinkMode);
     command.servoTrimMicros = static_cast<int16_t>(outgoingServoCalibration.trimMicros);
     command.servoLeftTravelMicros = static_cast<int16_t>(outgoingServoCalibration.leftTravelMicros);
     command.servoRightTravelMicros = static_cast<int16_t>(outgoingServoCalibration.rightTravelMicros);
@@ -29,6 +29,6 @@ void sendVehicleCommand(VehicleData command) {
     lastSentAtMs = millis();
 }
 
-unsigned long millisSinceLastVehicleCommand() {
+unsigned long getMillisSinceLastVehicleCommand() {
     return millis() - lastSentAtMs;
 }

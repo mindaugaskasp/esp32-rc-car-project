@@ -8,7 +8,7 @@ struct ActuatorPwmChannel {
     mcpwm_io_signals_t outputSignal;
 };
 
-static ActuatorPwmChannel channelOf(ActuatorPwmOutput output) {
+static ActuatorPwmChannel getChannelOf(ActuatorPwmOutput output) {
     if (output == ActuatorPwmOutput::Servo) return ActuatorPwmChannel{MCPWM_TIMER_0, MCPWM0A};
     return ActuatorPwmChannel{MCPWM_TIMER_1, MCPWM1A};
 }
@@ -16,7 +16,7 @@ static ActuatorPwmChannel channelOf(ActuatorPwmOutput output) {
 // mcpwm_init() starts the timer with a 0% duty, so the pin is driven low, not left
 // floating, for the fraction of a period before the first pulse width is latched.
 bool initActuatorPwm(ActuatorPwmOutput output, int pin, uint32_t frequencyHz, uint32_t pulseMicros) {
-    const ActuatorPwmChannel channel = channelOf(output);
+    const ActuatorPwmChannel channel = getChannelOf(output);
     mcpwm_config_t config{};
     config.frequency = frequencyHz;
     config.duty_mode = MCPWM_DUTY_MODE_0;
@@ -28,9 +28,9 @@ bool initActuatorPwm(ActuatorPwmOutput output, int pin, uint32_t frequencyHz, ui
 }
 
 void setActuatorPulseMicros(ActuatorPwmOutput output, uint32_t pulseMicros) {
-    mcpwm_set_duty_in_us(ACTUATOR_PWM_UNIT, channelOf(output).timer, MCPWM_GEN_A, pulseMicros);
+    mcpwm_set_duty_in_us(ACTUATOR_PWM_UNIT, getChannelOf(output).timer, MCPWM_GEN_A, pulseMicros);
 }
 
 uint32_t readActuatorPulseMicros(ActuatorPwmOutput output) {
-    return mcpwm_get_duty_in_us(ACTUATOR_PWM_UNIT, channelOf(output).timer, MCPWM_GEN_A);
+    return mcpwm_get_duty_in_us(ACTUATOR_PWM_UNIT, getChannelOf(output).timer, MCPWM_GEN_A);
 }

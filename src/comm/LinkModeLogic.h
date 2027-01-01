@@ -11,17 +11,17 @@
 
 enum class LinkPhyMode : uint8_t { Standard = 0, LongRange = 1 };
 
-inline uint8_t linkModeToWire(LinkPhyMode mode) {
+inline uint8_t encodeLinkMode(LinkPhyMode mode) {
     return static_cast<uint8_t>(mode);
 }
 
-inline LinkPhyMode linkModeFromWire(uint8_t wire) {
+inline LinkPhyMode decodeLinkMode(uint8_t wire) {
     return wire == static_cast<uint8_t>(LinkPhyMode::LongRange)
         ? LinkPhyMode::LongRange
         : LinkPhyMode::Standard;
 }
 
-inline LinkPhyMode toggledLinkMode(LinkPhyMode mode) {
+inline LinkPhyMode getToggledLinkMode(LinkPhyMode mode) {
     return mode == LinkPhyMode::Standard ? LinkPhyMode::LongRange : LinkPhyMode::Standard;
 }
 
@@ -29,15 +29,15 @@ inline LinkPhyMode toggledLinkMode(LinkPhyMode mode) {
 // it whenever it differs from what the receiver is currently on. It acks the new
 // mode in telemetry (on the current, still-shared PHY) *before* switching, so the
 // transmitter learns of the switch on a PHY both boards can still hear.
-inline bool rxShouldAdopt(LinkPhyMode transmitterDesired, LinkPhyMode receiverApplied) {
+inline bool shouldReceiverAdopt(LinkPhyMode transmitterDesired, LinkPhyMode receiverApplied) {
     return transmitterDesired != receiverApplied;
 }
 
 // Transmitter: switch its own PHY only once telemetry confirms the receiver has
 // already moved to the desired mode. This ordering guarantees the ack is sent on
 // the shared PHY before either board leaves it.
-inline bool txShouldAdopt(LinkPhyMode receiverApplied, LinkPhyMode transmitterDesired,
-                          LinkPhyMode transmitterApplied) {
+inline bool shouldTransmitterAdopt(LinkPhyMode receiverApplied, LinkPhyMode transmitterDesired,
+                                   LinkPhyMode transmitterApplied) {
     return transmitterApplied != transmitterDesired && receiverApplied == transmitterDesired;
 }
 
@@ -55,7 +55,7 @@ inline bool shouldRevertToStandard(LinkPhyMode applied, bool confirmed, unsigned
 // Transmitter: give up a request the receiver never acked while the link is still
 // alive (acks kept getting lost). Resetting the desired mode back to the applied
 // mode stops the endless requesting and settles both boards where they already are.
-inline bool txShouldGiveUpRequest(LinkPhyMode transmitterDesired, LinkPhyMode transmitterApplied,
-                                  bool linkAlive, unsigned long sinceRequestMs, unsigned long giveUpMs) {
+inline bool shouldTransmitterGiveUpRequest(LinkPhyMode transmitterDesired, LinkPhyMode transmitterApplied,
+                                           bool linkAlive, unsigned long sinceRequestMs, unsigned long giveUpMs) {
     return linkAlive && transmitterDesired != transmitterApplied && sinceRequestMs >= giveUpMs;
 }

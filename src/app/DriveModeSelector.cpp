@@ -6,7 +6,7 @@
 DriveModeSelector driveModeSelector;
 
 void DriveModeSelector::begin() {
-    _cursor = indexOfDriveMode(activeSettings().driveMode);
+    _cursor = getIndexOfDriveMode(getActiveSettings().driveMode);
     _cursorState = MenuCursorState{};
     show();
 }
@@ -19,12 +19,12 @@ void DriveModeSelector::update(int joystickY, NavigationGesture gesture) {
     }
 
     if (gesture == NavigationGesture::Tap) {
-        saveDriveMode(driveModeAtIndex(_cursor));
+        saveDriveMode(getDriveModeAtIndex(_cursor));
         show();
     }
     if (gesture == NavigationGesture::LongPress) requestExit();
 }
 
-void DriveModeSelector::show() {
-    driveModeScreen.show(activeSettings().driveMode, _cursor, activeSettings().driveTrain);
+void DriveModeSelector::show() const {
+    driveModeScreen.show(getActiveSettings().driveMode, _cursor, getActiveSettings().driveTrain);
 }

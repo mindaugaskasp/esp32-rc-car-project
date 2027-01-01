@@ -1,54 +1,27 @@
 #include "TransmitterModeMachine.h"
-#include "app/CarBatterySelector.h"
 #include "app/DashboardMode.h"
 #include "app/DebugMode.h"
-#include "app/DriveModeSelector.h"
 #include "app/FirmwareUpdateMode.h"
-#include "app/GearingSelector.h"
-#include "app/LinkMode.h"
-#include "app/RebootMode.h"
-#include "app/SafetyMode.h"
-#include "app/SettingScreen.h"
-#include "app/SettingsResetMode.h"
+#include "app/ScreenCleanMode.h"
 #include "app/TransmitterMenu.h"
-#include "app/VersionMode.h"
-#include "app/WifiPingMode.h"
+#include "app/TransmitterModeScreens.h"
+#include "app/persistence/SettingsStore.h"
+#include "app/persistence/UsageLog.h"
 #include "comm/DataTypes.h"
-#include "config/ControlConfig.h"
 #include "config/DebugConfig.h"
-#include "config/controller/Esp32Pins.h"
-#include "drivers/controls/Controls.h"
+#include "drivers/controls/StickInput.h"
 #include "drivers/controls/StickSwipeLogic.h"
 #include "drivers/debug/DebugLogger.h"
 #include "comm/VehicleCommandSender.h"
-#include "ui/calibration/CalibrationFlow.h"
 #include <Arduino.h>
 
 static TransmitterOperatingMode currentMode = TransmitterOperatingMode::Dashboard;
 static StickSwipeState swipeState{};
+static ThrottleGate throttleGate{true};
 
-static int readJoystickX() {
-    return applyAxisInvert(readInput(STEERING_X_PIN), JOY_INVERT_X, ADC_MAX_RAW);
-}
-
-static int readJoystickY() {
-    return applyAxisInvert(readInput(THROTTLE_Y_PIN), JOY_INVERT_Y, ADC_MAX_RAW);
-}
-
-static SettingScreen* settingScreenFor(TransmitterOperatingMode mode) {
-    switch (mode) {
-        case TransmitterOperatingMode::WifiPing: return &wifiPingMode;
-        case TransmitterOperatingMode::Safety: return &safetyMode;
-        case TransmitterOperatingMode::LinkMode: return &linkMode;
-        case TransmitterOperatingMode::DriveModeSelect: return &driveModeSelector;
-        case TransmitterOperatingMode::Gearing: return &gearingSelector;
-        case TransmitterOperatingMode::CarBattery: return &carBatterySelector;
-        case TransmitterOperatingMode::SettingsReset: return &settingsResetMode;
-        case TransmitterOperatingMode::FirmwareUpdate: return &firmwareUpdateMode;
-        case TransmitterOperatingMode::Version: return &versionMode;
-        case TransmitterOperatingMode::Reboot: return &rebootMode;
-        default: return nullptr;
-    }
+// For the modes in which the left stick drives the car.
+static int readDrivingThrottle() {
+    return applyThrottleGate(throttleGate, readThrottleStick(), buildJoystickRest(getActiveSettings()).throttle);
 }
 
 // Enter a mode from the menu, running its one-time entry hook. Dashboard and
@@ -56,16 +29,22 @@ static SettingScreen* settingScreenFor(TransmitterOperatingMode mode) {
 static void beginMode(TransmitterOperatingMode mode) {
     currentMode = mode;
     swipeState = StickSwipeState{};
-    SettingScreen* const screen = settingScreenFor(mode);
+    throttleGate.isWaitingForRelease = true;
+    SettingScreen* const screen = getSettingScreenFor(mode);
+    const Calibration* const calibration = getCalibrationFor(mode);
     if (screen) {
         screen->begin();
+    } else if (calibration) {
+        calibrationFlow.begin(*calibration);
     } else if (mode == TransmitterOperatingMode::Debug) {
         debugMode.begin();
-    } else if (mode == TransmitterOperatingMode::Calibration) {
-        calibrationFlow.begin();
-    } else if (mode == TransmitterOperatingMode::ThrottleFeel) {
-        calibrationFlow.beginThrottleFeel();
     }
+}
+
+static void enterDashboard() {
+    currentMode = TransmitterOperatingMode::Dashboard;
+    throttleGate.isWaitingForRelease = true;
+    dashboardMode.show();
 }
 
 static void enterModeSelect(TransmitterOperatingMode from) {
@@ -75,17 +54,16 @@ static void enterModeSelect(TransmitterOperatingMode from) {
 }
 
 // For the menu and the screens under it, where the right stick steers nothing.
-static NavigationGesture gestureWithSwipes(NavigationGesture buttonGesture) {
-    return gestureWithStickSwipes(swipeState, buttonGesture, readJoystickX(), millis());
+static NavigationGesture detectGestureWithSwipes(NavigationGesture buttonGesture) {
+    return detectGestureWithStickSwipes(swipeState, buttonGesture, readSteeringStick(), millis());
 }
 
 static void updateModeSelect(int joystickY, NavigationGesture buttonGesture) {
-    const TransmitterMenuResult result = updateTransmitterMenu(joystickY, gestureWithSwipes(buttonGesture));
+    const TransmitterMenuResult result = updateTransmitterMenu(joystickY, detectGestureWithSwipes(buttonGesture));
     if (result == TransmitterMenuResult::ModeChosen) {
-        beginMode(chosenTransmitterMode());
+        beginMode(getChosenTransmitterMode());
     } else if (result == TransmitterMenuResult::Closed) {
-        currentMode = TransmitterOperatingMode::Dashboard;
-        dashboardMode.show();
+        enterDashboard();
     }
 }
 
@@ -94,44 +72,58 @@ static void updateModeSelect(int joystickY, NavigationGesture buttonGesture) {
 // bumped stick must not end it.
 static void updateSettingScreen(SettingScreen& screen, NavigationGesture buttonGesture) {
     const bool sticksAreIgnored = currentMode == TransmitterOperatingMode::Safety;
-    const NavigationGesture gesture = sticksAreIgnored ? buttonGesture : gestureWithSwipes(buttonGesture);
-    screen.update(readJoystickY(), isBackGesture(gesture) ? NavigationGesture::LongPress : gesture);
-    if (screen.wantsExit()) enterModeSelect(currentMode);
+    const NavigationGesture gesture = sticksAreIgnored ? buttonGesture : detectGestureWithSwipes(buttonGesture);
+    screen.update(readThrottleStick(), isBackGesture(gesture) ? NavigationGesture::LongPress : gesture);
+    if (!screen.takeExitRequest()) return;
+    if (currentMode == TransmitterOperatingMode::ScreenClean && screenCleanMode.isForSession()) {
+        enterDashboard();
+    } else {
+        enterModeSelect(currentMode);
+    }
+}
+
+// Stick Calibration measures the rest point, so nothing may depend on the stored one.
+static void updateCalibration(NavigationGesture gesture) {
+    const int throttle = currentMode == TransmitterOperatingMode::StickCalibration ? readThrottleStick() : readDrivingThrottle();
+    sendVehicleCommand(calibrationFlow.update(readSteeringStick(), throttle, gesture));
+    if (calibrationFlow.takeExitRequest()) enterModeSelect(currentMode);
+}
+
+void enterFirstTransmitterMode() {
+    if (isScreenCleanedThisSession()) {
+        enterDashboard();
+        return;
+    }
+    currentMode = TransmitterOperatingMode::ScreenClean;
+    screenCleanMode.beginForSession();
 }
 
 void updateTransmitterMode(NavigationGesture gesture) {
     // Diagnostic only (DEBUG_RAW_STICKS_EVERY_TICK): both axes every tick, ahead of
     // any mode's own reading, so a transient shows even in a mode that ignores one.
-    if (DEBUG_RAW_STICKS_EVERY_TICK) debugLogger.logRawSticks(readJoystickX(), readJoystickY());
+    if (DEBUG_RAW_STICKS_EVERY_TICK) debugLogger.logRawSticks(readSteeringStick(), readThrottleStick());
 
     switch (currentMode) {
         case TransmitterOperatingMode::Dashboard:
-            if (dashboardMode.update(readJoystickX(), readJoystickY(), gesture)) {
+            if (dashboardMode.update(readSteeringStick(), readDrivingThrottle(), gesture)) {
                 enterModeSelect(TransmitterOperatingMode::Dashboard);
             }
             return;
 
         case TransmitterOperatingMode::Debug:
-            if (debugMode.update(readJoystickX(), readJoystickY(), gesture)) {
+            if (debugMode.update(readSteeringStick(), readDrivingThrottle(), gesture)) {
                 enterModeSelect(TransmitterOperatingMode::Debug);
             }
             return;
 
         case TransmitterOperatingMode::ModeSelect:
-            updateModeSelect(readJoystickY(), gesture);
+            updateModeSelect(readThrottleStick(), gesture);
             return;
-
-        case TransmitterOperatingMode::Calibration:
-        case TransmitterOperatingMode::ThrottleFeel: {
-            const VehicleData data = calibrationFlow.update(readJoystickX(), readJoystickY(), gesture);
-            sendVehicleCommand(data);
-            if (calibrationFlow.wantsExit()) enterModeSelect(currentMode);
-            return;
-        }
 
         default: {
-            SettingScreen* const screen = settingScreenFor(currentMode);
+            SettingScreen* const screen = getSettingScreenFor(currentMode);
             if (screen) updateSettingScreen(*screen, gesture);
+            if (getCalibrationFor(currentMode)) updateCalibration(gesture);
             return;
         }
     }
@@ -139,4 +131,20 @@ void updateTransmitterMode(NavigationGesture gesture) {
 
 bool isCarFirmwareUpdateUnderway() {
     return currentMode == TransmitterOperatingMode::FirmwareUpdate && firmwareUpdateMode.isCarUpdateUnderway();
+}
+
+bool mayRemoteSleep() {
+    switch (currentMode) {
+        case TransmitterOperatingMode::FirmwareUpdate:
+        case TransmitterOperatingMode::Safety:
+        case TransmitterOperatingMode::ScreenClean:
+        case TransmitterOperatingMode::ThrottleTest:
+            return false;
+        default:
+            return true;
+    }
+}
+
+bool isCarBeingDriven() {
+    return currentMode == TransmitterOperatingMode::Dashboard && dashboardMode.isDriving();
 }

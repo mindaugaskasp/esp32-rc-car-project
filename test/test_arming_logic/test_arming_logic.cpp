@@ -31,33 +31,33 @@ void test_neutral_commands_arm_after_threshold() {
     int armingCount = 0;
     for (int frame = 0; frame < ARM_COMMAND_THRESHOLD; frame++) {
         TEST_ASSERT_FALSE(isArmed(armingCount));
-        armingCount = nextArmingCount(armingCount, COMMAND_CENTER);
+        armingCount = getNextArmingCount(armingCount, COMMAND_CENTER);
     }
     TEST_ASSERT_TRUE(isArmed(armingCount));
 }
 
 void test_non_neutral_command_restarts_count() {
-    int armingCount = nextArmingCount(0, COMMAND_CENTER);
+    int armingCount = getNextArmingCount(0, COMMAND_CENTER);
     TEST_ASSERT_EQUAL(1, armingCount);
-    armingCount = nextArmingCount(armingCount, COMMAND_MAX);
+    armingCount = getNextArmingCount(armingCount, COMMAND_MAX);
     TEST_ASSERT_EQUAL(0, armingCount);
 }
 
 void test_held_full_throttle_never_arms() {
     int armingCount = 0;
     for (int frame = 0; frame < 100; frame++) {
-        armingCount = nextArmingCount(armingCount, COMMAND_MAX);
+        armingCount = getNextArmingCount(armingCount, COMMAND_MAX);
     }
     TEST_ASSERT_FALSE(isArmed(armingCount));
 }
 
 void test_armed_state_persists_through_any_command() {
     int armingCount = ARM_COMMAND_THRESHOLD;
-    armingCount = nextArmingCount(armingCount, COMMAND_MAX);
+    armingCount = getNextArmingCount(armingCount, COMMAND_MAX);
     TEST_ASSERT_TRUE(isArmed(armingCount));
-    armingCount = nextArmingCount(armingCount, COMMAND_MIN);
+    armingCount = getNextArmingCount(armingCount, COMMAND_MIN);
     TEST_ASSERT_TRUE(isArmed(armingCount));
-    armingCount = nextArmingCount(armingCount, COMMAND_CENTER);
+    armingCount = getNextArmingCount(armingCount, COMMAND_CENTER);
     TEST_ASSERT_TRUE(isArmed(armingCount));
 }
 
@@ -66,13 +66,13 @@ void test_armed_state_persists_through_any_command() {
 
 void test_reconnect_at_throttle_requires_stick_home_first() {
     int armingCount = 0; // reset by the packet-loss watchdog
-    armingCount = nextArmingCount(armingCount, COMMAND_MAX); // stick still held
-    armingCount = nextArmingCount(armingCount, COMMAND_MAX);
-    armingCount = nextArmingCount(armingCount, COMMAND_MAX);
+    armingCount = getNextArmingCount(armingCount, COMMAND_MAX); // stick still held
+    armingCount = getNextArmingCount(armingCount, COMMAND_MAX);
+    armingCount = getNextArmingCount(armingCount, COMMAND_MAX);
     TEST_ASSERT_FALSE(isArmed(armingCount));
 
-    armingCount = nextArmingCount(armingCount, COMMAND_CENTER); // stick released
-    armingCount = nextArmingCount(armingCount, COMMAND_CENTER);
+    armingCount = getNextArmingCount(armingCount, COMMAND_CENTER); // stick released
+    armingCount = getNextArmingCount(armingCount, COMMAND_CENTER);
     TEST_ASSERT_TRUE(isArmed(armingCount));
 }
 

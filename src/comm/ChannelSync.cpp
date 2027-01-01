@@ -39,9 +39,9 @@ void updateChannelReadvertise(unsigned long now, uint8_t operationalChannel, boo
     if (lastHeardMs == 0 || carHeard) lastHeardMs = now;
     if (carHeard) searchLogged = false;
 
-    const LinkChannelPhase wanted = nextLinkChannelPhase(phase, now - lastHeardMs,
-                                                         now - phaseStartedMs,
-                                                         TRANSMITTER_DISCOVERY_WINDOWS);
+    const LinkChannelPhase wanted = getNextLinkChannelPhase(phase, now - lastHeardMs,
+                                                            now - phaseStartedMs,
+                                                            TRANSMITTER_DISCOVERY_WINDOWS);
     if (wanted != phase) {
         phase = wanted;
         phaseStartedMs = now;

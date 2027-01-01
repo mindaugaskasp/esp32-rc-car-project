@@ -28,8 +28,8 @@ struct AutoReverseState {
 // The pulse to aim for, given what the driver is asking for. See
 // ESC_AUTO_REVERSE_MIN_BRAKE_MS for the sequence. A pulse inside the neutral band
 // neither arms the sequence nor counts as braking, because the ESC does not see it.
-inline int autoReverseMicros(AutoReverseState& state, int requestedMicros, bool carAtStandstill,
-                             unsigned long nowMs) {
+inline int computeAutoReverseMicros(AutoReverseState& state, int requestedMicros, bool carAtStandstill,
+                                    unsigned long nowMs) {
     if (!isOutsideEscNeutralBand(requestedMicros)) {
         state.phase = AutoReversePhase::Idle;
         return requestedMicros;
@@ -69,8 +69,8 @@ struct StartKickState {
 
 // The target with the start kick applied; see ESC_START_KICK_PER_MILLE. A pulse the
 // ESC will take as a brake is not a start and gets no kick.
-inline int startKickMicros(StartKickState& state, int targetMicros, bool targetIsBrake, bool carAtStandstill,
-                           unsigned long nowMs) {
+inline int computeStartKickMicros(StartKickState& state, int targetMicros, bool targetIsBrake, bool carAtStandstill,
+                                  unsigned long nowMs) {
     if (targetIsBrake || !isOutsideEscNeutralBand(targetMicros)) {
         state = StartKickState{};
         return targetMicros;
@@ -96,7 +96,7 @@ inline int startKickMicros(StartKickState& state, int targetMicros, bool targetI
 // One step of the ramp: the pulse to write now, on the way from the pulse last
 // written to the target. Only movement away from neutral is limited, and a change of
 // side starts from neutral, so releasing is never delayed.
-inline int rampedEscMicros(int currentMicros, int targetMicros, unsigned long elapsedMs) {
+inline int computeRampedEscMicros(int currentMicros, int targetMicros, unsigned long elapsedMs) {
     const int targetOffset = targetMicros - ESC_NEUTRAL_MICROS;
     int currentOffset = currentMicros - ESC_NEUTRAL_MICROS;
     const bool changedSide = (currentOffset > 0 && targetOffset < 0) || (currentOffset < 0 && targetOffset > 0);
@@ -127,18 +127,18 @@ struct ThrottleShapingState {
 // A brake skips the ramp only on a car taken to be rolling. The car cannot see whether
 // the ESC will brake or reverse on a pulse sent from standstill, and a standing car
 // loses nothing by having it ramped.
-inline int shapedEscMicros(ThrottleShapingState& state, int requestedMicros, int currentMicros,
-                           unsigned long nowMs) {
+inline int computeShapedEscMicros(ThrottleShapingState& state, int requestedMicros, int currentMicros,
+                                  unsigned long nowMs) {
     const unsigned long elapsedMs = nowMs - state.lastShapedAtMs;
     state.lastShapedAtMs = nowMs;
 
     const bool wasAtStandstill = isAtStandstill(state.standstill);
-    const int sequencedMicros = autoReverseMicros(state.autoReverse, requestedMicros, wasAtStandstill, nowMs);
+    const int sequencedMicros = computeAutoReverseMicros(state.autoReverse, requestedMicros, wasAtStandstill, nowMs);
     const bool isBrake = sequencedMicros < ESC_NEUTRAL_MICROS && isOutsideEscNeutralBand(sequencedMicros)
         && state.autoReverse.nextReverseOnlyBrakes;
-    const int targetMicros = startKickMicros(state.startKick, sequencedMicros, isBrake, wasAtStandstill, nowMs);
+    const int targetMicros = computeStartKickMicros(state.startKick, sequencedMicros, isBrake, wasAtStandstill, nowMs);
     const bool isUrgentBrake = isBrake && !wasAtStandstill;
-    const int nextMicros = isUrgentBrake ? targetMicros : rampedEscMicros(currentMicros, targetMicros, elapsedMs);
+    const int nextMicros = isUrgentBrake ? targetMicros : computeRampedEscMicros(currentMicros, targetMicros, elapsedMs);
 
     if (isBrake) {
         noteBraking(state.standstill, nextMicros, elapsedMs);

@@ -33,7 +33,7 @@ public:
     bool hasProtocolMismatch() const;
 
     // True once the remote has held its request for a wireless firmware update.
-    bool firmwareUpdateRequested() const { return _firmwareUpdateRequested; }
+    bool isFirmwareUpdateRequested() const { return _firmwareUpdateRequested; }
 
     // ESP-NOW callback entry point. Public only because the C callback API can't
     // reach a private member — not part of the intended call surface.
@@ -45,7 +45,7 @@ private:
     void consumePendingCommand();
     void applyControlOutputs(const VehicleData& command);
     void applyPacketLossFailsafe(const CommandMailbox::Status& status, unsigned long sinceLastCommandMs);
-    CarLinkStatus linkStatus(LinkPhyMode reportedLinkMode) const;
+    CarLinkStatus buildLinkStatus(LinkPhyMode reportedLinkMode) const;
     void sendTelemetry(LinkPhyMode reportedLinkMode, unsigned long now);
     void logProtocolMismatch();
 

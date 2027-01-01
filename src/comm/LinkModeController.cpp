@@ -8,7 +8,7 @@
 
 LinkModeController linkModeController;
 
-static const char* modeName(LinkPhyMode mode) {
+static const char* getModeName(LinkPhyMode mode) {
     return mode == LinkPhyMode::LongRange ? "Long Range" : "Standard";
 }
 
@@ -16,7 +16,7 @@ void LinkModeController::begin(bool bootLongRange) {
     _applied = bootLongRange ? LinkPhyMode::LongRange : LinkPhyMode::Standard;
     _desired = _applied;
     _confirmed = true;
-    unsigned long now = millis();
+    const unsigned long now = millis();
     _switchAt = now;
     _requestAt = now;
     _lastSeenTelemetryCount = telemetryLink.getReceivedCount();
@@ -30,8 +30,8 @@ void LinkModeController::setDesired(LinkPhyMode mode, unsigned long now) {
 }
 
 void LinkModeController::requestToggle() {
-    setDesired(toggledLinkMode(_applied), millis());
-    debugLogger.logf("[LINKMODE] Requested %s", modeName(_desired));
+    setDesired(getToggledLinkMode(_applied), millis());
+    debugLogger.logf("[LINKMODE] Requested %s", getModeName(_desired));
 }
 
 // A telemetry frame is the receiver reporting the PHY it is actually on. That is
@@ -42,15 +42,15 @@ void LinkModeController::absorbTelemetry(unsigned long now) {
     if (telemetryCount == _lastSeenTelemetryCount) return;
     _lastSeenTelemetryCount = telemetryCount;
 
-    const LinkPhyMode receiverApplied = linkModeFromWire(telemetryLink.getRemoteLinkModeRaw());
-    if (txShouldAdopt(receiverApplied, _desired, _applied)) {
+    const LinkPhyMode receiverApplied = decodeLinkMode(telemetryLink.getRemoteLinkModeRaw());
+    if (shouldTransmitterAdopt(receiverApplied, _desired, _applied)) {
         // The receiver has moved to the desired PHY and said so on the shared PHY;
         // only now is it safe for us to follow it there.
         applyLinkPhyMode(_desired == LinkPhyMode::LongRange);
         _applied = _desired;
         _switchAt = now;
         _confirmed = false;
-        debugLogger.logf("[LINKMODE] Switched PHY to %s", modeName(_applied));
+        debugLogger.logf("[LINKMODE] Switched PHY to %s", getModeName(_applied));
     } else if (receiverApplied == _applied) {
         _confirmed = true; // telemetry consistent with our PHY == the link works here
     }
@@ -72,13 +72,13 @@ bool LinkModeController::revertIfSilent(unsigned long now, unsigned long silentM
 void LinkModeController::update(unsigned long now) {
     absorbTelemetry(now);
 
-    const unsigned long silentMs = telemetryLink.millisSinceLastReport();
+    const unsigned long silentMs = telemetryLink.getMillisSinceLastReport();
     if (revertIfSilent(now, silentMs)) return;
 
     const bool linkAlive = silentMs < LINK_SILENCE_TIMEOUT_MS;
-    if (txShouldGiveUpRequest(_desired, _applied, linkAlive, now - _requestAt,
-                              REQUEST_GIVE_UP_MS)) {
+    if (shouldTransmitterGiveUpRequest(_desired, _applied, linkAlive, now - _requestAt,
+                                       REQUEST_GIVE_UP_MS)) {
         setDesired(_applied, now);
-        debugLogger.logf("[LINKMODE] Request unacked — staying on %s", modeName(_applied));
+        debugLogger.logf("[LINKMODE] Request unacked — staying on %s", getModeName(_applied));
     }
 }

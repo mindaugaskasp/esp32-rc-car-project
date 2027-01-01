@@ -36,7 +36,7 @@ public:
     // re-arming is never skipped.
     bool takeGapFlag();
 
-    Status status() const;
+    Status getStatus() const;
 
 private:
     void noteCommandArrivedLocked(const VehicleData& command, unsigned long receivedAt);

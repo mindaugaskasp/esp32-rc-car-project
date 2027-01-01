@@ -11,7 +11,7 @@ void sendVehicleCommand(VehicleData command);
 
 // Lets the main loop fill silence with a keep-alive, so the car can tell an idle
 // stick from a lost link. A command the radio refused to queue does not count.
-unsigned long millisSinceLastVehicleCommand();
+unsigned long getMillisSinceLastVehicleCommand();
 
 void setOutgoingLinkMode(LinkPhyMode mode);
 void setOutgoingServoCalibration(const ServoCalibration& calibration);

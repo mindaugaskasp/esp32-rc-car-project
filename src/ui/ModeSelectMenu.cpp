@@ -23,7 +23,7 @@ void ModeSelectMenu::drawRow(int8_t row, int baseline) const {
     ScreenDriver* driver = getScreenDriver();
     char label[28];
     snprintf(label, sizeof(label), row == _cursor ? "> %s" : "  %s", _rows[row].name);
-    driver->text(0, baseline, label);
+    driver->drawText(0, baseline, label);
     if (_rows[row].value) drawTextRightAligned(*driver, baseline, _rows[row].value);
 }
 
@@ -36,8 +36,8 @@ void ModeSelectMenu::show() {
     driver->clear();
     drawScreenHeader(*driver, _title);
     drawScreenHeaderCorner(*driver, position);
-    driver->font(ScreenFont::Small);
-    const int8_t firstRow = firstVisibleMenuRow(_cursor, _rowCount, VISIBLE_ROW_COUNT);
+    driver->setFont(ScreenFont::Small);
+    const int8_t firstRow = computeFirstVisibleMenuRow(_cursor, _rowCount, VISIBLE_ROW_COUNT);
     for (int8_t line = 0; line < VISIBLE_ROW_COUNT && firstRow + line < _rowCount; line++) {
         drawRow(static_cast<int8_t>(firstRow + line), ROW_FIRST_BASELINE + line * ROW_HEIGHT);
     }

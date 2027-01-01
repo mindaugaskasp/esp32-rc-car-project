@@ -25,11 +25,13 @@ private:
 
     ServoCalibration _calibration{};
     HeldAxisRepeatState _stepState{};
+    bool _isPictureOutdated = true;
 
     void stepActiveValue(int direction);
     void advanceToNextStep();
-    int heldSteeringCommand() const;
+    int getHeldSteeringCommand() const;
 
+    void sendPictureIfOutdated();
     void showActiveStep() const;
     void showTravelLimit(ScreenDriver& driver, uint8_t step, const char* side,
                          int travelMicros, const char* tapAction) const;

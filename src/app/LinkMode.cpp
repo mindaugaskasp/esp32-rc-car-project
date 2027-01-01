@@ -13,8 +13,8 @@ void LinkMode::begin() {
 }
 
 void LinkMode::redrawIfChanged(bool force) {
-    LinkPhyMode applied = linkModeController.applied();
-    bool switching = linkModeController.switching();
+    const LinkPhyMode applied = linkModeController.getApplied();
+    const bool switching = linkModeController.isSwitching();
     if (force || applied != _shownApplied || switching != _shownSwitching) {
         _shownApplied = applied;
         _shownSwitching = switching;
@@ -23,13 +23,13 @@ void LinkMode::redrawIfChanged(bool force) {
 }
 
 void LinkMode::update(int, NavigationGesture gesture) {
-    unsigned long now = millis();
+    const unsigned long now = millis();
 
     // Send neutral continuously (not just on the loop heartbeat) so the handshake
     // has a steady stream of frames to ride and settles quickly. This mode never
     // drives the car.
     if (_lastSendTime == 0 || now - _lastSendTime >= SEND_INTERVAL_MS) {
-        VehicleData neutral = makeNeutralCommand();
+        const VehicleData neutral = buildNeutralCommand();
         sendVehicleCommand(neutral);
         _lastSendTime = now;
     }

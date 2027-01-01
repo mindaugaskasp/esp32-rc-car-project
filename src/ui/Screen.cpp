@@ -4,6 +4,7 @@
 #include "drivers/display/ScreenDriver.h"
 #include "ui/BootScreen.h"
 #include "ui/ScreenUtils.h"
+#include "ui/SpeedometerView.h"
 #include <Arduino.h>
 #include <stdio.h>
 
@@ -13,7 +14,7 @@ static constexpr int BATTERY_BASELINE = 10;
 static constexpr int BATTERY_RULE_Y = 14;
 static constexpr int BATTERY_TEXT_INSET = 2;
 static constexpr int BATTERY_PART_COUNT = 3;
-static constexpr int BATTERY_PART_GAP = 2;
+static constexpr int BATTERY_PART_GAP = 4;
 static constexpr int LOW_BATTERY_BOX_Y = 1;
 static constexpr int LOW_BATTERY_BOX_HEIGHT = 12;
 static constexpr int STATE_LABEL_BASELINE = 27;
@@ -45,11 +46,11 @@ struct ReadingPart {
     const char* text;
 };
 
-static int readingWidth(ScreenDriver& driver, const ReadingPart* parts) {
+static int computeReadingWidth(ScreenDriver& driver, const ReadingPart* parts) {
     int width = -BATTERY_PART_GAP;
     for (int index = 0; index < BATTERY_PART_COUNT; index++) {
-        driver.font(parts[index].font);
-        width += driver.textW(parts[index].text) + BATTERY_PART_GAP;
+        driver.setFont(parts[index].font);
+        width += driver.getTextWidth(parts[index].text) + BATTERY_PART_GAP;
     }
     return width;
 }
@@ -57,15 +58,15 @@ static int readingWidth(ScreenDriver& driver, const ReadingPart* parts) {
 // The voltage is the large part, with its name and charge beside it. A low reading
 // stays readable and is boxed, so a glance always finds the number.
 static void drawBatteryReading(ScreenDriver& driver, const ReadingPart* parts, bool alignRight, bool isLow) {
-    const int width = readingWidth(driver, parts);
+    const int width = computeReadingWidth(driver, parts);
     const int left = alignRight ? ScreenDriver::W - width - BATTERY_TEXT_INSET : BATTERY_TEXT_INSET;
     int x = left;
     for (int index = 0; index < BATTERY_PART_COUNT; index++) {
-        driver.font(parts[index].font);
-        driver.text(x, BATTERY_BASELINE, parts[index].text);
-        x += driver.textW(parts[index].text) + BATTERY_PART_GAP;
+        driver.setFont(parts[index].font);
+        driver.drawText(x, BATTERY_BASELINE, parts[index].text);
+        x += driver.getTextWidth(parts[index].text) + BATTERY_PART_GAP;
     }
-    if (isLow) driver.frame(left - BATTERY_TEXT_INSET, LOW_BATTERY_BOX_Y, width + 2 * BATTERY_TEXT_INSET, LOW_BATTERY_BOX_HEIGHT);
+    if (isLow) driver.drawFrame(left - BATTERY_TEXT_INSET, LOW_BATTERY_BOX_Y, width + 2 * BATTERY_TEXT_INSET, LOW_BATTERY_BOX_HEIGHT);
 }
 
 static void drawCarBattery(ScreenDriver& driver, const DashboardData& dashboard) {
@@ -75,7 +76,7 @@ static void drawCarBattery(ScreenDriver& driver, const DashboardData& dashboard)
         snprintf(voltage, sizeof(voltage), "%.2fV", dashboard.carBatteryVoltage);
         snprintf(percent, sizeof(percent), "%d%%", dashboard.carBatteryPercent);
     }
-    const BatteryToCharge toCharge = batteryToCharge(dashboard.state, dashboard.carBatteryLow, dashboard.remoteBatteryLow);
+    const BatteryToCharge toCharge = getBatteryToCharge(dashboard.state, dashboard.carBatteryLow, dashboard.remoteBatteryLow);
     const bool isLow = toCharge == BatteryToCharge::Car || toCharge == BatteryToCharge::Both;
     const ReadingPart parts[BATTERY_PART_COUNT] = {{ScreenFont::Tiny, "CAR"}, {ScreenFont::Small, voltage}, {ScreenFont::Tiny, percent}};
     drawBatteryReading(driver, parts, /*alignRight=*/false, isLow);
@@ -93,12 +94,12 @@ static void drawRemoteBattery(ScreenDriver& driver, const DashboardData& dashboa
 static void drawBatteryRow(ScreenDriver& driver, const DashboardData& dashboard) {
     drawCarBattery(driver, dashboard);
     drawRemoteBattery(driver, dashboard);
-    driver.hline(0, BATTERY_RULE_Y, ScreenDriver::W);
+    driver.drawHorizontalLine(0, BATTERY_RULE_Y, ScreenDriver::W);
 }
 
 struct HomeStateText { const char* label; const char* state; };
 
-static const char* chargeReminder(BatteryToCharge toCharge) {
+static const char* getChargeReminder(BatteryToCharge toCharge) {
     switch (toCharge) {
         case BatteryToCharge::Car: return "CHARGE THE CAR";
         case BatteryToCharge::Remote: return "CHARGE THE REMOTE";
@@ -108,7 +109,7 @@ static const char* chargeReminder(BatteryToCharge toCharge) {
     return nullptr;
 }
 
-static HomeStateText homeStateText(const DashboardData& dashboard) {
+static HomeStateText buildHomeStateText(const DashboardData& dashboard) {
     switch (dashboard.state) {
         case HomeState::Searching: return {"SWITCH THE CAR ON", "SEARCHING"};
         case HomeState::Incompatible: return {"CAR IS NOT COMPATIBLE", "UPDATE"};
@@ -120,16 +121,16 @@ static HomeStateText homeStateText(const DashboardData& dashboard) {
 }
 
 static void drawCentred(ScreenDriver& driver, int baseline, const char* text) {
-    driver.text((ScreenDriver::W - driver.textW(text)) / 2, baseline, text);
+    driver.drawText((ScreenDriver::W - driver.getTextWidth(text)) / 2, baseline, text);
 }
 
 static void drawSignalBars(ScreenDriver& driver, int litBarCount) {
     for (int bar = 0; bar < SIGNAL_BAR_COUNT; bar++) {
         const int x = bar * SIGNAL_BAR_PITCH;
         if (bar < litBarCount) {
-            driver.box(x, SCREEN_FOOTER_BASELINE - SIGNAL_BAR_HEIGHTS[bar], SIGNAL_BAR_WIDTH, SIGNAL_BAR_HEIGHTS[bar]);
+            driver.drawBox(x, SCREEN_FOOTER_BASELINE - SIGNAL_BAR_HEIGHTS[bar], SIGNAL_BAR_WIDTH, SIGNAL_BAR_HEIGHTS[bar]);
         } else {
-            driver.hline(x, SCREEN_FOOTER_BASELINE - 1, SIGNAL_BAR_WIDTH);
+            driver.drawHorizontalLine(x, SCREEN_FOOTER_BASELINE - 1, SIGNAL_BAR_WIDTH);
         }
     }
 }
@@ -159,23 +160,28 @@ static void drawLinkFooter(ScreenDriver& driver, const DashboardData& dashboard)
     char stat[16];
     formatLinkStat(dashboard, stat, sizeof(stat));
     drawScreenFooter(driver, nullptr, "Rtap:menu");
-    drawSignalBars(driver, isCarLinkedIn(dashboard.state) ? signalBarCount(dashboard.carSignalStrengthDbm) : 0);
-    driver.text(LINK_STAT_X, SCREEN_FOOTER_BASELINE, stat);
-    if (dashboard.debugMode) drawCentred(driver, SCREEN_FOOTER_BASELINE, "DEBUG");
+    drawSignalBars(driver, isCarLinkedIn(dashboard.state) ? getSignalBarCount(dashboard.carSignalStrengthDbm) : 0);
+    driver.drawText(LINK_STAT_X, SCREEN_FOOTER_BASELINE, stat);
+    const char* const middle = dashboard.state == HomeState::Ready ? "Ltap:mode" : dashboard.debugMode ? "DEBUG" : nullptr;
+    if (middle) drawCentred(driver, SCREEN_FOOTER_BASELINE, middle);
 }
 
 void Screen::showDashboard(const DashboardData& dashboard) {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
-    const HomeStateText text = homeStateText(dashboard);
+    const HomeStateText text = buildHomeStateText(dashboard);
     const char* const reminder =
-        chargeReminder(batteryToCharge(dashboard.state, dashboard.carBatteryLow, dashboard.remoteBatteryLow));
+        getChargeReminder(getBatteryToCharge(dashboard.state, dashboard.carBatteryLow, dashboard.remoteBatteryLow));
     driver->clear();
     drawBatteryRow(*driver, dashboard);
-    driver->font(ScreenFont::Small);
-    drawCentred(*driver, STATE_LABEL_BASELINE, reminder ? reminder : text.label);
-    driver->font(ScreenFont::Large);
-    drawCentred(*driver, STATE_BASELINE, text.state);
+    if (dashboard.state == HomeState::Ready && !reminder) {
+        drawSpeedometer(*driver, dashboard.throttleLimitPercent, dashboard.driveModeName);
+    } else {
+        driver->setFont(ScreenFont::Small);
+        drawCentred(*driver, STATE_LABEL_BASELINE, reminder ? reminder : text.label);
+        driver->setFont(ScreenFont::Large);
+        drawCentred(*driver, STATE_BASELINE, text.state);
+    }
     drawLinkFooter(*driver, dashboard);
     driver->queueFrame();
 }

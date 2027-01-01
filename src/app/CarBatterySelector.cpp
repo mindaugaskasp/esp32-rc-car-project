@@ -5,11 +5,11 @@
 
 CarBatterySelector carBatterySelector;
 
-int CarBatterySelector::savedValue() const {
-    return activeSettings().driveTrain.batteryCellCount;
+int CarBatterySelector::getSavedValue() const {
+    return getActiveSettings().driveTrain.batteryCellCount;
 }
 
-int CarBatterySelector::steppedValue(int value, int direction) const {
+int CarBatterySelector::getSteppedValue(int value, int direction) const {
     return stepCarBatteryCellCount(value, direction);
 }
 
@@ -20,8 +20,8 @@ void CarBatterySelector::save(int value) {
 void CarBatterySelector::show(int chosenValue) const {
     char battery[14];
     snprintf(battery, sizeof(battery), "LiPo %dS", chosenValue);
-    DriveTrain driveTrain = activeSettings().driveTrain;
+    DriveTrain driveTrain = getActiveSettings().driveTrain;
     driveTrain.batteryCellCount = chosenValue;
-    driveTrainScreen.show(DriveTrainChoice{"CAR BATTERY", battery, chosenValue == savedValue(), driveTrain,
+    driveTrainScreen.show(DriveTrainChoice{"CAR BATTERY", battery, chosenValue == getSavedValue(), driveTrain,
                                            "Y:+/-1S Rtap:save R<:back"});
 }

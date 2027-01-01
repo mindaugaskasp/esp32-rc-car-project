@@ -1,8 +1,8 @@
 # Remote user journey
 
 Every screen on the transmitter is driven by **one button: the right (steering) stick's
-click**, on `STEERING_SW_PIN` (GPIO 10). The left stick's click is not used, so
-its pin needs no wire.
+click**, on `STEERING_SW_PIN` (GPIO 10). The left stick's click, on `THROTTLE_SW_PIN`
+(GPIO 5), does one thing: on the home screen it switches the drive mode.
 
 Timings live in [`src/config/NavigationConfig.h`](../src/config/NavigationConfig.h); the
 recognizer is [`src/drivers/controls/NavigationGestureLogic.h`](../src/drivers/controls/NavigationGestureLogic.h),
@@ -18,8 +18,8 @@ covered by `test/test_navigation_gesture_logic/`.
 | Swipe right | `R>:` | right stick pushed right for `NAV_GESTURE_MIN_HOLD_MS`; once per push | Open the row under the cursor |
 | Swipe left | `R<:` | right stick pushed left for `NAV_GESTURE_MIN_HOLD_MS`; once per push | Back, the same as a hold |
 
-Swipes exist only where the right stick is not steering: the menu pages, the calibration
-list and the screens opened from the menu. Home, Debug Info and the calibration wizards
+Swipes exist only where the right stick is not steering: the menu pages and
+the screens opened from them. Home, Debug Info and the calibration wizards
 keep the stick for the car, and Safety Stop ignores both sticks, so none of them swipe.
 
 The **`R`** prefix marks the right stick's click, so a footer reads unambiguously against
@@ -36,6 +36,35 @@ Gestures are sampled once per loop tick in `main_transmitter.cpp` and passed dow
 parameter. No mode reads the button itself, so none can steal a press edge from another,
 and a gesture is a one-tick event — a held button never re-fires.
 
+## Sleep
+
+Left alone for two minutes, with both sticks at rest and the button
+untouched, the remote goes to sleep: the screen says how to wake it and goes dark after
+`SLEEP_NOTICE_MS`, and radio and status light are off. Move or click a stick to wake it.
+It then starts as after **Reboot** and rejoins the car. Under System,
+**Auto Sleep** switches this off and on again, and **Sleep After** sets the time, from 30
+seconds to 5 minutes in steps of 5 seconds. Both are saved.
+
+- The car hears nothing from a sleeping remote, so its failsafe holds the motor at neutral.
+  After waking it drives only once the throttle has been centered.
+- A stick held off center counts as use, so the remote never sleeps while it drives the car.
+  Throttle Test keeps it awake too.
+- It stays awake in **Safety Stop**, **Firmware Update** and a screen cleaning.
+- Sleep saves the battery but is not off: the power light stays lit. Use the switch to put
+  the remote away.
+
+Values: [`src/config/SleepConfig.h`](../src/config/SleepConfig.h).
+
+## Drive mode on the home screen
+
+Once the car is ready, a click of the left stick switches to the next faster drive mode, and
+from Full Power back to Turtle. The mode is saved.
+
+- It works only with the throttle near its center. A press while driving does nothing, also
+  when the stick comes back to the center before it is let go.
+- While the stick is held down there, the car gets neutral, so the click itself does not
+  move it.
+
 ## Navigation map
 
 ![The remote with its home screen, and how the menu pages lead to each mode](remote-screens.svg)
@@ -48,17 +77,29 @@ Home  (root, shown with or without the car; left stick is live throttle)
   └─ Rtap ─→ MENU
                ├─ Drive Mode        (speed limit; row shows the mode in force)
                ├─ Safety Stop       ¹
-               ├─ Calibration       ¹ ── R> ───→ wizard ──→ result
-               ├─ Motor ──────────────── R> ───→ MOTOR
+               ├─ Throttle ───────────── R> ───→ THROTTLE
                │                                   ├─ Throttle Feel    ¹
-               │                                   ├─ Gearing          (pinion teeth; scales the slow modes)
-               │                                   └─ Car Battery      (2S or 3S; percentage, warning, slow modes)
+               │                                   ├─ Throttle Curve   ¹
+               │                                   ├─ Throttle Test    ¹
+               │                                   └─ Gearing          (pinion teeth; scales the slow modes)
+               ├─ Steering ───────────── R> ───→ STEERING
+               │                                   ├─ Steering Feel    ¹
+               │                                   ├─ Steering Curve   ¹
+               │                                   └─ Servo Alignment  ¹
+               ├─ Stick Calibration ¹ (both sticks)
                ├─ Debug Info        ¹ (3 pages; listed only while `DEBUG_MODE_ENABLED` is true)
                ├─ Radio             ¹ ── R> ───→ RADIO
                │                                   ├─ Long Range
                │                                   └─ WiFi Ping
                └─ System ─────────────── R> ───→ SYSTEM
                                                    ├─ Firmware Update  (R2x: chosen board opens its hotspot)
+                                                   ├─ Car Battery      (2S or 3S; percentage, warning, slow modes)
+                                                   ├─ Auto Sleep       (on or off)
+                                                   ├─ Sleep After      (0:30 to 5:00)
+                                                   ├─ Screen Clean     (home screen inverted for ten minutes)
+                                                   ├─ Info             (on time, driving time, chip temperature, free space)
+                                                   ├─ Faults           (what went wrong, also in earlier sessions)
+                                                   ├─ Configs          (every saved setting with its value)
                                                    ├─ Version
                                                    ├─ Reset Settings   (R2x: erase)
                                                    └─ Reboot           (5 s countdown; R2x cancels)
@@ -70,8 +111,9 @@ Rhold  ←──  back one level, from every screen. R< does the same wherever s
 ```
 
 The home screen's middle names the car's state: `SEARCHING`, `UPDATE` (the car
-speaks another link protocol version), `NOT ARMED`, the drive mode once ready, or
-`LINK LOST`. A different firmware release alone is not a mismatch: boards on different
+speaks another link protocol version), `NOT ARMED` or `LINK LOST`. Once ready, a
+speedometer shows how much throttle the drive mode allows, and its needle sweeps to the
+new value when the mode changes. A different firmware release alone is not a mismatch: boards on different
 releases work together while `LINK_PROTOCOL_VERSION` matches.
 
 Each battery shows its voltage and a charge percentage estimated from it. The figure
@@ -86,7 +128,8 @@ When a battery runs low its reading is boxed and the line above the state reads
 
 Menu cursors move one row per push of the left stick, repeat while it is held, and wrap
 from the last row to the first. The stick is ignored until it has been centered once, so
-a thumb still on the throttle does not move the cursor.
+a thumb still on the throttle does not move the cursor. The same holds the other way: on
+leaving the menu the car stays still until the throttle has been let go once.
 
 ## Screen by screen
 
@@ -95,8 +138,8 @@ string can hold at most **32 characters**.
 
 | Screen | Level | `Rtap` | `R2x` | `Rhold` | Left stick | Footer |
 |---|---|---|---|---|---|---|
-| Home | root | open menu | — | — | live throttle | `Rtap:menu` |
-| Menu, Motor, Radio, System | menu | — (`R>` opens the row) | — | → one level up | Y: move cursor | `Y:move R>:open R<:back` |
+| Home | root | open menu | — | — | live throttle; click: next drive mode | `Ltap:mode  Rtap:menu` |
+| Menu, Throttle, Steering, Radio, System | menu | — (`R>` opens the row) | — | → one level up | Y: move cursor | `Y:move R>:open R<:back` |
 | Drive Mode | mode | apply highlighted row² | — | → menu | Y: move cursor | `Y:move Rtap:set R<:back` |
 | Gearing | mode | save the shown pinion | — | → menu | Y: one tooth up / down | `Y:+/-1T Rtap:save R<:back` |
 | Car Battery | mode | save the shown battery | — | → menu | Y: one cell up / down | `Y:+/-1S Rtap:save R<:back` |
@@ -104,14 +147,20 @@ string can hold at most **32 characters**.
 | Long Range | mode | toggle PHY | — | → menu | — | `Rtap:toggle  Rhold:exit` |
 | WiFi Ping | mode | reset stats | — | → menu | — | `Rtap:reset  Rhold:exit` |
 | Debug Info | mode | next page | toggle trace¹ | → menu | drives the car | `Rtap:page R2x:toggle Rhold:menu` |
-| Calibration | mode | — (`R>` launches the item) | — | → menu | Y: move cursor | `Y:move R>:open R<:back` |
-| Joystick Axis | wizard | next sweep | — | cancel | swept to both stops | `lo… hi…  Rtap:next` |
+| Stick Calibration | wizard | next sweep | — | cancel | swept to both stops | `lo… hi…  Rtap:next` |
 | Servo Alignment | wizard | next step; saves on the last | swap steering direction¹ | cancel, nothing saved | Y: adjust trim, then each travel limit | `Y:adj  Rtap:next` |
-| Throttle Test | wizard | stop the motor | — | → cal menu | Y: raise / lower throttle | `Y:+/-…%  Rtap:stop  Rhold:exit` |
-| Throttle/Steering Feel | wizard | cycle parameter | confirm + print | cancel | drive + adjust axes | `… X:adj R2x:save` |
-| Calibration result | pause | → cal menu | — | → cal menu | — | `Saved.  Rhold:back` |
+| Throttle Test | wizard | stop the motor | — | → menu | Y: raise / lower throttle | `Y:+/-…%  Rtap:stop  Rhold:exit` |
+| Throttle/Steering Curve | wizard | — | save | cancel | one stick drives, the other adjusts | `X:adj R2x:save` |
+| Throttle/Steering Feel | wizard | next setting | save | cancel | one stick drives, the other adjusts | `X:adj Rtap:next R2x:save` |
+| Calibration result | pause | → menu | — | → menu | — | `Saved.  Rhold:back` |
 | Reset Settings | mode | — | erase saved settings | → menu | — | `R2x:erase  Rhold:cancel` |
 | Firmware Update | mode | switch car / remote | chosen board → update mode | → menu (reboot once the remote is updating) | — | `Y:move R2x:start Rhold:back` |
+| Auto Sleep | mode | on / off, saved at once | — | → menu | — | `Rtap:toggle R<:back` |
+| Sleep After | mode | save the shown time | — | → menu | Y: 5 s longer / shorter | `Y:+/-5s Rtap:save R<:back` |
+| Screen Clean | mode | skip | skip | skip | skip | `Touch to skip` |
+| Info | mode | next page | — | → menu | — | `Rtap:page R<:back` |
+| Faults | mode | — (`R>` opens the fault) | on a fault: clear the list | → back | Y: move cursor | `Y:move R>:open R<:back` |
+| Configs | mode | — | — | → menu | Y: scroll | `Y:scroll R<:back` |
 | Version | mode | — | — | → menu | — | `Rhold:back` |
 | Reboot | countdown | — | cancel → menu | cancel → menu | — | `R2x:cancel` |
 
@@ -146,23 +195,49 @@ servo held against the stop stalls and strips its gears. Nothing is stored until
 last `Rtap`; `Rhold` at any step restores the saved calibration. Travel starts at
 `SERVO_DEFAULT_TRAVEL_MICROS` and is bounded by `SERVO_TRAVEL_MIN_MICROS` /
 `SERVO_TRAVEL_MAX_MICROS` in [`src/config/ServoConfig.h`](../src/config/ServoConfig.h).
+It also stops where the servo's own pulse range ends, which comes sooner on one side once
+the trim is not zero.
 The car has no storage of its own: trim and both limits ride on every command frame.
+
+## Feel and Curve
+
+Under Throttle and Steering, two screens each shape how the stick turns into throttle or
+steering. The car follows the stick while you change them, and the other stick adjusts.
+
+| Screen | Setting | What it does |
+|---|---|---|
+| Feel | **Deadzone** | The first bit of stick travel does nothing. Raise it until the car stays still with the stick released |
+| Feel | **Rate** | The most the stick can give. Lower it for a slower car or a wider turn |
+| Curve | **Expo** | Bends the curve. Above 0 the stick is gentler near the center, below 0 sharper. Full stick always gives the same |
+
+The Curve screen draws the output over the stick's travel, with a dotted line for a straight
+response and a dot where the stick is now.
+
+| Expo | Quarter stick | Half stick | Full stick |
+|---|---|---|---|
+| -50 % | 41 % | 69 % | 100 % |
+| 0 % | 25 % | 50 % | 100 % |
+| 50 % | 13 % | 31 % | 100 % |
+| 100 % | 2 % | 12 % | 100 % |
+
+Around 30 % is a good start if the car feels jumpy when you pull away or steer. The drive
+mode caps the throttle on top of this.
 
 ## Gearing
 
 The slow drive modes are caps on throttle, tuned on a `DRIVE_MODE_REFERENCE_PINION_TEETH`
 pinion ([`src/config/DriveModeConfig.h`](../src/config/DriveModeConfig.h)). The wheels
 turn in proportion to the pinion's teeth for the same throttle, so after a pinion change
-the same cap is a different road speed. Motor → Gearing tells the remote which pinion is
+the same cap is a different road speed. Throttle → Gearing tells the remote which pinion is
 fitted, and each limited mode's cap is multiplied by reference teeth / fitted teeth: on a
 16T pinion a cap tuned at 24T becomes one and a half times as large. Full Power is never
 changed, a cap never passes 100 %, and the throttle floor is not scaled, because it is
 the slowest the motor itself runs smoothly. The Drive Mode screen shows the resulting
-percentages. Throttle Feel sits on the same Motor page.
+percentages. Throttle Feel sits on the same page.
 
 ## Car Battery
 
-Motor → Car Battery tells the remote whether the car runs on 2S or 3S. The charge
+System → Car Battery tells the remote whether the car runs on 2S or 3S. The charge
 percentage and the low-battery warning are worked out for each cell, so both need it. The
 motor turns in proportion to the voltage, so the limited drive modes are scaled as in
 Gearing: on 3S their caps are two thirds of those on 2S. Full Power is never changed: on 3S
@@ -170,16 +245,72 @@ it is half as much voltage again. The car sends only its voltage, so it needs no
 
 ## Saved settings
 
-Drive mode, stick calibration, deadzone / expo / rate, the servo calibration, the pinion
-and the car's battery are kept in the remote's flash and survive a power cycle — the stored fields are listed in
+Drive mode, stick calibration, deadzone / expo / rate, the servo calibration, the pinion,
+the car's battery and both sleep settings are kept in the remote's flash and survive a power cycle — the stored fields are listed in
 [`src/app/persistence/SettingsSchema.h`](../src/app/persistence/SettingsSchema.h).
-**Reset Settings** returns all of them to the firmware defaults in `src/config/`.
+**System → Configs** lists them all with the values in force. **Reset Settings** returns all of them to the firmware defaults in `src/config/`.
+
+## Screen Clean
+
+An OLED pixel dims with every hour it is lit, so the parts of the home screen that never
+change burn in over time. That cannot be undone, only evened out: the cleaning shows the home
+screen inverted and a little dimmer, which lights the pixels that are usually dark.
+
+- **By itself**, for one minute after switching the remote on. A notice announces it. Waking
+  from sleep does not start it again.
+- **By hand**: System → Screen Clean, for ten minutes. Run it if parts of the home screen
+  shine through in the menu.
+
+Leave the remote alone meanwhile; the car gets neutral. A touch skips the rest. The sticks
+drive the car only after they have been let go, so skipping does not set it off.
+
+Values: [`src/config/ScreenCareConfig.h`](../src/config/ScreenCareConfig.h).
+
+## Info
+
+System → Info remembers how the remote was used. `Rtap` turns the page.
+
+1. **On time** — how long this session has lasted, and the four before it.
+2. **Remote** — how long it has driven the car in all, and the chip's temperature now and
+   as the median of this session. Below it the remote's MAC address, which the car's
+   firmware must know (`TRANSMITTER_MAC`).
+3. **Chip by session** — the median temperature, a bar for each of the last five sessions, the oldest on the left. The
+   remote has no clock, so it counts sessions, not days.
+4. **Free space** — what is left of the chip's room for firmware, for settings and logs, and
+   of its memory.
+
+A session lasts from switching the remote on to switching it off. A restart or a sleep does
+not end it, and time asleep does not count. Driving counts while the throttle is off center and the car is ready. The record
+is saved every minute while both sticks rest, so switching off loses a minute at most, or
+more after driving without a pause. Sessions under a minute are not kept.
+
+The sensor sits inside the chip and reads warmer than the board or the case. It is good for
+comparing one session with another.
+
+## Faults
+
+System → Faults keeps the last twelve faults of the remote and the car in the remote's chip,
+also after switching off. The car's come from its reports, so only while the two are linked. `R>` opens one with
+its explanation; `R2x` there clears the whole list.
+
+| Fault | When |
+|---|---|
+| Remote restart, Car restart | After a crash, a watchdog trip or a brownout, with the reason |
+| Link lost | The car was silent for more than a second and came back without a restart |
+| Car lost power | The car lost power and was back within `CAR_POWER_GAP_LONGEST_MS` |
+| Car signal gap | The car's failsafe held the motor for a moment, too short to lose the link |
+| Bad channel | At least `LINK_LOSS_WARNING_PERCENT` of the commands did not arrive |
+| Not compatible | The car sends packets of another protocol version |
+
+The right column says in which session it happened. A fault that came several times in one
+session is listed once; opening it shows how often. Switching the car off is not a fault. For the lines that led up to one, see the
+serial log.
 
 ## Why the wizards work this way
 
 `CalibrationFlow::updateRunning()` swallows `Rhold` before dispatching to the active
 wizard. That leaves `Rtap` and `R2x` free for each wizard's own steps, and a hold
-cancels in every one of them. Throttle/Steering Feel therefore confirms with `R2x`.
+cancels in every one of them. Feel and Curve therefore confirm with `R2x`.
 
 ## Adding a screen
 

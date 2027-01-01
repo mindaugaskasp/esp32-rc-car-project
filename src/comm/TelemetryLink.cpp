@@ -25,7 +25,7 @@ void TelemetryLink::noteRoundTripLocked(int32_t roundTripMicros) {
     _window.roundTripSampleCount++;
     _window.roundTripSumMicros += micros;
 
-    const int roundTripMs = roundedMillisFromMicros(roundTripMicros);
+    const int roundTripMs = computeRoundedMillisFromMicros(roundTripMicros);
     _latestLatencyMs = roundTripMs;
     _rttSampleCount++;
     _rttSumMs += roundTripMs;
@@ -62,7 +62,7 @@ void TelemetryLink::handleReceive(const uint8_t* mac, const uint8_t* incomingDat
         return;
     }
 
-    TelemetryData report;
+    TelemetryData report{};
     memcpy(&report, incomingData, sizeof(report));
     const int32_t roundTripMicros = computeRoundTripMicros(micros(), report.echoTimestampMicros,
                                                            report.echoHeldMicros);
@@ -106,7 +106,7 @@ uint32_t TelemetryLink::getLostReportCount() const {
 }
 
 bool TelemetryLink::isCarLinked() const {
-    return millisSinceLastReport() < LINK_SILENCE_TIMEOUT_MS;
+    return getMillisSinceLastReport() < LINK_SILENCE_TIMEOUT_MS;
 }
 
 bool TelemetryLink::hasProtocolMismatch() const {
@@ -119,7 +119,7 @@ bool TelemetryLink::hasProtocolMismatch() const {
 
 // millis() is read after the snapshot: a report stamped later than an earlier reading
 // would make the subtraction wrap and look like a car silent for weeks.
-unsigned long TelemetryLink::millisSinceLastReport() const {
+unsigned long TelemetryLink::getMillisSinceLastReport() const {
     portENTER_CRITICAL(&_mux);
     const bool everReported = _receivedCount > 0;
     const unsigned long lastReportAtMs = _lastReportAtMs;
@@ -135,8 +135,8 @@ TelemetryLink::ReportWindow TelemetryLink::takeReportWindow() {
     return window;
 }
 
-TelemetryLink::RttDrainResult TelemetryLink::drainRttStats() {
-    RttDrainResult result;
+TelemetryLink::RttDrainResult TelemetryLink::takeRttStats() {
+    RttDrainResult result{};
     portENTER_CRITICAL(&_mux);
     result.sampleCount = _rttSampleCount;
     result.sumMs = _rttSumMs;

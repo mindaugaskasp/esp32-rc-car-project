@@ -13,10 +13,10 @@ struct StickSwipeState {
 };
 
 // The button's gesture wins on a tick that has both.
-inline NavigationGesture gestureWithStickSwipes(StickSwipeState& state, NavigationGesture buttonGesture,
-                                                int joystickX, unsigned long nowMs) {
+inline NavigationGesture detectGestureWithStickSwipes(StickSwipeState& state, NavigationGesture buttonGesture,
+                                                      int joystickX, unsigned long nowMs) {
     if (!state.seenCentred) {
-        state.seenCentred = heldAxisDirection(joystickX) == HELD_AXIS_NONE;
+        state.seenCentred = getHeldAxisDirection(joystickX) == HELD_AXIS_NONE;
         return buttonGesture;
     }
     const int direction = detectHeldAxisStep(state.held, joystickX, nowMs);

@@ -56,9 +56,9 @@ void test_round_trip_survives_the_microsecond_counter_wrapping() {
 }
 
 void test_microseconds_round_to_the_nearest_millisecond() {
-    TEST_ASSERT_EQUAL(1, roundedMillisFromMicros(1499));
-    TEST_ASSERT_EQUAL(2, roundedMillisFromMicros(1500));
-    TEST_ASSERT_EQUAL(0, roundedMillisFromMicros(0));
+    TEST_ASSERT_EQUAL(1, computeRoundedMillisFromMicros(1499));
+    TEST_ASSERT_EQUAL(2, computeRoundedMillisFromMicros(1500));
+    TEST_ASSERT_EQUAL(0, computeRoundedMillisFromMicros(0));
 }
 
 void test_counter_increase_is_the_growth_since_the_previous_reading() {

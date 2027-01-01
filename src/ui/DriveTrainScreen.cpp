@@ -18,14 +18,14 @@ void DriveTrainScreen::show(const DriveTrainChoice& choice) {
 
     char chosen[16];
     snprintf(chosen, sizeof(chosen), "%s%s", choice.text, choice.isSaved ? " *" : "");
-    driver->font(ScreenFont::Large);
-    driver->text(4, CHOICE_BASELINE, chosen);
+    driver->setFont(ScreenFont::Large);
+    driver->drawText(4, CHOICE_BASELINE, chosen);
 
     char effect[26];
-    snprintf(effect, sizeof(effect), "%s max %d%%", driveModeName(DriveMode::Turtle),
-             driveModeMaxThrottlePercent(DriveMode::Turtle, choice.driveTrain));
-    driver->font(ScreenFont::Small);
-    driver->text(0, EFFECT_BASELINE, effect);
+    snprintf(effect, sizeof(effect), "%s max %d%%", getDriveModeName(DriveMode::Turtle),
+             getDriveModeMaxThrottlePercent(DriveMode::Turtle, choice.driveTrain));
+    driver->setFont(ScreenFont::Small);
+    driver->drawText(0, EFFECT_BASELINE, effect);
 
     drawScreenFooter(*driver, choice.footer, nullptr);
     driver->queueFrame();

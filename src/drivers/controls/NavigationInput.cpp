@@ -9,7 +9,7 @@ static NavigationGestureState gestureState{};
 static NavigationGesture tickGesture = NavigationGesture::None;
 static bool loggedPressed = false;
 
-static const char* gestureName(NavigationGesture gesture) {
+static const char* getGestureName(NavigationGesture gesture) {
     switch (gesture) {
         case NavigationGesture::Tap: return "TAP";
         case NavigationGesture::DoubleTap: return "DOUBLE TAP";
@@ -31,7 +31,7 @@ static void logNavigationActivity(bool pressed, NavigationGesture gesture) {
         debugLogger.logSamplef("[NAV] button %s", pressed ? "PRESSED" : "released");
     }
     if (gesture != NavigationGesture::None) {
-        debugLogger.logSamplef("[NAV] gesture: %s", gestureName(gesture));
+        debugLogger.logSamplef("[NAV] gesture: %s", getGestureName(gesture));
     }
 }
 
@@ -42,12 +42,21 @@ void initNavigationInput() {
     loggedPressed = false;
 }
 
+void dropPendingGesture() {
+    gestureState = NavigationGestureState{};
+    tickGesture = NavigationGesture::None;
+}
+
+bool isNavigationButtonPressed() {
+    return readButton(STEERING_SW_PIN);
+}
+
 void updateNavigationInput() {
-    const bool pressed = readButton(STEERING_SW_PIN);
+    const bool pressed = isNavigationButtonPressed();
     tickGesture = updateNavigationGesture(gestureState, pressed, millis());
     logNavigationActivity(pressed, tickGesture);
 }
 
-NavigationGesture currentNavigationGesture() {
+NavigationGesture getCurrentNavigationGesture() {
     return tickGesture;
 }

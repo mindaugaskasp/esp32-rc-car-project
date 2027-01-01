@@ -5,11 +5,11 @@
 
 GearingSelector gearingSelector;
 
-int GearingSelector::savedValue() const {
-    return activeSettings().driveTrain.pinionTeeth;
+int GearingSelector::getSavedValue() const {
+    return getActiveSettings().driveTrain.pinionTeeth;
 }
 
-int GearingSelector::steppedValue(int value, int direction) const {
+int GearingSelector::getSteppedValue(int value, int direction) const {
     return stepPinionTeeth(value, direction);
 }
 
@@ -20,8 +20,8 @@ void GearingSelector::save(int value) {
 void GearingSelector::show(int chosenValue) const {
     char pinion[14];
     snprintf(pinion, sizeof(pinion), "Pinion %dT", chosenValue);
-    DriveTrain driveTrain = activeSettings().driveTrain;
+    DriveTrain driveTrain = getActiveSettings().driveTrain;
     driveTrain.pinionTeeth = chosenValue;
-    driveTrainScreen.show(DriveTrainChoice{"GEARING", pinion, chosenValue == savedValue(), driveTrain,
+    driveTrainScreen.show(DriveTrainChoice{"GEARING", pinion, chosenValue == getSavedValue(), driveTrain,
                                            "Y:+/-1T Rtap:save R<:back"});
 }

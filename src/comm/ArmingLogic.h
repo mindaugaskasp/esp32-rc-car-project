@@ -34,7 +34,7 @@ inline bool isArmed(int armingCount) {
 // Advances the arming counter for one received command. Once armed, stays armed
 // (the counter is reset externally on packet-loss timeout); while disarmed, a
 // non-neutral throttle command restarts the count from zero.
-inline int nextArmingCount(int armingCount, int throttleCommand) {
+inline int getNextArmingCount(int armingCount, int throttleCommand) {
     if (isArmed(armingCount)) return armingCount;
     return isNeutralThrottleCommand(throttleCommand) ? armingCount + 1 : 0;
 }

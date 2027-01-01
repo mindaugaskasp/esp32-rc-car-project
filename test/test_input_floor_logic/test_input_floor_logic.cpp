@@ -9,7 +9,7 @@ void tearDown() {}
 static const int FLOOR = 100;
 
 static int flooredAxis(int raw) {
-    return conditionAxis(raw, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, 500, FLOOR);
+    return computeConditionedAxis(raw, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, 500, FLOOR);
 }
 
 void test_floor_leaves_the_deadzone_exactly_at_center() {
@@ -22,7 +22,7 @@ void test_floor_leaves_the_deadzone_exactly_at_center() {
 // step out of the deadzone is already worth a little of the band above it.
 void test_smallest_shaped_deflection_is_the_floor() {
     TEST_ASSERT_EQUAL(SPAN * FLOOR / RESPONSE_FULL_SCALE,
-                      shapeDeflection(1, SPAN, 0, 500, FLOOR));
+                      computeShapedDeflection(1, SPAN, 0, 500, FLOOR));
 }
 
 void test_first_step_outside_the_deadzone_starts_at_or_above_the_floor() {
@@ -34,8 +34,8 @@ void test_first_step_outside_the_deadzone_starts_at_or_above_the_floor() {
 
 void test_floor_lifts_the_first_step_above_the_unfloored_curve() {
     const int raw = CENTER + DEADZONE + 1;
-    const int unfloored = conditionAxis(raw, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, 500,
-                                        RESPONSE_NO_FLOOR);
+    const int unfloored = computeConditionedAxis(raw, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, 500,
+                                                 RESPONSE_NO_FLOOR);
     TEST_ASSERT_GREATER_THAN(unfloored, flooredAxis(raw));
 }
 
@@ -45,14 +45,14 @@ void test_floor_does_not_change_the_capped_endpoint() {
 }
 
 void test_zero_magnitude_is_never_lifted_by_the_floor() {
-    TEST_ASSERT_EQUAL(0, shapeDeflection(0, SPAN, 0, RESPONSE_FULL_SCALE, FLOOR));
+    TEST_ASSERT_EQUAL(0, computeShapedDeflection(0, SPAN, 0, RESPONSE_FULL_SCALE, FLOOR));
 }
 
 // A floor above the rate would run the curve backwards; it is clamped to the rate.
 void test_floor_above_rate_is_clamped_to_the_rate() {
     const int rate = 300;
-    const int atFloor = shapeDeflection(1, SPAN, 0, rate, RESPONSE_FULL_SCALE);
-    const int atFull = shapeDeflection(SPAN, SPAN, 0, rate, RESPONSE_FULL_SCALE);
+    const int atFloor = computeShapedDeflection(1, SPAN, 0, rate, RESPONSE_FULL_SCALE);
+    const int atFull = computeShapedDeflection(SPAN, SPAN, 0, rate, RESPONSE_FULL_SCALE);
     TEST_ASSERT_EQUAL(SPAN * rate / RESPONSE_FULL_SCALE, atFloor);
     TEST_ASSERT_EQUAL(atFloor, atFull);
 }

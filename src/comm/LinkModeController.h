@@ -31,10 +31,10 @@ public:
     // applies the revert/give-up safety rules.
     void update(unsigned long now);
 
-    LinkPhyMode desired() const { return _desired; }
-    LinkPhyMode applied() const { return _applied; }
-    bool switching() const { return _desired != _applied; }
-    bool confirmed() const { return _confirmed; }
+    LinkPhyMode getDesired() const { return _desired; }
+    LinkPhyMode getApplied() const { return _applied; }
+    bool isSwitching() const { return _desired != _applied; }
+    bool isConfirmed() const { return _confirmed; }
 
 private:
     // Revert a fresh switch that no telemetry confirms within this time.

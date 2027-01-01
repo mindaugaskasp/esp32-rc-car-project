@@ -21,8 +21,8 @@ inline int stepThrottleTestPercent(int levelPercent, int heldAxisStep) {
 inline int computeThrottleTestCommand(int levelPercent, int expoPerMille, const ThrottleLimit& limit) {
     const bool reverse = levelPercent < 0;
     const int magnitude = (reverse ? -levelPercent : levelPercent) * RESPONSE_FULL_SCALE / PERCENT_FULL_SCALE;
-    const int shaped = shapeDeflection(magnitude, RESPONSE_FULL_SCALE, expoPerMille,
-                                       limit.ratePerMille, limit.floorPerMille);
+    const int shaped = computeShapedDeflection(magnitude, RESPONSE_FULL_SCALE, expoPerMille,
+                                               limit.ratePerMille, limit.floorPerMille);
     const int commandSpan = reverse ? (COMMAND_CENTER - COMMAND_MIN) : (COMMAND_MAX - COMMAND_CENTER);
     const int offset = static_cast<int>(static_cast<long>(shaped) * commandSpan / RESPONSE_FULL_SCALE);
     return reverse ? COMMAND_CENTER - offset : COMMAND_CENTER + offset;

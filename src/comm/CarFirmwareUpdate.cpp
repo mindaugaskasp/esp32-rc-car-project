@@ -10,7 +10,7 @@
 #include "drivers/watchdog/LoopWatchdog.h"
 #include <Arduino.h>
 
-// An upload blocks serviceFirmwareUpdate() for longer than the watchdog allows.
+// An upload blocks processFirmwareUpdate() for longer than the watchdog allows.
 static void keepAliveDuringUpload(uint8_t /*percentComplete*/) {
     feedLoopWatchdog();
     indicateFirmwareUpdateState(FirmwareUpdateState::Receiving);
@@ -28,7 +28,7 @@ void runCarFirmwareUpdateUntilRestart() {
     FirmwareUpdateState previousState = FirmwareUpdateState::WaitingForUpload;
     while (true) {
         feedLoopWatchdog();
-        const FirmwareUpdateState state = serviceFirmwareUpdate();
+        const FirmwareUpdateState state = processFirmwareUpdate();
         indicateFirmwareUpdateState(state);
         if (state != previousState) idleSinceMs = millis();
         previousState = state;

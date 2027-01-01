@@ -1,11 +1,11 @@
 #include "ResetReason.h"
 #include <esp_system.h>
 
-uint8_t currentResetReason() {
+uint8_t getCurrentResetReason() {
     return static_cast<uint8_t>(esp_reset_reason());
 }
 
-const char* resetReasonName(uint8_t resetReason) {
+const char* getResetReasonName(uint8_t resetReason) {
     switch (static_cast<esp_reset_reason_t>(resetReason)) {
         case ESP_RST_POWERON: return "power-on";
         case ESP_RST_EXT: return "external reset";
@@ -20,8 +20,8 @@ const char* resetReasonName(uint8_t resetReason) {
     }
 }
 
-bool wasResetUnplanned() {
-    switch (esp_reset_reason()) {
+bool isUnplannedReset(uint8_t resetReason) {
+    switch (static_cast<esp_reset_reason_t>(resetReason)) {
         case ESP_RST_PANIC:
         case ESP_RST_INT_WDT:
         case ESP_RST_TASK_WDT:
@@ -31,4 +31,16 @@ bool wasResetUnplanned() {
         default:
             return false;
     }
+}
+
+bool wasResetUnplanned() {
+    return isUnplannedReset(getCurrentResetReason());
+}
+
+bool isPowerOnReset(uint8_t resetReason) {
+    return static_cast<esp_reset_reason_t>(resetReason) == ESP_RST_POWERON;
+}
+
+bool wasSwitchedOn() {
+    return isPowerOnReset(getCurrentResetReason());
 }

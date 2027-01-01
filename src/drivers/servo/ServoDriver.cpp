@@ -4,7 +4,7 @@
 #include "drivers/pwm/ActuatorPwmDriver.h"
 #include <Arduino.h>
 
-static ServoCalibration activeCalibration = defaultServoCalibration();
+static ServoCalibration activeCalibration = buildDefaultServoCalibration();
 static int currentServoMicros = computeServoCenterMicros(SERVO_DEFAULT_TRIM_MICROS);
 
 bool initServo() {
@@ -13,7 +13,7 @@ bool initServo() {
 }
 
 void setServoCalibration(const ServoCalibration& calibration) {
-    activeCalibration = sanitizedServoCalibration(calibration);
+    activeCalibration = buildSanitizedServoCalibration(calibration);
 }
 
 void setSteeringCommand(int command) {

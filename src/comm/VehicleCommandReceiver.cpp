@@ -61,13 +61,13 @@ void VehicleCommandReceiver::handleReceive(const uint8_t* mac, const uint8_t* in
 }
 
 bool VehicleCommandReceiver::isLinkAlive() const {
-    const CommandMailbox::Status status = _mailbox.status();
+    const CommandMailbox::Status status = _mailbox.getStatus();
     return status.everReceivedCommand
         && (millis() - status.lastCommandAtMs) <= COMMAND_LOSS_TIMEOUT_MS;
 }
 
 bool VehicleCommandReceiver::hasProtocolMismatch() const {
-    const CommandMailbox::Status status = _mailbox.status();
+    const CommandMailbox::Status status = _mailbox.getStatus();
     return status.rejectedPacketCount > 0
         && (millis() - status.lastRejectedAtMs) <= PROTOCOL_MISMATCH_HOLD_MS;
 }
@@ -80,7 +80,7 @@ bool VehicleCommandReceiver::hasProtocolMismatch() const {
 void VehicleCommandReceiver::applyControlOutputs(const VehicleData& command) {
     setSteeringCommand(command.servoPosition);
 
-    _armingCount = nextArmingCount(_armingCount, command.escSpeed);
+    _armingCount = getNextArmingCount(_armingCount, command.escSpeed);
     if (isArmed(_armingCount)) {
         setThrottleCommand(command.escSpeed);
     } else {
@@ -88,14 +88,14 @@ void VehicleCommandReceiver::applyControlOutputs(const VehicleData& command) {
     }
 }
 
-CarLinkStatus VehicleCommandReceiver::linkStatus(LinkPhyMode reportedLinkMode) const {
+CarLinkStatus VehicleCommandReceiver::buildLinkStatus(LinkPhyMode reportedLinkMode) const {
     return CarLinkStatus{reportedLinkMode, isArmed(_armingCount), _failsafeTripCount,
-                         _mailbox.status().lostCommandCount, _echoTimestampMicros,
-                         static_cast<uint32_t>(micros()) - _echoReceivedAtMicros, _loopGaps.longestGapMs()};
+                         _mailbox.getStatus().lostCommandCount, _echoTimestampMicros,
+                         static_cast<uint32_t>(micros()) - _echoReceivedAtMicros, _loopGaps.getLongestGapMs()};
 }
 
 void VehicleCommandReceiver::sendTelemetry(LinkPhyMode reportedLinkMode, unsigned long now) {
-    sendCarTelemetry(linkStatus(reportedLinkMode));
+    sendCarTelemetry(buildLinkStatus(reportedLinkMode));
     _lastTelemetryAtMs = now;
 }
 
@@ -115,8 +115,8 @@ void VehicleCommandReceiver::dispatch(const VehicleData& command) {
     // it, report the new mode FIRST, while both boards are still on the shared PHY, and
     // only then switch — so the transmitter hears "I'm on the new PHY" before either
     // board leaves the current one. See comm/LinkModeLogic.h.
-    const LinkPhyMode transmitterDesired = linkModeFromWire(command.linkMode);
-    if (!rxShouldAdopt(transmitterDesired, _recovery.appliedMode())) return;
+    const LinkPhyMode transmitterDesired = decodeLinkMode(command.linkMode);
+    if (!shouldReceiverAdopt(transmitterDesired, _recovery.getAppliedMode())) return;
 
     sendTelemetry(transmitterDesired, now);
     applyLinkPhyMode(transmitterDesired == LinkPhyMode::LongRange);
@@ -133,7 +133,7 @@ void VehicleCommandReceiver::consumePendingCommand() {
         debugLogger.log("Command gap exceeded watchdog timeout; re-arming required");
     }
 
-    VehicleData command;
+    VehicleData command{};
     if (_mailbox.take(command)) dispatch(command);
 }
 
@@ -154,7 +154,7 @@ void VehicleCommandReceiver::applyPacketLossFailsafe(const CommandMailbox::Statu
 }
 
 void VehicleCommandReceiver::logProtocolMismatch() {
-    const uint32_t rejectedPacketCount = _mailbox.status().rejectedPacketCount;
+    const uint32_t rejectedPacketCount = _mailbox.getStatus().rejectedPacketCount;
     if (rejectedPacketCount == _loggedRejectedPacketCount) return;
     if (!DebugLogger::isDue(_mismatchLoggedAtMs, PROTOCOL_MISMATCH_HOLD_MS)) return;
     _loggedRejectedPacketCount = rejectedPacketCount;
@@ -169,7 +169,7 @@ void VehicleCommandReceiver::update() {
     // The clock is read AFTER the snapshot. A command the callback stamps one
     // millisecond later than an earlier reading would make the subtraction wrap, and
     // weeks of apparent silence would trip the failsafe in the middle of a drive.
-    const CommandMailbox::Status status = _mailbox.status();
+    const CommandMailbox::Status status = _mailbox.getStatus();
     const unsigned long now = millis();
     const unsigned long sinceLastCommandMs = now - status.lastCommandAtMs;
     _loopGaps.notePass(now);
@@ -178,8 +178,8 @@ void VehicleCommandReceiver::update() {
     _recovery.update(now, sinceLastCommandMs, status.everReceivedCommand);
 
     if (isLinkAlive() && now - _lastTelemetryAtMs >= TELEMETRY_INTERVAL_MS) {
-        sendTelemetry(_recovery.appliedMode(), now);
+        sendTelemetry(_recovery.getAppliedMode(), now);
     }
     logProtocolMismatch();
-    if (logCarHealthIfDue(linkStatus(_recovery.appliedMode()))) _loopGaps.startWindow();
+    if (logCarHealthIfDue(buildLinkStatus(_recovery.getAppliedMode()))) _loopGaps.startWindow();
 }

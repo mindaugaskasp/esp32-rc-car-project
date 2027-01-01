@@ -67,7 +67,7 @@ void blinkStatusLedOnChange(StatusColor color, uint16_t periodMs) {
 
 void updateStatusLed() {
     if (blinkPeriodMs == 0) return;  // solid — nothing to advance
-    unsigned long now = millis();
+    const unsigned long now = millis();
     if (now - lastToggleMs < blinkPeriodMs) return;
     lastToggleMs = now;
     blinkPhaseOn = !blinkPhaseOn;

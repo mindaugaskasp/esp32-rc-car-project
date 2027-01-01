@@ -10,9 +10,9 @@ void setUp() {}
 void tearDown() {}
 
 static int throttleCommandFor(int rawThrottle, DriveMode mode) {
-    const ThrottleLimit limit = throttleLimitForDriveMode(mode, THROTTLE_RATE, referenceDriveTrain());
-    return conditionAxis(rawThrottle, COMMAND_CENTER, THROTTLE_JOY_MIN, THROTTLE_JOY_MAX,
-                         JOY_DEADZONE_Y, THROTTLE_EXPO, limit.ratePerMille, limit.floorPerMille);
+    const ThrottleLimit limit = buildThrottleLimitForDriveMode(mode, THROTTLE_RATE, buildReferenceDriveTrain());
+    return computeConditionedAxis(rawThrottle, COMMAND_CENTER, THROTTLE_JOY_MIN, THROTTLE_JOY_MAX,
+                                  JOY_DEADZONE_Y, THROTTLE_EXPO, limit.ratePerMille, limit.floorPerMille);
 }
 
 static int deflectionFor(int rawThrottle, DriveMode mode) {
@@ -24,48 +24,48 @@ static int deflectionFor(int rawThrottle, DriveMode mode) {
 
 void test_index_round_trip_covers_every_mode() {
     for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
-        TEST_ASSERT_EQUAL_INT8(index, indexOfDriveMode(driveModeAtIndex(index)));
+        TEST_ASSERT_EQUAL_INT8(index, getIndexOfDriveMode(getDriveModeAtIndex(index)));
     }
 }
 
 void test_index_outside_the_list_falls_back_to_slowest() {
-    TEST_ASSERT_TRUE(driveModeAtIndex(-1) == DriveMode::Turtle);
-    TEST_ASSERT_TRUE(driveModeAtIndex(DRIVE_MODE_COUNT) == DriveMode::Turtle);
+    TEST_ASSERT_TRUE(getDriveModeAtIndex(-1) == DriveMode::Turtle);
+    TEST_ASSERT_TRUE(getDriveModeAtIndex(DRIVE_MODE_COUNT) == DriveMode::Turtle);
 }
 
 void test_caps_come_from_config() {
-    TEST_ASSERT_EQUAL(DRIVE_MODE_TURTLE_RATE, tunedThrottleCapForDriveMode(DriveMode::Turtle));
-    TEST_ASSERT_EQUAL(DRIVE_MODE_SUPER_SLOW_RATE, tunedThrottleCapForDriveMode(DriveMode::SuperSlow));
-    TEST_ASSERT_EQUAL(DRIVE_MODE_SLOW_RATE, tunedThrottleCapForDriveMode(DriveMode::Slow));
-    TEST_ASSERT_EQUAL(DRIVE_MODE_AVERAGE_RATE, tunedThrottleCapForDriveMode(DriveMode::Average));
-    TEST_ASSERT_EQUAL(RESPONSE_FULL_SCALE, tunedThrottleCapForDriveMode(DriveMode::FullPower));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_TURTLE_RATE, getTunedThrottleCapForDriveMode(DriveMode::Turtle));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_SUPER_SLOW_RATE, getTunedThrottleCapForDriveMode(DriveMode::SuperSlow));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_SLOW_RATE, getTunedThrottleCapForDriveMode(DriveMode::Slow));
+    TEST_ASSERT_EQUAL(DRIVE_MODE_AVERAGE_RATE, getTunedThrottleCapForDriveMode(DriveMode::Average));
+    TEST_ASSERT_EQUAL(RESPONSE_FULL_SCALE, getTunedThrottleCapForDriveMode(DriveMode::FullPower));
 }
 
 void test_caps_increase_with_the_menu_order() {
     for (int8_t index = 1; index < DRIVE_MODE_COUNT; index++) {
-        TEST_ASSERT_LESS_THAN(tunedThrottleCapForDriveMode(driveModeAtIndex(index)),
-                              tunedThrottleCapForDriveMode(driveModeAtIndex(index - 1)));
+        TEST_ASSERT_LESS_THAN(getTunedThrottleCapForDriveMode(getDriveModeAtIndex(index)),
+                              getTunedThrottleCapForDriveMode(getDriveModeAtIndex(index - 1)));
     }
 }
 
 // A cap at or under the floor would leave the stick nothing to modulate.
 void test_every_limited_mode_keeps_range_above_the_floor() {
     for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
-        const ThrottleLimit limit = throttleLimitForDriveMode(driveModeAtIndex(index), THROTTLE_RATE, referenceDriveTrain());
+        const ThrottleLimit limit = buildThrottleLimitForDriveMode(getDriveModeAtIndex(index), THROTTLE_RATE, buildReferenceDriveTrain());
         TEST_ASSERT_GREATER_THAN(limit.floorPerMille, limit.ratePerMille);
     }
 }
 
 void test_displayed_percent_matches_the_cap() {
     TEST_ASSERT_EQUAL(DRIVE_MODE_SLOW_RATE * 100 / RESPONSE_FULL_SCALE,
-                      driveModeMaxThrottlePercent(DriveMode::Slow, referenceDriveTrain()));
-    TEST_ASSERT_EQUAL(100, driveModeMaxThrottlePercent(DriveMode::FullPower, referenceDriveTrain()));
+                      getDriveModeMaxThrottlePercent(DriveMode::Slow, buildReferenceDriveTrain()));
+    TEST_ASSERT_EQUAL(100, getDriveModeMaxThrottlePercent(DriveMode::FullPower, buildReferenceDriveTrain()));
 }
 
 void test_every_mode_is_named() {
     for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
-        TEST_ASSERT_NOT_NULL(driveModeName(driveModeAtIndex(index)));
-        TEST_ASSERT_TRUE(driveModeName(driveModeAtIndex(index))[0] != '\0');
+        TEST_ASSERT_NOT_NULL(getDriveModeName(getDriveModeAtIndex(index)));
+        TEST_ASSERT_TRUE(getDriveModeName(getDriveModeAtIndex(index))[0] != '\0');
     }
 }
 
@@ -74,30 +74,30 @@ void test_every_mode_is_named() {
 // Full Power must stay exactly what the tuned configuration already described, or
 // selecting it would not restore the behavior the car was calibrated for.
 void test_full_power_is_the_tuned_rate_with_no_floor() {
-    const ThrottleLimit limit = throttleLimitForDriveMode(DriveMode::FullPower, THROTTLE_RATE, referenceDriveTrain());
+    const ThrottleLimit limit = buildThrottleLimitForDriveMode(DriveMode::FullPower, THROTTLE_RATE, buildReferenceDriveTrain());
     TEST_ASSERT_EQUAL(THROTTLE_RATE, limit.ratePerMille);
     TEST_ASSERT_EQUAL(RESPONSE_NO_FLOOR, limit.floorPerMille);
 }
 
 void test_limited_modes_scale_the_tuned_rate() {
     TEST_ASSERT_EQUAL(THROTTLE_RATE * DRIVE_MODE_SLOW_RATE / RESPONSE_FULL_SCALE,
-                      throttleLimitForDriveMode(DriveMode::Slow, THROTTLE_RATE, referenceDriveTrain()).ratePerMille);
+                      buildThrottleLimitForDriveMode(DriveMode::Slow, THROTTLE_RATE, buildReferenceDriveTrain()).ratePerMille);
     TEST_ASSERT_EQUAL(THROTTLE_RATE * DRIVE_MODE_AVERAGE_RATE / RESPONSE_FULL_SCALE,
-                      throttleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE, referenceDriveTrain()).ratePerMille);
+                      buildThrottleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE, buildReferenceDriveTrain()).ratePerMille);
 }
 
 void test_limited_modes_carry_the_floor() {
     TEST_ASSERT_EQUAL(DRIVE_MODE_THROTTLE_FLOOR,
-                      throttleLimitForDriveMode(DriveMode::Slow, THROTTLE_RATE, referenceDriveTrain()).floorPerMille);
+                      buildThrottleLimitForDriveMode(DriveMode::Slow, THROTTLE_RATE, buildReferenceDriveTrain()).floorPerMille);
     TEST_ASSERT_EQUAL(DRIVE_MODE_THROTTLE_FLOOR,
-                      throttleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE, referenceDriveTrain()).floorPerMille);
+                      buildThrottleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE, buildReferenceDriveTrain()).floorPerMille);
 }
 
 // --- Safety: neutral is neutral in every mode ---
 
 void test_released_stick_is_exactly_center_in_every_mode() {
     for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
-        const DriveMode mode = driveModeAtIndex(index);
+        const DriveMode mode = getDriveModeAtIndex(index);
         for (int raw = COMMAND_CENTER - JOY_DEADZONE_Y;
              raw <= COMMAND_CENTER + JOY_DEADZONE_Y; raw++) {
             TEST_ASSERT_EQUAL(COMMAND_CENTER, throttleCommandFor(raw, mode));
@@ -108,7 +108,7 @@ void test_released_stick_is_exactly_center_in_every_mode() {
 void test_center_stays_neutral_for_the_receivers_arming_check() {
     for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
         TEST_ASSERT_TRUE(isNeutralThrottleCommand(
-            throttleCommandFor(COMMAND_CENTER, driveModeAtIndex(index))));
+            throttleCommandFor(COMMAND_CENTER, getDriveModeAtIndex(index))));
     }
 }
 
@@ -150,16 +150,16 @@ void test_full_stick_reaches_the_modes_share_of_full_travel() {
 
 void test_full_power_matches_the_unlimited_conditioning() {
     for (int raw = THROTTLE_JOY_MIN; raw <= THROTTLE_JOY_MAX; raw += 37) {
-        const int unlimited = conditionAxis(raw, COMMAND_CENTER, THROTTLE_JOY_MIN,
-                                            THROTTLE_JOY_MAX, JOY_DEADZONE_Y, THROTTLE_EXPO,
-                                            THROTTLE_RATE, RESPONSE_NO_FLOOR);
+        const int unlimited = computeConditionedAxis(raw, COMMAND_CENTER, THROTTLE_JOY_MIN,
+                                                     THROTTLE_JOY_MAX, JOY_DEADZONE_Y, THROTTLE_EXPO,
+                                                     THROTTLE_RATE, RESPONSE_NO_FLOOR);
         TEST_ASSERT_EQUAL(unlimited, throttleCommandFor(raw, DriveMode::FullPower));
     }
 }
 
 void test_command_never_falls_as_the_stick_rises() {
     for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
-        const DriveMode mode = driveModeAtIndex(index);
+        const DriveMode mode = getDriveModeAtIndex(index);
         int previous = throttleCommandFor(THROTTLE_JOY_MIN, mode);
         for (int raw = THROTTLE_JOY_MIN + 1; raw <= THROTTLE_JOY_MAX; raw++) {
             const int current = throttleCommandFor(raw, mode);
@@ -185,36 +185,36 @@ static void forEveryDriveTrain(void (*check)(const DriveTrain& driveTrain)) {
 
 void test_the_reference_drive_train_leaves_every_cap_as_tuned() {
     for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
-        const DriveMode mode = driveModeAtIndex(index);
-        TEST_ASSERT_EQUAL(tunedThrottleCapForDriveMode(mode),
-                          throttleCapForDriveMode(mode, referenceDriveTrain()));
+        const DriveMode mode = getDriveModeAtIndex(index);
+        TEST_ASSERT_EQUAL(getTunedThrottleCapForDriveMode(mode),
+                          getThrottleCapForDriveMode(mode, buildReferenceDriveTrain()));
     }
 }
 
 void test_a_smaller_pinion_raises_a_limited_cap_in_proportion() {
     const int smallerPinionTeeth = DRIVE_MODE_REFERENCE_PINION_TEETH * 2 / 3;
     TEST_ASSERT_EQUAL(DRIVE_MODE_TURTLE_RATE * DRIVE_MODE_REFERENCE_PINION_TEETH / smallerPinionTeeth,
-                      throttleCapForDriveMode(DriveMode::Turtle, withPinion(smallerPinionTeeth)));
+                      getThrottleCapForDriveMode(DriveMode::Turtle, withPinion(smallerPinionTeeth)));
 }
 
 void test_a_cap_never_exceeds_the_whole_scale() {
-    TEST_ASSERT_EQUAL(RESPONSE_FULL_SCALE, throttleCapForDriveMode(DriveMode::Average, withPinion(PINION_TEETH_MIN)));
+    TEST_ASSERT_EQUAL(RESPONSE_FULL_SCALE, getThrottleCapForDriveMode(DriveMode::Average, withPinion(PINION_TEETH_MIN)));
 }
 
 void test_a_limited_mode_keeps_its_floor_when_its_cap_reaches_the_whole_scale() {
-    const ThrottleLimit limit = throttleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE, withPinion(PINION_TEETH_MIN));
+    const ThrottleLimit limit = buildThrottleLimitForDriveMode(DriveMode::Average, THROTTLE_RATE, withPinion(PINION_TEETH_MIN));
     TEST_ASSERT_EQUAL(DRIVE_MODE_THROTTLE_FLOOR, limit.floorPerMille);
 }
 
 void test_a_bigger_battery_lowers_a_limited_cap_in_proportion() {
     const DriveTrain biggerBattery{DRIVE_MODE_REFERENCE_PINION_TEETH, BATTERY_CAR_CELL_COUNT_MAX};
     TEST_ASSERT_EQUAL(DRIVE_MODE_AVERAGE_RATE * DRIVE_MODE_REFERENCE_CELL_COUNT / BATTERY_CAR_CELL_COUNT_MAX,
-                      throttleCapForDriveMode(DriveMode::Average, biggerBattery));
+                      getThrottleCapForDriveMode(DriveMode::Average, biggerBattery));
 }
 
 void test_full_power_ignores_the_drive_train() {
     forEveryDriveTrain([](const DriveTrain& driveTrain) {
-        const ThrottleLimit limit = throttleLimitForDriveMode(DriveMode::FullPower, THROTTLE_RATE, driveTrain);
+        const ThrottleLimit limit = buildThrottleLimitForDriveMode(DriveMode::FullPower, THROTTLE_RATE, driveTrain);
         TEST_ASSERT_EQUAL(THROTTLE_RATE, limit.ratePerMille);
         TEST_ASSERT_EQUAL(RESPONSE_NO_FLOOR, limit.floorPerMille);
     });
@@ -224,7 +224,7 @@ void test_every_drive_train_leaves_every_limited_mode_range_above_the_floor() {
     forEveryDriveTrain([](const DriveTrain& driveTrain) {
         for (int8_t index = 0; index < DRIVE_MODE_COUNT; index++) {
             TEST_ASSERT_GREATER_THAN(DRIVE_MODE_THROTTLE_FLOOR,
-                                     throttleCapForDriveMode(driveModeAtIndex(index), driveTrain));
+                                     getThrottleCapForDriveMode(getDriveModeAtIndex(index), driveTrain));
         }
     });
 }
@@ -232,8 +232,8 @@ void test_every_drive_train_leaves_every_limited_mode_range_above_the_floor() {
 void test_caps_never_decrease_with_the_menu_order_on_any_drive_train() {
     forEveryDriveTrain([](const DriveTrain& driveTrain) {
         for (int8_t index = 1; index < DRIVE_MODE_COUNT; index++) {
-            TEST_ASSERT_GREATER_OR_EQUAL(throttleCapForDriveMode(driveModeAtIndex(index - 1), driveTrain),
-                                         throttleCapForDriveMode(driveModeAtIndex(index), driveTrain));
+            TEST_ASSERT_GREATER_OR_EQUAL(getThrottleCapForDriveMode(getDriveModeAtIndex(index - 1), driveTrain),
+                                         getThrottleCapForDriveMode(getDriveModeAtIndex(index), driveTrain));
         }
     });
 }

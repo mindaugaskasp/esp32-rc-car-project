@@ -19,7 +19,7 @@ static int scanStepsDone = 0;
 
 ChannelScanResult scanForQuietestChannel() {
     scanStepsDone = 0;
-    return scanForBestChannel([]() {
+    return scanForBestChannel([] {
         scanStepsDone++;
         bootScreen.show("Looking for best wifi channel", scanStepsDone * SCAN_SHARE_PERCENT / CHANNEL_SCAN_PROGRESS_STEPS);
     });
@@ -33,7 +33,7 @@ bool isCarAnsweringOnLastChannel(uint8_t lastChannel) {
     const uint32_t deliveredBeforeCalling = getRadioDeliveryStats().deliveredCount;
     const unsigned long startedAtMs = millis();
     while (millis() - startedAtMs < LINK_LAST_CHANNEL_CALL_MS) {
-        sendVehicleCommand(makeNeutralCommand());
+        sendVehicleCommand(buildNeutralCommand());
         const unsigned long elapsedMs = millis() - startedAtMs;
         bootScreen.show(activity, static_cast<int>(elapsedMs * PERCENT_FULL / LINK_LAST_CHANNEL_CALL_MS), "Rtap:skip");
         if (readButton(STEERING_SW_PIN)) break;

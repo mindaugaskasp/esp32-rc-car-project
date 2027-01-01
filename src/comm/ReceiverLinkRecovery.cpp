@@ -58,7 +58,7 @@ void ReceiverLinkRecovery::joinOperationalChannel(unsigned long now) {
     _phaseStartedAt = now;
     _joinedChannelAt = now;
     tuneRadioTo(_operationalChannel);
-    retainLinkChannel(_operationalChannel);
+    setRetainedLinkChannel(_operationalChannel);
     debugLogger.logf("[RESYNC] Serving on channel %d", _operationalChannel);
 }
 
@@ -98,17 +98,17 @@ void ReceiverLinkRecovery::revertPhyOnLinkLoss(unsigned long silentMs) {
     debugLogger.log("[LINKMODE] Link lost — telemetry rate back to Standard");
 }
 
-unsigned long ReceiverLinkRecovery::silenceForSchedule(unsigned long now, unsigned long sinceLastCommandMs) const {
-    if (_searchingFromStart) return silenceWhileSearchingFromStart(sinceLastCommandMs, now - _searchStartedAt);
-    return silenceForChannelSchedule(sinceLastCommandMs, now - _joinedChannelAt);
+unsigned long ReceiverLinkRecovery::computeSilenceForSchedule(unsigned long now, unsigned long sinceLastCommandMs) const {
+    if (_searchingFromStart) return computeSilenceWhileSearchingFromStart(sinceLastCommandMs, now - _searchStartedAt);
+    return computeSilenceForChannelSchedule(sinceLastCommandMs, now - _joinedChannelAt);
 }
 
 void ReceiverLinkRecovery::followChannelSchedule(unsigned long now, unsigned long sinceLastCommandMs) {
-    const unsigned long silentMs = silenceForSchedule(now, sinceLastCommandMs);
+    const unsigned long silentMs = computeSilenceForSchedule(now, sinceLastCommandMs);
     if (silentMs < LINK_DISCOVERY_ALTERNATE_AFTER_MS) _searchLogged = false;
 
-    const LinkChannelPhase wanted = nextLinkChannelPhase(_channelPhase, silentMs, now - _phaseStartedAt,
-                                                         RECEIVER_DISCOVERY_WINDOWS);
+    const LinkChannelPhase wanted = getNextLinkChannelPhase(_channelPhase, silentMs, now - _phaseStartedAt,
+                                                            RECEIVER_DISCOVERY_WINDOWS);
     if (wanted == _channelPhase) return;
 
     _channelPhase = wanted;

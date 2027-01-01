@@ -36,9 +36,9 @@ private:
 
     void showRelease(int secondsLeft);
     void showMeasuring(int progressRaw);
-    void showSweepX(int rawX);
-    void showSweepY(int rawY);
-    void showResult();
+    void showSweepX(int rawX) const;
+    void showSweepY(int rawY) const;
+    void showResult() const;
     void saveResults() const;
-    void printResults();
+    void printResults() const;
 };

@@ -7,3 +7,7 @@
 //
 // Call once, first thing in setup().
 void startFirmwareProbation();
+
+// True until this boot has run for FIRMWARE_PROBATION_MS, whichever way its firmware was
+// uploaded.
+bool isFirmwareOnProbation();

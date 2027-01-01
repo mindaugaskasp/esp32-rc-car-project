@@ -4,17 +4,14 @@
 #include "comm/DataTypes.h"
 #include "ui/calibration/ResponseTuningLogic.h"
 #include "drivers/controls/NavigationGestureLogic.h"
+#include "drivers/display/ScreenDriver.h"
 
-
-
-// Live "feel" tuner: the tuned actuator moves in real time while you shape its
-// response. The drive stick commands the actuator through the in-progress deadzone
-// + expo + rate; the free stick nudges the selected parameter; a tap cycles
-// Deadzone -> Expo -> Rate and a double tap confirms. On confirm it prints the
-// resulting #define lines to serial for copying into JoystickConfig.h.
+// Live tuner of one axis: the car follows its stick through the values being tried, while
+// the other stick adjusts the selected one. In Feel a tap goes on to the next value. A
+// double tap saves, and prints the matching #define lines for JoystickConfig.h.
 class ResponseTuningScreen {
 public:
-    void begin(TuningAxis axis);
+    void begin(TuningAxis axis, TuningTopic topic);
     VehicleData update(int rawX, int rawY, NavigationGesture gesture);
     bool isComplete() const;
 
@@ -22,12 +19,11 @@ private:
     enum class State : uint8_t { Adjusting, Confirmed };
 
     TuningAxis _axis = TuningAxis::Throttle;
+    TuningTopic _topic = TuningTopic::Feel;
     State _state = State::Adjusting;
     TuningParameter _selected = TuningParameter::Deadzone;
 
-    int _deadzone = 0;
-    int _expo = 0;
-    int _rate = 0;
+    AxisTuning _tuning{}; // the saved calibration with the values being tried
 
     unsigned long _lastAdjustMs = 0;
 
@@ -36,19 +32,16 @@ private:
     static constexpr int ADJUST_THRESHOLD_RAW = 800; // free-stick deflection to start adjusting
     static constexpr unsigned long ADJUST_INTERVAL_MS = 40; // repeat cadence while held
 
-    int driveAxisRaw(int rawX, int rawY) const;
-    int adjustAxisRaw(int rawX, int rawY) const;
-    int driveCenter() const;
-    int adjustCenter() const;
-    int conditionedCommand(int driveRaw) const;
-    VehicleData buildCommand(int conditionedDrive) const;
+    int getDriveAxisRaw(int rawX, int rawY) const;
+    int getAdjustAxisRaw(int rawX, int rawY) const;
+    int getAdjustCenter() const;
+    VehicleData buildDriveCommand(int conditionedDrive) const;
 
     void applyAdjust(int adjustRaw, unsigned long now);
     void confirm();
 
-    void showAdjusting(int conditionedDrive);
+    void showAdjusting(int driveRaw);
+    void drawFeel(ScreenDriver& driver, int command) const;
     void showConfirmed();
     void printResults() const;
-
-    int selectedValue() const;
 };

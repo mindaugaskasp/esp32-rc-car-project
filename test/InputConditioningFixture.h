@@ -8,7 +8,7 @@ static const int MAX_RAW = 4000;
 static const int DEADZONE = 100;
 static const int SPAN = 2000;
 
-// conditionAxis() returns a command on the fixed wire scale, not in this fixture's
+// computeConditionedAxis() returns a command on the fixed wire scale, not in this fixture's
 // raw units, so expectations are expressed as a fraction of the command half-span.
 // Derived from COMMAND_* rather than hardcoded, so the suite survives a change to
 // the protocol's scale.
@@ -23,5 +23,5 @@ inline int commandBelow(long numerator, long denominator) {
 }
 
 inline int linearAxis(int raw) {
-    return conditionAxis(raw, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, RESPONSE_FULL_SCALE, RESPONSE_NO_FLOOR);
+    return computeConditionedAxis(raw, CENTER, MIN_RAW, MAX_RAW, DEADZONE, 0, RESPONSE_FULL_SCALE, RESPONSE_NO_FLOOR);
 }

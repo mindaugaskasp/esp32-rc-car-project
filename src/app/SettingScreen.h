@@ -9,7 +9,7 @@ public:
     virtual void update(int joystickY, NavigationGesture gesture) = 0;
 
     // True once per request, so the caller must act on it the tick it is read.
-    bool wantsExit() {
+    bool takeExitRequest() {
         const bool requested = _exitRequested;
         _exitRequested = false;
         return requested;

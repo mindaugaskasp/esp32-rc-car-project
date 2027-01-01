@@ -7,7 +7,7 @@
 
 // Scales the divider tap voltage back up to battery voltage:
 // Vbat = Vpin × (TOP + BOTTOM) / BOTTOM. Guards nonsense divider values.
-inline int batteryMillivoltsFromAdc(int adcMillivolts, long dividerTopOhms, long dividerBottomOhms) {
+inline int computeBatteryMillivoltsFromAdc(int adcMillivolts, long dividerTopOhms, long dividerBottomOhms) {
     if (adcMillivolts < 0) adcMillivolts = 0;
     if (dividerTopOhms < 0 || dividerBottomOhms <= 0) return 0;
     return static_cast<int>(static_cast<long>(adcMillivolts) * (dividerTopOhms + dividerBottomOhms)
@@ -38,12 +38,12 @@ inline bool updateLowVoltageWarning(bool wasLow, int packMillivolts, int cellCou
 // previous value means "filter not primed yet" and adopts the sample directly.
 // A nonzero delta always steps at least 1mV — integer rounding would otherwise
 // park the filter 1mV away from a steady input forever.
-inline int smoothBatteryMillivolts(int previousMillivolts, int sampleMillivolts,
-                                   int smoothingNum, int smoothingDen) {
+inline int computeSmoothedBatteryMillivolts(int previousMillivolts, int sampleMillivolts,
+                                            int smoothingNum, int smoothingDen) {
     if (previousMillivolts < 0) return sampleMillivolts;
     if (smoothingDen <= 0 || smoothingNum <= 0 || smoothingNum >= smoothingDen) return sampleMillivolts;
-    long weightedDelta = static_cast<long>(sampleMillivolts - previousMillivolts) * smoothingNum;
-    long rounded = weightedDelta >= 0 ? weightedDelta + smoothingDen / 2 : weightedDelta - smoothingDen / 2;
+    const long weightedDelta = static_cast<long>(sampleMillivolts - previousMillivolts) * smoothingNum;
+    const long rounded = weightedDelta >= 0 ? weightedDelta + smoothingDen / 2 : weightedDelta - smoothingDen / 2;
     long step = rounded / smoothingDen;
     if (step == 0 && sampleMillivolts != previousMillivolts) {
         step = sampleMillivolts > previousMillivolts ? 1 : -1;
@@ -64,7 +64,7 @@ constexpr CellChargePoint LITHIUM_CELL_CHARGE_CURVE[] = {
 };
 constexpr int LITHIUM_CELL_CHARGE_POINT_COUNT = sizeof(LITHIUM_CELL_CHARGE_CURVE) / sizeof(LITHIUM_CELL_CHARGE_CURVE[0]);
 
-inline int batteryPercentFromMillivolts(int packMillivolts, int cellCount) {
+inline int computeBatteryPercentFromMillivolts(int packMillivolts, int cellCount) {
     if (cellCount <= 0) return 0;
     const int cellMillivolts = packMillivolts / cellCount;
     const CellChargePoint& empty = LITHIUM_CELL_CHARGE_CURVE[0];
@@ -82,7 +82,7 @@ inline int batteryPercentFromMillivolts(int packMillivolts, int cellCount) {
 // Holds the shown percentage until the estimate has moved a full hysteresis step
 // away, so a reading hovering between two values does not flicker. A negative shown
 // value means nothing is shown yet. Empty and full are always reached.
-inline int steadiedBatteryPercent(int shownPercent, int estimatedPercent, int hysteresisPercent) {
+inline int computeSteadiedBatteryPercent(int shownPercent, int estimatedPercent, int hysteresisPercent) {
     if (shownPercent < 0) return estimatedPercent;
     const int emptyPercent = LITHIUM_CELL_CHARGE_CURVE[0].percent;
     const int fullPercent = LITHIUM_CELL_CHARGE_CURVE[LITHIUM_CELL_CHARGE_POINT_COUNT - 1].percent;

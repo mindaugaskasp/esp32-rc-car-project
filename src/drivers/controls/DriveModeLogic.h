@@ -22,7 +22,7 @@ static_assert(static_cast<int8_t>(DriveMode::FullPower) + 1 == DRIVE_MODE_COUNT,
               "DRIVE_MODE_COUNT must match the DriveMode enum");
 
 // What the throttle axis is conditioned with for the selected mode — see
-// shapeDeflection() in InputConditioningLogic.h for both fields' meaning.
+// computeShapedDeflection() in InputConditioningLogic.h for both fields' meaning.
 struct ThrottleLimit {
     int ratePerMille;
     int floorPerMille;
@@ -31,7 +31,7 @@ struct ThrottleLimit {
 // Share of full power the mode allows on the drive train the caps were tuned on,
 // per-mille. Full Power is the whole scale, so it is the one mode that adds nothing
 // to the tuned configuration.
-inline int tunedThrottleCapForDriveMode(DriveMode mode) {
+inline int getTunedThrottleCapForDriveMode(DriveMode mode) {
     switch (mode) {
         case DriveMode::Turtle: return DRIVE_MODE_TURTLE_RATE;
         case DriveMode::SuperSlow: return DRIVE_MODE_SUPER_SLOW_RATE;
@@ -43,14 +43,14 @@ inline int tunedThrottleCapForDriveMode(DriveMode mode) {
 }
 
 inline bool isLimitedDriveMode(DriveMode mode) {
-    return tunedThrottleCapForDriveMode(mode) < RESPONSE_FULL_SCALE;
+    return getTunedThrottleCapForDriveMode(mode) < RESPONSE_FULL_SCALE;
 }
 
 // The mode's cap on the fitted drive train: the share of full power that gives the road
 // speed the mode was tuned for.
-inline int throttleCapForDriveMode(DriveMode mode, const DriveTrain& driveTrain) {
+inline int getThrottleCapForDriveMode(DriveMode mode, const DriveTrain& driveTrain) {
     if (!isLimitedDriveMode(mode)) return RESPONSE_FULL_SCALE;
-    const int capPerMille = throttleForSameRoadSpeed(tunedThrottleCapForDriveMode(mode), driveTrain);
+    const int capPerMille = computeThrottleForSameRoadSpeed(getTunedThrottleCapForDriveMode(mode), driveTrain);
     const int lowestCapPerMille = DRIVE_MODE_THROTTLE_FLOOR + DRIVE_MODE_MIN_RANGE;
     if (capPerMille < lowestCapPerMille) return lowestCapPerMille;
     return capPerMille > RESPONSE_FULL_SCALE ? RESPONSE_FULL_SCALE : capPerMille;
@@ -61,17 +61,17 @@ inline int throttleCapForDriveMode(DriveMode mode, const DriveTrain& driveTrain)
 // still gives — and what the limited modes take their share of. An unlimited mode
 // carries no floor, leaving the default behavior byte-for-byte unchanged; a limited
 // one keeps it even when a small pinion has raised its cap to the whole scale.
-inline ThrottleLimit throttleLimitForDriveMode(DriveMode mode, int tunedRatePerMille, const DriveTrain& driveTrain) {
+inline ThrottleLimit buildThrottleLimitForDriveMode(DriveMode mode, int tunedRatePerMille, const DriveTrain& driveTrain) {
     if (!isLimitedDriveMode(mode)) return ThrottleLimit{tunedRatePerMille, RESPONSE_NO_FLOOR};
-    return ThrottleLimit{tunedRatePerMille * throttleCapForDriveMode(mode, driveTrain) / RESPONSE_FULL_SCALE,
+    return ThrottleLimit{tunedRatePerMille * getThrottleCapForDriveMode(mode, driveTrain) / RESPONSE_FULL_SCALE,
                          DRIVE_MODE_THROTTLE_FLOOR};
 }
 
-inline int driveModeMaxThrottlePercent(DriveMode mode, const DriveTrain& driveTrain) {
-    return throttleCapForDriveMode(mode, driveTrain) * 100 / RESPONSE_FULL_SCALE;
+inline int getDriveModeMaxThrottlePercent(DriveMode mode, const DriveTrain& driveTrain) {
+    return getThrottleCapForDriveMode(mode, driveTrain) * 100 / RESPONSE_FULL_SCALE;
 }
 
-inline const char* driveModeName(DriveMode mode) {
+inline const char* getDriveModeName(DriveMode mode) {
     switch (mode) {
         case DriveMode::Turtle: return "Turtle";
         case DriveMode::SuperSlow: return "Super Slow";
@@ -84,11 +84,16 @@ inline const char* driveModeName(DriveMode mode) {
 
 // Row index <-> mode, for the Drive Mode screen. An index outside the list falls
 // back to the slowest mode, which is index 0.
-inline DriveMode driveModeAtIndex(int8_t index) {
+inline DriveMode getDriveModeAtIndex(int8_t index) {
     if (index < 0 || index >= DRIVE_MODE_COUNT) return DriveMode::Turtle;
     return static_cast<DriveMode>(index);
 }
 
-inline int8_t indexOfDriveMode(DriveMode mode) {
+inline int8_t getIndexOfDriveMode(DriveMode mode) {
     return static_cast<int8_t>(mode);
+}
+
+// One faster; from the fastest back to the slowest.
+inline DriveMode getNextDriveMode(DriveMode mode) {
+    return getDriveModeAtIndex(static_cast<int8_t>((getIndexOfDriveMode(mode) + 1) % DRIVE_MODE_COUNT));
 }

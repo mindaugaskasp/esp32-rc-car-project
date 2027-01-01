@@ -82,7 +82,7 @@ VehicleData JoystickCalibrationScreen::update(int rawX, int rawY, NavigationGest
         case State::SweepY: updateSweepY(rawY, advance, now); break;
         case State::Complete: showResult(); break;
     }
-    return makeNeutralCommand();
+    return buildNeutralCommand();
 }
 
 bool JoystickCalibrationScreen::isComplete() const { return _state == State::Complete; }
@@ -100,7 +100,7 @@ void JoystickCalibrationScreen::showMeasuring(int progressRaw) {
     if (driver) drawCalibrationStep(*driver,"JOY CALIBRATION", 1, 3, "Measuring center...", progressRaw);
 }
 
-void JoystickCalibrationScreen::showSweepX(int rawX) {
+void JoystickCalibrationScreen::showSweepX(int rawX) const {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
     char instruction[44];
@@ -108,7 +108,7 @@ void JoystickCalibrationScreen::showSweepX(int rawX) {
     drawCalibrationStep(*driver,"JOY CAL - X AXIS", 2, 3, instruction, rawX);
 }
 
-void JoystickCalibrationScreen::showSweepY(int rawY) {
+void JoystickCalibrationScreen::showSweepY(int rawY) const {
     ScreenDriver* driver = getScreenDriver();
     if (!driver) return;
     char instruction[44];
@@ -119,27 +119,27 @@ void JoystickCalibrationScreen::showSweepY(int rawY) {
 // Result holds until throttle (CalibrationFlow) so the user can copy these into
 // ControlConfig.h. Shows both centers, per-axis travel, and the inferred per-axis
 // deadzones; the exact #define lines are also printed to serial by printResults().
-void JoystickCalibrationScreen::showResult() {
+void JoystickCalibrationScreen::showResult() const {
     ScreenDriver* driver = getScreenDriver();
-    if (!driver) return;
-    int deadzoneX = suggestDeadzone(_centerX, _restMinX, _restMaxX);
-    int deadzoneY = suggestDeadzone(_centerY, _restMinY, _restMaxY);
+    if (!driver || !driver->isReadyForFrame()) return;
+    const int deadzoneX = computeSuggestedDeadzone(_centerX, _restMinX, _restMaxX);
+    const int deadzoneY = computeSuggestedDeadzone(_centerY, _restMinY, _restMaxY);
 
     driver->clear();
-    driver->font(ScreenFont::Small);
-    driver->text(0, 7, "JOY CAL RESULT");
-    driver->hline(0, 10, ScreenDriver::W);
+    driver->setFont(ScreenFont::Small);
+    driver->drawText(0, 7, "JOY CAL RESULT");
+    driver->drawHorizontalLine(0, 10, ScreenDriver::W);
 
     char buffer[26];
     snprintf(buffer, sizeof(buffer), "Xc%d lo%d hi%d", _centerX, _minX, _maxX);
-    driver->scrollText(20, buffer);
+    driver->drawScrollingText(20, buffer);
     snprintf(buffer, sizeof(buffer), "Yc%d lo%d hi%d", _centerY, _minY, _maxY);
-    driver->scrollText(30, buffer);
+    driver->drawScrollingText(30, buffer);
     snprintf(buffer, sizeof(buffer), "Deadzone X%d Y%d", deadzoneX, deadzoneY);
-    driver->scrollText(40, buffer);
+    driver->drawScrollingText(40, buffer);
 
-    driver->font(ScreenFont::Tiny);
-    driver->text(0, 62, "Saved.  Rhold:back");
+    driver->setFont(ScreenFont::Tiny);
+    driver->drawText(0, 62, "Saved.  Rhold:back");
     driver->queueFrame();
 }
 
@@ -148,19 +148,19 @@ void JoystickCalibrationScreen::showResult() {
 // transmitter's alone. The expo/rate the Feel wizard owns is carried across
 // untouched — recalibrating the axis must not silently undo a tuned curve.
 void JoystickCalibrationScreen::saveResults() const {
-    const AxisTuning& steering = activeSettings().steering;
-    const AxisTuning& throttle = activeSettings().throttle;
+    const AxisTuning& steering = getActiveSettings().steering;
+    const AxisTuning& throttle = getActiveSettings().throttle;
     saveSteeringTuning(AxisTuning{_centerX, _minX, _maxX,
-                                  suggestDeadzone(_centerX, _restMinX, _restMaxX),
+                                  computeSuggestedDeadzone(_centerX, _restMinX, _restMaxX),
                                   steering.expoPerMille, steering.ratePerMille});
     saveThrottleTuning(AxisTuning{_centerY, _minY, _maxY,
-                                  suggestDeadzone(_centerY, _restMinY, _restMaxY),
+                                  computeSuggestedDeadzone(_centerY, _restMinY, _restMaxY),
                                   throttle.expoPerMille, throttle.ratePerMille});
 }
 
-void JoystickCalibrationScreen::printResults() {
-    int deadzoneX = suggestDeadzone(_centerX, _restMinX, _restMaxX);
-    int deadzoneY = suggestDeadzone(_centerY, _restMinY, _restMaxY);
+void JoystickCalibrationScreen::printResults() const {
+    const int deadzoneX = computeSuggestedDeadzone(_centerX, _restMinX, _restMaxX);
+    const int deadzoneY = computeSuggestedDeadzone(_centerY, _restMinY, _restMaxY);
     debugLogger.logf("[JOY CAL] X center=%d rest[%d..%d] travel[%d..%d]",
                      _centerX, _restMinX, _restMaxX, _minX, _maxX);
     debugLogger.logf("[JOY CAL] Y center=%d rest[%d..%d] travel[%d..%d]",

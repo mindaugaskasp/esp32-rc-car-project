@@ -10,7 +10,7 @@
 static constexpr int QUARTER_DBM_PER_DBM = 4;
 static constexpr int PERCENT_SCALE = 100;
 
-static const char* espNowErrorToString(esp_err_t code) {
+static const char* getEspNowErrorName(esp_err_t code) {
     switch (code) {
         case ESP_OK: return "ESP_OK";
         case ESP_ERR_ESPNOW_NOT_INIT: return "ESP_ERR_ESPNOW_NOT_INIT";
@@ -66,7 +66,7 @@ void initEspNow() {
     applyLinkPhyMode(ESP_NOW_LONG_RANGE);
     applyTransmitPowerLimit();
 
-    esp_err_t initResult = esp_now_init();
+    const esp_err_t initResult = esp_now_init();
     if (initResult != ESP_OK) {
         debugLogger.logf("Failed to initialize ESP-NOW: %d", initResult);
     } else {
@@ -84,6 +84,11 @@ void initEspNow() {
 
 void stopEspNow() {
     esp_now_deinit();
+}
+
+void stopRadio() {
+    stopEspNow();
+    WiFi.mode(WIFI_OFF);
 }
 
 static uint32_t rejectedSendCount = 0;
@@ -115,11 +120,11 @@ void addPeer(const uint8_t* macAddress) {
     peerInfo.encrypt = false;
 #endif
 
-    esp_err_t peerResult = esp_now_add_peer(&peerInfo);
+    const esp_err_t peerResult = esp_now_add_peer(&peerInfo);
     char peerMac[MAC_STRING_BUFFER_SIZE];
     formatMac(peerMac, macAddress);
     if (peerResult != ESP_OK) {
-        debugLogger.logf("Failed to add peer %s: %s (%d)", peerMac, espNowErrorToString(peerResult), peerResult);
+        debugLogger.logf("Failed to add peer %s: %s (%d)", peerMac, getEspNowErrorName(peerResult), peerResult);
     } else {
         debugLogger.logf("Peer added: %s", peerMac);
     }
@@ -133,4 +138,10 @@ void printMacAddress() {
 #else
     debugLogger.logf("Device MAC: %s", WiFi.macAddress().c_str());
 #endif
+}
+
+void formatOwnMac(char* out) {
+    uint8_t mac[MAC_ADDRESS_LENGTH] = {};
+    WiFi.macAddress(mac);
+    formatMac(out, mac);
 }

@@ -14,8 +14,8 @@ protected:
     ~SteppedSettingSelector() = default;
 
 private:
-    virtual int savedValue() const = 0;
-    virtual int steppedValue(int value, int direction) const = 0;
+    virtual int getSavedValue() const = 0;
+    virtual int getSteppedValue(int value, int direction) const = 0;
     virtual void save(int value) = 0;
     virtual void show(int chosenValue) const = 0;
 

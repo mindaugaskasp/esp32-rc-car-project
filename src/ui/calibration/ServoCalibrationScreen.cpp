@@ -9,15 +9,15 @@
 static constexpr const char* WIZARD_TITLE = "SERVO ALIGNMENT";
 static constexpr uint8_t WIZARD_STEP_COUNT = 5;
 
-static int barValueWithinRange(int value, int lowest, int highest) {
+static int computeBarValue(int value, int lowest, int highest) {
     return static_cast<int>(static_cast<long>(value - lowest) * ADC_MAX_RAW / (highest - lowest));
 }
 
 void ServoCalibrationScreen::begin() {
     _state = State::AlignCenter;
-    _calibration = activeSettings().servo;
+    _calibration = getActiveSettings().servo;
     _stepState = HeldAxisRepeatState{};
-    showActiveStep();
+    _isPictureOutdated = true;
 }
 
 void ServoCalibrationScreen::stepActiveValue(int direction) {
@@ -26,12 +26,12 @@ void ServoCalibrationScreen::stepActiveValue(int direction) {
             _calibration.trimMicros = stepServoTrimMicros(_calibration.trimMicros, direction);
             break;
         case State::LeftLimit:
-            _calibration.leftTravelMicros =
-                stepServoTravelMicros(_calibration.leftTravelMicros, direction);
+            _calibration.leftTravelMicros = stepServoTravelMicros(
+                _calibration.leftTravelMicros, direction, computeLargestTravelMicros(_calibration, /*isLeft=*/true));
             break;
         case State::RightLimit:
-            _calibration.rightTravelMicros =
-                stepServoTravelMicros(_calibration.rightTravelMicros, direction);
+            _calibration.rightTravelMicros = stepServoTravelMicros(
+                _calibration.rightTravelMicros, direction, computeLargestTravelMicros(_calibration, /*isLeft=*/false));
             break;
         case State::AlignCenter:
         case State::Direction:
@@ -55,24 +55,38 @@ void ServoCalibrationScreen::advanceToNextStep() {
     }
 }
 
-int ServoCalibrationScreen::heldSteeringCommand() const {
+int ServoCalibrationScreen::getHeldSteeringCommand() const {
     if (_state == State::Direction || _state == State::LeftLimit) return COMMAND_MIN;
     if (_state == State::RightLimit) return COMMAND_MAX;
     return COMMAND_CENTER;
 }
 
 VehicleData ServoCalibrationScreen::update(int rawY, NavigationGesture gesture) {
-    const unsigned long now = millis();
-    if (_state != State::Complete) {
-        stepActiveValue(detectHeldAxisStep(_stepState, rawY, now));
-        if (_state == State::Direction && gesture == NavigationGesture::DoubleTap) {
-            _calibration = withSteeringDirectionSwapped(_calibration);
-        }
-        previewServoCalibration(_calibration);
-        if (gesture == NavigationGesture::Tap) advanceToNextStep();
+    if (_state == State::Complete) {
+        showActiveStep();
+        return buildNeutralCommand();
     }
+    const int step = detectHeldAxisStep(_stepState, rawY, millis());
+    stepActiveValue(step);
+    if (_state == State::Direction && gesture == NavigationGesture::DoubleTap) {
+        _calibration = buildSwappedSteeringCalibration(_calibration);
+    }
+    previewServoCalibration(_calibration);
+    if (gesture == NavigationGesture::Tap) advanceToNextStep();
+    if (step != HELD_AXIS_NONE || gesture != NavigationGesture::None) _isPictureOutdated = true;
+    sendPictureIfOutdated();
+    return buildCommand(getHeldSteeringCommand(), COMMAND_CENTER);
+}
+
+// The whole picture at once, right before the command that moves the servo, so the number
+// and the wheels change together. Holding the loop for the 27 ms this takes is safe here:
+// the throttle stays neutral, and it is a small part of COMMAND_LOSS_TIMEOUT_MS.
+void ServoCalibrationScreen::sendPictureIfOutdated() {
+    ScreenDriver* driver = getScreenDriver();
+    if (!_isPictureOutdated || !driver || !driver->isReadyForFrame()) return;
+    _isPictureOutdated = false;
     showActiveStep();
-    return makeCommand(heldSteeringCommand(), COMMAND_CENTER);
+    driver->sendFrameNow();
 }
 
 bool ServoCalibrationScreen::isComplete() const { return _state == State::Complete; }
@@ -90,8 +104,8 @@ void ServoCalibrationScreen::showActiveStep() const {
             snprintf(instruction, sizeof(instruction), "Trim: %+d us\nY:adj  Rtap:next",
                      _calibration.trimMicros);
             drawCalibrationStep(*driver, WIZARD_TITLE, 2, WIZARD_STEP_COUNT, instruction,
-                                barValueWithinRange(_calibration.trimMicros, SERVO_TRIM_MIN_MICROS,
-                                                    SERVO_TRIM_MAX_MICROS));
+                                computeBarValue(_calibration.trimMicros, SERVO_TRIM_MIN_MICROS,
+                                                SERVO_TRIM_MAX_MICROS));
             break;
         case State::Direction:
             drawCalibrationStep(*driver, WIZARD_TITLE, 3, WIZARD_STEP_COUNT,
@@ -115,8 +129,8 @@ void ServoCalibrationScreen::showTravelLimit(ScreenDriver& driver, uint8_t step,
     snprintf(instruction, sizeof(instruction), "%s travel: %d us\nY:adj  Rtap:%s", side,
              travelMicros, tapAction);
     drawCalibrationStep(driver, WIZARD_TITLE, step, WIZARD_STEP_COUNT, instruction,
-                        barValueWithinRange(travelMicros, SERVO_TRAVEL_MIN_MICROS,
-                                            SERVO_TRAVEL_MAX_MICROS));
+                        computeBarValue(travelMicros, SERVO_TRAVEL_MIN_MICROS,
+                                        SERVO_TRAVEL_MAX_MICROS));
 }
 
 void ServoCalibrationScreen::showResult(ScreenDriver& driver) const {

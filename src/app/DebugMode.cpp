@@ -26,7 +26,7 @@ bool DebugMode::update(int joystickX, int joystickY, NavigationGesture gesture) 
 
     // The command goes out before anything is drawn, so a repaint never delays it.
     const bool exits = gesture == NavigationGesture::LongPress;
-    if (!exits) joystickSender.send(joystickX, joystickY, activeSettings());
+    if (!exits) joystickSender.send(joystickX, joystickY, getActiveSettings());
     draw(joystickX, joystickY);
     return exits;
 }

@@ -12,6 +12,7 @@ struct DashboardData {
     bool carBatteryLow; // latched by DashboardMode (see BatteryLogic.h hysteresis)
     bool remoteBatteryLow;
     const char* driveModeName;
+    int throttleLimitPercent; // where the speedometer's needle stands, also on its way
     int carSignalStrengthDbm; // the remote's signal at the car; 0 = not yet known
     uint8_t wifiChannel; // shown in place of the signal while the car is not linked
     int latencyMs; // -1 = not yet measured

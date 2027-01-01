@@ -5,45 +5,45 @@ void setUp() {}
 void tearDown() {}
 
 void test_the_request_command_is_recognised() {
-    TEST_ASSERT_TRUE(isFirmwareUpdateRequest(makeFirmwareUpdateRequest()));
+    TEST_ASSERT_TRUE(isFirmwareUpdateRequest(buildFirmwareUpdateRequest()));
 }
 
 void test_the_request_command_holds_both_axes_at_centre() {
-    const VehicleData request = makeFirmwareUpdateRequest();
+    const VehicleData request = buildFirmwareUpdateRequest();
     TEST_ASSERT_EQUAL(COMMAND_CENTER, request.servoPosition);
     TEST_ASSERT_EQUAL(COMMAND_CENTER, request.escSpeed);
 }
 
 void test_an_ordinary_command_is_not_a_request() {
-    TEST_ASSERT_FALSE(isFirmwareUpdateRequest(makeNeutralCommand()));
-    TEST_ASSERT_FALSE(isFirmwareUpdateRequest(makeCommand(COMMAND_MAX, COMMAND_MAX)));
+    TEST_ASSERT_FALSE(isFirmwareUpdateRequest(buildNeutralCommand()));
+    TEST_ASSERT_FALSE(isFirmwareUpdateRequest(buildCommand(COMMAND_MAX, COMMAND_MAX)));
 }
 
 void test_a_request_with_throttle_applied_is_refused() {
-    VehicleData request = makeFirmwareUpdateRequest();
+    VehicleData request = buildFirmwareUpdateRequest();
     request.escSpeed = COMMAND_MAX;
     TEST_ASSERT_FALSE(isFirmwareUpdateRequest(request));
 }
 
 void test_a_single_request_frame_is_not_enough() {
     FirmwareUpdateRequestRun run{};
-    TEST_ASSERT_FALSE(isFirmwareUpdateRequestHeld(run, makeFirmwareUpdateRequest(), 1000));
+    TEST_ASSERT_FALSE(isFirmwareUpdateRequestHeld(run, buildFirmwareUpdateRequest(), 1000));
 }
 
 void test_requests_repeated_for_the_hold_time_are_obeyed() {
     FirmwareUpdateRequestRun run{};
-    isFirmwareUpdateRequestHeld(run, makeFirmwareUpdateRequest(), 1000);
-    TEST_ASSERT_FALSE(isFirmwareUpdateRequestHeld(run, makeFirmwareUpdateRequest(),
+    isFirmwareUpdateRequestHeld(run, buildFirmwareUpdateRequest(), 1000);
+    TEST_ASSERT_FALSE(isFirmwareUpdateRequestHeld(run, buildFirmwareUpdateRequest(),
                                                   1000 + FIRMWARE_UPDATE_REQUEST_HOLD_MS - 1));
-    TEST_ASSERT_TRUE(isFirmwareUpdateRequestHeld(run, makeFirmwareUpdateRequest(),
+    TEST_ASSERT_TRUE(isFirmwareUpdateRequestHeld(run, buildFirmwareUpdateRequest(),
                                                  1000 + FIRMWARE_UPDATE_REQUEST_HOLD_MS));
 }
 
 void test_an_ordinary_command_restarts_the_hold() {
     FirmwareUpdateRequestRun run{};
-    isFirmwareUpdateRequestHeld(run, makeFirmwareUpdateRequest(), 1000);
-    isFirmwareUpdateRequestHeld(run, makeNeutralCommand(), 1100);
-    TEST_ASSERT_FALSE(isFirmwareUpdateRequestHeld(run, makeFirmwareUpdateRequest(),
+    isFirmwareUpdateRequestHeld(run, buildFirmwareUpdateRequest(), 1000);
+    isFirmwareUpdateRequestHeld(run, buildNeutralCommand(), 1100);
+    TEST_ASSERT_FALSE(isFirmwareUpdateRequestHeld(run, buildFirmwareUpdateRequest(),
                                                   1000 + FIRMWARE_UPDATE_REQUEST_HOLD_MS));
 }
 

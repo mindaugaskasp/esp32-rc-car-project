@@ -1,10 +1,11 @@
 #include <Arduino.h>
-#include "app/DashboardMode.h"
-#include "app/StartupChannelHandshake.h"
+#include "app/CarLinkStartup.h"
+#include "app/IdleSleep.h"
 #include "app/TransmitterModeMachine.h"
-#include "comm/ChannelScanner.h"
+#include "comm/CarFaultLog.h"
 #include "comm/ChannelSync.h"
 #include "comm/DataTypes.h"
+#include "comm/FirmwareVersion.h"
 #include "comm/LinkModeController.h"
 #include "comm/RemoteLinkLog.h"
 #include "comm/TelemetryLink.h"
@@ -15,17 +16,16 @@
 #include "config/WifiConfig.h"
 #include "drivers/battery/BatteryMonitorDriver.h"
 #include "drivers/controls/NavigationInput.h"
+#include "drivers/controls/StickInput.h"
 #include "drivers/debug/DebugLogger.h"
-#include "drivers/debug/ResetReason.h"
 #include "drivers/debug/SessionLog.h"
 #include "drivers/debug/StatusLedDriver.h"
 #include "drivers/radio/EspNowDriver.h"
 #include "drivers/radio/RadioLinkMonitor.h"
-#include "drivers/radio/RetainedLinkChannel.h"
 #include "drivers/update/FirmwareRollback.h"
 #include "drivers/watchdog/LoopWatchdog.h"
+#include "app/persistence/RecordKeeper.h"
 #include "app/persistence/SettingsStore.h"
-#include "ui/BootScreen.h"
 #include "ui/Screen.h"
 
 // Transmitter entry point: bring the hardware up, join the car, then run the loop.
@@ -40,8 +40,6 @@ static uint8_t operationalChannel = 0;
 // any pending telemetry are serviced promptly. Target cycle stays in the 20-50ms window.
 static constexpr unsigned long LOOP_INTERVAL_MS = 20;
 
-static constexpr int BOOT_PERCENT_FULL = 100;
-
 static void initRemoteHardware() {
     Serial.setTxBufferSize(SERIAL_TRANSMIT_BUFFER_BYTES);
     Serial.begin(BAUD_RATE);
@@ -51,74 +49,30 @@ static void initRemoteHardware() {
     // printed ahead of the ones that follow it.
     initSessionLog();
     dumpRetainedSessionLog();
-    debugLogger.logBoot("RC remote");
+    logFirmwareStart("RC remote");
 
     initStatusLed();
     setStatusLed(StatusColor::White);  // solid white through setup(); stays lit if setup() stalls
 
-    initSettingsStore();  // before anything reads a tuned value
+    initRecords();  // before anything reads a tuned value
     initNavigationInput();
+    initDriveModeButton();
     initBatteryMonitor();
     screen.begin();  // shows the boot screen
-}
-
-static void startRadioLinkToCar() {
-    initEspNow();
-    addPeer(RECEIVER_MAC);
-}
-
-// After a crash or brownout the car is still on the channel the link was using, so
-// the remote goes straight back to it. After any other start the car may still be
-// visiting that channel (LINK_LAST_CHANNEL_HOLD_MS), so the remote calls it there.
-static bool rejoinCarOnLastChannel(uint8_t lastChannel) {
-    if (lastChannel == 0) return false;
-    startRadioLinkToCar();
-    if (wasResetUnplanned()) {
-        bootScreen.show("Rejoining the car", BOOT_PERCENT_FULL);
-        return true;
-    }
-    if (isCarAnsweringOnLastChannel(lastChannel)) return true;
-    stopEspNow();
-    return false;
-}
-
-// With no car on the last channel the remote scans for the quietest one and
-// advertises it. The scan MUST run with no ESP-NOW session: an active one makes it
-// return 0 APs on every channel.
-static uint8_t chooseOperationalChannel() {
-    const uint8_t lastChannel = retainedLinkChannel();
-    if (rejoinCarOnLastChannel(lastChannel)) return lastChannel;
-
-    const ChannelScanResult scanResult = scanForQuietestChannel();
-    startRadioLinkToCar();
-    advertiseChannelAtStartup(scanResult);
-    return scanResult.bestChannel;
-}
-
-static void joinCar() {
-    operationalChannel = chooseOperationalChannel();
-    applyWifiChannel(operationalChannel);
-    retainLinkChannel(operationalChannel);
-    debugLogger.logf("[SCAN] Operating on channel %d", operationalChannel);
-
-    capturePeerSignalStrength(RECEIVER_MAC);
-    printMacAddress();
-
-    sendVehicleCommand(makeNeutralCommand());
 }
 
 static void startLinkServices() {
     telemetryLink.begin();
     linkModeController.begin(ESP_NOW_LONG_RANGE);
     debugLogger.log("RC Remote ready");
-    dashboardMode.show();
+    enterFirstTransmitterMode();
     blinkStatusLed(StatusColor::Red, STATUS_BLINK_PERIOD_MS);  // running; no car heard yet
 }
 
 void setup() {
     startFirmwareProbation();
     initRemoteHardware();
-    joinCar();
+    operationalChannel = joinCar();
     startLinkServices();
     initLoopWatchdog(REMOTE_LOOP_WATCHDOG_SECONDS); // last: the channel scan and boot advertisement above block for seconds
 }
@@ -139,8 +93,8 @@ static void updateLinkStatusLed() {
 // stream, so it can treat real silence as a lost link.
 static void sendHeartbeatIfDue() {
     if (isCarFirmwareUpdateUnderway()) return;
-    if (millisSinceLastVehicleCommand() >= COMMAND_HEARTBEAT_INTERVAL_MS) {
-        sendVehicleCommand(makeNeutralCommand());
+    if (getMillisSinceLastVehicleCommand() >= COMMAND_HEARTBEAT_INTERVAL_MS) {
+        sendVehicleCommand(buildNeutralCommand());
     }
 }
 
@@ -154,7 +108,7 @@ static void updateLinkHealth(unsigned long now) {
     // still on this channel even when its telemetry is not getting back, and leaving
     // the channel then would cut off a car that is still being driven.
     const bool carHeard = telemetryReceived
-        || millisSinceLastDeliveredFrame() < LINK_SILENCE_TIMEOUT_MS;
+        || getMillisSinceLastDeliveredFrame() < LINK_SILENCE_TIMEOUT_MS;
     updateChannelReadvertise(now, operationalChannel, carHeard);
 }
 
@@ -183,11 +137,14 @@ void loop() {
     // Sampled once per tick and handed down, so every mode reads the same gesture
     // stream and none can steal a press edge from another.
     updateNavigationInput();
-    updateTransmitterMode(currentNavigationGesture());
+    updateTransmitterMode(getCurrentNavigationGesture());
+    updateIdleSleep(getCurrentNavigationGesture(), mayRemoteSleep(), getActiveSettings());
 
     sendHeartbeatIfDue();
+    updateRecords(isCarBeingDriven());
 
     // Last, so the slow panel transfer never sits between a stick read and its command.
     screen.sendQueuedFrameIfDue();
     remoteLinkLog.update(now);
+    carFaultLog.update(now);
 }

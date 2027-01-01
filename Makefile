@@ -18,7 +18,7 @@ _RX_MON    := $(if $(_RX_PORT),--port $(_RX_PORT),)
 # Override on the command line, e.g. make build-tx FAIL_ON=low
 FAIL_ON ?= medium
 
-.PHONY: help test check check-format check-tx check-rx build-tx build-rx upload-tx upload-rx ota-tx ota-rx monitor-tx monitor-rx ports get-device-mac set-tx set-rx release hooks clean
+.PHONY: help test check check-format lint lint-tx lint-rx check-tx check-rx build-tx build-rx upload-tx upload-rx ota-tx ota-rx monitor-tx monitor-rx ports get-device-mac set-tx set-rx release hooks clean
 
 help:
 	@echo "Usage: make <target> [PORT=/dev/cu.usbserial-xxx]"
@@ -30,6 +30,7 @@ help:
 	@echo "  test          Run native unit tests"
 	@echo "  check         Run formatting + static analysis on both firmwares"
 	@echo "  check-format  Check for column-alignment padding (spacing rule)"
+	@echo "  lint          Check the code rules of CLAUDE.md on both firmwares (needs: brew install llvm)"
 	@echo "  check-tx      Run static analysis on transmitter"
 	@echo "  check-rx      Run static analysis on receiver"
 	@echo "  build-tx      Static-check, then compile transmitter firmware"
@@ -72,10 +73,20 @@ set-rx:
 test:
 	$(PIO) test -e native
 
-check: check-format check-tx check-rx
+check: check-format lint check-tx check-rx
 
 check-format:
 	@python3 scripts/check_spacing.py
+
+# The rules are in .clang-tidy. Without clang-tidy they are skipped with a notice, so a
+# board can still be built on a computer that has only PlatformIO.
+lint: lint-tx lint-rx
+
+lint-tx:
+	@python3 scripts/lint_firmware.py transmitter
+
+lint-rx:
+	@python3 scripts/lint_firmware.py receiver
 
 check-tx:
 	$(PIO) check -e transmitter --fail-on-defect $(FAIL_ON)
@@ -83,16 +94,16 @@ check-tx:
 check-rx:
 	$(PIO) check -e receiver --fail-on-defect $(FAIL_ON)
 
-build-tx: check-format check-tx
+build-tx: check-format lint-tx check-tx
 	$(PIO) run -e transmitter
 
-build-rx: check-format check-rx
+build-rx: check-format lint-rx check-rx
 	$(PIO) run -e receiver
 
-upload-tx: check-format check-tx
+upload-tx: check-format lint-tx check-tx
 	$(PIO) run -e transmitter --target upload $(_TX_UPLOAD)
 
-upload-rx: check-format check-rx
+upload-rx: check-format lint-rx check-rx
 	$(PIO) run -e receiver --target upload $(_RX_UPLOAD)
 
 # A wireless upload reuses the ordinary environment and its finished build, switching
@@ -101,10 +112,10 @@ upload-rx: check-format check-rx
 # that access point — see src/config/FirmwareUpdateConfig.h.
 OTA_UPLOAD := --target upload --upload-port 192.168.4.1
 
-ota-tx: check-format check-tx
+ota-tx: check-format lint-tx check-tx
 	PLATFORMIO_UPLOAD_PROTOCOL=espota $(PIO) run -e transmitter $(OTA_UPLOAD)
 
-ota-rx: check-format check-rx
+ota-rx: check-format lint-rx check-rx
 	PLATFORMIO_UPLOAD_PROTOCOL=espota $(PIO) run -e receiver $(OTA_UPLOAD)
 
 monitor-tx:

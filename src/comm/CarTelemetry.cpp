@@ -15,10 +15,10 @@ static constexpr unsigned long LONGEST_REPORTABLE_LOOP_MS = UINT8_MAX;
 static constexpr unsigned long LONGEST_REPORTABLE_UPTIME_SECONDS = UINT16_MAX;
 static constexpr unsigned long MILLIS_PER_SECOND = 1000;
 
-static uint16_t cappedUptimeSeconds() {
+static uint16_t getCappedUptimeSeconds() {
     const unsigned long uptimeSeconds = millis() / MILLIS_PER_SECOND;
     return static_cast<uint16_t>(uptimeSeconds > LONGEST_REPORTABLE_UPTIME_SECONDS
-                                     ? LONGEST_REPORTABLE_UPTIME_SECONDS : uptimeSeconds);
+                                 ? LONGEST_REPORTABLE_UPTIME_SECONDS : uptimeSeconds);
 }
 
 void sendCarTelemetry(const CarLinkStatus& status) {
@@ -26,8 +26,8 @@ void sendCarTelemetry(const CarLinkStatus& status) {
     TelemetryData telemetry{};
     telemetry.protocolVersion = LINK_PROTOCOL_VERSION;
     telemetry.sequenceNumber = nextSequenceNumber++;
-    telemetry.linkMode = linkModeToWire(status.reportedLinkMode);
-    telemetry.resetReason = currentResetReason();
+    telemetry.linkMode = encodeLinkMode(status.reportedLinkMode);
+    telemetry.resetReason = getCurrentResetReason();
     telemetry.isArmed = status.isArmed ? 1 : 0;
     telemetry.batteryMillivolts = getBatteryMillivolts();
     telemetry.lowestBatteryMillivolts = getLowestBatteryMillivolts();
@@ -40,8 +40,8 @@ void sendCarTelemetry(const CarLinkStatus& status) {
     telemetry.longestLoopMs = static_cast<uint8_t>(
         status.longestLoopMs > LONGEST_REPORTABLE_LOOP_MS ? LONGEST_REPORTABLE_LOOP_MS : status.longestLoopMs);
     telemetry.wifiChannel = getSelectedChannel();
-    telemetry.uptimeSeconds = cappedUptimeSeconds();
-    telemetry.firmwareVersion = builtFirmwareVersion();
+    telemetry.uptimeSeconds = getCappedUptimeSeconds();
+    telemetry.firmwareVersion = getBuiltFirmwareVersion();
     sendFrame(TRANSMITTER_MAC, reinterpret_cast<const uint8_t*>(&telemetry), sizeof(telemetry));
 }
 

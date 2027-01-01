@@ -21,7 +21,7 @@ void setUndeliveredFrameCounting(bool enabled);
 
 // Milliseconds since the peer last acknowledged a frame; a very large value before
 // the first acknowledgement.
-unsigned long millisSinceLastDeliveredFrame();
+unsigned long getMillisSinceLastDeliveredFrame();
 
 // Starts recording the signal strength of frames from this peer. The ESP-NOW receive
 // callback of this framework version carries no RSSI, so it is read from the

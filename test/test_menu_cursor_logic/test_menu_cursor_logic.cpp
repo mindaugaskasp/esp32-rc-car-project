@@ -99,18 +99,18 @@ void test_single_row_list_never_moves() {
 }
 
 void test_a_list_that_fits_is_drawn_from_its_first_row() {
-    TEST_ASSERT_EQUAL_INT8(0, firstVisibleMenuRow(2, 3, 3));
-    TEST_ASSERT_EQUAL_INT8(0, firstVisibleMenuRow(1, 2, 3));
+    TEST_ASSERT_EQUAL_INT8(0, computeFirstVisibleMenuRow(2, 3, 3));
+    TEST_ASSERT_EQUAL_INT8(0, computeFirstVisibleMenuRow(1, 2, 3));
 }
 
 void test_a_long_list_keeps_the_cursor_on_the_middle_row() {
-    TEST_ASSERT_EQUAL_INT8(1, firstVisibleMenuRow(2, 5, 3));
+    TEST_ASSERT_EQUAL_INT8(1, computeFirstVisibleMenuRow(2, 5, 3));
 }
 
 void test_a_long_list_stops_scrolling_at_both_ends() {
-    TEST_ASSERT_EQUAL_INT8(0, firstVisibleMenuRow(0, 5, 3));
-    TEST_ASSERT_EQUAL_INT8(2, firstVisibleMenuRow(3, 5, 3));
-    TEST_ASSERT_EQUAL_INT8(2, firstVisibleMenuRow(4, 5, 3));
+    TEST_ASSERT_EQUAL_INT8(0, computeFirstVisibleMenuRow(0, 5, 3));
+    TEST_ASSERT_EQUAL_INT8(2, computeFirstVisibleMenuRow(3, 5, 3));
+    TEST_ASSERT_EQUAL_INT8(2, computeFirstVisibleMenuRow(4, 5, 3));
 }
 
 int main(int argc, char** argv) {

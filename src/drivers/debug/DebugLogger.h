@@ -15,7 +15,7 @@ public:
     // only, because a few seconds of it would push every event out of the retained log.
     void logSamplef(const char* format, ...);
     // Opens the boot's record with the reason for the reset that started it.
-    void logBoot(const char* boardName);
+    void logBoot(const char* boardName, const char* versionText);
     // Rate limit for a line that can repeat: true at most once per interval, keeping
     // the caller's own timestamp. Guard the log call with it.
     static bool isDue(unsigned long& lastLoggedAtMs, unsigned long minimumIntervalMs);

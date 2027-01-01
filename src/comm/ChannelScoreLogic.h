@@ -8,7 +8,7 @@
 static constexpr int WIFI_CHANNEL_OVERLAP_SPAN = 5;
 
 // How much of a network's congestion score lands on a channel this many steps away.
-inline int overlapWeightedScore(int networkScore, int channelDistance) {
+inline int computeOverlapWeightedScore(int networkScore, int channelDistance) {
     if (channelDistance < 0) channelDistance = -channelDistance;
     if (channelDistance >= WIFI_CHANNEL_OVERLAP_SPAN) return 0;
     return networkScore * (WIFI_CHANNEL_OVERLAP_SPAN - channelDistance) / WIFI_CHANNEL_OVERLAP_SPAN;
@@ -18,7 +18,7 @@ inline int overlapWeightedScore(int networkScore, int channelDistance) {
 // -80 dBm scores 20, and anything at or below -100 dBm scores nothing.
 static constexpr int RSSI_SCORE_BASE = 100;
 
-inline int congestionScoreForRssi(int rssiDbm) {
+inline int computeCongestionScoreForRssi(int rssiDbm) {
     const int score = RSSI_SCORE_BASE + rssiDbm;
     return score < 0 ? 0 : score;
 }
@@ -34,12 +34,12 @@ static constexpr int CHANNEL_QUALITY_FAIR_BELOW_DBM = -60;
 
 enum class ChannelQuality : uint8_t { Excellent, Good, Fair, Poor };
 
-inline ChannelQuality rateChannelQuality(int strongestDisturbanceScore) {
+inline ChannelQuality computeChannelQuality(int strongestDisturbanceScore) {
     if (strongestDisturbanceScore <= 0) return ChannelQuality::Excellent;
-    if (strongestDisturbanceScore < congestionScoreForRssi(CHANNEL_QUALITY_GOOD_BELOW_DBM)) {
+    if (strongestDisturbanceScore < computeCongestionScoreForRssi(CHANNEL_QUALITY_GOOD_BELOW_DBM)) {
         return ChannelQuality::Good;
     }
-    if (strongestDisturbanceScore < congestionScoreForRssi(CHANNEL_QUALITY_FAIR_BELOW_DBM)) {
+    if (strongestDisturbanceScore < computeCongestionScoreForRssi(CHANNEL_QUALITY_FAIR_BELOW_DBM)) {
         return ChannelQuality::Fair;
     }
     return ChannelQuality::Poor;

@@ -25,35 +25,35 @@ void test_center_no_samples_returns_midpoint() {
 
 void test_deadzone_scales_with_jitter() {
     // center 2048, rest 2038..2060 -> max deviation max(10,12)=12 -> *2 = 24
-    TEST_ASSERT_EQUAL(24, suggestDeadzone(2048, 2038, 2060));
+    TEST_ASSERT_EQUAL(24, computeSuggestedDeadzone(2048, 2038, 2060));
 }
 
 void test_deadzone_uses_larger_side() {
     // low deviation 50, high deviation 5 -> 50*2 = 100
-    TEST_ASSERT_EQUAL(100, suggestDeadzone(2048, 1998, 2053));
+    TEST_ASSERT_EQUAL(100, computeSuggestedDeadzone(2048, 1998, 2053));
 }
 
 void test_deadzone_floored_when_quiet() {
     // tiny jitter (2 units) -> 4, below floor -> CALIBRATION_DEADZONE_MIN
-    TEST_ASSERT_EQUAL(CALIBRATION_DEADZONE_MIN, suggestDeadzone(2048, 2046, 2049));
+    TEST_ASSERT_EQUAL(CALIBRATION_DEADZONE_MIN, computeSuggestedDeadzone(2048, 2046, 2049));
 }
 
 void test_deadzone_zero_jitter_is_floor() {
-    TEST_ASSERT_EQUAL(CALIBRATION_DEADZONE_MIN, suggestDeadzone(2048, 2048, 2048));
+    TEST_ASSERT_EQUAL(CALIBRATION_DEADZONE_MIN, computeSuggestedDeadzone(2048, 2048, 2048));
 }
 
 void test_deadzone_never_negative_on_inverted_bounds() {
     // center outside the rest range (degenerate) -> deviation clamped to 0 -> floor
-    TEST_ASSERT_EQUAL(CALIBRATION_DEADZONE_MIN, suggestDeadzone(2048, 2060, 2040));
+    TEST_ASSERT_EQUAL(CALIBRATION_DEADZONE_MIN, computeSuggestedDeadzone(2048, 2060, 2040));
 }
 
 void test_deadzone_outlier_is_capped() {
     // Regression: a rail-region rest reading (e.g. 4095) used to yield ~4458.
     // Deviation is clamped to CALIBRATION_MAX_REST_DEVIATION before scaling.
     int expected = CALIBRATION_MAX_REST_DEVIATION * CALIBRATION_DEADZONE_SAFETY_MARGIN;
-    TEST_ASSERT_EQUAL(expected, suggestDeadzone(1866, 1866, 4095));
+    TEST_ASSERT_EQUAL(expected, computeSuggestedDeadzone(1866, 1866, 4095));
     // Never exceeds the ADC full-scale range.
-    TEST_ASSERT_LESS_THAN(4096, suggestDeadzone(1866, 0, 4095));
+    TEST_ASSERT_LESS_THAN(4096, computeSuggestedDeadzone(1866, 0, 4095));
 }
 
 // --- Rest-sample plausibility gate ---

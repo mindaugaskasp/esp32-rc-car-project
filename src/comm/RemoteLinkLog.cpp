@@ -12,7 +12,7 @@
 RemoteLinkLog remoteLinkLog;
 
 void RemoteLinkLog::logLinkTransitions(unsigned long now) {
-    const unsigned long silentMs = telemetryLink.millisSinceLastReport();
+    const unsigned long silentMs = telemetryLink.getMillisSinceLastReport();
     const bool linkUp = silentMs < LINK_SILENCE_TIMEOUT_MS;
     if (linkUp == _linkUp) return;
 
@@ -29,7 +29,7 @@ void RemoteLinkLog::logCarRestart() {
     if (!telemetryLink.hasFreshReport()) return;
     const TelemetryData report = telemetryLink.getLatest();
     if (_carUptimeKnown && hasCarRebooted(_carUptimeSeconds, report.uptimeSeconds)) {
-        debugLogger.logf("[LINK] Car restarted: %s", resetReasonName(report.resetReason));
+        debugLogger.logf("[LINK] Car restarted: %s", getResetReasonName(report.resetReason));
     }
     _carUptimeSeconds = report.uptimeSeconds;
     _carUptimeKnown = true;
@@ -67,7 +67,7 @@ void RemoteLinkLog::logOwnHealth(const TelemetryLink::ReportWindow& reports, uin
         static_cast<int>(signal.averageDbm), static_cast<int>(signal.lowestDbm),
         static_cast<int>(getPeerNoiseFloorDbm()),
         static_cast<unsigned long>(lostReportCount), static_cast<unsigned long>(lostReportIncrease),
-        _tickGaps.longestGapMs(), static_cast<unsigned long>(signal.inspectedFrameCount),
+        _tickGaps.getLongestGapMs(), static_cast<unsigned long>(signal.inspectedFrameCount),
         static_cast<unsigned>(getBatteryMillivolts()), static_cast<unsigned>(getLowestBatteryMillivolts()));
 }
 
@@ -83,18 +83,7 @@ void RemoteLinkLog::logCarHealth(const TelemetryLink::ReportWindow& reports) {
         static_cast<unsigned>(report.batteryMillivolts),
         static_cast<unsigned>(reports.carLowestBatteryMillivolts),
         static_cast<unsigned>(reports.carLongestLoopMs), static_cast<unsigned>(report.uptimeSeconds),
-        resetReasonName(report.resetReason));
-}
-
-// Logged when the loss starts, not on every window it lasts, so an outage cannot fill
-// the retained log with one repeated line.
-void RemoteLinkLog::warnOnHeavyLoss(int lossPercent) {
-    const bool heavyLoss = _linkUp && lossPercent >= LINK_LOSS_WARNING_PERCENT;
-    if (heavyLoss && !_heavyLossLogged) {
-        debugLogger.logf("[LINK] %d%% of commands undelivered on channel %u - reboot the remote to "
-                         "rescan for a quieter one", lossPercent, static_cast<unsigned>(getSelectedChannel()));
-    }
-    _heavyLossLogged = heavyLoss;
+        getResetReasonName(report.resetReason));
 }
 
 void RemoteLinkLog::logHealthIfDue() {
@@ -107,7 +96,6 @@ void RemoteLinkLog::logHealthIfDue() {
 
     logOwnHealth(reports, deliveredIncrease, undeliveredIncrease);
     if (telemetryLink.getReceivedCount() > 0) logCarHealth(reports);
-    warnOnHeavyLoss(computeLossPercent(deliveredIncrease, undeliveredIncrease));
 
     _tickGaps.startWindow();
     startLowestBatteryWindow();

@@ -35,6 +35,7 @@
 
 .vscode/
 .pio/libdeps/
+.pio/lint
 src/esp32-rc-car-project.code-workspace
 .ports
 .claude

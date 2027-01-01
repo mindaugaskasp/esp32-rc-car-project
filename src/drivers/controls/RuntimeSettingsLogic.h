@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 #include "config/ControlConfig.h"
+#include "drivers/controls/AutoSleepLogic.h"
 #include "drivers/controls/DriveModeLogic.h"
 #include "drivers/controls/DriveTrainLogic.h"
 #include "drivers/controls/InputConditioningLogic.h"
@@ -34,19 +35,21 @@ struct RuntimeSettings {
     AxisTuning throttle;
     ServoCalibration servo;
     DriveTrain driveTrain;
+    AutoSleep autoSleep;
 };
 
 // The firmware's compiled-in configuration: what a board with empty storage is
 // seeded with on first boot, and what a reset returns to.
-inline RuntimeSettings defaultRuntimeSettings() {
+inline RuntimeSettings buildDefaultRuntimeSettings() {
     return RuntimeSettings{
         DriveMode::FullPower,
         AxisTuning{STEERING_CENTER_RAW, STEERING_JOY_MIN, STEERING_JOY_MAX,
                    JOY_DEADZONE_X, STEERING_EXPO, STEERING_RATE},
         AxisTuning{THROTTLE_CENTER_RAW, THROTTLE_JOY_MIN, THROTTLE_JOY_MAX,
                    JOY_DEADZONE_Y, THROTTLE_EXPO, THROTTLE_RATE},
-        defaultServoCalibration(),
-        referenceDriveTrain(),
+        buildDefaultServoCalibration(),
+        buildReferenceDriveTrain(),
+        buildDefaultAutoSleep(),
     };
 }
 
@@ -60,7 +63,7 @@ inline bool isValidAxisTuning(const AxisTuning& tuning) {
     return tuning.minRaw >= 0 && tuning.maxRaw <= ADC_MAX_RAW
         && tuning.centerRaw > tuning.minRaw && tuning.centerRaw < tuning.maxRaw
         && tuning.deadzoneRaw >= JOY_DEADZONE_MIN && tuning.deadzoneRaw <= JOY_DEADZONE_MAX
-        && tuning.expoPerMille >= 0 && tuning.expoPerMille <= RESPONSE_FULL_SCALE
+        && tuning.expoPerMille >= -RESPONSE_FULL_SCALE && tuning.expoPerMille <= RESPONSE_FULL_SCALE
         && tuning.ratePerMille >= 0 && tuning.ratePerMille <= RESPONSE_FULL_SCALE;
 }
 
@@ -68,7 +71,7 @@ inline bool isValidAxisTuning(const AxisTuning& tuning) {
 // written record, or corruption. Clamping rather than rejecting keeps a usable
 // remote in every case; a stick that will not reach full travel beats one that
 // refuses to start.
-inline AxisTuning sanitizedAxisTuning(const AxisTuning& tuning) {
+inline AxisTuning buildSanitizedAxisTuning(const AxisTuning& tuning) {
     const int minRaw = clampSetting(tuning.minRaw, 0, ADC_MAX_RAW);
     const int maxRaw = clampSetting(tuning.maxRaw, 0, ADC_MAX_RAW);
     // A centre outside its own travel would make one side of the axis unreachable,
@@ -80,7 +83,7 @@ inline AxisTuning sanitizedAxisTuning(const AxisTuning& tuning) {
         minRaw < centerRaw ? minRaw : 0,
         maxRaw > centerRaw ? maxRaw : ADC_MAX_RAW,
         clampSetting(tuning.deadzoneRaw, JOY_DEADZONE_MIN, JOY_DEADZONE_MAX),
-        clampSetting(tuning.expoPerMille, 0, RESPONSE_FULL_SCALE),
+        clampSetting(tuning.expoPerMille, -RESPONSE_FULL_SCALE, RESPONSE_FULL_SCALE),
         clampSetting(tuning.ratePerMille, 0, RESPONSE_FULL_SCALE),
     };
 }
@@ -89,12 +92,13 @@ inline bool isValidDriveMode(int rawDriveMode) {
     return rawDriveMode >= 0 && rawDriveMode < DRIVE_MODE_COUNT;
 }
 
-inline RuntimeSettings sanitizedRuntimeSettings(const RuntimeSettings& settings) {
+inline RuntimeSettings buildSanitizedRuntimeSettings(const RuntimeSettings& settings) {
     return RuntimeSettings{
         settings.driveMode,
-        sanitizedAxisTuning(settings.steering),
-        sanitizedAxisTuning(settings.throttle),
-        sanitizedServoCalibration(settings.servo),
-        sanitizedDriveTrain(settings.driveTrain),
+        buildSanitizedAxisTuning(settings.steering),
+        buildSanitizedAxisTuning(settings.throttle),
+        buildSanitizedServoCalibration(settings.servo),
+        buildSanitizedDriveTrain(settings.driveTrain),
+        buildSanitizedAutoSleep(settings.autoSleep),
     };
 }

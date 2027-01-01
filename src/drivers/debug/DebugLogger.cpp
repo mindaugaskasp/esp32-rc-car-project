@@ -1,5 +1,4 @@
 #include "DebugLogger.h"
-#include "comm/FirmwareVersion.h"
 #include "config/DebugConfig.h"
 #include "drivers/debug/ResetReason.h"
 #include "drivers/debug/SessionLog.h"
@@ -12,7 +11,7 @@ static constexpr size_t TIMESTAMP_PREFIX_BYTES = 16;
 
 enum class LogLine : uint8_t { Event, OwnHealthStatus, PeerHealthStatus, StreamSample };
 
-static LogLine statusLineKind(StatusLineSlot slot) {
+static LogLine getStatusLineKind(StatusLineSlot slot) {
     return slot == StatusLineSlot::PeerHealth ? LogLine::PeerHealthStatus : LogLine::OwnHealthStatus;
 }
 
@@ -23,8 +22,8 @@ static void logSerial(LogLine kind, const char* format, va_list arguments) {
     snprintf(timestamped, sizeof(timestamped), "[%lu] %s", millis(), message);
     Serial.println(timestamped);
     if (kind == LogLine::Event) appendSessionLog(timestamped);
-    if (kind == LogLine::OwnHealthStatus) retainLatestStatusLine(StatusLineSlot::OwnHealth, timestamped);
-    if (kind == LogLine::PeerHealthStatus) retainLatestStatusLine(StatusLineSlot::PeerHealth, timestamped);
+    if (kind == LogLine::OwnHealthStatus) setLatestStatusLine(StatusLineSlot::OwnHealth, timestamped);
+    if (kind == LogLine::PeerHealthStatus) setLatestStatusLine(StatusLineSlot::PeerHealth, timestamped);
 }
 
 void DebugLogger::log(const char* message) {
@@ -32,30 +31,28 @@ void DebugLogger::log(const char* message) {
 }
 
 void DebugLogger::logf(const char* format, ...) {
-    va_list arguments;
+    va_list arguments{};
     va_start(arguments, format);
     logSerial(LogLine::Event, format, arguments);
     va_end(arguments);
 }
 
 void DebugLogger::logStatusf(StatusLineSlot slot, const char* format, ...) {
-    va_list arguments;
+    va_list arguments{};
     va_start(arguments, format);
-    logSerial(statusLineKind(slot), format, arguments);
+    logSerial(getStatusLineKind(slot), format, arguments);
     va_end(arguments);
 }
 
 void DebugLogger::logSamplef(const char* format, ...) {
-    va_list arguments;
+    va_list arguments{};
     va_start(arguments, format);
     logSerial(LogLine::StreamSample, format, arguments);
     va_end(arguments);
 }
 
-void DebugLogger::logBoot(const char* boardName) {
-    char versionText[FIRMWARE_VERSION_TEXT_SIZE];
-    formatFirmwareVersion(builtFirmwareVersion(), versionText, sizeof(versionText));
-    logf("[BOOT] %s %s starting after %s", boardName, versionText, resetReasonName(currentResetReason()));
+void DebugLogger::logBoot(const char* boardName, const char* versionText) {
+    logf("[BOOT] %s %s starting after %s", boardName, versionText, getResetReasonName(getCurrentResetReason()));
 }
 
 bool DebugLogger::isDue(unsigned long& lastLoggedAtMs, unsigned long minimumIntervalMs) {

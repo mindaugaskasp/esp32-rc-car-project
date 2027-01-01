@@ -35,7 +35,7 @@
 #define BATTERY_SMOOTHING_NUM 1
 #define BATTERY_SMOOTHING_DEN 16
 
-// Cells in series, for the charge percentage (see batteryPercentFromMillivolts in
+// Cells in series, for the charge percentage (see computeBatteryPercentFromMillivolts in
 // BatteryLogic.h) and the low-voltage warning. The driver picks the car's LiPo on the
 // remote's Car Battery screen, within what its ESC takes; the remote's Li-ion is fixed.
 #define BATTERY_CAR_CELL_COUNT_MIN 2
@@ -47,7 +47,7 @@
 #define BATTERY_LOWEST_CELL_MILLIVOLTS 2500
 
 // The shown percentage only changes once the estimate is this far from it (see
-// steadiedBatteryPercent in BatteryLogic.h), so measurement noise does not flip it.
+// computeSteadiedBatteryPercent in BatteryLogic.h), so measurement noise does not flip it.
 #define BATTERY_PERCENT_HYSTERESIS 2
 
 // Low-voltage warning threshold per cell, on both boards (home screen charge reminder,

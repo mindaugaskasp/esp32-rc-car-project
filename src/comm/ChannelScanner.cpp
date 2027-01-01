@@ -15,7 +15,7 @@ static constexpr int SCAN_SETTLE_FRAME_MS = 25;
 // time ≈ SCAN_MS_PER_CHANNEL * WIFI_2GHZ_CHANNEL_COUNT, same as a single scan.
 static constexpr uint32_t SCAN_MS_PER_CHANNEL = 250;
 
-static const char* channelQualityName(ChannelQuality quality) {
+static const char* getChannelQualityName(ChannelQuality quality) {
     switch (quality) {
         case ChannelQuality::Excellent: return "Excellent";
         case ChannelQuality::Good: return "Good";
@@ -50,9 +50,9 @@ static void settleRadioForScan(void (*progressCallback)()) {
 
 static void addNetworkToScores(ChannelScores& scores, int networkChannel, int rssiDbm) {
     if (networkChannel < 1 || networkChannel > WIFI_2GHZ_CHANNEL_COUNT) return;
-    const int networkScore = congestionScoreForRssi(rssiDbm);
+    const int networkScore = computeCongestionScoreForRssi(rssiDbm);
     for (int disturbed = 1; disturbed <= WIFI_2GHZ_CHANNEL_COUNT; disturbed++) {
-        const int disturbance = overlapWeightedScore(networkScore, disturbed - networkChannel);
+        const int disturbance = computeOverlapWeightedScore(networkScore, disturbed - networkChannel);
         scores.score[disturbed] += disturbance;
         if (disturbance > scores.strongestDisturbance[disturbed]) {
             scores.strongestDisturbance[disturbed] = disturbance;
@@ -64,7 +64,7 @@ static void addNetworkToScores(ChannelScores& scores, int networkChannel, int rs
 // One short synchronous scan per channel — as reliable as a single all-channel
 // scan without flaky async polling, and reporting progress between channels keeps
 // the bar moving across what is otherwise one long blocking call.
-static ChannelScores accumulateChannelScores(void (*progressCallback)()) {
+static ChannelScores scanChannelScores(void (*progressCallback)()) {
     ChannelScores scores;
 
     for (int channelNumber = 1; channelNumber <= WIFI_2GHZ_CHANNEL_COUNT; channelNumber++) {
@@ -88,7 +88,7 @@ static ChannelScores accumulateChannelScores(void (*progressCallback)()) {
 
 // Lowest score wins; lowest channel number breaks ties, so the choice is
 // deterministic. Only channels 1-11 are eligible — see WIFI_2GHZ_MAX_SELECTABLE_CHANNEL.
-static int pickLeastBusyChannel(const ChannelScores& scores) {
+static int findLeastBusyChannel(const ChannelScores& scores) {
     int bestChannel = 1;
     for (int channelNumber = 2; channelNumber <= WIFI_2GHZ_MAX_SELECTABLE_CHANNEL; channelNumber++) {
         if (scores.score[channelNumber] < scores.score[bestChannel]) {
@@ -115,18 +115,18 @@ static uint8_t clampToByte(int value) {
 ChannelScanResult scanForBestChannel(void (*progressCallback)()) {
     settleRadioForScan(progressCallback);
 
-    const ChannelScores scores = accumulateChannelScores(progressCallback);
+    const ChannelScores scores = scanChannelScores(progressCallback);
     logChannelScores(scores);
 
-    const int bestChannel = pickLeastBusyChannel(scores);
+    const int bestChannel = findLeastBusyChannel(scores);
     selectedChannel = static_cast<uint8_t>(bestChannel);
 
-    ChannelScanResult result;
+    ChannelScanResult result{};
     result.bestChannel = selectedChannel;
     result.channelScore = scores.score[bestChannel];
     result.channelApCount = clampToByte(scores.apCount[bestChannel]);
     result.totalApCount = clampToByte(scores.totalApCount);
-    result.qualityLabel = channelQualityName(rateChannelQuality(scores.strongestDisturbance[bestChannel]));
+    result.qualityLabel = getChannelQualityName(computeChannelQuality(scores.strongestDisturbance[bestChannel]));
 
     debugLogger.logf("[SCAN] Best ch: %d  quality: %s  score: %d  strongest: %d  APs on ch: %d / total: %d",
                      bestChannel, result.qualityLabel, result.channelScore,

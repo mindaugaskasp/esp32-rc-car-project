@@ -11,30 +11,30 @@ static constexpr int REVERSE = ESC_NEUTRAL_MICROS - 200;
 
 void test_ramp_limits_movement_away_from_neutral() {
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS + 10 * ESC_RAMP_MICROS_PER_MS,
-                      rampedEscMicros(ESC_NEUTRAL_MICROS, ESC_MAX_MICROS, 10));
+                      computeRampedEscMicros(ESC_NEUTRAL_MICROS, ESC_MAX_MICROS, 10));
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS - 10 * ESC_RAMP_MICROS_PER_MS,
-                      rampedEscMicros(ESC_NEUTRAL_MICROS, ESC_MIN_MICROS, 10));
+                      computeRampedEscMicros(ESC_NEUTRAL_MICROS, ESC_MIN_MICROS, 10));
 }
 
 void test_ramp_stops_at_the_target() {
-    TEST_ASSERT_EQUAL(FORWARD, rampedEscMicros(FORWARD - 1, FORWARD, 10));
-    TEST_ASSERT_EQUAL(FORWARD, rampedEscMicros(ESC_NEUTRAL_MICROS, FORWARD, 100000));
+    TEST_ASSERT_EQUAL(FORWARD, computeRampedEscMicros(FORWARD - 1, FORWARD, 10));
+    TEST_ASSERT_EQUAL(FORWARD, computeRampedEscMicros(ESC_NEUTRAL_MICROS, FORWARD, 100000));
 }
 
 void test_releasing_the_throttle_is_never_delayed() {
-    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, rampedEscMicros(ESC_MAX_MICROS, ESC_NEUTRAL_MICROS, 0));
-    TEST_ASSERT_EQUAL(FORWARD, rampedEscMicros(ESC_MAX_MICROS, FORWARD, 0));
-    TEST_ASSERT_EQUAL(REVERSE, rampedEscMicros(ESC_MIN_MICROS, REVERSE, 0));
+    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, computeRampedEscMicros(ESC_MAX_MICROS, ESC_NEUTRAL_MICROS, 0));
+    TEST_ASSERT_EQUAL(FORWARD, computeRampedEscMicros(ESC_MAX_MICROS, FORWARD, 0));
+    TEST_ASSERT_EQUAL(REVERSE, computeRampedEscMicros(ESC_MIN_MICROS, REVERSE, 0));
 }
 
 void test_changing_side_ramps_out_from_neutral() {
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS - ESC_RAMP_MICROS_PER_MS,
-                      rampedEscMicros(ESC_MAX_MICROS, ESC_MIN_MICROS, 1));
-    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, rampedEscMicros(ESC_MAX_MICROS, ESC_MIN_MICROS, 0));
+                      computeRampedEscMicros(ESC_MAX_MICROS, ESC_MIN_MICROS, 1));
+    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, computeRampedEscMicros(ESC_MAX_MICROS, ESC_MIN_MICROS, 0));
 }
 
 void test_no_time_passing_moves_nothing_away_from_neutral() {
-    TEST_ASSERT_EQUAL(FORWARD, rampedEscMicros(FORWARD, ESC_MAX_MICROS, 0));
+    TEST_ASSERT_EQUAL(FORWARD, computeRampedEscMicros(FORWARD, ESC_MAX_MICROS, 0));
 }
 
 // --- Standstill estimate ---
@@ -82,9 +82,9 @@ void test_a_full_brake_stops_the_car_sooner_than_coasting() {
 }
 
 void test_a_light_brake_stops_the_car_no_sooner_than_coasting() {
-    TEST_ASSERT_EQUAL_UINT32(1, brakeStoppingFactor(ESC_NEUTRAL_MICROS - ESC_NEUTRAL_BAND_MICROS));
-    TEST_ASSERT_EQUAL_UINT32(ESC_BRAKE_STOPPING_FACTOR, brakeStoppingFactor(ESC_MIN_MICROS));
-    TEST_ASSERT_LESS_THAN_UINT32(ESC_BRAKE_STOPPING_FACTOR, brakeStoppingFactor(REVERSE));
+    TEST_ASSERT_EQUAL_UINT32(1, computeBrakeStoppingFactor(ESC_NEUTRAL_MICROS - ESC_NEUTRAL_BAND_MICROS));
+    TEST_ASSERT_EQUAL_UINT32(ESC_BRAKE_STOPPING_FACTOR, computeBrakeStoppingFactor(ESC_MIN_MICROS));
+    TEST_ASSERT_LESS_THAN_UINT32(ESC_BRAKE_STOPPING_FACTOR, computeBrakeStoppingFactor(REVERSE));
 }
 
 void test_stopping_time_never_goes_below_zero() {
@@ -102,70 +102,70 @@ static constexpr int INSIDE_NEUTRAL_BAND_FORWARD = ESC_NEUTRAL_MICROS + ESC_NEUT
 
 void test_forward_passes_straight_through() {
     AutoReverseState state;
-    TEST_ASSERT_EQUAL(FORWARD, autoReverseMicros(state, FORWARD, ROLLING, 0));
+    TEST_ASSERT_EQUAL(FORWARD, computeAutoReverseMicros(state, FORWARD, ROLLING, 0));
 }
 
 void test_reverse_after_forward_brakes_then_releases_then_reverses() {
     AutoReverseState state;
-    autoReverseMicros(state, FORWARD, ROLLING, 0);
-    TEST_ASSERT_EQUAL(REVERSE, autoReverseMicros(state, REVERSE, STOPPED, 1000));
-    TEST_ASSERT_EQUAL(REVERSE, autoReverseMicros(state, REVERSE, STOPPED, 1000 + ESC_AUTO_REVERSE_MIN_BRAKE_MS - 1));
+    computeAutoReverseMicros(state, FORWARD, ROLLING, 0);
+    TEST_ASSERT_EQUAL(REVERSE, computeAutoReverseMicros(state, REVERSE, STOPPED, 1000));
+    TEST_ASSERT_EQUAL(REVERSE, computeAutoReverseMicros(state, REVERSE, STOPPED, 1000 + ESC_AUTO_REVERSE_MIN_BRAKE_MS - 1));
 
     const unsigned long releasedAtMs = 1000 + ESC_AUTO_REVERSE_MIN_BRAKE_MS;
-    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, autoReverseMicros(state, REVERSE, STOPPED, releasedAtMs));
+    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, computeAutoReverseMicros(state, REVERSE, STOPPED, releasedAtMs));
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS,
-                      autoReverseMicros(state, REVERSE, STOPPED, releasedAtMs + ESC_AUTO_REVERSE_NEUTRAL_MS - 1));
-    TEST_ASSERT_EQUAL(REVERSE, autoReverseMicros(state, REVERSE, STOPPED, releasedAtMs + ESC_AUTO_REVERSE_NEUTRAL_MS));
+                      computeAutoReverseMicros(state, REVERSE, STOPPED, releasedAtMs + ESC_AUTO_REVERSE_NEUTRAL_MS - 1));
+    TEST_ASSERT_EQUAL(REVERSE, computeAutoReverseMicros(state, REVERSE, STOPPED, releasedAtMs + ESC_AUTO_REVERSE_NEUTRAL_MS));
 }
 
 void test_the_brake_is_held_for_as_long_as_the_car_is_rolling() {
     AutoReverseState state;
-    autoReverseMicros(state, FORWARD, ROLLING, 0);
-    autoReverseMicros(state, REVERSE, ROLLING, 1000);
-    TEST_ASSERT_EQUAL(REVERSE, autoReverseMicros(state, REVERSE, ROLLING, 1000 + 100 * ESC_AUTO_REVERSE_MIN_BRAKE_MS));
+    computeAutoReverseMicros(state, FORWARD, ROLLING, 0);
+    computeAutoReverseMicros(state, REVERSE, ROLLING, 1000);
+    TEST_ASSERT_EQUAL(REVERSE, computeAutoReverseMicros(state, REVERSE, ROLLING, 1000 + 100 * ESC_AUTO_REVERSE_MIN_BRAKE_MS));
     TEST_ASSERT_TRUE(state.nextReverseOnlyBrakes);
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS,
-                      autoReverseMicros(state, REVERSE, STOPPED, 1001 + 100 * ESC_AUTO_REVERSE_MIN_BRAKE_MS));
+                      computeAutoReverseMicros(state, REVERSE, STOPPED, 1001 + 100 * ESC_AUTO_REVERSE_MIN_BRAKE_MS));
 }
 
 static void completeReverseSequence(AutoReverseState& state) {
-    autoReverseMicros(state, REVERSE, STOPPED, 0);
-    autoReverseMicros(state, REVERSE, STOPPED, ESC_AUTO_REVERSE_MIN_BRAKE_MS);
-    autoReverseMicros(state, REVERSE, STOPPED, ESC_AUTO_REVERSE_MIN_BRAKE_MS + ESC_AUTO_REVERSE_NEUTRAL_MS);
+    computeAutoReverseMicros(state, REVERSE, STOPPED, 0);
+    computeAutoReverseMicros(state, REVERSE, STOPPED, ESC_AUTO_REVERSE_MIN_BRAKE_MS);
+    computeAutoReverseMicros(state, REVERSE, STOPPED, ESC_AUTO_REVERSE_MIN_BRAKE_MS + ESC_AUTO_REVERSE_NEUTRAL_MS);
 }
 
 void test_once_reversing_the_stick_passes_straight_through() {
     AutoReverseState state;
     completeReverseSequence(state);
-    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, autoReverseMicros(state, ESC_NEUTRAL_MICROS, STOPPED, 5000));
-    TEST_ASSERT_EQUAL(REVERSE, autoReverseMicros(state, REVERSE, STOPPED, 5001));
-    TEST_ASSERT_EQUAL(ESC_MIN_MICROS, autoReverseMicros(state, ESC_MIN_MICROS, ROLLING, 5002));
+    TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS, computeAutoReverseMicros(state, ESC_NEUTRAL_MICROS, STOPPED, 5000));
+    TEST_ASSERT_EQUAL(REVERSE, computeAutoReverseMicros(state, REVERSE, STOPPED, 5001));
+    TEST_ASSERT_EQUAL(ESC_MIN_MICROS, computeAutoReverseMicros(state, ESC_MIN_MICROS, ROLLING, 5002));
 }
 
 void test_driving_forward_again_rearms_the_sequence() {
     AutoReverseState state;
     completeReverseSequence(state);
-    autoReverseMicros(state, FORWARD, ROLLING, 5000);
-    autoReverseMicros(state, REVERSE, STOPPED, 6000);
+    computeAutoReverseMicros(state, FORWARD, ROLLING, 5000);
+    computeAutoReverseMicros(state, REVERSE, STOPPED, 6000);
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS,
-                      autoReverseMicros(state, REVERSE, STOPPED, 6000 + ESC_AUTO_REVERSE_MIN_BRAKE_MS));
+                      computeAutoReverseMicros(state, REVERSE, STOPPED, 6000 + ESC_AUTO_REVERSE_MIN_BRAKE_MS));
 }
 
 void test_a_short_dab_of_brake_never_reaches_reverse() {
     AutoReverseState state;
-    autoReverseMicros(state, FORWARD, ROLLING, 0);
-    autoReverseMicros(state, REVERSE, STOPPED, 1000);
-    autoReverseMicros(state, ESC_NEUTRAL_MICROS, STOPPED, 1100);
-    TEST_ASSERT_EQUAL(REVERSE, autoReverseMicros(state, REVERSE, STOPPED, 5000));
-    TEST_ASSERT_EQUAL(REVERSE, autoReverseMicros(state, REVERSE, STOPPED, 5000 + ESC_AUTO_REVERSE_MIN_BRAKE_MS - 1));
+    computeAutoReverseMicros(state, FORWARD, ROLLING, 0);
+    computeAutoReverseMicros(state, REVERSE, STOPPED, 1000);
+    computeAutoReverseMicros(state, ESC_NEUTRAL_MICROS, STOPPED, 1100);
+    TEST_ASSERT_EQUAL(REVERSE, computeAutoReverseMicros(state, REVERSE, STOPPED, 5000));
+    TEST_ASSERT_EQUAL(REVERSE, computeAutoReverseMicros(state, REVERSE, STOPPED, 5000 + ESC_AUTO_REVERSE_MIN_BRAKE_MS - 1));
     TEST_ASSERT_TRUE(state.nextReverseOnlyBrakes);
 }
 
 void test_a_pulse_inside_the_neutral_band_does_not_count_as_braking() {
     AutoReverseState state;
-    autoReverseMicros(state, FORWARD, ROLLING, 0);
-    autoReverseMicros(state, INSIDE_NEUTRAL_BAND_REVERSE, STOPPED, 1000);
-    autoReverseMicros(state, INSIDE_NEUTRAL_BAND_REVERSE, STOPPED, 1000 + 10 * ESC_AUTO_REVERSE_MIN_BRAKE_MS);
+    computeAutoReverseMicros(state, FORWARD, ROLLING, 0);
+    computeAutoReverseMicros(state, INSIDE_NEUTRAL_BAND_REVERSE, STOPPED, 1000);
+    computeAutoReverseMicros(state, INSIDE_NEUTRAL_BAND_REVERSE, STOPPED, 1000 + 10 * ESC_AUTO_REVERSE_MIN_BRAKE_MS);
     TEST_ASSERT_EQUAL(AutoReversePhase::Idle, state.phase);
     TEST_ASSERT_TRUE(state.nextReverseOnlyBrakes);
 }
@@ -173,7 +173,7 @@ void test_a_pulse_inside_the_neutral_band_does_not_count_as_braking() {
 void test_a_forward_pulse_inside_the_neutral_band_does_not_rearm_the_sequence() {
     AutoReverseState state;
     completeReverseSequence(state);
-    autoReverseMicros(state, INSIDE_NEUTRAL_BAND_FORWARD, STOPPED, 5000);
+    computeAutoReverseMicros(state, INSIDE_NEUTRAL_BAND_FORWARD, STOPPED, 5000);
     TEST_ASSERT_FALSE(state.nextReverseOnlyBrakes);
 }
 
@@ -187,54 +187,54 @@ static constexpr bool DRIVE = false;
 void test_a_gentle_start_is_kicked_then_settles_to_the_stick() {
     StartKickState state;
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS + ESC_START_KICK_MICROS,
-                      startKickMicros(state, GENTLE_FORWARD, DRIVE, STOPPED, 1000));
+                      computeStartKickMicros(state, GENTLE_FORWARD, DRIVE, STOPPED, 1000));
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS + ESC_START_KICK_MICROS,
-                      startKickMicros(state, GENTLE_FORWARD, DRIVE, ROLLING, 1000 + ESC_START_KICK_MS - 1));
+                      computeStartKickMicros(state, GENTLE_FORWARD, DRIVE, ROLLING, 1000 + ESC_START_KICK_MS - 1));
     TEST_ASSERT_EQUAL(GENTLE_FORWARD,
-                      startKickMicros(state, GENTLE_FORWARD, DRIVE, ROLLING, 1000 + ESC_START_KICK_MS));
+                      computeStartKickMicros(state, GENTLE_FORWARD, DRIVE, ROLLING, 1000 + ESC_START_KICK_MS));
 }
 
 void test_a_gentle_reverse_start_is_kicked_backwards() {
     StartKickState state;
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS - ESC_START_KICK_MICROS,
-                      startKickMicros(state, GENTLE_REVERSE, DRIVE, STOPPED, 0));
+                      computeStartKickMicros(state, GENTLE_REVERSE, DRIVE, STOPPED, 0));
 }
 
 void test_a_start_stronger_than_the_kick_is_left_alone() {
     StartKickState state;
-    TEST_ASSERT_EQUAL(ESC_MAX_MICROS, startKickMicros(state, ESC_MAX_MICROS, DRIVE, STOPPED, 0));
+    TEST_ASSERT_EQUAL(ESC_MAX_MICROS, computeStartKickMicros(state, ESC_MAX_MICROS, DRIVE, STOPPED, 0));
 }
 
 void test_a_running_motor_is_not_kicked_again() {
     StartKickState state;
-    startKickMicros(state, FORWARD, DRIVE, STOPPED, 0);
-    TEST_ASSERT_EQUAL(GENTLE_FORWARD, startKickMicros(state, GENTLE_FORWARD, DRIVE, ROLLING, 5000));
+    computeStartKickMicros(state, FORWARD, DRIVE, STOPPED, 0);
+    TEST_ASSERT_EQUAL(GENTLE_FORWARD, computeStartKickMicros(state, GENTLE_FORWARD, DRIVE, ROLLING, 5000));
 }
 
 void test_returning_to_neutral_rearms_the_kick_once_the_car_has_stopped() {
     StartKickState state;
-    startKickMicros(state, GENTLE_FORWARD, DRIVE, STOPPED, 0);
-    startKickMicros(state, ESC_NEUTRAL_MICROS, DRIVE, ROLLING, 5000);
+    computeStartKickMicros(state, GENTLE_FORWARD, DRIVE, STOPPED, 0);
+    computeStartKickMicros(state, ESC_NEUTRAL_MICROS, DRIVE, ROLLING, 5000);
     TEST_ASSERT_EQUAL(ESC_NEUTRAL_MICROS + ESC_START_KICK_MICROS,
-                      startKickMicros(state, GENTLE_FORWARD, DRIVE, STOPPED, 6000));
+                      computeStartKickMicros(state, GENTLE_FORWARD, DRIVE, STOPPED, 6000));
 }
 
 void test_a_car_still_rolling_is_not_kicked() {
     StartKickState state;
-    startKickMicros(state, FORWARD, DRIVE, STOPPED, 0);
-    startKickMicros(state, ESC_NEUTRAL_MICROS, DRIVE, ROLLING, 5000);
-    TEST_ASSERT_EQUAL(GENTLE_FORWARD, startKickMicros(state, GENTLE_FORWARD, DRIVE, ROLLING, 5100));
+    computeStartKickMicros(state, FORWARD, DRIVE, STOPPED, 0);
+    computeStartKickMicros(state, ESC_NEUTRAL_MICROS, DRIVE, ROLLING, 5000);
+    TEST_ASSERT_EQUAL(GENTLE_FORWARD, computeStartKickMicros(state, GENTLE_FORWARD, DRIVE, ROLLING, 5100));
 }
 
 void test_a_request_inside_the_neutral_band_is_not_kicked() {
     StartKickState state;
     TEST_ASSERT_EQUAL(INSIDE_NEUTRAL_BAND_FORWARD,
-                      startKickMicros(state, INSIDE_NEUTRAL_BAND_FORWARD, DRIVE, STOPPED, 0));
+                      computeStartKickMicros(state, INSIDE_NEUTRAL_BAND_FORWARD, DRIVE, STOPPED, 0));
 }
 
 void test_a_brake_is_never_kicked() {
     StartKickState state;
-    TEST_ASSERT_EQUAL(GENTLE_REVERSE, startKickMicros(state, GENTLE_REVERSE, BRAKE, STOPPED, 0));
+    TEST_ASSERT_EQUAL(GENTLE_REVERSE, computeStartKickMicros(state, GENTLE_REVERSE, BRAKE, STOPPED, 0));
 }
 
 // --- The whole chain, one pass per millisecond as the car's loop runs it ---
@@ -248,7 +248,7 @@ struct ShapingRun {
 static void holdRequest(ShapingRun& run, int requestedMicros, unsigned long durationMs) {
     for (unsigned long elapsed = 0; elapsed < durationMs; elapsed++) {
         run.nowMs++;
-        run.pulseMicros = shapedEscMicros(run.state, requestedMicros, run.pulseMicros, run.nowMs);
+        run.pulseMicros = computeShapedEscMicros(run.state, requestedMicros, run.pulseMicros, run.nowMs);
     }
 }
 

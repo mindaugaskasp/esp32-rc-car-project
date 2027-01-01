@@ -35,7 +35,7 @@ static_assert(sizeof(VehicleData) == 20, "VehicleData wire size changed");
 // Every command is built here. The version, sequence number, send time, link mode and
 // servo calibration are left zero: sendVehicleCommand() stamps them with the
 // transmitter's current values as the frame goes out.
-inline VehicleData makeCommand(int steeringCommand, int throttleCommand) {
+inline VehicleData buildCommand(int steeringCommand, int throttleCommand) {
     VehicleData command{};
     command.servoPosition = static_cast<uint16_t>(steeringCommand);
     command.escSpeed = static_cast<uint16_t>(throttleCommand);
@@ -44,12 +44,12 @@ inline VehicleData makeCommand(int steeringCommand, int throttleCommand) {
 
 // The one definition of a "hold still" command. Every keep-alive / probe / ping must
 // build its safe-neutral frame here.
-inline VehicleData makeNeutralCommand() {
-    return makeCommand(COMMAND_CENTER, COMMAND_CENTER);
+inline VehicleData buildNeutralCommand() {
+    return buildCommand(COMMAND_CENTER, COMMAND_CENTER);
 }
 
-inline VehicleData makeFirmwareUpdateRequest() {
-    VehicleData command = makeNeutralCommand();
+inline VehicleData buildFirmwareUpdateRequest() {
+    VehicleData command = buildNeutralCommand();
     command.request = static_cast<uint8_t>(CommandRequest::EnterFirmwareUpdate);
     return command;
 }

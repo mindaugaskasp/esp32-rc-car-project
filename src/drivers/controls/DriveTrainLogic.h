@@ -3,14 +3,14 @@
 
 // What turns the wheels: the motor's pinion and the car's battery. The driver names
 // both on the remote, so the limited drive modes keep their road speed after a change
-// of either (see throttleCapForDriveMode in DriveModeLogic.h).
+// of either (see getThrottleCapForDriveMode in DriveModeLogic.h).
 struct DriveTrain {
     int pinionTeeth;
     int batteryCellCount;
 };
 
 // What the drive mode caps in config/DriveModeConfig.h were tuned on.
-inline DriveTrain referenceDriveTrain() {
+inline DriveTrain buildReferenceDriveTrain() {
     return DriveTrain{DRIVE_MODE_REFERENCE_PINION_TEETH, DRIVE_MODE_REFERENCE_CELL_COUNT};
 }
 
@@ -34,14 +34,14 @@ inline int stepCarBatteryCellCount(int cellCount, int direction) {
     return clampCarBatteryCellCount(cellCount + direction);
 }
 
-inline DriveTrain sanitizedDriveTrain(const DriveTrain& driveTrain) {
+inline DriveTrain buildSanitizedDriveTrain(const DriveTrain& driveTrain) {
     return DriveTrain{clampPinionTeeth(driveTrain.pinionTeeth), clampCarBatteryCellCount(driveTrain.batteryCellCount)};
 }
 
 // The wheels turn in proportion to both the pinion's teeth and the battery's voltage.
-inline int throttleForSameRoadSpeed(int throttleOnReference, const DriveTrain& driveTrain) {
-    const DriveTrain reference = referenceDriveTrain();
-    const DriveTrain fitted = sanitizedDriveTrain(driveTrain);
+inline int computeThrottleForSameRoadSpeed(int throttleOnReference, const DriveTrain& driveTrain) {
+    const DriveTrain reference = buildReferenceDriveTrain();
+    const DriveTrain fitted = buildSanitizedDriveTrain(driveTrain);
     return throttleOnReference * reference.pinionTeeth * reference.batteryCellCount
         / (fitted.pinionTeeth * fitted.batteryCellCount);
 }

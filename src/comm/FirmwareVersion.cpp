@@ -1,4 +1,5 @@
 #include "FirmwareVersion.h"
+#include "drivers/debug/DebugLogger.h"
 
 // scripts/firmware_version.py defines these for this file on every board build. The
 // fallback is what a build without it reports (static analysis, a copy with no git
@@ -10,7 +11,13 @@
 #define FIRMWARE_VERSION_CHANGES_SINCE_RELEASE 255
 #endif
 
-FirmwareVersion builtFirmwareVersion() {
+FirmwareVersion getBuiltFirmwareVersion() {
     return FirmwareVersion{FIRMWARE_VERSION_MAJOR, FIRMWARE_VERSION_MINOR, FIRMWARE_VERSION_PATCH,
                            FIRMWARE_VERSION_CHANGES_SINCE_RELEASE};
+}
+
+void logFirmwareStart(const char* boardName) {
+    char versionText[FIRMWARE_VERSION_TEXT_SIZE];
+    formatFirmwareVersion(getBuiltFirmwareVersion(), versionText, sizeof(versionText));
+    debugLogger.logBoot(boardName, versionText);
 }

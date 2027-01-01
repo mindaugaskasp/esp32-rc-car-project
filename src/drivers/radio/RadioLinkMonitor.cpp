@@ -70,7 +70,7 @@ void setUndeliveredFrameCounting(bool enabled) {
     portEXIT_CRITICAL(&statsMux);
 }
 
-unsigned long millisSinceLastDeliveredFrame() {
+unsigned long getMillisSinceLastDeliveredFrame() {
     portENTER_CRITICAL(&statsMux);
     const bool delivered = everDelivered;
     const unsigned long deliveredAt = lastDeliveredAtMs;
@@ -114,7 +114,7 @@ void capturePeerSignalStrength(const uint8_t* peerMac) {
     esp_wifi_set_promiscuous(true);
 }
 
-static PeerSignal peerSignalSnapshot() {
+static PeerSignal getPeerSignalSnapshot() {
     portENTER_CRITICAL(&statsMux);
     const PeerSignal snapshot = peerSignal;
     portEXIT_CRITICAL(&statsMux);
@@ -128,12 +128,12 @@ static bool isPeerSignalCurrent(const PeerSignal& signal) {
 }
 
 int8_t getPeerSignalStrengthDbm() {
-    const PeerSignal signal = peerSignalSnapshot();
+    const PeerSignal signal = getPeerSignalSnapshot();
     return isPeerSignalCurrent(signal) ? signal.latestDbm : 0;
 }
 
 int8_t getPeerNoiseFloorDbm() {
-    const PeerSignal signal = peerSignalSnapshot();
+    const PeerSignal signal = getPeerSignalSnapshot();
     return isPeerSignalCurrent(signal) ? signal.noiseFloorDbm : 0;
 }
 

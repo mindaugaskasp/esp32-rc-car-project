@@ -37,7 +37,7 @@ public:
 
     // The PHY currently in force. VehicleCommandReceiver's link-mode handshake is
     // the other writer, which is why this is not private state.
-    LinkPhyMode appliedMode() const { return _appliedLinkMode; }
+    LinkPhyMode getAppliedMode() const { return _appliedLinkMode; }
     void setAppliedMode(LinkPhyMode mode) { _appliedLinkMode = mode; }
 
 private:
@@ -45,7 +45,7 @@ private:
     void absorbAdvertisement(unsigned long now, unsigned long sinceLastCommandMs, bool everHeardCommand);
     void joinOperationalChannel(unsigned long now);
     void followChannelSchedule(unsigned long now, unsigned long sinceLastCommandMs);
-    unsigned long silenceForSchedule(unsigned long now, unsigned long sinceLastCommandMs) const;
+    unsigned long computeSilenceForSchedule(unsigned long now, unsigned long sinceLastCommandMs) const;
     void tuneRadioTo(uint8_t channel);
 
     LinkPhyMode _appliedLinkMode = ESP_NOW_LONG_RANGE ? LinkPhyMode::LongRange : LinkPhyMode::Standard;
