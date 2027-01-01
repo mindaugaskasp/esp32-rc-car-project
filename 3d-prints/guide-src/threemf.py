@@ -19,9 +19,15 @@ class ThreeMF:
     def __init__(self, path):
         self.name = os.path.basename(path)
         self.archive = zipfile.ZipFile(path)
+        self._stop_if_it_names_its_owner()
         self.components = self._read_components()
         self.object_names = self._read_object_names()
         self.plates = self._read_plates()
+
+    def _stop_if_it_names_its_owner(self):
+        """Bambu Studio writes the account number of whoever saves a project into it, and the print files are public."""
+        account_number = re.search(r'name="DesignerUserId">([^<]+)<', self.archive.read(MODEL_INDEX).decode())
+        assert not account_number, '%s holds a Bambu account number: run print-tools/anonymize.py on it' % self.name
 
     def _read_components(self):
         index = self.archive.read(MODEL_INDEX).decode()

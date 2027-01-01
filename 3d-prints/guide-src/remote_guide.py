@@ -33,19 +33,17 @@ PLATE_FACTS = [
     ( 2, '1 h 6 min',     18, ['fit', 'inserts']),
     ( 3, '2 h 24 min',    39, ['fit']),
     ( 4, '6 h 41 min',   144, ['inserts']),
-    ( 5, '2 h 47 min',    43, ['sticks']),
-    ( 6, '1 h 40 min',    45, ['antenna', 'boards', 'battery', 'qr']),
+    ( 5, '2 h 23 min',    40, ['sticks']),
+    ( 6, '1 h 41 min',    45, ['antenna', 'boards', 'battery', 'caps', 'qr']),
     ( 7, '2 h 1 min',     50, ['grips']),
-    ( 8, '1 h 28 min',    21, ['screen', 'antenna']),
-    ( 9, '24 min',         4, ['grips', 'caps']),
-    (10, '16 min',         2, ['pixels']),
-    (11, '11 min',         1, ['pixels']),
-    (12, '9 min',          1, ['pixels']),
-    (13, '9 min',          1, ['pixels']),
-    (14, '26 min',         7, ['qr']),
+    ( 8, '1 h 52 min',    24, ['screen', 'sticks', 'antenna']),
+    ( 9, '23 min',         4, ['grips', 'caps']),
+    (10, '30 min',         4, ['pixels']),
+    (11, '26 min',         7, ['qr']),
 ]
 
 FRONT_MESH = 'front_0'
+RESISTORS_ROW = 'part-resistor-assortment-kit'
 LONG_SCREWS = ('s_m3x25', 's_m4x25')        # in the two screw cylinders
 M2_SCREW = ('s_m2x6', 'M2×6 screw for plastic', 'Self-tapping, small round head. A plain M2×6 also cuts its way in')
 
@@ -81,14 +79,19 @@ def with_expected_result(step_words):
     return words
 
 
+def hidden_in(drawing):
+    """The drawing's 'hide', if it has one, with the resistors on the wires it hides."""
+    return {'hide': resistors.hidden_with_wires(drawing['hide'])} if 'hide' in drawing else {}
+
+
 def scenes_of(texts, drawings):
     """Every chapter by its key: the drawings of drawings.json with the words of texts.json."""
     scenes = {}
     for key, words in texts['chapters'].items():
         drawn = drawings['scene ' + key]
         assert len(words['steps']) == len(drawn['steps']), (key, len(words['steps']), len(drawn['steps']))
-        steps = [{**drawn_step, **with_expected_result(step_words)} for drawn_step, step_words in zip(drawn['steps'], words['steps'])]
-        scenes[key] = {**words, 'at': drawn['at'], 'hide': drawn['hide'], 'parts': drawn['parts'], 'steps': steps}
+        steps = [{**drawn_step, **hidden_in(drawn_step), **with_expected_result(step_words)} for drawn_step, step_words in zip(drawn['steps'], words['steps'])]
+        scenes[key] = {**words, 'at': drawn['at'], **hidden_in(drawn), 'parts': resistors.with_resistors(drawn['parts']), 'steps': steps}
     show_earlier_hardware(scenes)
     return scenes
 
@@ -113,13 +116,15 @@ def all_meshes():
     of_the_car = mesh.meshes()
     shared = {name: of_the_car[name] for name in (tables.SCREW_ARROW, *LONG_SCREWS, *soldering.INSERTS)}
     drawn = {name: mesh.packed(np.array(draw(), float))
-             for name, draw in {**soldering.IRON, **resistors.RESISTORS, **screw_cylinders.MESHES, 'usb_cable_0': usb_cable.usb_cable}.items()}
+             for name, draw in {**soldering.IRON, **resistors.MESHES, **screw_cylinders.MESHES, 'usb_cable_0': usb_cable.usb_cable}.items()}
     return {**read('meshes.json'), **shared, **drawn}
 
 
 def read_guide():
     """The remote's guide, ready for build.py."""
     texts, drawings = read('texts.json'), read('drawings.json')
+    drawings['car'] = resistors.with_resistors(drawings['car'])
+    drawings['drawn'].update(dict.fromkeys([*resistors.PAIR, *resistors.LIGHT], RESISTORS_ROW))
     scenes = scenes_of(texts, drawings)
     surroundings.add_surroundings(scenes, drawings['car'])
     plates = named_plates(ThreeMF(PRINT_FILE), scenes)

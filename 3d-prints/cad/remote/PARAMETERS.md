@@ -50,19 +50,19 @@ Assumed: nothing about the battery any more: it is a PKCELL LP785060, and its la
 
 ## QR code tile (`parts/qr_tile.step`)
 
-Material: PETG, white up to 1.0 mm, then black: one filament change. It lies on the outside of the back panel and stands out 1.4 mm. The code is version 3 with error correction L, 29 x 29 squares, and holds https://mindaugaskasp.github.io/esp32-rc-car-project. Another address needs a new pattern of squares.
+Material: PETG, black up to 1.0 mm, then white: one filament change. It lies on the outside of the back panel and stands out 1.4 mm. The code is version 3 with error correction L, 29 x 29 squares, and holds https://mindaugaskasp.github.io/esp32-rc-car-project. Another address needs a new pattern of squares.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
-| `q` | 1.8 mm | 1.6 to 1.9 | Size of one square. Why: the owner's idea of blocks that snap in, as one tile, because the pattern has many loose pieces, most of them single squares. A pocket for the whole tile would need a bridge of over 60 mm, and a window is not possible, because the battery's walls stand right behind. It prints flat side down, with one filament change for the whole tile: white up to 1.0, then black. The code holds https://mindaugaskasp.github.io/esp32-rc-car-project and nothing else: version 3, 29 x 29 squares, error correction level L. Around it lie four squares of white, and 1 mm more. Why: larger squares and the simplest pattern read best; the code still reads when all dark or all white squares spread by 0.3 (tested on the sliced lines) |
-| `base` | 1 mm | 0.8 to 1.4 | White plate, thickness |
-| `block` | 0.4 mm | 0.4 to 0.6 | Dark squares, height |
-| `grow` | 0.03 mm | 0 to 0.1 | How much wider the dark squares are, on each side. Why: squares that meet at a corner then join by a small bridge |
+| `q` | 1.8 mm | 1.6 to 1.9 | Size of one square. Why: the owner's idea of blocks that snap in, as one tile, because the pattern has many loose pieces, most of them single squares. A pocket for the whole tile would need a bridge of over 60 mm, and a window is not possible, because the battery's walls stand right behind. It prints flat side down, with one filament change for the whole tile: black up to 1.0, then white. The code holds https://mindaugaskasp.github.io/esp32-rc-car-project and nothing else: version 3, 29 x 29 squares, error correction level L. Around it lie four squares of white, and 1 mm more. Why: larger squares and the simplest pattern read best; the code still reads when all dark or all white squares spread by 0.3 (tested on the sliced lines) |
+| `base` | 1 mm | 0.8 to 1.4 | Black plate, thickness |
+| `block` | 0.4 mm | 0.4 to 0.6 | White squares, height |
+| `grow` | 0.03 mm | 0 to 0.1 | How much wider the white squares are, on each side. Why: squares that meet at a corner then join by a small bridge |
 | `pin_at` | 29.9 mm | 28 to 31 | Pins, from the middle, both ways |
 
 ## QR tile pin (`parts/qr_pin.step`)
 
-Material: PETG, white. Four of them hold the QR code tile in pockets of the back panel. A 2.5 mm hex key pushes them out from inside.
+Material: PETG, in the back panel's color and on its plate. Four of them hold the QR code tile in pockets of the back panel. A 2.5 mm hex key pushes them out from inside.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
@@ -378,15 +378,29 @@ Assumed: how an M2 screw holds in the plastic. The outline is the owner's own dr
 | `pilot` | 1.8 mm | 1.6 to 1.9 | Holes for the M2 screws. Rough: M2 screws cut their own thread. Holes on this printer come out 0.1 to 0.2 tighter than drawn, so about 1.65 |
 | `deep` | 2.3 mm | 2 to 2.4 | Depth of the screw holes |
 
-## Screw cap (`parts/screw_cap.step`, `parts/screw_cap_dot.step`)
+## Screw cap (`parts/screw_cap.step`)
 
-Material: TPU 95A. The marked one has `dot` 1 and opens the back panel.
+Material: TPU 95A. Four of them close the screws of the grips.
 
 | Name | Value | Range | Note |
 |---|---|---|---|
 | `d` | 9 mm | 8.8 to 9.4 | Across. Why: TPU gives way, so it holds in the 9.0 mouth by itself and comes out with a needle pushed into the small pit. The pit does not go through, so nothing gets past the cap to the screw. A hex peg of 2.5 or 3 mm would break, and a head's socket is shallow and often dirty. Drawn as wide as its mouth: mouths on this printer come out 0.1 to 0.2 tighter than drawn, which is the press fit |
 | `t` | 1.4 mm | 1.2 to 1.5 | Thickness |
-| `dot` | 0 | 0 to 1 | Ring |
+
+## Screw cap, back panel (`parts/screw_cap_panel.step`)
+
+Material: PETG, in the back panel's color and on its plate. Two of them close the screws that open the panel. Print them with the same first layer compensation as the panel, 0.15, as the pixels.
+
+To open: put a small screwdriver, 2.5 x 0.4 mm or 3 x 0.5 mm, steeply into the notch until its tip is under the cap, then press the handle down.
+
+The ribs follow the pixels' measure, which is tested. The cap itself is calculated, not tested.
+
+| Name | Value | Range | Note |
+|---|---|---|---|
+| `d` | 8.7 mm | 8.6 to 8.8 | Body, across. Why: PETG does not give way as the soft caps do. So the body is slimmer than the 9.0 mouth, and four small ribs hold it by the pixels' measure: 0.15 free beside the body, 0.1 wider in all across the ribs |
+| `rib` | 0.2 mm | 0.1 to 0.25 | How far the grip ribs stand out |
+| `t` | 1.4 mm | 1.2 to 1.5 | Thickness |
+| `notch_w` | 3.2 mm | 2.8 to 3.6 | Notch for a small screwdriver, width |
 
 ## Soft band (`parts/band.step`)
 

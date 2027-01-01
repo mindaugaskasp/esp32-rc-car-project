@@ -314,7 +314,7 @@
         },
         {
           "t": "Fit test 3: pick the spacer and the ring",
-          "d": "Is the stick too low or too high for your thumb? Change the spacer.\nTry the ring that the table gives for it, then the next smaller one.\nKeep the smallest ring that touches nowhere when you roll and click the stick.\nWrite both sizes down: plate 5 has two of each, one for each side.",
+          "d": "Is the stick too low or too high for your thumb? Change the spacer.\nTry the ring that the table gives for it, then the next smaller one.\nKeep the smallest ring that touches nowhere when you roll and click the stick.\nWrite both sizes down: plate 5 has two of each spacer and plate 8 two of each ring, one for each side.",
           "warn": "Never use a longer screw than the table says. It can hit the bottom of the insert’s hole.",
           "more": "<h3>What we recommend</h3><div class=\"scroll\"><table><thead><tr><th scope=\"col\">Spacer</th><th scope=\"col\">Stick</th><th scope=\"col\">Ring</th><th scope=\"col\">Screws</th></tr></thead><tbody><tr><td>1 mm</td><td>2 mm further out</td><td>26 mm</td><td>M3×8</td></tr><tr><td>1.4 mm</td><td>1.6 mm further out</td><td>26 mm</td><td>M3×8</td></tr><tr><td>2 mm</td><td>1 mm further out</td><td>27 mm</td><td>M3×8</td></tr><tr><td><b>3 mm</b></td><td><b>good start</b></td><td><b>27 mm</b></td><td><b>M3×8</b></td></tr><tr><td>4 mm</td><td>1 mm deeper</td><td>28 mm</td><td>M3×10</td></tr><tr><td>5 mm</td><td>2 mm deeper, only for the test</td><td>none</td><td>M3×10</td></tr><tr><td>6 mm</td><td>3 mm deeper, only for the test</td><td>none</td><td>M3×12</td></tr></tbody></table></div><p>Slots under the ring: one is 25 mm, two 26 mm, three 27 mm, four 28 mm.</p><p>Spacers snap into each other: 2 and 2 make 4 mm. The 1 and 1.4 mm ones go last, next to the joystick. In the closed remote there’s room for up to 4 mm in all.</p>",
           "expect": {
@@ -361,7 +361,7 @@
       "nut": "None",
       "extra": "the OLED screen with its plug, hot glue (optional)",
       "opt": "",
-      "note": "Plate 8 has four frames for the screen. They all fit. Keep the one you like and remove the other three before you print.",
+      "note": "Plate 8 has four frames for the screen and the stick rings. All frames fit. Before you print it, keep the frame you like and the two rings of your size, and remove the rest. Which ring: <a href=\"#fit-13\">Fit test</a>, step 13.",
       "steps": [
         {
           "t": "Pick a frame and put it on",
@@ -383,13 +383,13 @@
     },
     "sticks": {
       "name": "Joysticks",
-      "plate": "5",
+      "plate": "5 and 8",
       "ins": "None",
       "scr": "4 × M3×8",
       "nut": "None",
       "extra": "4 lever connectors for 3 wires, two joysticks with their plugs, hot glue, glue for 3D prints",
       "opt": "",
-      "note": "Plate 5 has two of every spacer and ring. Before you print it, remove the sizes you don’t need. Which ones to keep: <a href=\"#fit-13\">Fit test</a>, step 13.",
+      "note": "Plate 5 has two of every spacer, plate 8 two of every ring. Before you print them, remove the sizes you don’t need. Which ones to keep: <a href=\"#fit-13\">Fit test</a>, step 13.",
       "steps": [
         {
           "t": "Press in the lever connectors",
@@ -458,7 +458,7 @@
       "ins": "None",
       "scr": "None",
       "nut": "None",
-      "extra": "the on/off switch, a green 5 mm LED, the antenna’s jack with its lead",
+      "extra": "the on/off switch, a green 5 mm LED, a 330 Ω resistor, the antenna’s jack with its lead",
       "opt": "",
       "note": "",
       "steps": [
@@ -469,7 +469,7 @@
         },
         {
           "t": "Push in the green light",
-          "d": "The green light goes into the small hole above the screen. It shows that the remote is on.\nCut its legs to about 9 mm, the plus leg a little longer.\nPush it in from inside until its collar stops. Bend the legs flat toward the middle of the remote.",
+          "d": "The green light goes into the small hole above the screen. It shows that the remote is on.\nCut its legs to about 9 mm, the plus leg a little longer. Solder the 330 Ω resistor to the short leg.\nPush it in from inside until its collar stops. Bend the legs flat toward the middle of the remote.",
           "warn": null
         },
         {
@@ -508,7 +508,7 @@
       "ins": "None",
       "scr": "None",
       "nut": "None",
-      "extra": "wires with JST XH plugs, thicker wire for the power, two 100 kΩ resistors, a 330 Ω resistor, small cable ties, hot glue, the battery to try it",
+      "extra": "wires with JST XH plugs, thicker wire for the power, two 100 kΩ resistors, small cable ties, hot glue, the battery to try it",
       "opt": "",
       "note": "",
       "steps": [
@@ -615,7 +615,7 @@
     },
     "caps": {
       "name": "Caps and antenna",
-      "plate": "9",
+      "plate": "6 and 9",
       "ins": "None",
       "scr": "None",
       "nut": "None",
@@ -625,7 +625,7 @@
       "steps": [
         {
           "t": "Press the caps over the screws",
-          "d": "Press the two caps with a ring and a notch over the back panel’s two screws. Turn the notches away from the grips.\nPress the four plain caps over the grips’ screws, until each one is level.\nTo take one out: pry at the notch with a small screwdriver. A plain one comes out with a needle in the pit in its middle.",
+          "d": "Press the two hard caps with a ring and a notch over the back panel’s two screws. Turn the notches away from the grips.\nPress the four plain, soft caps over the grips’ screws, until each one is level.\nTo take out a hard one: push a small screwdriver, 2.5 or 3 mm wide, steeply into the notch until its tip is under the cap. Then press the handle down.\nA plain one comes out with a needle in the pit in its middle.",
           "warn": null
         },
         {
@@ -637,13 +637,13 @@
     },
     "pixels": {
       "name": "Pixels",
-      "plate": "10, 11, 12 and 13",
+      "plate": "10",
       "ins": "None",
       "scr": "None",
       "nut": "None",
       "extra": "59 pixels: 33 light blue, 14 blue, 6 red, 6 black",
       "opt": "",
-      "note": "",
+      "note": "Plate 10 has all four colors. With an AMS the printer finishes one color, then changes to the next by itself. Without one, print one color at a time and switch the other three off in Bambu Studio’s object list.",
       "steps": [
         {
           "t": "Press in the light blue pixels",
@@ -659,22 +659,22 @@
     },
     "qr": {
       "name": "QR code tile",
-      "plate": "6 and 14",
+      "plate": "6 and 11",
       "ins": "None",
       "scr": "None",
       "nut": "None",
-      "extra": "white and black PETG",
+      "extra": "black and white PETG",
       "opt": "The remote works without it. A phone that scans the code opens this guide.",
       "note": "",
       "steps": [
         {
           "t": "Print the tile in two colors",
-          "d": "Start plate 14 with white PETG.\nThe printer stops by itself when the white part is done. Change to black PETG on the printer’s screen and resume.",
-          "warn": "Wait until the filament comes out pure black before you resume."
+          "d": "Start plate 11 with black PETG.\nThe printer stops by itself when the black part is done. Change to white PETG on the printer’s screen and resume.",
+          "warn": "Wait until the filament comes out pure white before you resume."
         },
         {
           "t": "Pin the tile to the back",
-          "d": "Lay the tile on the back panel, black side out, its corners over the four square pockets.\nPress a white pin through each corner until its head sits flat.\nScan it with a phone to check.\nTo take it off, open the back, take the battery out and push the pins out from inside with a 2.5 mm hex key.",
+          "d": "Lay the tile on the back panel, white code out, its corners over the four square pockets.\nPress a pin through each corner until its head sits flat.\nScan it with a phone to check.\nTo take it off, open the back, take the battery out and push the pins out from inside with a 2.5 mm hex key.",
           "warn": null
         }
       ]
